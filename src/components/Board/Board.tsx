@@ -123,6 +123,7 @@ type TouchDrag = {
   active: boolean;
   timer: ReturnType<typeof setTimeout> | undefined;
   frame: number | undefined;
+  reduced: boolean;
   ghost: HTMLElement | undefined;
   stop: () => void;
 };
@@ -168,6 +169,7 @@ export function Board({
   const rootRef = useRef<HTMLDivElement | null>(null);
   const pendingRef = useRef<PendingMove | null>(null);
   const touchRef = useRef<TouchDrag | null>(null);
+  const columnsRef = useRef(columns);
   const requestMoveRef = useRef<(item: BoardItem, from: string, to: string, focus: boolean) => void>(
     () => {},
   );
@@ -197,6 +199,8 @@ export function Board({
     allowed: ReadonlySet<string>,
   ) => {
     if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+    // React events bubble through portals (the open move menu): only presses inside the card in the DOM count.
+    if (!event.currentTarget.contains(event.target as Node)) return;
     if (event.target instanceof Element && event.target.closest(OWN_TOUCH)) return;
     if (touchRef.current) {
       touchRef.current.stop();
@@ -218,6 +222,7 @@ export function Board({
       active: false,
       timer: undefined,
       frame: undefined,
+      reduced: false,
       ghost: undefined,
       stop: () => {},
     };
@@ -245,7 +250,7 @@ export function Board({
       const rect = root.getBoundingClientRect();
       const toStart = touch.x - rect.left;
       const toEnd = rect.right - touch.x;
-      const reduced = reducedMotion();
+      const { reduced } = touch;
       let step = 0;
       if (toStart < EDGE_ZONE) step = -(reduced ? 8 : 2 + 14 * (1 - Math.max(toStart, 0) / EDGE_ZONE));
       else if (toEnd < EDGE_ZONE) step = reduced ? 8 : 2 + 14 * (1 - Math.max(toEnd, 0) / EDGE_ZONE);
@@ -285,7 +290,7 @@ export function Board({
       document.addEventListener("click", swallow, { capture: true, once: true });
       setTimeout(() => document.removeEventListener("click", swallow, true), 100);
       if (target && target !== from) {
-        requestMoveRef.current(item, findColumnOf(columns, item.id) ?? from, target, false);
+        requestMoveRef.current(item, findColumnOf(columnsRef.current, item.id) ?? from, target, false);
       }
     };
     const onCancel = (e: PointerEvent) => {
@@ -305,16 +310,18 @@ export function Board({
       ["pointerdown", onOtherPointer as EventListener],
       ["keydown", onKey as EventListener],
       ["contextmenu", onContextMenu],
-      // Non-passive and registered at press time, so the drag can hold the page still once it starts.
-      ["touchmove", onTouchMove, { passive: false }],
     ];
     for (const [type, listener, options] of listeners) document.addEventListener(type, listener, options);
+    // Non-passive, on the board (see the mount effect), so the drag can hold the page and the board still once it starts.
+    const surface = rootRef.current;
+    surface?.addEventListener("touchmove", onTouchMove, { passive: false });
 
     touch.stop = () => {
       clearTimeout(touch.timer);
       if (touch.frame !== undefined) cancelAnimationFrame(touch.frame);
       for (const [type, listener, options] of listeners)
         document.removeEventListener(type, listener, options);
+      surface?.removeEventListener("touchmove", onTouchMove);
       touch.ghost?.remove();
       if (card.hasPointerCapture?.(touch.pointerId)) card.releasePointerCapture(touch.pointerId);
       if (touchRef.current === touch) touchRef.current = null;
@@ -327,6 +334,7 @@ export function Board({
 
     touch.timer = setTimeout(() => {
       touch.active = true;
+      touch.reduced = reducedMotion();
       const rect = card.getBoundingClientRect();
       touch.offsetX = touch.startX - rect.left;
       touch.offsetY = touch.startY - rect.top;
@@ -370,9 +378,22 @@ export function Board({
   useEffect(() => {
     announcementRef.current = announcement;
     requestMoveRef.current = requestMove;
+    columnsRef.current = columns;
   });
 
-  // A touch drag lives in document listeners, a ghost and a frame loop: all of it goes with the board.
+  // WebKit (iOS Safari) decides at touchstart whether a touchmove can be cancelled, from the non-passive listeners that
+  // already exist on the page at that moment; one added later, from pointerdown, is too late: preventDefault does
+  // nothing, the board pans and the browser cancels the pointer. A no-op non-passive listener on the board, in place
+  // before any touch, makes the region cancellable; the listener that holds the page still is added at press time.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const noop = () => {};
+    root.addEventListener("touchmove", noop, { passive: false });
+    return () => root.removeEventListener("touchmove", noop);
+  }, []);
+
+  // A touch drag lives in document and board listeners, a ghost and a frame loop: all of it goes with the board.
   useEffect(() => () => touchRef.current?.stop(), []);
 
   // The pressed or dragged card left the board: nothing is left to drag.

@@ -4626,3 +4626,60 @@ test.describe("column chart", () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 });
+
+test.describe("board, touch drag", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 320, height: 700 } });
+
+  test("a long press picks a card up, the edge hold scrolls the board past its snap points, and lifting moves the card", async ({
+    page,
+    browserName,
+  }) => {
+    // Chromium only: WebKit has no CDP, so it cannot dispatch raw touch events here.
+    test.skip(browserName !== "chromium", "needs CDP Input.dispatchTouchEvent");
+    await openStory(page, "components-data-display-board--phone-320");
+    const board = page.getByRole("region", { name: "Tasks" });
+    const card = page.locator("[data-item=t1]");
+    await expect(card).toBeVisible();
+    const scrollLeft = () => board.evaluate((el) => el.scrollLeft);
+    expect(await scrollLeft()).toBe(0);
+
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: "touchStart" | "touchMove" | "touchEnd", x?: number, y?: number) =>
+      cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: type === "touchEnd" ? [] : [{ x: x!, y: y!, id: 1 }],
+      });
+
+    const box = (await card.boundingBox())!;
+    const x0 = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await touch("touchStart", x0, y);
+    await page.waitForTimeout(700);
+    await expect(board).toHaveAttribute("data-dragging", "");
+    // The page and the board did not pan while the finger stayed down.
+    expect(await scrollLeft()).toBe(0);
+
+    // Move to the right edge in steps and hold there: the board scrolls although it uses mandatory scroll snapping.
+    const boardBox = (await board.boundingBox())!;
+    const edge = boardBox.x + boardBox.width - 12;
+    for (let step = 1; step <= 6; step += 1) {
+      await touch("touchMove", x0 + ((edge - x0) * step) / 6, y);
+      await page.waitForTimeout(16);
+    }
+    await expect.poll(scrollLeft, { timeout: 5_000 }).toBeGreaterThan(40);
+
+    // Over the next column, lift: the card moves there.
+    const target = page.getByRole("group", { name: /^In progress/ });
+    const targetBox = (await target.boundingBox())!;
+    const tx = Math.min(
+      Math.max(targetBox.x + targetBox.width / 2, boardBox.x + 60),
+      boardBox.x + boardBox.width - 60,
+    );
+    await touch("touchMove", tx, y);
+    await expect(target).toHaveAttribute("data-drop", "active");
+    await touch("touchEnd");
+    await expect(target.locator("[data-item=t1]")).toHaveCount(1);
+    await expect(board).not.toHaveAttribute("data-dragging");
+    await cdp.detach();
+  });
+});

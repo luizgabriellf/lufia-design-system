@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, createEvent, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "../../test/axe";
 import { useState } from "react";
@@ -472,22 +472,33 @@ describe("Board", () => {
   describe("touch and pen drag", () => {
     const touch = { pointerType: "touch", pointerId: 1 };
     let hit: Element | null = null;
-    let touchMoveListeners: number;
+    let touchMoves: { target: EventTarget; listener: unknown; options: unknown }[];
+    const boardTouchMoves = () => touchMoves.filter((entry) => entry.target === board());
 
     beforeEach(() => {
       vi.useFakeTimers();
       hit = null;
       document.elementFromPoint = vi.fn(() => hit);
-      touchMoveListeners = 0;
-      const add = document.addEventListener.bind(document);
-      vi.spyOn(document, "addEventListener").mockImplementation((type, listener, options) => {
-        if (type === "touchmove") touchMoveListeners += 1;
-        add(type, listener, options);
+      touchMoves = [];
+      const add = EventTarget.prototype.addEventListener;
+      const remove = EventTarget.prototype.removeEventListener;
+      vi.spyOn(EventTarget.prototype, "addEventListener").mockImplementation(function (
+        this: EventTarget,
+        type: string,
+        listener: EventListenerOrEventListenerObject | null,
+        options?: boolean | AddEventListenerOptions,
+      ) {
+        if (type === "touchmove") touchMoves.push({ target: this, listener, options });
+        add.call(this, type, listener, options);
       });
-      const remove = document.removeEventListener.bind(document);
-      vi.spyOn(document, "removeEventListener").mockImplementation((type, listener, options) => {
-        if (type === "touchmove") touchMoveListeners -= 1;
-        remove(type, listener, options);
+      vi.spyOn(EventTarget.prototype, "removeEventListener").mockImplementation(function (
+        this: EventTarget,
+        type: string,
+        listener: EventListenerOrEventListenerObject | null,
+        options?: boolean | EventListenerOptions,
+      ) {
+        if (type === "touchmove") touchMoves = touchMoves.filter((entry) => entry.listener !== listener);
+        remove.call(this, type, listener, options);
       });
     });
     afterEach(() => {
@@ -626,22 +637,118 @@ describe("Board", () => {
       expect(onMove).toHaveBeenCalledWith(expect.objectContaining({ id: "a" }), "doing");
     });
 
+    it("has a non-passive touchmove listener on the board before any touch, for WebKit", () => {
+      setup();
+      const before = boardTouchMoves();
+      expect(before).toHaveLength(1);
+      expect(before[0]!.options).toEqual({ passive: false });
+    });
+
     it("holds the page still only while a drag is active, and removes its listener after", () => {
       setup();
       const card = cardOf("Draft brief");
       press(card);
-      expect(touchMoveListeners).toBe(1);
+      expect(boardTouchMoves()).toHaveLength(2);
       const early = new Event("touchmove", { cancelable: true, bubbles: true });
-      document.dispatchEvent(early);
+      card.dispatchEvent(early);
       expect(early.defaultPrevented).toBe(false);
       act(() => {
         vi.advanceTimersByTime(450);
       });
       const late = new Event("touchmove", { cancelable: true, bubbles: true });
-      document.dispatchEvent(late);
+      card.dispatchEvent(late);
       expect(late.defaultPrevented).toBe(true);
       fireEvent.pointerUp(document, { ...touch, clientX: 10, clientY: 10 });
-      expect(touchMoveListeners).toBe(0);
+      expect(boardTouchMoves()).toHaveLength(1);
+    });
+
+    it("sets data-dragging on the board for the whole touch drag, which switches scroll snapping off", () => {
+      setup();
+      longPress(cardOf("Draft brief"));
+      expect(board()).toHaveAttribute("data-dragging");
+      fireEvent.pointerCancel(document, touch);
+      expect(board()).not.toHaveAttribute("data-dragging");
+    });
+
+    it("prevents the native drag of the card while a press is running", () => {
+      setup();
+      const card = cardOf("Draft brief");
+      press(card);
+      const during = createEvent.dragStart(card, { dataTransfer: transfer() });
+      fireEvent(card, during);
+      expect(during.defaultPrevented).toBe(true);
+      expect(board()).not.toHaveAttribute("data-dragging");
+      fireEvent.pointerUp(document, { ...touch, clientX: 10, clientY: 10 });
+      const after = createEvent.dragStart(card, { dataTransfer: transfer() });
+      fireEvent(card, after);
+      expect(after.defaultPrevented).toBe(false);
+      expect(board()).toHaveAttribute("data-dragging");
+    });
+
+    it("swallows the click that follows a drop, but not a tap", () => {
+      setup();
+      const card = cardOf("Draft brief");
+      longPress(card);
+      fireEvent.pointerUp(document, { ...touch, clientX: 10, clientY: 10 });
+      const afterDrop = createEvent.click(card);
+      fireEvent(card, afterDrop);
+      expect(afterDrop.defaultPrevented).toBe(true);
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
+      press(card);
+      fireEvent.pointerUp(document, { ...touch, clientX: 10, clientY: 10 });
+      const afterTap = createEvent.click(card);
+      fireEvent(card, afterTap);
+      expect(afterTap.defaultPrevented).toBe(false);
+    });
+
+    it("gives the ghost no ids, hides it from assistive technology and lets pointers through it", () => {
+      setup();
+      longPress(cardOf("Draft brief"));
+      const ghost = document.body.querySelector<HTMLElement>("[aria-hidden='true'][inert]")!;
+      expect(ghost.querySelectorAll("[id]")).toHaveLength(0);
+      expect(ghost).not.toHaveAttribute("data-item");
+      expect(ghost.style.left).toBe("0px");
+      expect(ghost.className).toMatch(/ghost/);
+    });
+
+    it("ignores a press that bubbles from a portal (the open move menu)", () => {
+      setup();
+      fireEvent.click(screen.getByRole("button", { name: "Move Draft brief" }));
+      const menu = screen.getByRole("menu");
+      expect(board().contains(menu)).toBe(false);
+      fireEvent.pointerDown(menu, { ...touch, clientX: 1 });
+      act(() => {
+        vi.advanceTimersByTime(600);
+      });
+      expect(board()).not.toHaveAttribute("data-dragging");
+    });
+
+    it("resolves the source column at drop time, not at press time", () => {
+      const announce = vi.fn(() => "moved");
+      const moved: BoardColumn[] = [
+        { ...columns[0]!, items: [columns[0]!.items[1]!] },
+        { ...columns[1]!, items: [columns[0]!.items[0]!] },
+        columns[2]!,
+      ];
+      const view = (cols: BoardColumn[]) => (
+        <Board
+          label="Tasks"
+          columns={cols}
+          moveTargets={moveTargets}
+          onMove={vi.fn()}
+          announcement={announce}
+        />
+      );
+      const { rerender } = render(view(columns));
+      longPress(cardOf("Draft brief"));
+      // A live update moves the card to another column mid-drag; the app then refuses the drop.
+      rerender(view(moved));
+      hit = column("Done");
+      fireEvent.pointerUp(document, { ...touch, clientX: 200, clientY: 20 });
+      rerender(view(moved.map((c) => ({ ...c }))));
+      expect(announce).not.toHaveBeenCalled();
     });
 
     it("scrolls the board near its edge and stops when the drag ends", () => {
@@ -672,9 +779,10 @@ describe("Board", () => {
       expect(document.body.querySelector("[aria-hidden='true'][inert]")).toBeNull();
       rerender(<Board label="Tasks" columns={columns} moveTargets={moveTargets} onMove={vi.fn()} />);
       longPress(cardOf("Draft brief"));
+      const root = board();
       unmount();
       expect(document.body.querySelector("[aria-hidden='true'][inert]")).toBeNull();
-      expect(touchMoveListeners).toBe(0);
+      expect(touchMoves.filter((entry) => entry.target === root)).toHaveLength(0);
     });
   });
 });

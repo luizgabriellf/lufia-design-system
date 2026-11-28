@@ -17,6 +17,7 @@ Use `npm run test:browser:ui` for interactive debugging.
 
 ## Coverage
 
+- Board, touch drag (Chromium only, raw touch through CDP): at 320 px a long press picks a card up with the page and board held still, holding at the board's edge scrolls it despite mandatory scroll snapping, and lifting over the next column moves the card.
 - Modal focus: Shift+Tab from the first focusable wraps to "Save changes", Tab from the last wraps back, Escape closes, and the opener regains focus.
 - Combobox inside a modal: Escape closes the list before the dialog.
 - Theme: the modal surface background (computed style) differs between light and dark in both themes, and the primary action colour differs between the default and example-brand themes.

@@ -3534,7 +3534,7 @@
         "--lufia-radius-card",
         "--lufia-radius-md",
         "--lufia-shadow-lg",
-        "--lufia-z-overlay"
+        "--lufia-z-modal"
       ]
     },
     {
