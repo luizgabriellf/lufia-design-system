@@ -3278,6 +3278,257 @@
       ]
     },
     {
+      "name": "Board",
+      "category": "Data display",
+      "summary": "Columns of cards that can be moved from one column to another, by drag and drop or from a menu.",
+      "status": "alpha",
+      "source": "src/components/Board",
+      "entry": {
+        "subpath": "@lufia/design-system/components/Board",
+        "root": "@lufia/design-system"
+      },
+      "exports": [
+        {
+          "name": "Board",
+          "kind": "component",
+          "description": "A board of cards in columns, where a card can move to another column. Wide screens show the columns side by side; narrow ones scroll them sideways inside the board, one column at a time. A card moves by dragging it onto a column (mouse) or through its move menu (keyboard and touch: HTML5 drag and drop does not work on touch screens). The board holds no order of its own: `onMove` reports the intent and the app re-renders.",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "Accessible name of the board region."
+            },
+            {
+              "name": "columns",
+              "type": "readonly BoardColumn[]",
+              "required": true,
+              "default": null,
+              "description": "The columns, in order."
+            },
+            {
+              "name": "ref",
+              "type": "Ref<HTMLDivElement>",
+              "required": false,
+              "default": null,
+              "description": "Ref to the board region element."
+            },
+            {
+              "name": "headingLevel",
+              "type": "2 | 3 | 4 | 5",
+              "required": false,
+              "default": "3",
+              "description": "Heading level of the column titles (2 to 5); the card titles use the next level. Pick the one that fits the page outline. Defaults to 3."
+            },
+            {
+              "name": "moveTargets",
+              "type": "(item: BoardItem, fromColumn: string) => readonly BoardMoveTarget[]",
+              "required": false,
+              "default": null,
+              "description": "The columns an item may move to from its column. An empty list, or leaving the prop out, means the item cannot move: its card is not draggable and has no move menu."
+            },
+            {
+              "name": "moveToLabel",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Text placed before each destination in the move menu, such as \"Move to\". The menu item reads `${moveToLabel} ${target.label}`."
+            },
+            {
+              "name": "onMove",
+              "type": "(item: BoardItem, toColumn: string) => void",
+              "required": false,
+              "default": null,
+              "description": "Called when a card is dropped on an allowed column or a destination is chosen in its move menu. The app performs the move (often asynchronously, or by navigating) and re-renders with new `columns`: the board never reorders items itself. Without it the board is read only: no drag and no menu."
+            },
+            {
+              "name": "moveMenuLabel",
+              "type": "(item: BoardItem) => string",
+              "required": false,
+              "default": null,
+              "description": "Accessible name of an item's move menu button, such as \"Move\" followed by the item label. Without it the name is the `moveItem` label of `LufiaProvider` (English \"Move\") followed by the item's `label`; set one of the two for the app's language."
+            },
+            {
+              "name": "announcement",
+              "type": "(item: BoardItem, toColumn: BoardColumn) => string",
+              "required": false,
+              "default": null,
+              "description": "Text announced to assistive technology (a polite status) once a move has landed: the item has appeared in another column after `onMove`, whether by menu or by drag. Without it nothing is announced. After a move from the menu, focus also goes to the card in its new column when focus is on the page body or inside the board: its move button, else its link, else the card itself. The board waits up to 10 seconds for the move to show up in `columns`."
+            }
+          ],
+          "nativeProps": true
+        },
+        {
+          "name": "BoardColumn",
+          "kind": "type",
+          "description": "",
+          "definition": "{ key: string; title: string; items: readonly BoardItem[]; count?: number | undefined; emptyLabel: string; footer?: ReactNode; }"
+        },
+        {
+          "name": "BoardItem",
+          "kind": "type",
+          "description": "",
+          "definition": "{ id: string; label: string; title?: ReactNode; href?: string | undefined; meta?: ReactNode; badges?: ReactNode; }"
+        },
+        {
+          "name": "BoardMoveTarget",
+          "kind": "type",
+          "description": "",
+          "definition": "{ key: string; label: string; }"
+        },
+        {
+          "name": "BoardProps",
+          "kind": "type",
+          "description": "",
+          "definition": null
+        }
+      ],
+      "aliases": {
+        "BoardColumn": "{ key: string; title: string; items: readonly BoardItem[]; count?: number | undefined; emptyLabel: string; footer?: ReactNode; }",
+        "BoardItem": "{ id: string; label: string; title?: ReactNode; href?: string | undefined; meta?: ReactNode; badges?: ReactNode; }",
+        "BoardMoveTarget": "{ key: string; label: string; }"
+      },
+      "story": {
+        "docsId": "components-data-display-board--docs",
+        "stories": [
+          {
+            "export": "Default",
+            "id": "components-data-display-board--default"
+          },
+          {
+            "export": "EmptyColumn",
+            "id": "components-data-display-board--empty-column"
+          },
+          {
+            "export": "ManyItems",
+            "id": "components-data-display-board--many-items"
+          },
+          {
+            "export": "CountAndFooter",
+            "id": "components-data-display-board--count-and-footer"
+          },
+          {
+            "export": "LinkedCards",
+            "id": "components-data-display-board--linked-cards"
+          },
+          {
+            "export": "ReadOnly",
+            "id": "components-data-display-board--read-only"
+          },
+          {
+            "export": "RestrictedMoves",
+            "id": "components-data-display-board--restricted-moves"
+          },
+          {
+            "export": "Phone320",
+            "id": "components-data-display-board--phone-320"
+          },
+          {
+            "export": "RightToLeft",
+            "id": "components-data-display-board--right-to-left"
+          },
+          {
+            "export": "AllThemes",
+            "id": "components-data-display-board--all-themes"
+          }
+        ]
+      },
+      "docs": {
+        "mdx": "src/components/Board/Board.mdx",
+        "overview": "Columns of cards, where a card can move from one column to another. A card moves by dragging it onto a column with a\nmouse, or through the move menu on the card, which is the path for keyboard and touch.",
+        "usage": {
+          "language": "tsx",
+          "code": "import { Board } from \"@lufia/design-system/components/Board\";\n\n<Board\n  label=\"Tasks\"\n  columns={[\n    { key: \"todo\", title: \"To do\", emptyLabel: \"Nothing here\", items: [{ id: \"1\", label: \"Draft brief\" }] },\n    { key: \"doing\", title: \"In progress\", emptyLabel: \"Nothing here\", items: [] },\n    { key: \"done\", title: \"Done\", emptyLabel: \"Nothing here\", items: [] },\n  ]}\n  moveTargets={(item, from) => allColumns.filter((column) => column.key !== from)}\n  moveMenuLabel={(item) => `Move ${item.label}`}\n  moveToLabel=\"Move to\"\n  onMove={(item, toColumn) => save(item.id, toColumn)}\n/>;"
+        },
+        "whenToUse": [
+          "Work that passes through a few named stages, where each item is in exactly one stage.",
+          "Items that move by a person's decision, one at a time."
+        ],
+        "whenNotToUse": [
+          "A table with a status column the person only filters: use `Table`.",
+          "Ordering items inside a list: the board does not reorder. It moves a card between columns only.",
+          "More than about six columns, or columns with hundreds of cards: the board does not virtualise."
+        ],
+        "contentGuidelines": "Column titles are one or two words naming a stage. A card title says what the item is; put who and when in `meta`, and a\nstatus in `badges`. Move menu labels start with a verb (\"Move Draft brief\")."
+      },
+      "a11y": {
+        "pattern": null,
+        "keyboard": [
+          {
+            "keys": "Tab / Shift+Tab",
+            "action": "Board | Moves through the board, each card's link and each card's move menu"
+          },
+          {
+            "keys": "Arrow keys",
+            "action": "Focused board | Scrolls the board sideways when the columns do not fit"
+          },
+          {
+            "keys": "Enter",
+            "action": "Card link | Follows the link of a card that has `href`"
+          },
+          {
+            "keys": "Enter / Space / Down arrow",
+            "action": "Move menu button | Opens the move menu and focuses the first destination"
+          },
+          {
+            "keys": "Up arrow",
+            "action": "Move menu button | Opens the menu and focuses the last destination"
+          },
+          {
+            "keys": "Down / Up arrow",
+            "action": "Move menu | Next / previous destination, wrapping"
+          },
+          {
+            "keys": "Home / End",
+            "action": "Move menu | First / last destination"
+          },
+          {
+            "keys": "Enter / Space",
+            "action": "Destination | Calls `onMove`; focus follows the card to its new column"
+          },
+          {
+            "keys": "Escape",
+            "action": "Move menu | Closes the menu and returns focus to its button"
+          }
+        ],
+        "keyboardNotes": null,
+        "notes": [
+          "The board is a named `region`; it takes a tab stop only while its columns overflow sideways, so the arrow keys can scroll it. Each column is a `group` named by its heading, with a list of cards; the count is a badge inside the heading, so heading navigation reads \"To do 3\". Card titles are headings one level below the column titles (`headingLevel`).",
+          "The move button is named by `moveMenuLabel`, so each one says which card it moves. Without it the name is the `moveItem` label of `LufiaProvider` (English \"Move\") followed by the item's `label`.",
+          "After a move from the menu, once the card appears in its new column, focus goes to the card there: to its move button if it has one, else to its link, else to the card itself (which then shows a focus ring). Focus is only moved when it is on the page body or inside the board, never taken from somewhere else. The board waits up to 10 seconds for the item to show up in another column (an app may save first and re-render meanwhile); a move the app refuses simply expires, and focus stays where it was.",
+          "`announcement` returns the text of a polite status read after a move has landed, by menu or by drag.",
+          "An empty column says so in text (`emptyLabel`). Nothing is conveyed by colour alone: the drop outline is a shape (dashed or solid), and in forced-colors mode it uses `Highlight`.",
+          "Transitions use the motion tokens and are removed under `prefers-reduced-motion`."
+        ]
+      },
+      "motion": {
+        "respectsReducedMotion": false,
+        "notes": null
+      },
+      "tokens": [
+        "--lufia-border-width-thick",
+        "--lufia-border-width-thin",
+        "--lufia-color-accent-border",
+        "--lufia-color-accent-default",
+        "--lufia-color-accent-subtle",
+        "--lufia-color-bg-surface-raised",
+        "--lufia-color-border-subtle",
+        "--lufia-color-focus-ring",
+        "--lufia-color-text-muted",
+        "--lufia-font-family-display",
+        "--lufia-font-line-height-tight",
+        "--lufia-font-size-md",
+        "--lufia-font-size-sm",
+        "--lufia-font-size-xs",
+        "--lufia-font-weight-semibold",
+        "--lufia-motion-duration-fast",
+        "--lufia-motion-easing-out",
+        "--lufia-radius-card",
+        "--lufia-radius-md"
+      ]
+    },
+    {
       "name": "BulletBar",
       "category": "Data display",
       "summary": "A value as a bar against a target tick, comparable across rows.",
@@ -11559,7 +11810,7 @@
           "name": "LufiaLabels",
           "kind": "type",
           "description": "Text that only assistive technology reads. Visible copy never lives here: it arrives through each component's props. Every key has a neutral English default, so a missing provider is harmless; override them for the app's language.",
-          "definition": "{ clear: string; clearSearch: string; close: string; dismiss: string; notifications: string; required: string; showOptions: string; }"
+          "definition": "{ clear: string; clearSearch: string; close: string; dismiss: string; notifications: string; moveItem: string; required: string; showOptions: string; }"
         },
         {
           "name": "LufiaLink",
@@ -11645,7 +11896,7 @@
         "LinkComponent": "ComponentClass<LinkComponentProps, any> | FunctionComponent<LinkComponentProps>",
         "LinkComponentProps": "AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; ref?: Ref<HTMLAnchorElement> | undefined; }",
         "LufiaContextValue": "{ linkComponent: LinkComponent; labels: LufiaLabels; }",
-        "LufiaLabels": "{ clear: string; clearSearch: string; close: string; dismiss: string; notifications: string; required: string; showOptions: string; }",
+        "LufiaLabels": "{ clear: string; clearSearch: string; close: string; dismiss: string; notifications: string; moveItem: string; required: string; showOptions: string; }",
         "LufiaProviderProps": "{ linkComponent?: LinkComponent | undefined; labels?: Partial<LufiaLabels> | undefined; children: ReactNode; }"
       },
       "story": {

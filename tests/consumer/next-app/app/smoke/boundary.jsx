@@ -4,6 +4,7 @@ import { AnimatedNumber as AnimatedNumber_AnimatedNumber, ChangeHighlight as Cha
 import * as usePrefersReducedMotion from "@lufia/design-system/motion";
 import { AppShell as AppShell_AppShell } from "@lufia/design-system/components/AppShell";
 import { Banner as Banner_Banner } from "@lufia/design-system/components/Banner";
+import { Board as Board_Board } from "@lufia/design-system/components/Board";
 import { Button as Button_Button } from "@lufia/design-system/components/Button";
 import { Checkbox as Checkbox_Checkbox } from "@lufia/design-system/components/Checkbox";
 import { Chip as Chip_Chip } from "@lufia/design-system/components/Chip";
@@ -66,6 +67,7 @@ export default function ClientSmoke() {
       expandSidebar: "Expand",
     }}>{"x"}</AppShell_AppShell></section>
       <section data-smoke="Banner"><Banner_Banner /></section>
+      <section data-smoke="Board"><Board_Board columns={[{ key: "a", title: "Column", emptyLabel: "Empty", items: [{ id: "x", label: "Item" }] }]} label={"x"} /></section>
       <section data-smoke="Button"><Button_Button /></section>
       <section data-smoke="ChangeHighlight"><ChangeHighlight_ChangeHighlight value={"x"} /></section>
       <section data-smoke="Checkbox"><Checkbox_Checkbox label={"x"} /></section>

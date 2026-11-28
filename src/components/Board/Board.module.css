@@ -1,0 +1,161 @@
+.root {
+  --board-gap: 1rem;
+
+  display: grid;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  grid-auto-flow: column;
+
+  /* Narrow: the board is the one thing that scrolls sideways, and the next column peeks past the edge. */
+  grid-auto-columns: 85%;
+  gap: var(--board-gap);
+  align-items: start;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0;
+  padding-block-end: 0.5rem;
+}
+
+.root:focus-visible {
+  outline: var(--lufia-border-width-thick) solid var(--lufia-color-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--lufia-radius-md);
+}
+
+/* Wide: equal columns that share the width; with more columns than fit at the minimum, the board scrolls instead. */
+@media (width >= 60rem) {
+  .root {
+    grid-auto-columns: minmax(16rem, 1fr);
+    scroll-snap-type: none;
+  }
+}
+
+.column {
+  display: flex;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: var(--lufia-border-width-thin) solid var(--lufia-color-border-subtle);
+  border-radius: var(--lufia-radius-card);
+  background: var(--lufia-color-bg-surface-raised);
+  scroll-snap-align: start;
+  transition:
+    background-color var(--lufia-motion-duration-fast) var(--lufia-motion-easing-out),
+    border-color var(--lufia-motion-duration-fast) var(--lufia-motion-easing-out);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-block-size: 1.5rem;
+  min-inline-size: 0;
+  margin: 0;
+  font-family: var(--lufia-font-family-display);
+  font-size: var(--lufia-font-size-md);
+  font-weight: var(--lufia-font-weight-semibold);
+  line-height: var(--lufia-font-line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+.titleText {
+  min-inline-size: 0;
+}
+
+.list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  flex-direction: column;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.item {
+  min-inline-size: 0;
+}
+
+.empty {
+  margin: 0;
+  padding-block: 1rem;
+  color: var(--lufia-color-text-muted);
+  font-size: var(--lufia-font-size-sm);
+  text-align: center;
+}
+
+.footer {
+  min-inline-size: 0;
+  font-size: var(--lufia-font-size-sm);
+}
+
+.meta,
+.badges {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  font-size: var(--lufia-font-size-xs);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.meta + .badges {
+  margin-block-start: 0.5rem;
+}
+
+/* The card is a programmatic focus target (after a move that leaves it no button or link), so it draws its own ring. */
+.card:focus-visible {
+  outline: var(--lufia-border-width-thick) solid var(--lufia-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.card[data-movable] {
+  cursor: grab;
+}
+
+.card[data-movable]:active {
+  cursor: grabbing;
+}
+
+/* While a card is dragged: the columns that accept it are outlined, the hovered one is tinted. Others show nothing. */
+.column[data-drop] {
+  outline: var(--lufia-border-width-thin) dashed var(--lufia-color-accent-border);
+  outline-offset: -1px;
+}
+
+.column[data-drop="active"] {
+  border-color: var(--lufia-color-accent-default);
+  outline: var(--lufia-border-width-thick) solid var(--lufia-color-accent-default);
+  outline-offset: -2px;
+  background: var(--lufia-color-accent-subtle);
+}
+
+@media (forced-colors: active) {
+  .column {
+    border-color: CanvasText;
+  }
+
+  .column[data-drop] {
+    outline-color: Highlight;
+  }
+
+  .column[data-drop="active"] {
+    border-color: Highlight;
+    background: Canvas;
+  }
+
+  .root:focus-visible,
+  .card:focus-visible {
+    outline-color: Highlight;
+  }
+}

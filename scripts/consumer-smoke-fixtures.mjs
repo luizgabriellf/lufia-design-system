@@ -32,6 +32,9 @@ export const FIXTURES = {
       resultCount: (count) => String(count),
     }`,
   },
+  Board: {
+    columns: `[{ key: "a", title: "Column", emptyLabel: "Empty", items: [{ id: "x", label: "Item" }] }]`,
+  },
   Checklist: { items: `[{ key: "a", text: "Item" }]` },
   CitationList: { items: `[{ key: "a", reference: "Reference" }]` },
   DetailList: { rows: `[{ label: "Label", value: "Value" }]` },

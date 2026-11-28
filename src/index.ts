@@ -3,6 +3,7 @@ export * from "./components/ActivityList";
 export * from "./components/AppShell";
 export * from "./components/AttentionList";
 export * from "./components/Badge";
+export * from "./components/Board";
 export * from "./components/Banner";
 export * from "./components/BarList";
 export * from "./components/BulletBar";

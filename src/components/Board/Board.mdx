@@ -1,0 +1,161 @@
+import { Meta, Canvas, Controls } from "@storybook/addon-docs/blocks";
+import { DocHeader, Section } from "../../docs/blocks/page";
+import * as Stories from "./Board.stories";
+
+<Meta of={Stories} />
+
+<DocHeader
+  name="Board"
+  status="alpha"
+  sections={["overview", "examples", "props", "accessibility", "guidelines"]}
+/>
+
+<Section id="overview">
+
+Columns of cards, where a card can move from one column to another. A card moves by dragging it onto a column with a
+mouse, or through the move menu on the card, which is the path for keyboard and touch.
+
+<Canvas of={Stories.Default} />
+
+### Usage
+
+```tsx
+import { Board } from "@lufia/design-system/components/Board";
+
+<Board
+  label="Tasks"
+  columns={[
+    { key: "todo", title: "To do", emptyLabel: "Nothing here", items: [{ id: "1", label: "Draft brief" }] },
+    { key: "doing", title: "In progress", emptyLabel: "Nothing here", items: [] },
+    { key: "done", title: "Done", emptyLabel: "Nothing here", items: [] },
+  ]}
+  moveTargets={(item, from) => allColumns.filter((column) => column.key !== from)}
+  moveMenuLabel={(item) => `Move ${item.label}`}
+  moveToLabel="Move to"
+  onMove={(item, toColumn) => save(item.id, toColumn)}
+/>;
+```
+
+Strings in the snippet are plain literals. In your app they arrive through props from your copy layer.
+
+The board holds no state of its own. `onMove` reports what the person asked for; the app performs the move (often
+asynchronously, or by navigating) and renders again with new `columns`. A card that stays where it was shows that the
+move was refused.
+
+</Section>
+
+<Section id="examples">
+
+### Empty column, many cards
+
+<Canvas of={Stories.EmptyColumn} />
+<Canvas of={Stories.ManyItems} />
+
+### A count larger than the cards, and a footer
+
+`count` overrides the number in the column header, so a column can show a total larger than the cards rendered. `footer`
+sits under the cards, for a "show all" link.
+
+<Canvas of={Stories.CountAndFooter} />
+
+### Linked cards
+
+An item with `href` renders its title as a link through the `linkComponent` set on `LufiaProvider`, and the link covers the
+whole card (the stretched-link pattern of `Card`). The move menu button is a separate control above it, never inside the
+link.
+
+<Canvas of={Stories.LinkedCards} />
+
+### Read only, and restricted moves
+
+Without `onMove` the board only shows: no drag and no menu. `moveTargets` decides, per card and per column, where a card
+may go; an empty list pins it.
+
+<Canvas of={Stories.ReadOnly} />
+<Canvas of={Stories.RestrictedMoves} />
+
+### Layout
+
+From 60rem the columns share the width equally, each at least 16rem; with more columns than fit, the board scrolls
+sideways. Below 60rem the columns are 85% of the board's width inside a scroller with scroll snap, so the next column
+peeks and the page itself never scrolls sideways. The board takes a tab stop (`tabindex="0"`) only while it overflows
+sideways, so a keyboard user can scroll it with the arrow keys.
+
+<Canvas of={Stories.Phone320} />
+
+### While dragging
+
+The columns that accept the card get `data-drop="allowed"` (a dashed outline); the one under the pointer gets
+`data-drop="active"` (a solid outline and a tint). A column that does not accept the card shows nothing and refuses the
+drop. The board root has `data-dragging` while a drag is running.
+
+### All themes
+
+<Canvas of={Stories.AllThemes} />
+
+</Section>
+
+<Section id="props">
+
+<Controls of={Stories.Default} />
+
+</Section>
+
+<Section id="accessibility">
+
+### Keyboard
+
+| Key                        | Where            | Action                                                              |
+| -------------------------- | ---------------- | ------------------------------------------------------------------- |
+| Tab / Shift+Tab            | Board            | Moves through the board, each card's link and each card's move menu |
+| Arrow keys                 | Focused board    | Scrolls the board sideways when the columns do not fit              |
+| Enter                      | Card link        | Follows the link of a card that has `href`                          |
+| Enter / Space / Down arrow | Move menu button | Opens the move menu and focuses the first destination               |
+| Up arrow                   | Move menu button | Opens the menu and focuses the last destination                     |
+| Down / Up arrow            | Move menu        | Next / previous destination, wrapping                               |
+| Home / End                 | Move menu        | First / last destination                                            |
+| Enter / Space              | Destination      | Calls `onMove`; focus follows the card to its new column            |
+| Escape                     | Move menu        | Closes the menu and returns focus to its button                     |
+
+Dragging is a mouse enhancement only. HTML5 drag and drop does not work on touch screens and has no keyboard form, so every
+movable card also has the menu: that is the intended path for touch, keyboard and assistive technology, and not a fallback
+to hide. The menu opens as a bottom sheet on narrow screens (through `MoreActions`).
+
+### Accessibility
+
+- The board is a named `region`; it takes a tab stop only while its columns overflow sideways, so the arrow keys can scroll
+  it. Each column is a `group` named by its heading, with a list of cards; the count is a badge inside the heading, so
+  heading navigation reads "To do 3". Card titles are headings one level below the column titles (`headingLevel`).
+- The move button is named by `moveMenuLabel`, so each one says which card it moves. Without it the name is the `moveItem`
+  label of `LufiaProvider` (English "Move") followed by the item's `label`.
+- After a move from the menu, once the card appears in its new column, focus goes to the card there: to its move button if it
+  has one, else to its link, else to the card itself (which then shows a focus ring). Focus is only moved when it is on
+  the page body or inside the board, never taken from somewhere else. The board waits up to 10 seconds for the item to
+  show up in another column (an app may save first and re-render meanwhile); a move the app refuses simply expires, and
+  focus stays where it was.
+- `announcement` returns the text of a polite status read after a move has landed, by menu or by drag.
+- An empty column says so in text (`emptyLabel`). Nothing is conveyed by colour alone: the drop outline is a shape (dashed
+  or solid), and in forced-colors mode it uses `Highlight`.
+- Transitions use the motion tokens and are removed under `prefers-reduced-motion`.
+
+</Section>
+
+<Section id="guidelines">
+
+### When to use
+
+- Work that passes through a few named stages, where each item is in exactly one stage.
+- Items that move by a person's decision, one at a time.
+
+### When not to use
+
+- A table with a status column the person only filters: use `Table`.
+- Ordering items inside a list: the board does not reorder. It moves a card between columns only.
+- More than about six columns, or columns with hundreds of cards: the board does not virtualise.
+
+### Content guidelines
+
+Column titles are one or two words naming a stage. A card title says what the item is; put who and when in `meta`, and a
+status in `badges`. Move menu labels start with a verb ("Move Draft brief").
+
+</Section>
