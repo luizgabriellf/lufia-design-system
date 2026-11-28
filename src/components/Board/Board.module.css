@@ -113,6 +113,12 @@
   margin-block-start: 0.5rem;
 }
 
+/* The card is a programmatic focus target (after a move that leaves it no button or link), so it draws its own ring. */
+.card:focus-visible {
+  outline: var(--lufia-border-width-thick) solid var(--lufia-color-focus-ring);
+  outline-offset: 2px;
+}
+
 .card[data-movable] {
   cursor: grab;
 }
@@ -148,7 +154,8 @@
     background: Canvas;
   }
 
-  .root:focus-visible {
+  .root:focus-visible,
+  .card:focus-visible {
     outline-color: Highlight;
   }
 }

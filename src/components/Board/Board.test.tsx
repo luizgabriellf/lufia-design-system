@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "../../test/axe";
 import { useState } from "react";
@@ -245,10 +245,40 @@ describe("Board", () => {
     expect(document.getElementById(id)).toHaveTextContent("In progress");
   });
 
-  it("uses list and group semantics, and no tab stop when nothing scrolls", () => {
+  it("uses list and group semantics", () => {
     setup();
-    expect(screen.getByRole("region", { name: "Tasks" })).not.toHaveAttribute("tabindex");
     expect(within(column("To do")).getByRole("list")).toHaveAttribute("role", "list");
+  });
+
+  describe("tab stop", () => {
+    let sizes = { scrollWidth: 100, clientWidth: 100 };
+    beforeEach(() => {
+      sizes = { scrollWidth: 100, clientWidth: 100 };
+      vi.stubGlobal(
+        "ResizeObserver",
+        class {
+          observe() {}
+          disconnect() {}
+        },
+      );
+      vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(() => sizes.scrollWidth);
+      vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => sizes.clientWidth);
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    it("is absent when nothing scrolls", () => {
+      setup();
+      expect(screen.getByRole("region", { name: "Tasks" })).not.toHaveAttribute("tabindex");
+    });
+
+    it("is 0 while the columns overflow sideways", () => {
+      sizes = { scrollWidth: 400, clientWidth: 100 };
+      setup();
+      expect(screen.getByRole("region", { name: "Tasks" })).toHaveAttribute("tabindex", "0");
+    });
   });
 
   it("names the move button from the provider label when there is no moveMenuLabel", async () => {
@@ -270,13 +300,21 @@ describe("Board", () => {
 
   describe("after a move", () => {
     /** An app that really moves the item when `onMove` is called, which remounts the card in the other column. */
-    function Stateful({ refuse = false }: { refuse?: boolean }) {
-      const [cols, setCols] = useState(columns);
+    function Stateful({
+      refuse = false,
+      initial = columns,
+      targets = moveTargets,
+    }: {
+      refuse?: boolean;
+      initial?: BoardColumn[];
+      targets?: typeof moveTargets;
+    }) {
+      const [cols, setCols] = useState(initial);
       return (
         <Board
           label="Tasks"
           columns={cols}
-          moveTargets={moveTargets}
+          moveTargets={targets}
           moveMenuLabel={(item) => `Move ${item.label}`}
           announcement={(item, to) => `${item.label} moved to ${to.title}`}
           onMove={(item, to) => {
@@ -327,7 +365,99 @@ describe("Board", () => {
       await user.click(screen.getByRole("button", { name: "Move Draft brief" }));
       await user.click(screen.getByRole("menuitem", { name: "Done" }));
       expect(screen.getByRole("status")).toBeEmptyDOMElement();
-      expect(within(column("To do")).getByRole("button", { name: "Move Draft brief" })).toBeInTheDocument();
+      expect(within(column("To do")).getByRole("button", { name: "Move Draft brief" })).toHaveFocus();
+    });
+
+    it("focuses the card itself when it lands where it has no menu and no link", async () => {
+      const user = userEvent.setup();
+      render(<Stateful targets={(item, from) => (from === "done" ? [] : moveTargets(item, from))} />);
+      await user.click(screen.getByRole("button", { name: "Move Draft brief" }));
+      await user.click(screen.getByRole("menuitem", { name: "Done" }));
+      await waitFor(() => {
+        const card = within(column("Done"))
+          .getByRole("heading", { name: "Draft brief" })
+          .closest("[data-item]");
+        expect(card).toHaveFocus();
+      });
+    });
+
+    it("focuses the link of a linked card that lands where it has no menu", async () => {
+      const user = userEvent.setup();
+      const linked = [
+        { ...columns[0]!, items: [{ id: "a", label: "Draft brief", href: "/tasks/a" }] },
+        columns[1]!,
+        { ...columns[2]!, items: [] },
+      ];
+      render(
+        <Stateful
+          initial={linked}
+          targets={(item, from) => (from === "done" ? [] : moveTargets(item, from))}
+        />,
+      );
+      await user.click(screen.getByRole("button", { name: "Move Draft brief" }));
+      await user.click(screen.getByRole("menuitem", { name: "Done" }));
+      await waitFor(() =>
+        expect(within(column("Done")).getByRole("link", { name: "Draft brief" })).toHaveFocus(),
+      );
+    });
+
+    let api!: { saved: () => void; land: () => void };
+    function Async() {
+      const [cols, setCols] = useState(columns);
+      const [, setSaving] = useState(false);
+      api = {
+        saved: () => setSaving(false),
+        land: () =>
+          setCols((current) =>
+            current.map((col) => ({
+              ...col,
+              items:
+                col.key === "done"
+                  ? [...col.items, columns[0]!.items[0]!]
+                  : col.items.filter((candidate) => candidate.id !== "a"),
+            })),
+          ),
+      };
+      return (
+        <Board
+          label="Tasks"
+          columns={cols.map((col) => ({ ...col }))}
+          moveTargets={moveTargets}
+          moveMenuLabel={(item) => `Move ${item.label}`}
+          announcement={(item, to) => `${item.label} moved to ${to.title}`}
+          onMove={() => setSaving(true)}
+        />
+      );
+    }
+
+    it("waits through re-renders that do not move the item yet, then focuses and announces", async () => {
+      const user = userEvent.setup();
+      render(<Async />);
+      await user.click(screen.getByRole("button", { name: "Move Draft brief" }));
+      await user.click(screen.getByRole("menuitem", { name: "Done" }));
+      act(() => api.saved());
+      expect(screen.getByRole("status")).toBeEmptyDOMElement();
+      act(() => api.land());
+      await waitFor(() =>
+        expect(within(column("Done")).getByRole("button", { name: "Move Draft brief" })).toHaveFocus(),
+      );
+      expect(screen.getByRole("status")).toHaveTextContent("Draft brief moved to Done");
+    });
+
+    it("does not steal focus the person moved elsewhere, but still announces", async () => {
+      const user = userEvent.setup();
+      render(
+        <>
+          <input aria-label="Elsewhere" />
+          <Async />
+        </>,
+      );
+      await user.click(screen.getByRole("button", { name: "Move Draft brief" }));
+      await user.click(screen.getByRole("menuitem", { name: "Done" }));
+      screen.getByLabelText("Elsewhere").focus();
+      act(() => api.land());
+      expect(screen.getByRole("status")).toHaveTextContent("Draft brief moved to Done");
+      expect(screen.getByLabelText("Elsewhere")).toHaveFocus();
     });
   });
 

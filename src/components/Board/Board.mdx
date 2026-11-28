@@ -128,8 +128,11 @@ to hide. The menu opens as a bottom sheet on narrow screens (through `MoreAction
   heading navigation reads "To do 3". Card titles are headings one level below the column titles (`headingLevel`).
 - The move button is named by `moveMenuLabel`, so each one says which card it moves. Without it the name is the `moveItem`
   label of `LufiaProvider` (English "Move") followed by the item's `label`.
-- After a move from the menu, once the card appears in its new column, focus goes to its move button (or its link) there.
-  A move the app refuses, or has not rendered by the next update, leaves focus where it was.
+- After a move from the menu, once the card appears in its new column, focus goes to the card there: to its move button if it
+  has one, else to its link, else to the card itself (which then shows a focus ring). Focus is only moved when it is on
+  the page body or inside the board, never taken from somewhere else. The board waits up to 10 seconds for the item to
+  show up in another column (an app may save first and re-render meanwhile); a move the app refuses simply expires, and
+  focus stays where it was.
 - `announcement` returns the text of a polite status read after a move has landed, by menu or by drag.
 - An empty column says so in text (`emptyLabel`). Nothing is conveyed by colour alone: the drop outline is a shape (dashed
   or solid), and in forced-colors mode it uses `Highlight`.

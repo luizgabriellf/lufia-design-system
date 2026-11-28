@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useId,
   useRef,
@@ -91,13 +92,17 @@ export type BoardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /**
    * Text announced to assistive technology (a polite status) once a move has landed: the item has appeared in another
    * column after `onMove`, whether by menu or by drag. Without it nothing is announced. After a move from the menu,
-   * focus also goes to the card's move button in its new column.
+   * focus also goes to the card in its new column when focus is on the page body or inside the board: its move
+   * button, else its link, else the card itself. The board waits up to 10 seconds for the move to show up in `columns`.
    */
   announcement?: (item: BoardItem, toColumn: BoardColumn) => string;
 };
 
 type Dragging = { item: BoardItem; allowed: ReadonlySet<string> };
-type PendingMove = { id: string; from: string; focus: boolean; seen: boolean };
+type PendingMove = { id: string; from: string; focus: boolean; startedAt: number };
+
+/** How long a requested move may take to show up in `columns` before the board stops waiting for it. */
+const MOVE_BUDGET_MS = 10_000;
 
 /**
  * A board of cards in columns, where a card can move to another column. Wide screens show the columns side by side; narrow
@@ -122,6 +127,7 @@ export function Board({
   const baseId = useId();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const pendingRef = useRef<PendingMove | null>(null);
+  const announcementRef = useRef(announcement);
   const [dragging, setDragging] = useState<Dragging | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [scrollable, setScrollable] = useState(false);
@@ -139,41 +145,57 @@ export function Board({
   const dropAllowed = (key: string) => dragging?.allowed.has(key) === true;
 
   const requestMove = (item: BoardItem, from: string, to: string, focus: boolean) => {
-    pendingRef.current = { id: item.id, from, focus, seen: false };
+    // eslint-disable-next-line react-hooks/purity -- runs from event handlers, never during render
+    pendingRef.current = { id: item.id, from, focus, startedAt: Date.now() };
     onMove?.(item, to);
   };
 
-  const setRoot = (node: HTMLDivElement | null) => {
-    rootRef.current = node;
-    if (typeof ref === "function") ref(node);
-    else if (ref) ref.current = node;
-  };
+  const setRoot = useCallback(
+    (node: HTMLDivElement | null) => {
+      rootRef.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
 
-  // A move landed when the item shows up in another column. The card remounts there, so focus (menu moves) is put back
-  // on its move button, or on its link. An item still in its old column after one more render was refused.
+  useEffect(() => {
+    announcementRef.current = announcement;
+  });
+
+  // A requested move is waited for until the item shows up in another column (the app may save first, and re-render
+  // meanwhile), it disappears, a newer request replaces it, or the budget runs out. It then announces the move and, for
+  // a menu move, puts focus back on the card, which has remounted: its move button, else its link, else the card itself.
+  // Focus is never taken from a place the person has moved on to outside the board.
   useEffect(() => {
     const pending = pendingRef.current;
     if (!pending) return;
+    if (Date.now() - pending.startedAt > MOVE_BUDGET_MS) {
+      pendingRef.current = null;
+      return;
+    }
     const column = columns.find((candidate) => candidate.items.some((item) => item.id === pending.id));
     if (!column) {
       pendingRef.current = null;
       return;
     }
-    if (column.key === pending.from) {
-      if (pending.seen) pendingRef.current = null;
-      else pending.seen = true;
-      return;
-    }
+    if (column.key === pending.from) return;
     pendingRef.current = null;
     const item = column.items.find((candidate) => candidate.id === pending.id)!;
-    if (pending.focus) {
-      const card = Array.from(rootRef.current?.querySelectorAll<HTMLElement>("[data-item]") ?? []).find(
+    const root = rootRef.current;
+    const active = document.activeElement;
+    if (pending.focus && root && (!active || active === document.body || root.contains(active))) {
+      const card = Array.from(root.querySelectorAll<HTMLElement>("[data-item]")).find(
         (node) => node.dataset.item === pending.id,
       );
-      card?.querySelector<HTMLElement>('button[aria-haspopup="menu"], a')?.focus();
+      const target =
+        card?.querySelector<HTMLElement>('button[aria-haspopup="menu"]') ??
+        card?.querySelector<HTMLElement>(":is(h3, h4, h5, h6) > a") ??
+        card;
+      target?.focus();
     }
-    setStatus(announcement?.(item, column) ?? "");
-  }, [columns, announcement]);
+    setStatus(announcementRef.current?.(item, column) ?? "");
+  }, [columns]);
 
   // A card dragged out of the board (removed while the drag runs) leaves no drag to finish.
   useEffect(() => {
@@ -193,7 +215,7 @@ export function Board({
     observer.observe(root);
     for (const child of Array.from(root.children)) observer.observe(child);
     return () => observer.disconnect();
-  }, [columns.length]);
+  }, [columns]);
 
   return (
     <div
@@ -312,6 +334,7 @@ function BoardCard({
       headingLevel={headingLevel}
       href={item.href}
       data-item={item.id}
+      tabIndex={-1}
       data-movable={movable || undefined}
       draggable={movable || undefined}
       onDragStart={

@@ -39,7 +39,7 @@ mouse, or through the move menu on the card, which is the path for keyboard and 
 | `moveToLabel` | `string` | no |  | Text placed before each destination in the move menu, such as "Move to". The menu item reads `${moveToLabel} ${target.label}`. |
 | `onMove` | `(item: BoardItem, toColumn: string) => void` | no |  | Called when a card is dropped on an allowed column or a destination is chosen in its move menu. The app performs the move (often asynchronously, or by navigating) and re-renders with new `columns`: the board never reorders items itself. Without it the board is read only: no drag and no menu. |
 | `moveMenuLabel` | `(item: BoardItem) => string` | no |  | Accessible name of an item's move menu button, such as "Move" followed by the item label. Without it the name is the `moveItem` label of `LufiaProvider` (English "Move") followed by the item's `label`; set one of the two for the app's language. |
-| `announcement` | `(item: BoardItem, toColumn: BoardColumn) => string` | no |  | Text announced to assistive technology (a polite status) once a move has landed: the item has appeared in another column after `onMove`, whether by menu or by drag. Without it nothing is announced. After a move from the menu, focus also goes to the card's move button in its new column. |
+| `announcement` | `(item: BoardItem, toColumn: BoardColumn) => string` | no |  | Text announced to assistive technology (a polite status) once a move has landed: the item has appeared in another column after `onMove`, whether by menu or by drag. Without it nothing is announced. After a move from the menu, focus also goes to the card in its new column when focus is on the page body or inside the board: its move button, else its link, else the card itself. The board waits up to 10 seconds for the move to show up in `columns`. |
 
 Other native element attributes pass through to the root element.
 
@@ -86,7 +86,7 @@ Keyboard:
 
 - The board is a named `region`; it takes a tab stop only while its columns overflow sideways, so the arrow keys can scroll it. Each column is a `group` named by its heading, with a list of cards; the count is a badge inside the heading, so heading navigation reads "To do 3". Card titles are headings one level below the column titles (`headingLevel`).
 - The move button is named by `moveMenuLabel`, so each one says which card it moves. Without it the name is the `moveItem` label of `LufiaProvider` (English "Move") followed by the item's `label`.
-- After a move from the menu, once the card appears in its new column, focus goes to its move button (or its link) there. A move the app refuses, or has not rendered by the next update, leaves focus where it was.
+- After a move from the menu, once the card appears in its new column, focus goes to the card there: to its move button if it has one, else to its link, else to the card itself (which then shows a focus ring). Focus is only moved when it is on the page body or inside the board, never taken from somewhere else. The board waits up to 10 seconds for the item to show up in another column (an app may save first and re-render meanwhile); a move the app refuses simply expires, and focus stays where it was.
 - `announcement` returns the text of a polite status read after a move has landed, by menu or by drag.
 - An empty column says so in text (`emptyLabel`). Nothing is conveyed by colour alone: the drop outline is a shape (dashed or solid), and in forced-colors mode it uses `Highlight`.
 - Transitions use the motion tokens and are removed under `prefers-reduced-motion`.
