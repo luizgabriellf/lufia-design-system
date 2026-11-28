@@ -1,7 +1,7 @@
 /* Theming hooks: --lufia-table-bg (the surface, also the cover of the scroll shadows), --lufia-table-border,
    --lufia-table-scroll-shadow (the colour at the edge of a scrollable table), --lufia-table-cover-bg (the colour of the
    covers that hide those shadows; opaque, defaults to --lufia-table-bg: set it when that surface is translucent),
-   --lufia-table-row-hover,
+   --lufia-table-row-hover, --lufia-table-card-inset (card mode inside a panel: the gap between the panel and the cards),
    --lufia-table-header-font-family, -font-size, -font-weight, -letter-spacing and -text-transform (the column headers and the
    card-mode labels; default the monospace 2xs medium uppercase look; a container sets them to restyle both),
    --lufia-table-caption-color, -font-size and -font-weight (the visible caption),
@@ -453,6 +453,12 @@
   .root[data-responsive="cards"] .scroller {
     overflow: visible;
     background: none;
+  }
+
+  /* Inside a panel (flush) the cards would meet the panel's own border and corners, two outlines and two curves on top of
+     each other: inset them, so each card sits inside the panel. */
+  .root[data-responsive="cards"][data-frame="flush"] .frame {
+    padding: var(--lufia-table-card-inset, var(--lufia-space-3));
   }
 
   .root[data-responsive="cards"] .table {

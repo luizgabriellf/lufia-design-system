@@ -169,7 +169,8 @@ is rendered without `href`, so it cannot be followed. Both read in the muted tex
 ### Inside a panel
 
 `frame="flush"` drops the table's own border, radius and background, so the table sits edge to edge in a container that
-already has a frame. The header rule and the row separators stay; in card mode each card keeps its own border.
+already has a frame. The header rule and the row separators stay. In card mode each card keeps its own border and the cards
+are inset by `--lufia-table-card-inset` (default `--lufia-space-3`), so they never meet the panel's border and corners.
 
 <Canvas of={Stories.FlushInPanel} />
 

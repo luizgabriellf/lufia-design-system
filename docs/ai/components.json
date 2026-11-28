@@ -21384,6 +21384,7 @@
         "--lufia-table-caption-color",
         "--lufia-table-caption-font-size",
         "--lufia-table-caption-font-weight",
+        "--lufia-table-card-inset",
         "--lufia-table-cell-color",
         "--lufia-table-cell-vertical-align",
         "--lufia-table-cover-bg",
