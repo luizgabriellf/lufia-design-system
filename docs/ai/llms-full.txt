@@ -1612,6 +1612,123 @@ Reads these semantic tokens: `--lufia-border-width-thin`, `--lufia-color-accent-
 - `components-data-display-barlist--right-to-left`
 - `components-data-display-barlist--all-themes`
 
+## Board
+
+> Columns of cards that can be moved from one column to another, by drag and drop or from a menu.
+
+- Status: alpha
+- Category: Data display
+- Import: `import { Board } from "@lufia/design-system/components/Board"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Board](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Board)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-board--docs)
+
+### Purpose
+
+Columns of cards, where a card can move from one column to another. A card moves by dragging it onto a column with a
+mouse, or through the move menu on the card, which is the path for keyboard and touch.
+
+### When to use
+
+- Work that passes through a few named stages, where each item is in exactly one stage.
+- Items that move by a person's decision, one at a time.
+
+### When not to use
+
+- A table with a status column the person only filters: use `Table`.
+- Ordering items inside a list: the board does not reorder. It moves a card between columns only.
+- More than about six columns, or columns with hundreds of cards: the board does not virtualise.
+
+### API
+
+#### `Board`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | yes |  | Accessible name of the board region. |
+| `columns` | `readonly BoardColumn[]` | yes |  | The columns, in order. |
+| `ref` | `Ref<HTMLDivElement>` | no |  | Ref to the board region element. |
+| `headingLevel` | `2 \| 3 \| 4 \| 5` | no | `3` | Heading level of the column titles (2 to 5); the card titles use the next level. Pick the one that fits the page outline. Defaults to 3. |
+| `moveTargets` | `(item: BoardItem, fromColumn: string) => readonly BoardMoveTarget[]` | no |  | The columns an item may move to from its column. An empty list, or leaving the prop out, means the item cannot move: its card is not draggable and has no move menu. |
+| `moveToLabel` | `string` | no |  | Text placed before each destination in the move menu, such as "Move to". The menu item reads `${moveToLabel} ${target.label}`. |
+| `onMove` | `(item: BoardItem, toColumn: string) => void` | no |  | Called when a card is dropped on an allowed column or a destination is chosen in its move menu. The app performs the move (often asynchronously, or by navigating) and re-renders with new `columns`: the board never reorders items itself. Without it the board is read only: no drag and no menu. |
+| `moveMenuLabel` | `(item: BoardItem) => string` | no |  | Accessible name of an item's move menu button, such as "Move" followed by the item label. Required when `onMove` is given: without it the cards can be dragged but have no menu, which leaves keyboard and touch with no way to move. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `BoardColumn`: `{ key: string; title: string; items: readonly BoardItem[]; count?: number | undefined; emptyLabel: string; footer?: ReactNode; }`
+- `BoardItem`: `{ id: string; label: string; title?: ReactNode; href?: string | undefined; meta?: ReactNode; badges?: ReactNode; }`
+- `BoardMoveTarget`: `{ key: string; label: string; }`
+
+### Example
+
+```tsx
+import { Board } from "@lufia/design-system/components/Board";
+
+<Board
+  label="Tasks"
+  columns={[
+    { key: "todo", title: "To do", emptyLabel: "Nothing here", items: [{ id: "1", label: "Draft brief" }] },
+    { key: "doing", title: "In progress", emptyLabel: "Nothing here", items: [] },
+    { key: "done", title: "Done", emptyLabel: "Nothing here", items: [] },
+  ]}
+  moveTargets={(item, from) => allColumns.filter((column) => column.key !== from)}
+  moveMenuLabel={(item) => `Move ${item.label}`}
+  moveToLabel="Move to"
+  onMove={(item, toColumn) => save(item.id, toColumn)}
+/>;
+```
+
+### Accessibility
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab / Shift+Tab | Board \| Moves through the board, each card's link and each card's move menu |
+| Arrow keys | Focused board \| Scrolls the board sideways when the columns do not fit |
+| Enter | Card link \| Follows the link of a card that has `href` |
+| Enter / Space / Down arrow | Move menu button \| Opens the move menu and focuses the first destination |
+| Up arrow | Move menu button \| Opens the menu and focuses the last destination |
+| Down / Up arrow | Move menu \| Next / previous destination, wrapping |
+| Home / End | Move menu \| First / last destination |
+| Enter / Space | Destination \| Calls `onMove` with the card and the column, and returns focus |
+| Escape | Move menu \| Closes the menu and returns focus to its button |
+
+- The board is a named `region`. Each column is a `section` named by its heading, with a list of cards; the count is a badge next to the heading. Card titles are headings one level below the column titles (`headingLevel`).
+- The move button is named by `moveMenuLabel`, so each one says which card it moves.
+- An empty column says so in text (`emptyLabel`). Nothing is conveyed by colour alone: the drop outline is a shape (dashed or solid), and in forced-colors mode it uses `Highlight`.
+- Moves are announced by the app: after `onMove` the card appears in its new column. Move focus there if the move keeps the person on the same screen.
+- Transitions use the motion tokens and are removed under `prefers-reduced-motion`.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-accent-default`, `--lufia-color-accent-subtle`, `--lufia-color-bg-canvas`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-muted`, `--lufia-font-family-display`, `--lufia-font-line-height-tight`, `--lufia-font-size-md`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-semibold`, `--lufia-motion-duration-fast`, `--lufia-motion-easing-out`, `--lufia-radius-card`, `--lufia-radius-md`.
+
+### Content guidelines
+
+Column titles are one or two words naming a stage. A card title says what the item is; put who and when in `meta`, and a
+status in `badges`. Move menu labels start with a verb ("Move Draft brief").
+
+### Stories
+
+- `components-data-display-board--default`
+- `components-data-display-board--empty-column`
+- `components-data-display-board--many-items`
+- `components-data-display-board--count-and-footer`
+- `components-data-display-board--linked-cards`
+- `components-data-display-board--read-only`
+- `components-data-display-board--restricted-moves`
+- `components-data-display-board--phone-320`
+- `components-data-display-board--right-to-left`
+- `components-data-display-board--all-themes`
+
 ## BulletBar
 
 > A value as a bar against a target tick, comparable across rows.

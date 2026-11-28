@@ -211,6 +211,11 @@ export const ENTRIES: Entry[] = [
 
   c("Card", "Data display", "A bordered surface that groups related content, optionally interactive."),
   c("Badge", "Data display", "A short status or count label in a semantic tone."),
+  c(
+    "Board",
+    "Data display",
+    "Columns of cards that can be moved from one column to another, by drag and drop or from a menu.",
+  ),
   c("Checklist", "Data display", "A read-only list of items with a status icon and text."),
   c(
     "CitationList",
