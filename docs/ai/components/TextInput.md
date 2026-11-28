@@ -57,6 +57,13 @@ import { TextInput } from "@lufia/design-system/components/TextInput";
 
 ## Accessibility
 
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves focus into and out of the input (and to a button in the suffix). |
+| Typing | Native text entry. Nothing is intercepted. |
+
 - Always inside a `FormField`, or give `aria-label`. A placeholder is not a label.
 - The box draws a 2px focus ring around the whole control; the native outline is replaced, not removed. Under `forced-colors` the ring uses `Highlight`, and an invalid control gets a thicker border.
 - Height is at least 44px; the text is 16px so iOS does not zoom on focus. The compact `size="sm"` is 32px with 14px text on a fine pointer and grows to 44px on touch screens and phone widths (never below the 24px minimum of WCAG 2.5.8).

@@ -65,6 +65,8 @@ import { StatusTimeline } from "@lufia/design-system/components/StatusTimeline";
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - Each track is a `<section>` with an `<h3>`; each node list is an ordered list, so order and count are announced.
 - **State is named in words** through `stateLabel` in the `StatusBadge`; colour and marker are reinforcement only. Always pass a meaningful `stateLabel`.
 - Markers are one family (same ring, stroke and centring) and each state has its own glyph shape: a check (done), clock hands (pending), an exclamation mark (overdue), three dots (needs a timestamp) and a dash (not applicable), so states differ without colour.

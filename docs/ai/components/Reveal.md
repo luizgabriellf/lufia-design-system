@@ -54,6 +54,8 @@ import { Reveal } from "@lufia/design-system/motion";
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - Under `prefers-reduced-motion` the content appears and disappears at once.
 - Nothing is conveyed by the motion alone: the content is in the DOM and the accessibility tree whenever it is shown.
 - If the content is an important status, put it in (or wrap it with) a live region so it is announced. `Reveal` adds no roles.

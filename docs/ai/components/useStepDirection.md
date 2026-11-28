@@ -52,6 +52,8 @@ const direction = useStepDirection(step, open);
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - The hook only returns a value; it moves nothing. Keep the keyframes `from`-only and driven by `--lufia-motion-*` tokens so they collapse under `prefers-reduced-motion` (see Motion).
 - The direction must never be the only signal of the new step: announce it (`Stepper` does) and keep the heading current.
 - Opening the flow returns `undefined`, so a wizard never slides on first paint.

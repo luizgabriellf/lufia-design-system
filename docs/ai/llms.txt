@@ -7,7 +7,7 @@ The package is pre-1.0 and not on npm yet: consuming apps install from a git tag
 ## Start here
 
 - [Consuming the package](https://luizgabriellf.github.io/lufia-design-system/ai/CONSUMING.md): install, theme setup, provider, RSC rules, conventions.
-- [llms-full.txt](https://luizgabriellf.github.io/lufia-design-system/llms-full.txt): this index with the consuming guide, motion rules and every component spec inlined.
+- [llms-full.txt](https://luizgabriellf.github.io/lufia-design-system/llms-full.txt): this index with the consuming guide, motion rules, the Foundations pages and every component spec inlined. It is large: the per-category files below carry the same specs in smaller pieces.
 - [components.json](https://luizgabriellf.github.io/lufia-design-system/components.json): machine-readable manifest generated from the TypeScript types (props, types, defaults, status, a11y, story ids).
 - [agent-index.md](https://luizgabriellf.github.io/lufia-design-system/agent-index.md): every component with its import path, status and key props in under 8 KB, to paste into a consuming app's AGENTS.md.
 - Version-matched lookup: the installed package ships these docs; run `npx --no-install lufia-ai search "task"` or `npx --no-install lufia-ai mcp` (see the consuming guide).
@@ -137,10 +137,32 @@ The package is pre-1.0 and not on npm yet: consuming apps install from a git tag
 - [useSlidingIndicator](https://luizgabriellf.github.io/lufia-design-system/ai/components/useSlidingIndicator.md): Measures the active item so an indicator can slide to it. (beta)
 - [useStepDirection](https://luizgabriellf.github.io/lufia-design-system/ai/components/useStepDirection.md): Tells a stepper whether it is moving forward or back. (beta)
 
+## Smaller files
+
+- [Actions](https://luizgabriellf.github.io/lufia-design-system/llms-actions.txt): the 7 Actions specs, inline.
+- [Forms](https://luizgabriellf.github.io/lufia-design-system/llms-forms.txt): the 17 Forms specs, inline.
+- [Overlays](https://luizgabriellf.github.io/lufia-design-system/llms-overlays.txt): the 8 Overlays specs, inline.
+- [Navigation](https://luizgabriellf.github.io/lufia-design-system/llms-navigation.txt): the 9 Navigation specs, inline.
+- [Data display](https://luizgabriellf.github.io/lufia-design-system/llms-data-display.txt): the 24 Data display specs, inline.
+- [Feedback](https://luizgabriellf.github.io/lufia-design-system/llms-feedback.txt): the 10 Feedback specs, inline.
+- [Motion](https://luizgabriellf.github.io/lufia-design-system/llms-motion.txt): the 8 Motion specs, inline.
+- [Utilities](https://luizgabriellf.github.io/lufia-design-system/llms-utilities.txt): the 5 Utilities specs, inline.
+- [Hooks](https://luizgabriellf.github.io/lufia-design-system/llms-hooks.txt): the 9 Hooks specs, inline.
+- [Foundations](https://luizgabriellf.github.io/lufia-design-system/llms-foundations.txt): the Foundations pages (colour, spacing, type, radius, elevation, motion, icons, theming), inline.
+
 ## Docs
 
 - [Standards checklist](https://github.com/luizgabriellf/lufia-design-system/blob/main/docs/STANDARDS.md): What every component must meet: tokens, a11y, API conventions, status labels.
 - [API conventions](https://github.com/luizgabriellf/lufia-design-system/blob/main/docs/API_CONVENTIONS.md): How props, callbacks and states are named and shaped across components.
+- [Foundations: Colors](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/foundations-colors--docs): Three layers of colour, resolved per theme and mode, with the contrast of every pair checked.
+- [Foundations: Spacing](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/foundations-spacing--docs): A 4px base scale for every gap, padding and margin.
+- [Foundations: Typography](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/foundations-typography--docs): Family, scale, weight and line-height tokens; each app brings its own fonts.
+- [Foundations: Radius and borders](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/foundations-radius-and-borders--docs): Corner radius and border width scales, stepped by the size of the surface.
+- [Foundations: Elevation](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/foundations-elevation--docs): Hairlines carry structure; shadows are for what floats above the page.
+- [Foundations: Motion](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/foundations-motion--docs): Duration, easing and distance tokens that collapse under reduced motion.
+- [Foundations: Icons](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/foundations-icons--docs): One grid, one stroke and three sizes for every icon, with a status family whose shapes read without colour.
+- [Foundations: Creating a theme](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/foundations-creating-a-theme--docs): A theme is a file of values for the semantic colour tokens; no component changes.
+- [Foundations: Theming components](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/foundations-theming-components--docs): Component tokens: restyle a component from your own stylesheet, without forking it.
 
 ## Optional
 

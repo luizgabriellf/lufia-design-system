@@ -56,6 +56,8 @@ import { ListTransition } from "@lufia/design-system/motion";
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - `ul > li` (or `ol > li`) stays valid: the item is the `li`, with the animated content inside it, so no element sits between the list and its items.
 - A leaving item stays in the DOM until its exit ends, but it is `inert` and `aria-hidden`: it cannot be focused or read.
 - Form controls in a leaving item are disabled (the content sits in a `fieldset` with `role="none"`, `disabled` while the item leaves), so they are left out of form submission and constraint validation. The item stays in the DOM until its exit ends: in tests, query `:enabled` controls or wait for `[data-state="closed"]` to be gone.

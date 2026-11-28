@@ -1,0 +1,955 @@
+# Lufia Design System: Feedback
+
+> One slice of llms-full.txt: the Feedback component specs. The index of everything is in llms.txt.
+
+## Banner
+
+> An inline message for a page or section: info, success, warning, danger or neutral, with an optional action and dismiss.
+
+- Status: beta
+- Category: Feedback
+- Import: `import { BANNER_VARIANTS, Banner } from "@lufia/design-system/components/Banner"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Banner](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Banner)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-feedback-banner--docs)
+
+### Purpose
+
+An inline message for a page or a section: a note above a form, a warning that access expires, a failed sync. It stays in the
+page flow, takes focus only when asked to (`focusOnMount`) and does not leave by itself. It has a variant, an optional title, a leading icon, an action slot
+and an optional dismiss button.
+
+### When to use
+
+- A message about the whole page or one section that should stay visible: a note above a form, access or a trial about to expire, a failed sync, a record that is read-only.
+- A message that comes with a next step the person can take now or later (`action`).
+
+### When not to use
+
+- Feedback for an action that just happened and can leave by itself: use `Toast`.
+- A short label for a record or a count: use `Badge`.
+- A list, table or panel with nothing to show: use `EmptyState`.
+- A field error: use the `error` of `FormField`.
+- A decision that must be made before going on: use `ConfirmDialog` or `Modal`.
+- More than one or two at a time: they stop being read. Combine them, or move the detail into the page.
+
+### Exports
+
+| Name | Kind |
+| --- | --- |
+| `BANNER_VARIANTS` | constant |
+| `Banner` | component |
+
+### API
+
+#### `Banner`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `variant` | `"neutral" \| "success" \| "warning" \| "danger" \| "info"` | no | `"info"` | `info` (default), `success`, `warning`, `danger` or `neutral`. Sets the colour, the default icon and the default `live`. |
+| `title` | `ReactNode` | no |  | A short heading for the message. Optional: a one-line banner can be only `children`. |
+| `children` | `ReactNode` | no |  | The message. Keep it to a sentence or two; link or act through `action`. |
+| `icon` | `ReactNode` | no |  | The leading icon. Left out, it is the status icon of the variant. Pass your own node to replace it, or `null` for none (then the title or text must say what kind of message it is). Always hidden from assistive technology. |
+| `action` | `ReactNode` | no |  | Buttons or links for the next step. They sit beside the text, and below it when the banner is narrow. |
+| `open` | `boolean` | no | `true` | Whether the banner is shown. Set it to `false` to dismiss: the banner fades out and then unmounts (at once under reduced motion). Left out, the banner is always shown and removing it is up to you. Mounting with `false` renders nothing. The space it took closes when it unmounts; wrap it in `Collapse` if the height should ease too. Turning it back on mounts the banner again, so it plays the enter motion (with `animateIn`) and `focusOnMount` focuses it again. |
+| `onDismiss` | `() => void` | no |  | Adds a dismiss button. The banner does not remove itself: set `open` to `false` in this handler to fade it out, or unmount it. |
+| `dismissLabel` | `string` | no |  | The accessible name of the dismiss button, in your language. Required with `onDismiss`: the package has no copy, and an unnamed button fails axe. |
+| `size` | `"md" \| "compact" \| "inline"` | no | `"md"` | `md` (default), `compact` (less padding and a smaller icon, for a banner inside a card or a dense form) or `inline` (no card chrome: a tone-coloured start border on a subtle tone background, no minimum height, for guidance between form fields). |
+| `lead` | `ReactNode` | no |  | A bold lead-in rendered inline before `children`, in the same paragraph ("Note: ..."). It does not add a title row. Say the kind of message in words; do not rely on the icon or the colour. |
+| `live` | `"polite" \| "assertive" \| "off"` | no |  | Overrides how the banner is announced. Default: `assertive` (`role="alert"`) for `warning` and `danger`, `polite` (`role="status"`) for the others. |
+| `focusOnMount` | `boolean` | no | `false` | Moves focus to the banner once, when it mounts (it gets `tabIndex={-1}`, so it is focusable by script but not a tab stop). For a message that replaces what the person was just doing, such as a failed submit above a form, so a keyboard or screen reader user lands on it. It does not take focus again when the banner re-renders or when this prop changes. Default `false`: a banner never takes focus. See `live` for the announcement; use this one or the other for the same message, not both. |
+| `ref` | `Ref<HTMLDivElement>` | no |  | The root element, for measuring, scrolling to it or moving focus yourself. |
+| `animateIn` | `boolean` | no | `false` | Plays the enter motion (a short fade and slide) when the banner mounts. Default `false`: a banner already on the page at load stays still. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `BannerLive`: `"polite" | "assertive" | "off"`
+- `BannerVariant`: `"info" | "success" | "warning" | "danger" | "neutral"`
+
+### Example
+
+```tsx
+import { Banner } from "@lufia/design-system/components/Banner";
+
+<Banner
+  variant="warning"
+  title="Access expires in 3 days"
+  action={<a href="/renew">Renew access</a>}
+  onDismiss={() => setDismissed(true)}
+  dismissLabel="Dismiss message"
+>
+  Renew it to keep editing without interruption.
+</Banner>;
+```
+
+### Accessibility
+
+Follows the WAI-ARIA Authoring Practices pattern: [Alert](https://www.w3.org/WAI/ARIA/apg/patterns/alert/).
+
+Keyboard:
+
+The banner takes no focus unless `focusOnMount` is set (then only on mount, and it is not a tab stop). The dismiss button and any buttons or links in `action` are in the tab order, in reading order,
+and the dismiss button works with Enter and Space.
+
+- `info`, `success` and `neutral` are `role="status"` (a polite live region); `warning` and `danger` are `role="alert"` (assertive). A live region only announces what is added after it exists, so a banner present at load is not read out unprompted; set `live="off"` (`role="note"`) for one that is part of the page and must not interrupt.
+- Meaning never rests on colour (WCAG 1.4.1): each variant has its own icon shape, and the text states the message. If you hide the icon with `icon={null}`, say the kind of message in the title or text.
+- The icon is decorative and hidden from assistive technology. The dismiss button is named by `dismissLabel`.
+- The text is always the default text colour on the tinted background, and the contrast check covers it, and the focus ring, on every variant in every theme and mode.
+- Focus is visible on the dismiss button. In forced-colors mode the banner uses system colours (`Canvas`, `CanvasText`) and the icon shape keeps the variant readable.
+- Long words break and the text wraps, so nothing overflows at 320px or at 200% zoom. The layout uses logical properties, so it mirrors in right-to-left.
+- The enter and exit motion animate `opacity` and `transform` only and are removed under `prefers-reduced-motion`. A banner that is leaving is `inert`, so it is not focusable and not read out again.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-banner-body-gap`, `--lufia-banner-border-width`, `--lufia-banner-gap`, `--lufia-banner-icon-size`, `--lufia-banner-inline-border-width`, `--lufia-banner-inline-radius`, `--lufia-banner-padding-block`, `--lufia-banner-padding-inline`, `--lufia-banner-padding-inline-end`, `--lufia-banner-padding-inline-start`, `--lufia-banner-radius`, `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-strong`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-bg`, `--lufia-color-status-danger-border`, `--lufia-color-status-danger-fg`, `--lufia-color-status-neutral-bg`, `--lufia-color-status-neutral-fg`, `--lufia-color-status-success-bg`, `--lufia-color-status-success-border`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-border`, `--lufia-color-status-warning-fg`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-family-body`, `--lufia-font-line-height-normal`, `--lufia-font-size-md`, `--lufia-font-size-sm`, `--lufia-font-weight-semibold`, `--lufia-motion-distance-rise`, `--lufia-motion-duration-enter`, `--lufia-motion-duration-exit`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-in`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press`, `--lufia-radius-card`, `--lufia-radius-md`, `--lufia-radius-sm`, `--lufia-space-1`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`.
+
+### Content guidelines
+
+Title in a few words, sentence case, saying what happened ("The last sync failed"). Description in one or two sentences saying
+why it matters and what to do. One main action; a second only as a link. Use `danger` only for something that failed or is
+blocked, `warning` for something that will if nothing is done.
+
+### Stories
+
+- `components-feedback-banner--default`
+- `components-feedback-banner--variants`
+- `components-feedback-banner--without-title`
+- `components-feedback-banner--title-only`
+- `components-feedback-banner--with-action`
+- `components-feedback-banner--dismissible`
+- `components-feedback-banner--dismissible-with-action`
+- `components-feedback-banner--compact`
+- `components-feedback-banner--inline`
+- `components-feedback-banner--with-lead`
+- `components-feedback-banner--static-note`
+- `components-feedback-banner--inline-narrow`
+- `components-feedback-banner--custom-icon`
+- `components-feedback-banner--no-icon`
+- `components-feedback-banner--long-text`
+- `components-feedback-banner--narrow`
+- `components-feedback-banner--focus-on-mount`
+- `components-feedback-banner--animated-in`
+- `components-feedback-banner--all-themes`
+- `components-feedback-banner--themed-by-tokens`
+
+## EmptyState
+
+> What to show when a list or panel has nothing yet, with the one next step.
+
+- Status: beta
+- Category: Feedback
+- Import: `import { EmptyState } from "@lufia/design-system/components/EmptyState"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/EmptyState](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/EmptyState)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-feedback-emptystate--docs)
+
+### Purpose
+
+Placeholder for a list, table or panel that has nothing to show yet: an optional icon, a title, an explanation and a next
+step.
+
+### When to use
+
+- First use (nothing created yet), and results that are empty after a search or filter.
+
+### When not to use
+
+- Errors (say what went wrong and how to recover instead) or loading states (use a skeleton or spinner).
+
+### API
+
+#### `EmptyState`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `icon` | `ReactNode` | no |  | Decorative illustration or icon (hidden from assistive technology). |
+| `title` | `string` | yes |  | The headline: says what is empty. |
+| `body` | `string` | no |  | A sentence under the title that explains why, or what to do next. |
+| `action` | `ReactNode` | no |  | Next step, usually a button or link. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `EmptyStateProps`: `Omit<HTMLAttributes<HTMLDivElement>, "title"> & { icon?: ReactNode; title: string; body?: string | undefined; action?: ReactNode; }`
+
+### Example
+
+```tsx
+import { EmptyState } from "@lufia/design-system/components/EmptyState";
+
+<EmptyState
+  title="No documents yet"
+  body="Documents you upload will appear here."
+  action={<a href="/upload">Upload document</a>}
+/>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- The root is `role="status"`, a polite live region. When the empty state replaces a list after a filter changes, the new message is announced. If it is present on first render it is not announced, which is the right behaviour.
+- The icon is decorative (`aria-hidden`). Never put essential information only in the icon.
+- Title and body use the text and muted-text tokens, which pass AA on every surface.
+- The action slot keeps the keyboard behaviour of the control you pass in.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-family-display`, `--lufia-font-size-md`, `--lufia-font-size-sm`, `--lufia-font-weight-semibold`, `--lufia-opacity-decorative`, `--lufia-space-1`, `--lufia-space-12`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-6`.
+
+### Content guidelines
+
+All strings are props. Keep the title under about 40 characters and the body to one or two sentences (the body is capped
+at 340px wide for readability).
+
+### Stories
+
+- `components-feedback-emptystate--default`
+- `components-feedback-emptystate--title-only`
+- `components-feedback-emptystate--no-action`
+- `components-feedback-emptystate--search-no-results`
+- `components-feedback-emptystate--all-themes`
+
+## SkeletonCard
+
+> A loading card: title bar, text lines and an optional block in the card's padding.
+
+- Status: beta
+- Category: Feedback
+- Import: `import { SkeletonCard } from "@lufia/design-system/components/SkeletonCard"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/SkeletonCard](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/SkeletonCard)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-feedback-skeletoncard--docs)
+
+### Purpose
+
+A `Card` that is loading: a title bar, text lines and an optional block, drawn inside the card's own padding box, so the
+loaded card takes exactly its place.
+
+### When to use
+
+- A grid or a stack of cards whose content is loading.
+
+### When not to use
+
+- A key figure: `StatTile` has its own `loading` state that keeps the tile's exact height.
+- A detail section with a known layout of its own: compose `Skeleton` inside that section.
+
+### API
+
+#### `SkeletonCard`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `as` | `"div" \| "section" \| "article" \| "li"` | no |  | Element of the card. `section` with `aria-labelledby` (see `titleId`) or `aria-label` makes it a named region; `article` suits a self-contained item of a feed. `li` makes the card an item of a list: its parent must be a `ul` or `ol` that the app renders, and it gets no region semantics of its own. Defaults to `div`. |
+| `titleId` | `string` | no |  | `id` of the heading, so `aria-labelledby` on the card (or anywhere else) can point at the `title`. |
+| `titleRef` | `Ref<HTMLHeadingElement>` | no |  | Ref to the heading element, for code that scrolls to it or moves focus to it. |
+| `titleFocusable` | `boolean` | no |  | Lets code move focus to the heading (`tabIndex={-1}`): after a view change, a deletion or an in-page jump, focus lands on the title of the card that now matters. The heading stays out of the tab order. Ignored with `href`, where the title link is already the focus target. |
+| `padding` | `"none" \| "sm" \| "md" \| "lg"` | no |  | Inner spacing of every slot. Defaults to `md`. |
+| `header` | `boolean` | no | `true` | Draws a title bar on the line box of the card's title, spaced from the body like the card's header. Default `true`. |
+| `lines` | `number` | no | `3` | Number of body text lines. The last one is shorter, like the end of a paragraph. Default 3. |
+| `block` | `string \| boolean` | no | `false` | A block under the lines, for a chart or a media area: `true` for 6rem, or a CSS height. Default `false`. |
+| `still` | `boolean` | no | `false` | Turn the shimmer off. It also stops under `prefers-reduced-motion`. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `SkeletonCardProps`: `Omit<CardProps, "children" | "href" | "title" | "footer" | "headingLevel" | "description" | "headerAction" | "flush" | "divider"> & { header?: boolean | undefined; lines?: number | undefined; block?: string | boolean | undefined; still?: boolean | undefined; }`
+
+### Example
+
+```tsx
+import { SkeletonCard } from "@lufia/design-system/components/SkeletonCard";
+
+<div aria-busy={loading}>{loading ? <SkeletonCard lines={2} block /> : <StorageCard />}</div>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- The card is decorative (`aria-hidden`) and has no heading. Name the loading state once for the region, for example with a `Skeleton` that has a `label`, and mark the region `aria-busy="true"`.
+- The shimmer comes from `Skeleton`: `transform` only, stopped under `prefers-reduced-motion`, and `still` turns it off.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-font-family-display`, `--lufia-font-line-height-tight`, `--lufia-font-size-md`.
+
+### Stories
+
+- `components-feedback-skeletoncard--default`
+- `components-feedback-skeletoncard--with-block`
+- `components-feedback-skeletoncard--block-only`
+- `components-feedback-skeletoncard--beside-loaded`
+- `components-feedback-skeletoncard--paddings`
+- `components-feedback-skeletoncard--widths`
+- `components-feedback-skeletoncard--all-themes`
+
+## SkeletonPageHeader
+
+> The top of a loading page, on PageHeader's own layout and breakpoints.
+
+- Status: beta
+- Category: Feedback
+- Import: `import { SkeletonPageHeader } from "@lufia/design-system/components/SkeletonPageHeader"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/SkeletonPageHeader](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/SkeletonPageHeader)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-feedback-skeletonpageheader--docs)
+
+### Purpose
+
+The top of a page that is loading. It uses `PageHeader`'s own layout classes, so the eyebrow, title and description take
+the same line boxes, the title grows at the same breakpoint (48rem) and the actions wrap under the text the same way.
+
+### When to use
+
+- A page whose title comes from data that is still loading.
+
+### When not to use
+
+- A title you already know: render the real `PageHeader` and load only the rest.
+
+### API
+
+#### `SkeletonPageHeader`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `eyebrow` | `boolean` | no | `false` | Draws the eyebrow line above the title. Default `false`. |
+| `description` | `boolean` | no | `true` | Draws the description line under the title. Default `true`. |
+| `actions` | `number` | no | `0` | Number of action placeholders, each the size of a medium `Button`. Default 0. |
+| `still` | `boolean` | no | `false` | Turn the shimmer off. It also stops under `prefers-reduced-motion`. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `SkeletonPageHeaderProps`: `Omit<HTMLAttributes<HTMLDivElement>, "children"> & { eyebrow?: boolean | undefined; description?: boolean | undefined; actions?: number | undefined; still?: boolean | undefined; }`
+
+### Example
+
+```tsx
+import { SkeletonPageHeader } from "@lufia/design-system/components/SkeletonPageHeader";
+
+{
+  loading ? <SkeletonPageHeader eyebrow actions={1} /> : <PageHeader title={title} actions={actions} />;
+}
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- Decorative (`aria-hidden`), and a plain `div`: no heading and no landmark until the real `PageHeader` arrives. Name the loading state once for the page, and mark the region `aria-busy="true"`.
+- The shimmer comes from `Skeleton`: `transform` only, stopped under `prefers-reduced-motion`, and `still` turns it off.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-radius-control`.
+
+### Stories
+
+- `components-feedback-skeletonpageheader--default`
+- `components-feedback-skeletonpageheader--title-only`
+- `components-feedback-skeletonpageheader--two-actions`
+- `components-feedback-skeletonpageheader--above-loaded`
+- `components-feedback-skeletonpageheader--widths`
+- `components-feedback-skeletonpageheader--all-themes`
+
+## SkeletonRegion
+
+> The named, busy wrapper of a loading shape: announces what is loading once, around decorative placeholders.
+
+- Status: beta
+- Category: Feedback
+- Import: `import { SkeletonRegion } from "@lufia/design-system/components/SkeletonRegion"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/SkeletonRegion](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/SkeletonRegion)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-feedback-skeletonregion--docs)
+
+### Purpose
+
+The named wrapper of a loading shape. The skeleton pieces are decorative and hidden from assistive technology;
+`SkeletonRegion` is the one place that says what is loading. It has no styles of its own.
+
+### When to use
+
+- Around every skeleton shape that stands in for content: a table, a card grid, a page.
+- Once per wait. Several placeholders that load together share one region.
+
+### When not to use
+
+- For a short inline wait in a button or a field: use `Spinner` with a label or `PendingSubmit`.
+- Around content that is already on screen and only refreshing: set `aria-busy` on that content instead.
+- Nested inside another `SkeletonRegion`: one announcement is enough.
+
+### API
+
+#### `SkeletonRegion`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `children` | `ReactNode` | no |  | The placeholders: `Skeleton`, `SkeletonTable`, `SkeletonCard`, `SkeletonPageHeader` or a shape of your own. |
+| `label` | `ReactNode` | yes |  | What is loading, for example "Loading invoices". Read by assistive technology, never drawn. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `SkeletonRegionProps`: `HTMLAttributes<HTMLDivElement> & { label: ReactNode; children?: ReactNode; }`
+
+### Example
+
+```tsx
+import { SkeletonRegion } from "@lufia/design-system/components/SkeletonRegion";
+import { SkeletonTable } from "@lufia/design-system/components/SkeletonTable";
+
+{
+  loading ? (
+    <SkeletonRegion label="Loading invoices">
+      <SkeletonTable rows={10} columns={4} />
+    </SkeletonRegion>
+  ) : (
+    <InvoiceTable />
+  );
+}
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- The root carries `aria-busy="true"` for as long as it is rendered. Unmount it when the content arrives; the component owns the attribute, so a passed `aria-busy` is ignored.
+- `label` sits in a visually hidden `role="status"` element (a polite live region), so it is announced without moving focus. The status is a child of the busy root, not the root itself.
+- WCAG 4.1.3 (Status Messages): the loading state is exposed to assistive technology without receiving focus.
+- Layout props (`className`, `style`) go to the root, which is a plain `div`: give it the grid or the gap the placeholders need.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Its stylesheet reads no `--lufia-*` tokens directly (no CSS module, or it composes other components).
+
+### Stories
+
+- `components-feedback-skeletonregion--default`
+- `components-feedback-skeletonregion--whole-page`
+- `components-feedback-skeletonregion--all-themes`
+
+## SkeletonTable
+
+> Placeholder rows for a loading table: equal columns, bars inside their cells, stacked on narrow widths.
+
+- Status: beta
+- Category: Feedback
+- Import: `import { SkeletonTable } from "@lufia/design-system/components/SkeletonTable"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/SkeletonTable](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/SkeletonTable)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-feedback-skeletontable--docs)
+
+### Purpose
+
+Placeholder rows for a table or a list that is loading. The columns share the width equally, every bar is a share of its
+own cell, and below `stackBelow` (45rem by default) each row stacks its cells in one column, so nothing overflows at any
+width.
+
+### When to use
+
+- A table or a list whose columns are known while its rows load.
+
+### When not to use
+
+- A table that loads in under about 300 ms: show nothing.
+- An empty result: use [EmptyState](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-feedback-emptystate--docs).
+
+### API
+
+#### `SkeletonTable`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `rows` | `number` | no | `5` | Number of placeholder rows. Give the page size of the table that will replace it, so nothing jumps. Default 5. |
+| `columns` | `number` | no | `3` | Number of columns in each row. Default 3. |
+| `stackBelow` | `string` | no |  | CSS length. Below this width of the table each row stacks its cells in one column, like a table that turns into a list on phones. Default `45rem`. |
+| `still` | `boolean` | no | `false` | Turn the shimmer off. It also stops under `prefers-reduced-motion`. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `SkeletonTableProps`: `Omit<HTMLAttributes<HTMLDivElement>, "children"> & { rows?: number | undefined; columns?: number | undefined; stackBelow?: string | undefined; still?: boolean | undefined; }`
+
+### Example
+
+```tsx
+import { SkeletonTable } from "@lufia/design-system/components/SkeletonTable";
+import { SkeletonRegion } from "@lufia/design-system/components/SkeletonRegion";
+
+{
+  loading ? (
+    <SkeletonRegion label="Loading invoices">
+      <SkeletonTable rows={10} columns={4} />
+    </SkeletonRegion>
+  ) : (
+    <InvoiceTable />
+  );
+}
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- The whole table is decorative (`aria-hidden`), whatever props it gets. Name the loading state once for the region, for example with a `VisuallyHidden` status or a `Skeleton` that has a `label`, and mark the region `aria-busy="true"`.
+- The shimmer comes from `Skeleton`: `transform` only, stopped under `prefers-reduced-motion`, and `still` turns it off.
+- In `forced-colors` mode the bars become outlined boxes.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thin`, `--lufia-color-border-subtle`, `--lufia-font-line-height-normal`, `--lufia-font-size-sm`, `--lufia-skeleton-bg`, `--lufia-skeleton-shine`, `--lufia-skeleton-table-gap`, `--lufia-skeleton-table-row-padding`.
+
+### Stories
+
+- `components-feedback-skeletontable--default`
+- `components-feedback-skeletontable--in-a-card`
+- `components-feedback-skeletontable--many-columns`
+- `components-feedback-skeletontable--widths`
+- `components-feedback-skeletontable--still`
+- `components-feedback-skeletontable--all-themes`
+
+## Spinner
+
+> A small inline loading ring that takes the colour of its text and can carry an accessible label.
+
+- Status: beta
+- Category: Feedback
+- Import: `import { Spinner } from "@lufia/design-system/components/Spinner"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Spinner](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Spinner)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-feedback-spinner--docs)
+
+### Purpose
+
+A small inline loading ring for work of unknown length. It takes the colour of the text around it, comes in three sizes
+and stands still under `prefers-reduced-motion`.
+
+### When to use
+
+- A short, indeterminate wait inside a control, a row or a panel.
+
+### When not to use
+
+- A known amount of progress (use `ProgressBar`) or the shape of a page that is loading (use the skeletons).
+- A page that must not be used until the work is done: use a modal pattern or `aria-busy` on the region.
+
+### API
+
+#### `Spinner`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `size` | `"sm" \| "md" \| "lg"` | no | `"md"` | Ring size, from the icon scale: 16, 20 or 24px. Default `md`. |
+| `label` | `string` | no |  | The accessible name ("Loading results"). With it the spinner is a polite status region that assistive technology reads. Without it the spinner is decorative (`aria-hidden`): use that when the surrounding control already says it is busy, for example a button with `aria-busy` and its own label. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `SpinnerProps`: `Omit<HTMLAttributes<HTMLSpanElement>, "children"> & { size?: SpinnerSize | undefined; label?: string | undefined; }`
+- `SpinnerSize`: `"sm" | "md" | "lg"`
+
+### Example
+
+```tsx
+import { Spinner } from "@lufia/design-system/components/Spinner";
+
+<Spinner label="Loading results" />;
+
+<p>
+  <Spinner size="sm" /> Loading projects…
+</p>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- With a `label` the spinner is `role="status"` and its text is read by assistive technology. Mount it when the work starts, or put the label on a region that already exists, so the announcement is reliable.
+- Without a `label` it is `aria-hidden`. Use that when something else already says the page or control is busy: a button with `aria-busy` and its own text, or a line such as "Loading projects…" beside the ring.
+- Never rely on the ring alone to say that work is in progress: it carries no text of its own.
+- Under `prefers-reduced-motion` the ring stops turning and keeps its arc, so the state still reads. Under forced colours the track and the arc use system colours.
+- The ring is a visual size of 16, 20 or 24px and is not interactive, so it has no target size.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-icon-size-lg`, `--lufia-icon-size-md`, `--lufia-icon-size-sm`, `--lufia-radius-full`, `--lufia-spinner-arc`, `--lufia-spinner-track`.
+
+### Content guidelines
+
+`label` is the localised state, in the present tense: "Loading results", not "Please wait".
+
+### Stories
+
+- `components-feedback-spinner--default`
+- `components-feedback-spinner--sizes`
+- `components-feedback-spinner--decorative`
+- `components-feedback-spinner--inherits-colour`
+- `components-feedback-spinner--in-a-button`
+- `components-feedback-spinner--all-themes`
+
+## StatusIcon
+
+> One family of status markers, each tone with its own shape so it reads without colour.
+
+- Status: beta
+- Category: Feedback
+- Import: `import { STATUS_TONES, StatusIcon } from "@lufia/design-system/components/StatusIcon"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/StatusIcon](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/StatusIcon)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-feedback-statusicon--docs)
+
+### Purpose
+
+One family of status markers. Each tone has its own shape, so the status reads without colour. The same glyphs are used by
+`Toast`, the field error of `FormField`, `DetailAttentionCard`, `StatusTimeline` and `Stepper`.
+
+### When to use
+
+- Next to the text of a status: a message, a row state, a timeline node.
+
+### When not to use
+
+- For an action or an object: use a named icon from the set.
+- As the only signal: pair it with text, or give it a `label`.
+
+### Exports
+
+| Name | Kind |
+| --- | --- |
+| `STATUS_TONES` | constant |
+| `StatusIcon` | component |
+
+### API
+
+#### `StatusIcon`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `tone` | `"success" \| "warning" \| "danger" \| "info" \| "pending" \| "neutral" \| "needsInput"` | yes |  | The status. Each tone has its own shape, so it reads without colour (WCAG 1.4.1). |
+| `variant` | `"mark" \| "bare" \| "ring"` | no | `"bare"` | `bare` (default): the outlined glyph alone, in the tone colour; for inline messages. `ring`: the inner mark on a tinted disc with a tone border; for toasts, cards and timelines. `mark`: the inner mark alone in `currentColor`, for a host that draws its own container (a stepper dot). |
+| `size` | `"sm" \| "md" \| "lg"` | no | `"md"` | `sm`, `md` (default) or `lg`. A bare glyph or a mark is 16, 20 or 24px (`--lufia-icon-size-*`); a ring is 20, 24 or 32px, and `--lufia-status-icon-size` overrides its diameter. |
+| `label` | `string` | no |  | Names the status for assistive technology (`role="img"`). Leave it out when visible text next to the icon already names the status: the icon is then decorative. |
+| `drawOn` | `boolean` | no | `false` | Draw the glyph's strokes in once when it mounts, the motion of `SuccessCheck` (for a toast or a confirmation that has just appeared). Under `prefers-reduced-motion` the glyph is simply drawn. Default `false`. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `StatusIconProps`: `Omit<HTMLAttributes<HTMLSpanElement>, "children"> & { tone: StatusTone; variant?: "mark" | "bare" | "ring" | undefined; size?: "sm" | "md" | "lg" | undefined; label?: string | undefined; drawOn?: boolean | undefined; }`
+- `StatusTone`: `"success" | "warning" | "danger" | "info" | "pending" | "neutral" | "needsInput"`
+
+### Example
+
+```tsx
+import { StatusIcon } from "@lufia/design-system/icons";
+
+<StatusIcon tone="danger" size="sm" />
+<StatusIcon tone="success" variant="ring" />
+<StatusIcon tone="pending" variant="ring" label="Pending" />
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- Decorative by default (`aria-hidden`): text next to it names the status.
+- `label` makes it an image with that name (`role="img"`), for a marker that stands alone.
+- The tone never relies on colour alone (WCAG 1.4.1): each tone has its own shape.
+- The ring colours are the status tokens, mapped to system colours under `forced-colors`.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-accent-subtle`, `--lufia-color-border-strong`, `--lufia-color-status-danger-bg`, `--lufia-color-status-danger-border`, `--lufia-color-status-danger-fg`, `--lufia-color-status-neutral-bg`, `--lufia-color-status-neutral-fg`, `--lufia-color-status-success-bg`, `--lufia-color-status-success-border`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-border`, `--lufia-color-status-warning-fg`, `--lufia-color-text-accent`, `--lufia-motion-duration-enter`, `--lufia-motion-easing-out`, `--lufia-radius-full`, `--lufia-status-icon-mark-stroke`, `--lufia-status-icon-ring-border-width`, `--lufia-status-icon-size`.
+
+### Stories
+
+- `components-feedback-statusicon--default`
+- `components-feedback-statusicon--tones`
+- `components-feedback-statusicon--sizes`
+- `components-feedback-statusicon--labelled`
+- `components-feedback-statusicon--all-themes`
+
+## SuccessCheck
+
+> An animated check mark for a completed action.
+
+- Status: beta
+- Category: Feedback
+- Import: `import { SuccessCheck } from "@lufia/design-system/components/SuccessCheck"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/SuccessCheck](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/SuccessCheck)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-feedback-successcheck--docs)
+
+### Purpose
+
+A check mark whose stroke draws in once as it appears. The shared "it worked" mark: toasts use it for the success tone.
+
+### When to use
+
+- Confirming that something completed, next to text that says what.
+
+### When not to use
+
+- As the only signal of success, or as a status icon in a list (it animates every time it mounts). Use a status badge.
+
+### API
+
+#### `SuccessCheck`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `ref` | `Ref<SVGSVGElement>` | no |  | Ref to the `<svg>` element. |
+| `title` | `string` | no |  | Makes the icon meaningful: rendered as an SVG `<title>`, with `role="img"`. Without `title` or `aria-label` the icon is decorative and hidden from assistive technology. Prefer naming the button or link that holds the icon instead. |
+| `size` | `IconSize` | no | `16` | Rendered size: a number of px, or a size token of `Icon` (`sm`, `md`, `lg`, `1em`). Default 16. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `SuccessCheckProps`: `Omit<IconProps, "size"> & { size?: IconSize | undefined; }`
+
+### Example
+
+```tsx
+import { SuccessCheck } from "@lufia/design-system/components/SuccessCheck";
+
+<p style={{ color: "var(--lufia-color-status-success-fg)" }}>
+  <SuccessCheck /> Changes saved
+</p>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- Decorative: `aria-hidden="true"` and `focusable="false"`. The adjacent text carries the meaning, so the check is never the only cue.
+- The draw uses `--lufia-motion-duration-enter` and stops under `prefers-reduced-motion`, leaving the finished check.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-motion-duration-enter`, `--lufia-motion-easing-out`.
+
+### Stories
+
+- `components-feedback-successcheck--default`
+- `components-feedback-successcheck--large`
+- `components-feedback-successcheck--all-themes`
+
+## Toast
+
+> A transient message that confirms an action without taking focus.
+
+- Status: beta
+- Category: Feedback
+- Import: `import { ToastProvider, useOptionalToast, useToast } from "@lufia/design-system/components/Toast"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Toast](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Toast)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-feedback-toast--docs)
+
+### Purpose
+
+Short, non-blocking notifications that stack in a corner of the screen, are announced to screen readers, close by
+themselves and wait while they are hovered or focused. Mount `ToastProvider` once, call `useToast()` anywhere below.
+
+### When to use
+
+- Confirming something the person just did that needs no decision: saved, copied, sent, restored.
+- Reporting a background result they might have missed: sync finished, upload failed.
+- Offering **Undo** right after a reversible action. It is better than a confirmation dialog.
+
+### When not to use
+
+- Anything that must be answered or read before moving on: use [ConfirmDialog](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-overlays-confirmdialog--docs) or an inline message. A toast disappears, so a form's validation errors do not belong in one.
+- Information the person will need again (instructions, a long explanation). Put it on the page.
+- More than one at a time for the same outcome: identical string messages are de-duplicated, and `limit` caps the stack.
+
+### Exports
+
+| Name | Kind |
+| --- | --- |
+| `ToastProvider` | component |
+| `useOptionalToast` | hook |
+| `useToast` | hook |
+
+### API
+
+#### `ToastProvider`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `children` | `ReactNode` | yes |  | The app. Components below it can show toasts. |
+| `placement` | `"bottom-end" \| "bottom-start" \| "top-end" \| "top-start"` | no | `"bottom-end"` | Corner of the viewport the stack sits in. Default `bottom-end`. |
+| `limit` | `number` | no | `5` | The most toasts shown at once; older ones leave first. Default 5. |
+| `duration` | `number` | no | `DEFAULT_DURATION_MS` | Default time before a toast closes, in ms. Default 5000. Errors and toasts with an action stay until dismissed. |
+| `container` | `Element \| "auto" \| null` | no | `"auto"` | Where the notification region is rendered. `"auto"` (default) hosts it inside the topmost open modal `<dialog>` while there is one, so toasts stay visible above a native top-layer dialog (a `Modal` with `renderAs="dialog"`), and in `document.body` otherwise. Pass an element to always render there, or `null` for `document.body` only. |
+| `toneAliases` | `Readonly<Record<string, ToastTone>>` | no |  | Names an app uses for tones, mapped to built-in ones: `{ ok: "success", warn: "warning" }`. |
+| `viewportClassName` | `string` | no |  | A class for the notification region (the fixed viewport that holds the stacks), for an app's own placement or width rules. |
+
+#### `useOptionalToast`
+
+The toast API when rendered inside a `ToastProvider`, otherwise `null`: for code that may run outside one.
+
+```ts
+useOptionalToast(): ToastApi | null
+```
+
+Returned members:
+
+| Member | Type | Required | Description |
+| --- | --- | --- | --- |
+| `show` | `(options: ToastOptions) => string` | yes | Shows a toast and returns its id. A string message with the same tone as a visible toast is not shown twice. |
+| `info` | `(message: ReactNode, options?: Omit<ToastOptions, "message" \| "tone"> \| undefined) => string` | yes |  |
+| `success` | `(message: ReactNode, options?: Omit<ToastOptions, "message" \| "tone"> \| undefined) => string` | yes |  |
+| `warning` | `(message: ReactNode, options?: Omit<ToastOptions, "message" \| "tone"> \| undefined) => string` | yes |  |
+| `error` | `(message: ReactNode, options?: Omit<ToastOptions, "message" \| "tone"> \| undefined) => string` | yes |  |
+| `dismiss` | `(id: string) => void` | yes |  |
+| `clear` | `() => void` | yes | Dismisses every toast. |
+
+#### `useToast`
+
+Show and dismiss notifications. Must be used inside a `ToastProvider`.
+
+```ts
+useToast(): ToastApi
+```
+
+Returned members:
+
+| Member | Type | Required | Description |
+| --- | --- | --- | --- |
+| `show` | `(options: ToastOptions) => string` | yes | Shows a toast and returns its id. A string message with the same tone as a visible toast is not shown twice. |
+| `info` | `(message: ReactNode, options?: Omit<ToastOptions, "message" \| "tone"> \| undefined) => string` | yes |  |
+| `success` | `(message: ReactNode, options?: Omit<ToastOptions, "message" \| "tone"> \| undefined) => string` | yes |  |
+| `warning` | `(message: ReactNode, options?: Omit<ToastOptions, "message" \| "tone"> \| undefined) => string` | yes |  |
+| `error` | `(message: ReactNode, options?: Omit<ToastOptions, "message" \| "tone"> \| undefined) => string` | yes |  |
+| `dismiss` | `(id: string) => void` | yes |  |
+| `clear` | `() => void` | yes | Dismisses every toast. |
+
+### Types
+
+- `ToastAction`: `{ label: string; onAction: () => void; }`
+- `ToastOptions`: `{ message: ReactNode; tone?: ToastToneName | undefined; action?: ToastAction | undefined; duration?: number | null | undefined; id?: string | undefined; }`
+- `ToastPlacement`: `"bottom-end" | "bottom-start" | "top-end" | "top-start"`
+- `ToastProviderProps`: `{ children: ReactNode; placement?: ToastPlacement | undefined; limit?: number | undefined; duration?: number | undefined; container?: Element | "auto" | null | undefined; toneAliases?: Readonly<Record<string, ToastTone>> | undefined; viewportClassName?: string | undefined; }`
+- `ToastTone`: `"info" | "success" | "warning" | "error"`
+- `ToastToneName`: `(string & {}) | ToastTone`
+
+### Example
+
+```tsx
+import { ToastProvider, useToast } from "@lufia/design-system/components/Toast";
+
+// once, near the root (inside LufiaProvider if you translate the aria labels)
+<ToastProvider placement="bottom-end">{children}</ToastProvider>;
+
+// anywhere below
+const toast = useToast();
+toast.success("Changes saved.");
+toast.error("Upload failed.");
+toast.info("Invoice moved to the trash.", { action: { label: "Undo", onAction: restore } });
+```
+
+### Accessibility
+
+Follows the WAI-ARIA Authoring Practices pattern: [Alert](https://www.w3.org/WAI/ARIA/apg/patterns/alert/).
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves through the toasts in DOM order: each action (if any), then its dismiss button. |
+| Escape | Dismisses the focused toast. While a toast has focus its timer is paused. |
+
+- Announcing is separate from showing. Visually hidden live regions (`role="alert"` for errors, `role="status"` for the rest) hold a text copy of each message. One pair lives in `document.body`; another is created inside each open modal `<dialog>` for as long as it is open, because the browser makes the body inert behind it. A message goes to the announcer of the topmost open dialog, or the body's, and each one exists before anything is added to it. The visible stack is a labelled `region` that moves into the topmost dialog and back. Errors interrupt, the rest wait.
+- The announcer regions keep `role="alert"` and `role="status"` while empty, on purpose. A live region only announces content added after it exists, so both must be mounted first. `aria-live` alone is meant to be enough, but the explicit role is what the screen reader and browser pairs we know of announce most reliably (older VoiceOver and JAWS builds are the usual failures with a bare `aria-live`), and `role="alert"` is what marks the assertive region as errors. An empty live region is not read out, so the node costs nothing to users. We kept the roles rather than risk a silent toast.
+- In tests the copy means `getByText` can find the message twice. Assert what is announced with `getByRole("status")` (`"alert"` for errors) and query the visible toast inside the `Notifications` region.
+- The notification region stays live while a [Modal](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-overlays-modal--docs) is open (the modal marks the rest of the page `inert`, except `data-lufia-inert-exempt`), though Tab cycles only inside the modal while it is open.
+- Swipe: on touch screens a toast can be swiped sideways to dismiss; the close button remains the accessible path. It follows the finger, leaves in the direction of the swipe past 40% of its width or on a quick flick, and returns otherwise. Mouse input is not affected. Vertical page scrolling is untouched (`touch-action: pan-y`), and the timer is held while the toast is dragged.
+- Targets: the dismiss button and action are at least 28 px tall (WCAG 2.5.8 asks for 24 px).
+- Motion: enter 240 ms and exit 160 ms, `transform` and `opacity` only, direction follows the placement. Under `prefers-reduced-motion` toasts appear and disappear at once. The success check (`SuccessCheck`) stops drawing.
+- Colour is never the only signal: each tone has its own icon, and the message says what happened. Under `forced-colors` the border uses system colours.
+- Not recorded yet: a manual VoiceOver and NVDA pass (required before `stable`).
+
+### Motion
+
+| Toast                         | Closes by itself?                                       |
+| ----------------------------- | ------------------------------------------------------- |
+| `info`, `success`, `warning`  | After `duration` (5 s).                                 |
+| `error`                       | Never, unless `duration` says so.                       |
+| Any toast with an `action`    | Never, unless `duration` says so.                       |
+| Any toast, hovered or focused | Paused; resumes with at least 1.5 s left when released. |
+
+This follows WCAG 2.2.1 (Timing Adjustable): errors carry the most important and often the longest text, and an action
+needs time to be found.
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-default`, `--lufia-color-bg-surface-raised`, `--lufia-color-bg-surface-solid`, `--lufia-color-border-strong`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-fg`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-fg`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-line-height-normal`, `--lufia-font-size-md`, `--lufia-font-weight-semibold`, `--lufia-motion-distance-slide`, `--lufia-motion-duration-enter`, `--lufia-motion-duration-exit`, `--lufia-motion-duration-fast`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-in`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press`, `--lufia-radius-card`, `--lufia-radius-md`, `--lufia-shadow-md`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-space-5`, `--lufia-space-6`, `--lufia-status-icon-size`, `--lufia-toast-align-items`, `--lufia-toast-border-width`, `--lufia-toast-gap`, `--lufia-toast-icon-size`, `--lufia-toast-line-height`, `--lufia-toast-max-width`, `--lufia-toast-min-width`, `--lufia-toast-offset-block`, `--lufia-toast-padding-block`, `--lufia-toast-padding-inline`, `--lufia-toast-padding-inline-end`, `--lufia-toast-padding-inline-start`, `--lufia-toast-radius`, `--lufia-toast-width`, `--lufia-z-toast`.
+
+### Content guidelines
+
+One sentence, past tense for results ("Changes saved."), the object for failures ("Upload failed. Check your connection
+and try again."). Say what to do after an error. Actions are a verb ("Undo", "Retry"). Never put a link that leads
+somewhere in a toast that vanishes.
+
+### Stories
+
+- `components-feedback-toast--default`
+- `components-feedback-toast--all-tones`
+- `components-feedback-toast--top-start`
+- `components-feedback-toast--long-message`
+- `components-feedback-toast--phone`
+- `components-feedback-toast--above-a-native-dialog`
+- `components-feedback-toast--themed-by-tokens`
+- `components-feedback-toast--tone-aliases`
+- `components-feedback-toast--above-a-modal`

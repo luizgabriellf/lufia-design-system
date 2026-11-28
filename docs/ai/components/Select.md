@@ -70,6 +70,16 @@ import { Select } from "@lufia/design-system/components/Select";
 
 ## Accessibility
 
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves focus to and from the select. |
+| Space / Enter / Down | Opens the list (browser dependent). |
+| Up / Down arrow | Changes the option, or moves in the open list. |
+| Typing | Jumps to the next option that starts with the typed letters. |
+| Escape | Closes the list. |
+
 - Always inside a `FormField`, or give `aria-label`, or a `<label htmlFor>` (it may wrap `VisuallyHidden`). A compact select in a toolbar has no visible label, so it needs one of the last two.
 - The chevron is decorative and does not take clicks; the whole box opens the list.
 - Under `forced-colors` the box and focus ring use system colours.

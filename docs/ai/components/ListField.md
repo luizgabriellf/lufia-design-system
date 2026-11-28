@@ -82,6 +82,15 @@ import { ListField } from "@lufia/design-system/components/ListField";
 
 ## Accessibility
 
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves through the entries, their remove buttons, the add input and the add button. |
+| Enter in the add input | Adds the text as an entry. It never submits the surrounding form. |
+| Enter in an entry | Keeps the edit and moves focus to the add input. It never submits the form. |
+| Remove button | Removes the entry and moves focus to the add input, so focus is never lost with the row. |
+
 - The field is a `group` named by its label. Each entry input is named by `labels.entry(index)`, each remove button by `labels.remove(index, text)`.
 - The label points at the add input, which takes the label as its name unless `labels.addInput` is set. Set it (for example "New hazard" under a group "Hazards" with an "Add" button) so the input and the button never share a name. The hint, the counter and the error describe the group.
 - Rows enter with a rise and fade and leave with a fade, using only `opacity` and `transform`; under `prefers-reduced-motion` they appear and disappear at once. A leaving row is `inert`.

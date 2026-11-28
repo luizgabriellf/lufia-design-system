@@ -59,7 +59,7 @@ import { QueueSummary } from "@lufia/design-system/components/QueueSummary";
 
 ## Accessibility
 
-No accessibility notes are written for this export yet; see the Storybook page.
+No keyboard interaction of its own.
 
 ## Motion
 

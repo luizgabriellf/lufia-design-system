@@ -85,6 +85,20 @@ import { Combobox } from "@lufia/design-system/components/Combobox";
 
 Follows the WAI-ARIA Authoring Practices pattern: [Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/).
 
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Typing | Opens the list and narrows it by the text. The first enabled match is highlighted. |
+| Down arrow | Closed: opens on the chosen option, or the first. Open: next enabled option, wrapping. |
+| Up arrow | Closed: opens on the chosen option, or the last. Open: previous enabled option, wrapping. |
+| Enter | Chooses the highlighted option, closes the list and does not submit the form. With none, native. |
+| Escape | Open: closes the list and restores the chosen text. Closed and `clearable`: clears the choice. |
+| Tab | Closes the list without choosing; focus moves on. |
+| Home / End | Move the caret in the text, as in any text field. |
+| Click an option | Chooses it. Focus stays in the input. A disabled option ignores the click. |
+| Click the box | Opens the list and selects the text, so typing replaces it. |
+
 - Option ids come from their `value` and do not change between renders, so assistive technology keeps its place when the list updates.
 - A visually hidden status region announces the empty and loading texts, and the result count when you pass `resultsLabel`.
 - A list that is empty or loading is not "expanded": there is nothing to point `aria-controls` at, so the message lives in the status region only.

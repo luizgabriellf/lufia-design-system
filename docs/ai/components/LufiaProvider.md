@@ -87,6 +87,8 @@ import NextLink from "next/link";
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - The defaults are neutral English so a missing provider never leaves a control without a name. In a localised app, always override them: a Portuguese page with an English "Close" button is an accessibility defect.
 - A custom `linkComponent` must render a real anchor (`<a href>`) so links keep link semantics, middle-click and "open in new tab".
 

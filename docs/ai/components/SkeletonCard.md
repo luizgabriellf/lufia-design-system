@@ -55,6 +55,8 @@ import { SkeletonCard } from "@lufia/design-system/components/SkeletonCard";
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - The card is decorative (`aria-hidden`) and has no heading. Name the loading state once for the region, for example with a `Skeleton` that has a `label`, and mark the region `aria-busy="true"`.
 - The shimmer comes from `Skeleton`: `transform` only, stopped under `prefers-reduced-motion`, and `still` turns it off.
 

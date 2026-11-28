@@ -53,6 +53,8 @@ import { RouteTransition } from "@lufia/design-system/motion";
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - Nothing is remounted: the region, its layouts and providers (toasts, filters, form state) keep their state. Only a marker attribute is set on the direct children, after React commits and before the browser paints, so the old page never animates.
 - The first render, a refresh and any change that keeps the same `transitionKey` play nothing.
 - Children with `data-route-static` and `position: fixed` children are skipped: a transform on them would restart a banner or change what a fixed element is fixed to.

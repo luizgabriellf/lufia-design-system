@@ -1,0 +1,855 @@
+# Lufia Design System: Actions
+
+> One slice of llms-full.txt: the Actions component specs. The index of everything is in llms.txt.
+
+## ActionIcons
+
+> Deprecated aliases of six action icons; use the named icons of Icon instead.
+
+- Status: deprecated
+- Category: Actions
+- Import: `import { ACTION_ICONS, DeleteIcon, DuplicateIcon, EditIcon, OpenIcon, PendingIcon, ReportIcon } from "@lufia/design-system/components/ActionIcons"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/ActionIcons](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/ActionIcons)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-actions-actionicons--docs)
+
+### Purpose
+
+**Deprecated.** These six names are now aliases of the [icon set](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-utilities-icon--docs) and will be
+removed in the next minor release. Replace them as follows:
+
+| Deprecated      | Use instead     |
+| --------------- | --------------- |
+| `DeleteIcon`    | `TrashIcon`     |
+| `EditIcon`      | `EditIcon`      |
+| `DuplicateIcon` | `CopyIcon`      |
+| `PendingIcon`   | `ClockIcon`     |
+| `OpenIcon`      | `RotateCcwIcon` |
+| `ReportIcon`    | `FileTextIcon`  |
+| `ACTION_ICONS`  | `ICONS`         |
+
+The aliases draw on the set's 24-unit grid and default to the `md` size (20px). Pass `size={13}` for the size of the old
+16-unit icons.
+
+### When to use
+
+- Beside a visible text label in menus and buttons (decorative).
+- As the only content of an icon button, with an accessible name on the button.
+
+### When not to use
+
+- As the only carrier of meaning without a name. If the icon stands alone, give it `aria-label`.
+
+### Exports
+
+| Name | Kind |
+| --- | --- |
+| `ACTION_ICONS` | constant |
+| `DeleteIcon` | component |
+| `DuplicateIcon` | component |
+| `EditIcon` | component |
+| `OpenIcon` | component |
+| `PendingIcon` | component |
+| `ReportIcon` | component |
+
+### API
+
+#### `DeleteIcon`, `DuplicateIcon`, `EditIcon`, `OpenIcon`, `PendingIcon`, `ReportIcon`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `size` | `IconSize` | no |  | Rendered size: `sm`, `md` or `lg` read `--lufia-icon-size-*` (16, 20 and 24px by default), `1em` follows the font size of the text around it, and a number is a size in px. Default `md`. |
+| `title` | `string` | no |  | Makes the icon meaningful: rendered as an SVG `<title>`, with `role="img"`. Without `title` or `aria-label` the icon is decorative and hidden from assistive technology. Prefer naming the button or link that holds the icon instead. |
+| `ref` | `Ref<SVGSVGElement>` | no |  | Ref to the `<svg>` element. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `IconProps`: `Omit<SVGProps<SVGSVGElement>, "width" | "height" | "viewBox" | "children" | "ref"> & { size?: IconSize | undefined; title?: string | undefined; ref?: Ref<SVGSVGElement> | undefined; }`
+
+### Example
+
+```tsx
+import { TrashIcon } from "@lufia/design-system/icons";
+
+<button type="button">
+  <TrashIcon size="sm" /> Delete
+</button>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- **Decorative by default**: `aria-hidden="true"` and `focusable="false"`, so assistive technology skips it.
+- **Meaningful on request**: `aria-label` switches to `role="img"` with that name. Prefer labelling the surrounding button instead, so the name is announced once.
+- Icons inherit `currentColor`; contrast is the responsibility of the text colour they sit in (3:1 for non-text content).
+- Keyboard and focus behaviour belong to the enclosing control.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Its stylesheet reads no `--lufia-*` tokens directly (no CSS module, or it composes other components).
+
+### Content guidelines
+
+Icons carry no text. Localised labels are supplied by the app next to the icon.
+
+### Stories
+
+- `components-actions-actionicons--default`
+- `components-actions-actionicons--gallery`
+- `components-actions-actionicons--sizes`
+- `components-actions-actionicons--meaningful`
+- `components-actions-actionicons--all-themes`
+
+## Button
+
+> The control for an action: a native button, or a link that looks like one.
+
+- Status: beta
+- Category: Actions
+- Import: `import { Button } from "@lufia/design-system/components/Button"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Button](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Button)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-actions-button--docs)
+
+### Purpose
+
+The control for an action. It renders a native `<button>`, or a link when `href` is given, and looks the same either way.
+
+### When to use
+
+- Anything that does something on the page: submit, open a dialog, add, save.
+- With `href`, a call to action that navigates and should look like a button.
+
+### When not to use
+
+- Navigation inside text: use `Link`.
+- A button with only an icon: use `IconButton`, which requires an accessible name.
+- More than one `primary` in the same view.
+
+### API
+
+#### `Button`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `variant` | `"primary" \| "secondary" \| "ghost" \| "danger" \| "link"` | no | `"secondary"` | Visual weight. One `primary` per view; `danger` only for destructive actions. `link` is text with no fill, border or padding, for an action inside a sentence or a quiet "show more"; it stays text-sized on touch screens, where a pseudo-element takes the touch. |
+| `size` | `"sm" \| "md" \| "lg"` | no | `variant === "link" ? undefined : "md"` | Default `md`. With `variant="link"` the default is no size: the text inherits the font size around it. |
+| `loading` | `boolean` | no | `false` | Shows a spinner in place of the content and ignores activation. The button keeps its width, stays focusable and reports `aria-busy`. It is not natively disabled, so keyboard focus is not lost when the work starts. |
+| `fullWidth` | `boolean` | no | `false` | Stretches to the full width of its container. |
+| `iconStart` | `ReactNode` | no |  | Decorative icon before the label; hidden from assistive technology. |
+| `iconEnd` | `ReactNode` | no |  | Decorative icon after the label; hidden from assistive technology. |
+| `render` | `ReactElement<RenderedElementProps, string \| JSXElementConstructor<any>>` | no |  | The element to render instead of the default `<button>` or link, for a link the `LufiaProvider` link component cannot express: a router link with a route object or a locale, or a plain `<a>` that must skip the router. It receives the button's class, state attributes, content and remaining props, and keeps its own props and `ref`; put `href` on the element itself. It must render one anchor or button and pass what it receives through to it. It is not natively disabled: `disabled` and `loading` mark it `aria-disabled` and ignore activation. Server Components: create the element in a Client Component (an element passed from a Server Component can arrive as a lazy reference and throws); build the button inside a small client component, or pass a plain `<a>`. |
+| `href` | `string` | no |  | When present the button renders as a link (through the `LufiaProvider` link component). |
+| `ref` | `Ref<HTMLButtonElement> \| Ref<HTMLAnchorElement>` | no |  | Forwarded to the anchor (the link component must forward its `ref`, as plain `<a>` and router links do). |
+| `disabled` | `boolean` | no |  | A link cannot be natively disabled; this marks it `aria-disabled` and ignores activation. |
+
+Other native element attributes pass through to the root element.
+
+##### Variants
+
+The props are a union of forms; `href` selects the form. Only the props that differ between forms are listed: a prop with the same type and requirement in every form is not repeated. Native element attributes (event handlers, for instance) are typed for each form's element.
+
+###### `AsButton`
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `form` | `string` | no | Native attribute in this form. |
+| `formAction` | `string \| ((formData: FormData) => void \| Promise<void>)` | no | Native attribute in this form. |
+| `formEncType` | `string` | no | Native attribute in this form. |
+| `formMethod` | `string` | no | Native attribute in this form. |
+| `formNoValidate` | `boolean` | no | Native attribute in this form. |
+| `formTarget` | `string` | no | Native attribute in this form. |
+| `href` | `undefined` | no |  |
+| `name` | `string` | no | Native attribute in this form. |
+| `ref` | `Ref<HTMLButtonElement>` | no | In every form; only its type differs. |
+| `value` | `string \| number \| readonly string[]` | no | Native attribute in this form. |
+
+###### `AsLink`
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `download` | `any` | no | Native attribute in this form. |
+| `href` | `string` | yes | When present the button renders as a link (through the `LufiaProvider` link component). |
+| `hrefLang` | `string` | no | Native attribute in this form. |
+| `media` | `string` | no | Native attribute in this form. |
+| `ping` | `string` | no | Native attribute in this form. |
+| `ref` | `Ref<HTMLAnchorElement>` | no | Forwarded to the anchor (the link component must forward its `ref`, as plain `<a>` and router links do). In every form; only its type differs. |
+| `referrerPolicy` | `"" \| "origin" \| "no-referrer" \| "no-referrer-when-downgrade" \| "origin-when-cross-origin" \| "same-origin" \| "strict-origin" \| "strict-origin-when-cross-origin" \| "unsafe-url"` | no | Native attribute in this form. |
+| `target` | `HTMLAttributeAnchorTarget` | no | Native attribute in this form. |
+
+### Types
+
+- `ButtonProps`: `AsButton | AsLink`
+- `ButtonSize`: `"sm" | "md" | "lg"`
+- `ButtonVariant`: `"primary" | "secondary" | "ghost" | "danger" | "link"`
+
+### Example
+
+```tsx
+import { Button } from "@lufia/design-system/components/Button";
+
+<Button variant="primary" iconStart={<PlusIcon />} onClick={create}>
+  New report
+</Button>
+<Button href="/reports" iconEnd={<ArrowRightIcon />}>Open reports</Button>
+```
+
+### Accessibility
+
+Follows the WAI-ARIA Authoring Practices pattern: [Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/).
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves focus to the button (a disabled one is skipped) |
+| Enter / Space | Activates a button; Enter activates a link |
+
+- Native elements, so role, focus and activation come from the browser.
+- Focus shows a 2px ring with an offset in every variant. In forced-colors mode the border uses `ButtonText`.
+- Icons are decorative and hidden; the label is the accessible name.
+- Targets are at least 2rem tall (`sm`), and 2.75rem on coarse pointers. The `link` variant is the exception: it is inline text and has no minimum height.
+- A link used as a button is marked `aria-disabled` when disabled or loading, and its activation is cancelled.
+- The hover lift applies only where a pointer can hover and is dropped under `prefers-reduced-motion`; the press scale takes over while the button is held.
+- The spinner is a rotation only and stops under `prefers-reduced-motion`; `aria-busy` and the cursor still say it is busy.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-button-danger-bg`, `--lufia-button-danger-border`, `--lufia-button-danger-fg`, `--lufia-button-danger-shadow`, `--lufia-button-danger-shadow-hover`, `--lufia-button-ghost-shadow`, `--lufia-button-ghost-shadow-hover`, `--lufia-button-hover-lift`, `--lufia-button-primary-bg`, `--lufia-button-primary-bg-hover`, `--lufia-button-primary-border`, `--lufia-button-primary-border-hover`, `--lufia-button-primary-fg`, `--lufia-button-primary-shadow`, `--lufia-button-primary-shadow-hover`, `--lufia-button-secondary-bg`, `--lufia-button-secondary-bg-hover`, `--lufia-button-secondary-border`, `--lufia-button-secondary-border-hover`, `--lufia-button-secondary-fg`, `--lufia-button-secondary-shadow`, `--lufia-button-secondary-shadow-hover`, `--lufia-color-accent-border`, `--lufia-color-accent-default`, `--lufia-color-accent-hover`, `--lufia-color-accent-subtle`, `--lufia-color-bg-field`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-strong`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-on-solid`, `--lufia-color-status-danger-solid`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-color-text-on-accent`, `--lufia-font-family-body`, `--lufia-font-line-height-tight`, `--lufia-font-size-md`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-semibold`, `--lufia-icon-button-icon-size`, `--lufia-icon-button-size`, `--lufia-motion-duration-fast`, `--lufia-motion-duration-instant`, `--lufia-motion-duration-slow`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press`, `--lufia-opacity-disabled`, `--lufia-radius-control`, `--lufia-radius-full`, `--lufia-radius-sm`, `--lufia-radius-xs`, `--lufia-target-touch`.
+
+### Content guidelines
+
+Start with a verb ("Save changes", "Delete record"). Keep it to one to three words; longer labels wrap instead of
+truncating. Give the destructive action a specific name rather than "Yes".
+
+### Stories
+
+- `components-actions-button--default`
+- `components-actions-button--primary`
+- `components-actions-button--ghost`
+- `components-actions-button--link-in-sentence`
+- `components-actions-button--link-show-more`
+- `components-actions-button--link-loading`
+- `components-actions-button--link-disabled`
+- `components-actions-button--danger`
+- `components-actions-button--disabled`
+- `components-actions-button--loading`
+- `components-actions-button--with-icons`
+- `components-actions-button--icon-end`
+- `components-actions-button--full-width`
+- `components-actions-button--as-link`
+- `components-actions-button--rendered`
+- `components-actions-button--long-label`
+- `components-actions-button--all-variants-and-sizes`
+- `components-actions-button--phone-320`
+- `components-actions-button--right-to-left`
+- `components-actions-button--all-themes`
+- `components-actions-button--themed-surface`
+
+## Chip
+
+> A compact pill: an action to apply, a toggle that is on or off, or a removable value.
+
+- Status: beta
+- Category: Actions
+- Import: `import { Chip } from "@lufia/design-system/components/Chip"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Chip](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Chip)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-actions-chip--docs)
+
+### Purpose
+
+A compact pill control with three uses in one API: an action chip the user applies, a toggle chip that is on or off, and a
+removable chip whose only interactive part is its remove button.
+
+### When to use
+
+- A suggestion the user can apply with one tap.
+- A filter or option that is on or off, in a group.
+- A value the user added and may remove, such as a tag or a recipient.
+
+### When not to use
+
+- A primary action: use a `Button`.
+- A status label that does nothing: use a `Badge`.
+- Navigation to another page: use a `Link` or `FilterLinks`.
+
+### API
+
+#### `Chip`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `children` | `ReactNode` | yes |  | The label. Always required: the selected state and the icon never carry the meaning on their own. |
+| `iconStart` | `ReactNode` | no |  | Decorative icon before the label; hidden from assistive technology. |
+| `size` | `"sm" \| "md"` | no | `"md"` | `sm` is 24px high and `md` 28px on a fine pointer. A coarse pointer keeps the look and widens the hit area only. |
+| `tone` | `"accent" \| "success" \| "warning" \| "danger" \| "neutral"` | no | `"neutral"` | Colour family from the semantic tokens: `neutral` (default) is the plain look, `accent` the accent subtle fill, and `success`, `warning` and `danger` the status fills. Colour never carries the meaning alone: the label does. A selected toggle chip keeps the selected look whatever the tone. |
+| `disabled` | `boolean` | no | `false` | Dims the chip and ignores activation. For a removable chip it disables the remove button. |
+| `ref` | `Ref<HTMLElement>` | no |  | Ref to the chip's element: the `<button>` when it can be activated, otherwise a `<span>`. |
+| `onClick` | `MouseEventHandler<HTMLButtonElement>` | no |  | Makes the chip a button that applies a suggestion or a filter. `aria-expanded`, `aria-haspopup` and `aria-controls` reach the button, so a chip can open a popover or a menu. |
+| `selected` | `boolean` | no |  | Makes the chip a toggle: `true` or `false` is exposed as `aria-pressed`, and selected looks like the accent subtle fill with the accent border and text. Leave it out for an action chip, which has no pressed state. |
+| `onRemove` | `MouseEventHandler<HTMLButtonElement>` | no |  | Called when the remove button is activated. Makes the chip removable. |
+| `removeLabel` | `string` | no |  | Accessible name of the remove button, such as "Remove Draft". Required with `onRemove`. |
+
+Other native element attributes pass through to the root element.
+
+##### Variants
+
+The props are a union of forms; `onClick` selects the form. Only the props that differ between forms are listed: a prop with the same type and requirement in every form is not repeated.
+
+###### `ChipPressable`
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `onClick` | `MouseEventHandler<HTMLButtonElement>` | no | Makes the chip a button that applies a suggestion or a filter. `aria-expanded`, `aria-haspopup` and `aria-controls` reach the button, so a chip can open a popover or a menu. In every form; only its type differs. |
+| `onRemove` | `undefined` | no |  |
+| `removeLabel` | `undefined` | no |  |
+| `selected` | `boolean` | no | Makes the chip a toggle: `true` or `false` is exposed as `aria-pressed`, and selected looks like the accent subtle fill with the accent border and text. Leave it out for an action chip, which has no pressed state. In every form; only its type differs. |
+
+###### `ChipRemovable`
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `onClick` | `undefined` | no | In every form; only its type differs. |
+| `onRemove` | `MouseEventHandler<HTMLButtonElement>` | yes | Called when the remove button is activated. Makes the chip removable. |
+| `removeLabel` | `string` | yes | Accessible name of the remove button, such as "Remove Draft". Required with `onRemove`. |
+| `selected` | `undefined` | no | In every form; only its type differs. |
+
+### Types
+
+- `ChipProps`: `ChipPressable | ChipRemovable`
+- `ChipSize`: `"sm" | "md"`
+
+### Example
+
+```tsx
+import { Chip } from "@lufia/design-system/components/Chip";
+
+<Chip onClick={ask}>Summarise this report</Chip>
+<Chip selected={isOpen} onClick={toggleOpen}>Open</Chip>
+<Chip onRemove={drop} removeLabel="Remove Draft">Draft</Chip>
+```
+
+### Accessibility
+
+Follows the WAI-ARIA Authoring Practices pattern: [Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/).
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| `Tab` | Moves to the chip button, or to the remove button of a removable chip |
+| `Enter` / `Space` | Activates the focused button |
+
+- The chip is a native `<button type="button">` when it acts. A toggle chip reports its state with `aria-pressed`, so selected is never only a colour.
+- A removable chip never nests buttons: the label is text, and the remove button carries its own name from `removeLabel` ("Remove Draft"), which should name the thing removed.
+- Visual height is 24px (`sm`) or 28px (`md`). Under a coarse pointer the chip keeps its size and a pseudo-element extends the hit area to `--lufia-target-touch` (44px by default), so neighbours do not grow.
+- Focus shows the shared focus ring; the press scale and transitions are off under `prefers-reduced-motion`.
+- In forced-colors mode the selected chip takes a thicker `Highlight` border, so the state stays visible without colour.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-chip-bg`, `--lufia-chip-bg-hover`, `--lufia-chip-border`, `--lufia-chip-fg`, `--lufia-chip-radius`, `--lufia-chip-selected-bg`, `--lufia-chip-selected-border`, `--lufia-chip-selected-fg`, `--lufia-color-accent-border`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-strong`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-bg`, `--lufia-color-status-danger-border`, `--lufia-color-status-danger-fg`, `--lufia-color-status-success-bg`, `--lufia-color-status-success-border`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-border`, `--lufia-color-status-warning-fg`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-font-family-body`, `--lufia-font-line-height-tight`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-medium`, `--lufia-motion-duration-fast`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press`, `--lufia-opacity-disabled`, `--lufia-radius-full`, `--lufia-target-touch`.
+
+### Content guidelines
+
+One to three words, sentence case. Give `removeLabel` a verb and the item name so a screen reader user knows what goes.
+
+### Stories
+
+- `components-actions-chip--default`
+- `components-actions-chip--with-icon`
+- `components-actions-chip--small`
+- `components-actions-chip--selected`
+- `components-actions-chip--disabled`
+- `components-actions-chip--static`
+- `components-actions-chip--removable`
+- `components-actions-chip--removable-disabled`
+- `components-actions-chip--long-label`
+- `components-actions-chip--toggle-group`
+- `components-actions-chip--removable-list`
+- `components-actions-chip--all-tones`
+- `components-actions-chip--danger`
+- `components-actions-chip--popover-trigger`
+- `components-actions-chip--all-states-and-sizes`
+- `components-actions-chip--phone-320`
+- `components-actions-chip--right-to-left`
+- `components-actions-chip--all-themes`
+
+## IconButton
+
+> A button with only an icon, which therefore requires an accessible name.
+
+- Status: beta
+- Category: Actions
+- Import: `import { IconButton } from "@lufia/design-system/components/IconButton"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/IconButton](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/IconButton)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-actions-iconbutton--docs)
+
+### Purpose
+
+A `Button` that shows only an icon. The accessible name is required by the types, and a tooltip comes with it.
+
+### When to use
+
+- Compact, well-known actions where the icon is unambiguous: close, search, settings, overflow.
+- Toolbars and table rows where a text label would not fit.
+
+### When not to use
+
+- Actions whose icon is not obvious. Use a `Button` with a label instead.
+- The primary action of a view: it deserves a visible label.
+
+### API
+
+#### `IconButton`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `ref` | `Ref<HTMLButtonElement> \| Ref<HTMLAnchorElement>` | no |  | Forwarded to the anchor (the link component must forward its `ref`, as plain `<a>` and router links do). |
+| `href` | `string` | no |  | When present the button renders as a link (through the `LufiaProvider` link component). |
+| `aria-label` | `string` | yes |  | Defines a string value that labels the current element. Accessible name. Required: an icon alone has no name, and the types refuse a button without one. |
+| `title` | `string` | no |  | The tooltip text. Defaults to `aria-label`, so sighted users get the same name. It is the package tooltip, not a native `title` attribute: none is rendered. |
+| `variant` | `"primary" \| "secondary" \| "ghost" \| "danger" \| "link"` | no | `"ghost"` | Visual weight. One `primary` per view; `danger` only for destructive actions. `link` is text with no fill, border or padding, for an action inside a sentence or a quiet "show more"; it stays text-sized on touch screens, where a pseudo-element takes the touch. |
+| `loading` | `boolean` | no |  | Shows a spinner in place of the content and ignores activation. The button keeps its width, stays focusable and reports `aria-busy`. It is not natively disabled, so keyboard focus is not lost when the work starts. |
+| `render` | `ReactElement<RenderedElementProps, string \| JSXElementConstructor<any>>` | no |  | The element to render instead of the default `<button>` or link, for a link the `LufiaProvider` link component cannot express: a router link with a route object or a locale, or a plain `<a>` that must skip the router. It receives the button's class, state attributes, content and remaining props, and keeps its own props and `ref`; put `href` on the element itself. It must render one anchor or button and pass what it receives through to it. It is not natively disabled: `disabled` and `loading` mark it `aria-disabled` and ignore activation. Server Components: create the element in a Client Component (an element passed from a Server Component can arrive as a lazy reference and throws); build the button inside a small client component, or pass a plain `<a>`. |
+| `size` | `"sm" \| "md" \| "lg" \| "xl"` | no |  | Default `md` (2.5rem). `xl` is 4rem, for a large media control such as a play button over a poster. |
+| `shape` | `"default" \| "circle"` | no |  | `circle` makes the control round with equal sides (full radius). Default `default`: the rounded square. |
+| `icon` | `ReactNode` | yes |  | The icon. Decorative: the name comes from `aria-label`. |
+| `tooltipPlacement` | `"end" \| "top" \| "bottom" \| "start"` | no | `"top"` | The side of the button the tooltip opens on; it flips when it does not fit. Default `top`. |
+| `tooltip` | `boolean` | no | `true` | Shows the tooltip on hover and keyboard focus. Default `true`. Turn it off when you wrap the button in your own `Tooltip`, or while a menu or popover it opens is showing. A `disabled` or `loading` button never shows one. |
+| `disabled` | `boolean` | no |  | A link cannot be natively disabled; this marks it `aria-disabled` and ignores activation. |
+
+Other native element attributes pass through to the root element.
+
+##### Variants
+
+The props are a union of forms; `href` selects the form. Only the props that differ between forms are listed: a prop with the same type and requirement in every form is not repeated. Native element attributes (event handlers, for instance) are typed for each form's element.
+
+###### `href: undefined`
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `form` | `string` | no | Native attribute in this form. |
+| `formAction` | `string \| ((formData: FormData) => void \| Promise<void>)` | no | Native attribute in this form. |
+| `formEncType` | `string` | no | Native attribute in this form. |
+| `formMethod` | `string` | no | Native attribute in this form. |
+| `formNoValidate` | `boolean` | no | Native attribute in this form. |
+| `formTarget` | `string` | no | Native attribute in this form. |
+| `href` | `undefined` | no |  |
+| `name` | `string` | no | Native attribute in this form. |
+| `ref` | `Ref<HTMLButtonElement>` | no | In every form; only its type differs. |
+| `value` | `string \| number \| readonly string[]` | no | Native attribute in this form. |
+
+###### `href: string`
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `download` | `any` | no | Native attribute in this form. |
+| `href` | `string` | yes | When present the button renders as a link (through the `LufiaProvider` link component). |
+| `hrefLang` | `string` | no | Native attribute in this form. |
+| `media` | `string` | no | Native attribute in this form. |
+| `ping` | `string` | no | Native attribute in this form. |
+| `ref` | `Ref<HTMLAnchorElement>` | no | Forwarded to the anchor (the link component must forward its `ref`, as plain `<a>` and router links do). In every form; only its type differs. |
+| `referrerPolicy` | `"" \| "origin" \| "no-referrer" \| "no-referrer-when-downgrade" \| "origin-when-cross-origin" \| "same-origin" \| "strict-origin" \| "strict-origin-when-cross-origin" \| "unsafe-url"` | no | Native attribute in this form. |
+| `target` | `HTMLAttributeAnchorTarget` | no | Native attribute in this form. |
+
+### Types
+
+- `IconButtonShape`: `"default" | "circle"`
+- `IconButtonSize`: `"sm" | "md" | "lg" | "xl"`
+
+### Example
+
+```tsx
+import { IconButton } from "@lufia/design-system/components/IconButton";
+
+<IconButton icon={<SettingsIcon />} aria-label="Open settings" onClick={openSettings} />;
+```
+
+### Accessibility
+
+Follows the WAI-ARIA Authoring Practices pattern: [Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/).
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves focus to the button and shows its tooltip (a disabled one is skipped) |
+| Escape | Hides the tooltip; focus stays |
+| Enter / Space | Activates a button; Enter activates a link |
+
+- `aria-label` is the accessible name. The tooltip shows the same text, is `aria-hidden` and is never the name, so nothing is announced twice.
+- The tooltip shows on keyboard focus and mouse hover, not on touch, which is why the name must not depend on it.
+- The icon is hidden from assistive technology.
+- The target is 2.5rem square at the default size (2rem at `sm`, 2.75rem on coarse pointers), above the WCAG 2.5.8 minimum.
+- Focus ring, loading and forced-colors behaviour are those of `Button`.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Its stylesheet reads no `--lufia-*` tokens directly (no CSS module, or it composes other components).
+
+### Content guidelines
+
+Name the action, not the picture: "Open settings", not "Cog". Keep it to two or three words.
+
+### Stories
+
+- `components-actions-iconbutton--default`
+- `components-actions-iconbutton--secondary`
+- `components-actions-iconbutton--primary`
+- `components-actions-iconbutton--disabled`
+- `components-actions-iconbutton--loading`
+- `components-actions-iconbutton--as-link`
+- `components-actions-iconbutton--custom-title`
+- `components-actions-iconbutton--tooltip-below`
+- `components-actions-iconbutton--no-tooltip`
+- `components-actions-iconbutton--media-play`
+- `components-actions-iconbutton--media-play-all-themes`
+- `components-actions-iconbutton--size-hook`
+- `components-actions-iconbutton--pressed`
+- `components-actions-iconbutton--pressed-secondary`
+- `components-actions-iconbutton--all-variants-and-sizes`
+- `components-actions-iconbutton--all-themes`
+
+## Link
+
+> Navigation inside text, routed through the adapter set on LufiaProvider.
+
+- Status: beta
+- Category: Actions
+- Import: `import { Link } from "@lufia/design-system/components/Link"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Link](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Link)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-actions-link--docs)
+
+### Purpose
+
+An inline text link. It goes through the app's router link, and an external one says that it leaves the page.
+
+### When to use
+
+- A link inside a sentence or a short block of text.
+- Any link to another site, with `externalLabel`.
+
+### When not to use
+
+- An action that does something on the page: use `Button`.
+- A call to action that looks like a button but navigates: use `Button` with `href`.
+- A whole clickable surface: use `Card` with `href`.
+
+### API
+
+#### `Link`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `href` | `string` | yes |  | Where the link goes. Rendered through the `linkComponent` of `LufiaProvider`. |
+| `children` | `ReactNode` | yes |  | The link text. |
+| `externalLabel` | `string` | no |  | Marks the link as external: it opens in a new tab (`target="_blank"`, `rel="noopener noreferrer"`) and shows an indicator. The value is the visually hidden text read after the link text, such as "(opens in new tab)", so the new tab is announced. Giving the text is what makes a link external, so there is no external link without it. |
+| `variant` | `"inline" \| "standalone"` | no | `"inline"` | `inline` (default) is a link inside running text: underlined at rest. `standalone` is a link on its own line or in a list or footer: no underline at rest, an underline on hover and focus, and a medium weight. Use it only where the surroundings, not colour alone, show that the text is a link (WCAG 1.4.1). |
+| `iconStart` | `ReactNode` | no |  | Decorative icon before the text, hidden from assistive technology. It does not move on hover. |
+| `iconEnd` | `ReactNode` | no |  | Decorative icon after the text, hidden from assistive technology. It moves 2px along the inline axis on hover, not under reduced motion. The external indicator, when there is one, comes after it. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `LinkProps`: `Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "children" | "href"> & { href: string; children: ReactNode; externalLabel?: string | undefined; variant?: LinkVariant | undefined; iconStart?: ReactNode; iconEnd?: ReactNode; }`
+- `LinkVariant`: `"inline" | "standalone"`
+
+### Example
+
+```tsx
+import { Link } from "@lufia/design-system/components/Link";
+
+<Link href="/guide">read the guide</Link>
+<Link href="https://example.com" externalLabel="(opens in new tab)">the specification</Link>
+```
+
+### Accessibility
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves focus to the link |
+| Enter | Follows the link |
+
+- Inline links are underlined, so colour is not the only cue (WCAG 1.4.1). A `standalone` link is not underlined at rest, so use it only where its place or its neighbours show that it is a link, never inside running text.
+- `externalLabel` makes a link external, so an external link cannot go without the announcement. It is read after the link text, so people using a screen reader know a new tab opens before they activate it. The visible icon is decorative and mirrored in right-to-left layouts.
+- External links get `rel="noopener noreferrer"`.
+- Focus shows a 2px ring. In forced-colors mode the link uses `LinkText`.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-color-focus-ring`, `--lufia-color-text-accent`, `--lufia-font-weight-medium`, `--lufia-motion-duration-fast`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-radius-xs`, `--lufia-target-touch`.
+
+### Content guidelines
+
+Make the link text meaningful on its own ("read the migration guide", not "click here"). Do not put the destination's URL in
+the text unless the URL is the content.
+
+### Stories
+
+- `components-actions-link--default`
+- `components-actions-link--external`
+- `components-actions-link--standalone`
+- `components-actions-link--with-icon-end`
+- `components-actions-link--with-icon-start`
+- `components-actions-link--inline-with-icon-end`
+- `components-actions-link--long-text`
+- `components-actions-link--phone-320`
+- `components-actions-link--right-to-left`
+- `components-actions-link--all-themes`
+
+## MoreActions
+
+> An overflow menu that collects the secondary actions of a row or a page.
+
+- Status: beta
+- Category: Actions
+- Import: `import { MoreActions } from "@lufia/design-system/components/MoreActions"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/MoreActions](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/MoreActions)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-actions-moreactions--docs)
+
+### Purpose
+
+An overflow menu: a button that opens a list of less frequent actions. It follows the WAI-ARIA menu button pattern.
+
+### When to use
+
+- Infrequent or secondary actions for a record, a row or a page, behind one button.
+- Page actions that no longer fit on a narrow screen (`PageActions` does this for you).
+
+### When not to use
+
+- Navigation between pages: use `PeerNav` or the app shell.
+- Two or three actions that fit: show them as buttons.
+- Choosing a value (a select or combobox) or a form's submit.
+- The only way to reach an important action. Keep the main action visible.
+
+### API
+
+#### `MoreActions`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | yes |  | Accessible name of the trigger and of the menu, such as "More actions". |
+| `items` | `readonly MoreActionItem[]` | yes |  | The menu entries, in order. Each is a button, or a link when it has an `href`. |
+| `align` | `"end" \| "start"` | no | `"end"` | Which edge of the trigger the menu lines up with. Defaults to the end. |
+| `size` | `"sm" \| "md" \| "lg"` | no | `"md"` | Size of the trigger button. Default `md`. |
+| `variant` | `"primary" \| "secondary" \| "ghost" \| "danger" \| "link"` | no | `"ghost"` | Visual variant of the trigger button. Default `ghost`. |
+| `icon` | `ReactNode` | no |  | Replaces the default three-dot icon. |
+| `presentation` | `"popover" \| "sheet" \| "auto"` | no | `"popover"` | How the open menu is shown. `"popover"` (default) hangs it from the button. `"sheet"` shows it as a full-width sheet anchored to the bottom of the viewport, over a backdrop that covers the whole page, with the page behind made inert. `"auto"` is a sheet below 60rem (the `medium` breakpoint) and a popover from there up. |
+| `narrowOnlyScope` | `"container" \| "viewport"` | no | `"viewport"` | What decides when a `narrowOnly` item shows. `"viewport"` (default) is the page width: below 48rem. `"container"` is the width of the nearest ancestor that declares `container-type: inline-size`: below 50rem. A sheet is portalled to the body and leaves that container, so in `"container"` scope a sheet always shows `narrowOnly` items. A popover is portalled too: it reads the container's width when it opens (and on resize) instead. `PageActions` sets this from its `collapse` prop. |
+| `defaultOpen` | `boolean` | no | `false` | Renders the menu open on first paint. For documentation and tests; people open it themselves. A popover opens without moving focus; a sheet is modal, so it always moves focus to its first item. |
+
+Other native element attributes pass through to the root element.
+
+### Example
+
+```tsx
+import { MoreActions } from "@lufia/design-system/components/MoreActions";
+
+<MoreActions
+  label="More actions"
+  items={[
+    { key: "dup", label: "Duplicate", onSelect: duplicate },
+    { key: "settings", label: "Settings", href: "/settings" },
+    { key: "del", label: "Delete record", tone: "danger", onSelect: confirmDelete },
+  ]}
+/>;
+```
+
+### Accessibility
+
+Follows the WAI-ARIA Authoring Practices pattern: [Menu button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/).
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Enter / Space / Down arrow | Trigger \| Opens the menu and focuses the first item |
+| Up arrow | Trigger \| Opens the menu and focuses the last item |
+| Down / Up arrow | Menu \| Next / previous item, wrapping; disabled items are included |
+| Home / End | Menu \| First / last item |
+| A letter or letters | Menu \| Typeahead: jumps to the next item starting with them; resets after 0.5s |
+| Enter / Space | Item \| Activates the item, closes the menu, and returns focus to the trigger |
+| Escape | Menu \| Closes the menu and returns focus to the trigger |
+| Tab | Menu \| Closes the menu, returns focus to the button, moves on from it |
+| Tab / Shift+Tab | Sheet \| Next / previous item, wrapping: focus stays in the sheet |
+
+- The trigger is an `IconButton` named by `label`, with `aria-haspopup="menu"`, `aria-expanded` and `aria-controls`.
+- The list is `role="menu"` with `role="menuitem"` entries; focus moves between items (roving focus) and returns to the trigger on close or selection.
+- Disabled items are `aria-disabled`: they stay focusable and readable (APG) but cannot be activated.
+- Choosing a link item also returns focus to the button. The popover flips to the other edge of the button when it would run past the viewport, and opens upward when there is no room below. With no items, no button is rendered.
+- A destructive item (`tone="danger"`) is styled red, but its label must say what it does ("Delete record"), since colour never carries the meaning alone.
+- A sheet traps focus, makes the page behind inert and restores focus to the button; the visible heading repeats the menu's name and is hidden from assistive technology. Under reduced motion it appears without the slide and fade.
+- Items are at least 2.5rem tall, 3rem on narrow screens. The menu is limited to the viewport width and wraps long labels.
+- In forced-colors mode the menu border is `CanvasText` and the focus ring `Highlight`. Under reduced motion the menu appears without the fade.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-subtle`, `--lufia-color-bg-canvas`, `--lufia-color-bg-surface-solid`, `--lufia-color-border-strong`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-bg`, `--lufia-color-status-danger-fg`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-line-height-normal`, `--lufia-font-size-md`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-letter-spacing-caps`, `--lufia-motion-distance-nudge`, `--lufia-motion-duration-enter`, `--lufia-motion-duration-exit`, `--lufia-motion-duration-fast`, `--lufia-motion-easing-drawer`, `--lufia-motion-easing-in`, `--lufia-motion-easing-out`, `--lufia-opacity-disabled`, `--lufia-overlay-z`, `--lufia-radius-full`, `--lufia-radius-md`, `--lufia-radius-panel`, `--lufia-radius-sm`, `--lufia-shadow-lg`, `--lufia-sheet-backdrop`, `--lufia-sheet-drag`, `--lufia-sheet-max-block-size`, `--lufia-sheet-max-inline-size`, `--lufia-z-dropdown`, `--lufia-z-modal`.
+
+### Content guidelines
+
+Items start with a verb and are one to three words. Put the destructive item last. Descriptions are optional and one short
+phrase.
+
+### Stories
+
+- `components-actions-moreactions--default`
+- `components-actions-moreactions--open`
+- `components-actions-moreactions--aligned-to-start`
+- `components-actions-moreactions--secondary`
+- `components-actions-moreactions--long-labels`
+- `components-actions-moreactions--phone-320`
+- `components-actions-moreactions--phone-390`
+- `components-actions-moreactions--right-to-left`
+- `components-actions-moreactions--all-themes`
+- `components-actions-moreactions--sheet`
+- `components-actions-moreactions--sheet-mixed-icons`
+- `components-actions-moreactions--sheet-without-icons`
+- `components-actions-moreactions--sheet-many-items`
+- `components-actions-moreactions--auto-phone-390`
+- `components-actions-moreactions--sheet-phone-320`
+- `components-actions-moreactions--sheet-over-dock`
+- `components-actions-moreactions--open-a-dialog-from-a-menu-item`
+- `components-actions-moreactions--in-clipping-card-near-bottom`
+- `components-actions-moreactions--in-clipping-card-near-top`
+- `components-actions-moreactions--container-scope-narrow-host`
+
+## PageActions
+
+> The action bar of a page: one primary action, the rest collapsed on narrow screens.
+
+- Status: beta
+- Category: Actions
+- Import: `import { PageActions } from "@lufia/design-system/components/PageActions"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/PageActions](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/PageActions)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-actions-pageactions--docs)
+
+### Purpose
+
+The action row of a page: one primary action, a few secondary ones, and an overflow menu. It is meant for the `actions` slot
+of `PageHeader`.
+
+### When to use
+
+- The actions that apply to the whole page: create, import, share, export.
+
+### When not to use
+
+- Actions on one row or card: use `IconButton` or `MoreActions` there.
+- More than one primary action.
+- Navigation between views: use `PeerNav`.
+
+### API
+
+#### `PageActions`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `primary` | `PageActionItem` | no |  | The one main action of the page. Always visible. |
+| `secondary` | `readonly PageActionItem[]` | no | `[]` | Frequent actions. Visible on wide screens; on narrow ones they move into the overflow menu. |
+| `overflow` | `readonly MoreActionItem[]` | no | `[]` | Infrequent actions. Always in the overflow menu. |
+| `moreLabel` | `string` | yes |  | Accessible name of the overflow menu button, such as "More actions". |
+| `size` | `"sm" \| "md"` | no | `"md"` | Size of the primary and secondary buttons and of the menu button. Defaults to `"md"`; `"sm"` suits compact headers. |
+| `collapse` | `"container" \| "viewport"` | no | `"viewport"` | What collapses the secondary actions into the overflow menu. `"viewport"` (default) is the page width: below 48rem. `"container"` is the width of the nearest ancestor that declares `container-type: inline-size`: below 50rem. The host must declare it; without one the secondary actions never collapse, and with no `overflow` items the menu button stays visible with nothing in it, so always give this mode a host container. There is no container name and no threshold prop, because a container condition cannot read a variable. Pure CSS in both cases, so there is no flash on first paint. |
+| `hideBelow` | `"medium"` | no |  | `"medium"` hides the whole row below 60rem, for a page whose app shell shows the actions elsewhere on narrow screens. Pure CSS, so there is no flash on first paint. Omit it to keep the row at every width. |
+| `primaryPlacement` | `"inline" \| "external"` | no | `"inline"` | Where the primary action is rendered. `"inline"` (default) keeps it in the row. `"external"` hides it in the row below 60rem (the `medium` breakpoint), because the app shell renders it there, for example in a floating bar; it stays inline on wider screens. The secondary actions and the menu are not affected. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `PageActionItem`: `{ key: string; label: string; icon?: ReactNode; href?: string | undefined; onSelect?: (() => void) | undefined; disabled?: boolean | undefined; hint?: string | undefined; attributes?: Record<'data-${string}', string> | undefined; }`
+
+### Example
+
+```tsx
+import { PageActions } from "@lufia/design-system/components/PageActions";
+
+<PageActions
+  moreLabel="More actions"
+  primary={{ key: "new", label: "New report", onSelect: create }}
+  secondary={[{ key: "share", label: "Share", onSelect: share }]}
+  overflow={[{ key: "del", label: "Delete all", tone: "danger", onSelect: confirmDeleteAll }]}
+/>;
+```
+
+### Accessibility
+
+Keyboard:
+
+Buttons follow `Button`; the menu follows `MoreActions` (arrow keys, Home, End, typeahead, Escape). See both pages.
+
+- Every control is a native button or link, or the menu from `MoreActions`; the menu button is named by `moreLabel`.
+- On narrow screens an action is reachable in the menu only, so keep labels meaningful out of context.
+- A hinted disabled action is `aria-disabled`, not `disabled`, so it takes focus and announces its reason.
+- The row does not wrap, so it never pushes content around when it collapses.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Its stylesheet reads no `--lufia-*` tokens directly (no CSS module, or it composes other components).
+
+### Content guidelines
+
+Verbs first, one to three words. Put the destructive action last in the menu and label it explicitly.
+
+### Stories
+
+- `components-actions-pageactions--default`
+- `components-actions-pageactions--primary-only`
+- `components-actions-pageactions--secondary-only`
+- `components-actions-pageactions--overflow-only`
+- `components-actions-pageactions--primary-as-link`
+- `components-actions-pageactions--disabled`
+- `components-actions-pageactions--disabled-with-hint`
+- `components-actions-pageactions--small`
+- `components-actions-pageactions--external-primary`
+- `components-actions-pageactions--hidden-below-medium`
+- `components-actions-pageactions--container-narrow`
+- `components-actions-pageactions--container-wide`
+- `components-actions-pageactions--with-data-attributes`
+- `components-actions-pageactions--in-page-header`
+- `components-actions-pageactions--phone-320`
+- `components-actions-pageactions--phone-390`
+- `components-actions-pageactions--right-to-left`
+- `components-actions-pageactions--all-themes`

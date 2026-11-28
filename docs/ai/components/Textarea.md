@@ -53,6 +53,14 @@ import { Textarea } from "@lufia/design-system/components/Textarea";
 
 ## Accessibility
 
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves focus in and out. Tab does not insert a tab character. |
+| Enter | Inserts a new line. It never submits the form. |
+| Typing | Native. The count is updated but not announced until close to the limit. |
+
 - The resize handle is vertical only, so the box cannot grow wider than its container at 320px.
 - A read-only textarea inside a required `FormField` is not required: it gets no `required`, no `aria-required` and no mark.
 - With `autoSize`, a box that reached `maxRows` scrolls inside and stays keyboard-scrollable like any textarea; the growing never moves focus or announces anything.

@@ -53,6 +53,8 @@ import { Spinner } from "@lufia/design-system/components/Spinner";
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - With a `label` the spinner is `role="status"` and its text is read by assistive technology. Mount it when the work starts, or put the label on a region that already exists, so the announcement is reliable.
 - Without a `label` it is `aria-hidden`. Use that when something else already says the page or control is busy: a button with `aria-busy` and its own text, or a line such as "Loading projects…" beside the ring.
 - Never rely on the ring alone to say that work is in progress: it carries no text of its own.

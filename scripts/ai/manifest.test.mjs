@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
-import { buildManifest } from "./build-manifest.mjs";
+import path from "node:path";
+import { KEYBOARD_EXEMPT, ROOT, buildManifest, isClientComponent } from "./build-manifest.mjs";
 
 describe("component manifest", () => {
   let manifest;
@@ -89,6 +91,34 @@ describe("component manifest", () => {
   it("uses the word dropdown for Select and Combobox", () => {
     expect(component("Select").summary).toMatch(/dropdown/);
     expect(component("Combobox").summary).toMatch(/dropdown/);
+  });
+
+  describe("keyboard", () => {
+    it("is a table for an interactive component and found in Accessibility when there is no Keyboard section", () => {
+      expect(component("Button").a11y.keyboard.length).toBeGreaterThan(0);
+      // Checkbox keeps its key table inside "Accessibility".
+      expect(component("Checkbox").a11y.keyboard.map((row) => row.keys)).toContain("Space");
+    });
+
+    it('is the explicit marker "none" for a static component and for a listed exemption', () => {
+      expect(component("Badge").a11y.keyboard).toBe("none");
+      expect(component("Reveal").a11y.keyboard).toBe("none");
+      expect(Object.keys(KEYBOARD_EXEMPT)).toContain("Reveal");
+    });
+
+    it('renders "none" as a line in the spec, not as an empty section', () => {
+      const spec = readFileSync(path.join(ROOT, "docs/ai/components/Badge.md"), "utf8");
+      expect(spec).toContain("No keyboard interaction of its own.");
+    });
+
+    it('is documented, or exempt with a reason, for every component with "use client"', () => {
+      const undocumented = manifest.components
+        .filter((c) => isClientComponent(c.source) && !(c.name in KEYBOARD_EXEMPT))
+        .filter((c) => c.a11y.keyboard === "none" || (!c.a11y.keyboard.length && !c.a11y.keyboardNotes))
+        .map((c) => c.name);
+      expect(undocumented).toEqual([]);
+      for (const reason of Object.values(KEYBOARD_EXEMPT)) expect(reason.length).toBeGreaterThan(10);
+    });
   });
 
   it("labels every component with a status", () => {

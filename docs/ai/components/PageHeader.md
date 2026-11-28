@@ -56,7 +56,7 @@ import { PageHeader } from "@lufia/design-system/components/PageHeader";
 
 ## Accessibility
 
-Keyboard:
+No keyboard interaction of its own.
 
 The header is not interactive. Its actions follow the keyboard behaviour of the controls you pass.
 

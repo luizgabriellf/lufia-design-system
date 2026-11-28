@@ -59,6 +59,8 @@ import { SkeletonTable } from "@lufia/design-system/components/SkeletonTable";
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - The root carries `aria-busy="true"` for as long as it is rendered. Unmount it when the content arrives; the component owns the attribute, so a passed `aria-busy` is ignored.
 - `label` sits in a visually hidden `role="status"` element (a polite live region), so it is announced without moving focus. The status is a child of the busy root, not the root itself.
 - WCAG 4.1.3 (Status Messages): the loading state is exposed to assistive technology without receiving focus.

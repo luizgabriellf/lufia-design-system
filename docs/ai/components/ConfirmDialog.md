@@ -95,6 +95,15 @@ import { ConfirmDialog } from "@lufia/design-system/components/ConfirmDialog";
 
 Follows the WAI-ARIA Authoring Practices pattern: [Alert dialog](https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/).
 
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Cycles between Cancel and Confirm only; the page behind is inert. |
+| Shift+Tab | Cycles backwards. |
+| Escape | Cancels (unless busy). |
+| Enter | Activates the focused button. With `destructive`, the focused button is Cancel at the start. |
+
 - `role="alertdialog"`, named by the title and described by the message, so a screen reader reads both when it opens.
 - No close button: the two explicit choices are the way out. Escape still cancels.
 - Focus returns to the control that opened it.

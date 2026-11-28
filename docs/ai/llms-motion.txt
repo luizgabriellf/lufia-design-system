@@ -1,0 +1,629 @@
+# Lufia Design System: Motion
+
+> One slice of llms-full.txt: the Motion component specs. The index of everything is in llms.txt.
+
+## AnimatedNumber
+
+> Counts a number to its new value and respects reduced motion.
+
+- Status: beta
+- Category: Motion
+- Import: `import { AnimatedNumber } from "@lufia/design-system/motion"`
+- Also from: `@lufia/design-system`
+- Source: [src/motion/AnimatedNumber](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/motion/AnimatedNumber)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-motion-animatednumber--docs)
+
+### Purpose
+
+A number that counts to its new value when `value` changes. It uses `requestAnimationFrame`, no animation library.
+
+### When to use
+
+- Headline figures that can change while visible: totals, counters, progress percentages.
+
+### When not to use
+
+- Values that should not look like they are being computed (identifiers, dates, anything people copy exactly).
+- Numbers that change many times per second. Show them directly.
+
+### API
+
+#### `AnimatedNumber`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `number` | yes |  | The number to show. The first render shows it as is; later changes count from the shown number to the new one. |
+| `format` | `(value: number) => string` | no | `String` | Turns the running number into text. Pass a locale-aware formatter; the default is `String`. |
+| `duration` | `number` | no |  | Milliseconds. Defaults to the `--lufia-motion-duration-medium` token, which is ~0 under reduced motion. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `AnimatedNumberProps`: `Omit<HTMLAttributes<HTMLSpanElement>, "children"> & { value: number; format?: ((value: number) => string) | undefined; duration?: number | undefined; }`
+
+### Example
+
+```tsx
+import { AnimatedNumber } from "@lufia/design-system/motion";
+
+const money = new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" });
+
+<AnimatedNumber value={total} format={(n) => money.format(n)} />;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- It is not a live region. If the change matters to someone using a screen reader, announce it yourself (for example "Total updated to 1,280 euros" in a polite live region), or pair it with [ChangeHighlight](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-motion-changehighlight--docs).
+- Under `prefers-reduced-motion` the new value appears at once; there are never intermediate numbers.
+- Formatting and locale are yours: pass a formatter built with the user's locale.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-font-numeric-tabular`.
+
+### Stories
+
+- `components-motion-animatednumber--default`
+- `components-motion-animatednumber--formatted`
+- `components-motion-animatednumber--slow`
+- `components-motion-animatednumber--all-themes`
+
+## ChangeHighlight
+
+> Briefly highlights content that changed, so the change is noticed.
+
+- Status: beta
+- Category: Motion
+- Import: `import { ChangeHighlight } from "@lufia/design-system/motion"`
+- Also from: `@lufia/design-system`
+- Source: [src/motion/ChangeHighlight](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/motion/ChangeHighlight)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-motion-changehighlight--docs)
+
+### Purpose
+
+Flashes a soft background behind its children when `value` changes while they are on screen. Never on mount.
+
+### When to use
+
+- A value that updates by itself (polling, live data, a result of another action) and the person should notice where.
+
+### When not to use
+
+- Values the person just typed or chose: they already know.
+- Whole rows or tables that refresh together. Highlight the cell that changed.
+
+### API
+
+#### `ChangeHighlight`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `string \| number \| boolean \| null` | yes |  | Anything comparable. The highlight plays when this changes between renders, never on mount. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `ChangeHighlightProps`: `HTMLAttributes<HTMLSpanElement> & { value: string | number | boolean | null | undefined; }`
+
+### Example
+
+```tsx
+import { ChangeHighlight } from "@lufia/design-system/motion";
+
+<ChangeHighlight value={order.status}>
+  <Badge>{order.statusLabel}</Badge>
+</ChangeHighlight>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- Decoration only. It is not announced and carries no meaning by itself: if the change matters, make it readable in text, or announce it in a polite live region.
+- It does not play under `prefers-reduced-motion`, and is removed in `forced-colors` mode.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-color-accent-subtle`, `--lufia-motion-duration-slow`, `--lufia-motion-easing-out`, `--lufia-radius-xs`.
+
+### Stories
+
+- `components-motion-changehighlight--default`
+- `components-motion-changehighlight--all-themes`
+
+## Collapse
+
+> Animates the height of content that opens and closes.
+
+- Status: beta
+- Category: Motion
+- Import: `import { Collapse } from "@lufia/design-system/motion"`
+- Also from: `@lufia/design-system`
+- Source: [src/motion/Collapse](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/motion/Collapse)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-motion-collapse--docs)
+
+### Purpose
+
+Expands and collapses content to its natural height. It is the one place the package animates a layout property, and it
+does so without measuring anything in JavaScript (`grid-template-rows` from `0fr` to `1fr`).
+
+### When to use
+
+- Disclosures, accordions, "show more" areas, inline filter panels.
+
+### When not to use
+
+- Do not animate `height` or `max-height` yourself for the same purpose. `verify-motion` flags it, and `Collapse` is the approved route.
+- Content that should leave the page entirely: use [Reveal](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-motion-reveal--docs).
+
+### API
+
+#### `Collapse`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | yes |  | Whether the content is expanded. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `CollapseProps`: `HTMLAttributes<HTMLDivElement> & { open: boolean; }`
+
+### Example
+
+```tsx
+import { Collapse } from "@lufia/design-system/motion";
+
+<button type="button" aria-expanded={open} aria-controls="shipping" onClick={() => setOpen(!open)}>
+  Shipping details
+</button>
+<Collapse id="shipping" open={open}>
+  Orders ship within two working days.
+</Collapse>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- The trigger is yours. It must be a button with `aria-expanded` and `aria-controls` pointing at the `id` you pass.
+- While closed the content is `inert` and `visibility: hidden`: it cannot receive focus and is not read by screen readers, but it is still in the server-rendered HTML.
+- Opening and closing are instant under `prefers-reduced-motion`.
+- The inner wrapper clips overflow while animating and when open; leave room for focus rings of controls at its edge.
+- Browsers without `grid-template-rows` transitions (older than 2023) still work: the panel snaps open and closed.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-motion-duration-enter`, `--lufia-motion-duration-exit`, `--lufia-motion-easing-in-out`.
+
+### Stories
+
+- `components-motion-collapse--closed`
+- `components-motion-collapse--open`
+- `components-motion-collapse--long-content`
+- `components-motion-collapse--all-themes`
+
+## ListTransition
+
+> Animates the items of a list as they are added and removed.
+
+- Status: beta
+- Category: Motion
+- Import: `import { ListTransition } from "@lufia/design-system/motion"`
+- Also from: `@lufia/design-system`
+- Source: [src/motion/ListTransition](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/motion/ListTransition)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-motion-listtransition--docs)
+
+### Purpose
+
+Animates the items of a list as they are added and removed. A new key grows in (height through the `0fr` to `1fr`
+technique of `Collapse`, plus opacity) and a removed key shrinks and fades out, then unmounts. Items present on the first
+render do not animate.
+
+### When to use
+
+- Lists where the user adds or removes items: tasks, attachments, notifications, filter chips in a column.
+
+### When not to use
+
+- A list that is replaced wholesale by a fetch or a sort: only real adds and removals should animate.
+- A single block that shows or hides: use [Collapse](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-motion-collapse--docs) or [Reveal](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-motion-reveal--docs).
+- Very long lists: every item is a grid with its own wrapper.
+
+### API
+
+#### `ListTransition`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `as` | `"div" \| "ol" \| "ul"` | no | `"ul"` | The list element. `ul` and `ol` render each item as an `li`; `div` renders each item as a `div`. Default `ul`. The item element is rendered by this component, so `ul > li` stays valid. |
+| `items` | `readonly T[]` | yes |  | The items, in display order. Items present on the first render do not animate. |
+| `getKey` | `(item: T) => string \| number` | yes |  | A stable, unique key of an item. A new key enters; a key that disappears leaves. Never use the index. |
+| `children` | `(item: T) => ReactNode` | yes |  | Renders the content of one item. Do not return an `li`: the component renders it, with the item's classes, `data-state` and the `inert` and `aria-hidden` of a leaving item. While an item leaves, it keeps rendering its last `item`, and its form controls are disabled, so they drop out of form submission and constraint validation. |
+| `itemClassName` | `string` | no |  | Class name for every item element (the `li`). |
+| `ref` | `Ref<HTMLElement>` | no |  | Ref to the list element. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `ListTransitionProps`: `Omit<HTMLAttributes<HTMLElement>, "children"> & { as?: "div" | "ol" | "ul" | undefined; items: readonly T[]; getKey: (item: T) => string | number; children: (item: T) => ReactNode; itemClassName?: string | undefined; ref?: Ref<HTMLElement> | undefined; }`
+
+### Example
+
+```tsx
+import { ListTransition } from "@lufia/design-system/motion";
+
+<ListTransition as="ul" items={tasks} getKey={(task) => task.id} aria-label="Tasks">
+  {(task) => <span>{task.label}</span>}
+</ListTransition>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- `ul > li` (or `ol > li`) stays valid: the item is the `li`, with the animated content inside it, so no element sits between the list and its items.
+- A leaving item stays in the DOM until its exit ends, but it is `inert` and `aria-hidden`: it cannot be focused or read.
+- Form controls in a leaving item are disabled (the content sits in a `fieldset` with `role="none"`, `disabled` while the item leaves), so they are left out of form submission and constraint validation. The item stays in the DOM until its exit ends: in tests, query `:enabled` controls or wait for `[data-state="closed"]` to be gone.
+- A leaving item whose list is not rendered (under a `hidden` ancestor) unmounts at once, because no exit can be seen.
+- Focus: an item that leaves cannot keep focus. When the list element has a `tabIndex` (for example `-1`), focus moves to the list. Without one, the browser falls back to the document and placing focus (the next item, or the control that adds items) is the consumer's job, in the handler that removes the item.
+- Items render as `display: grid`, so the native bullet or number is not drawn; style markers yourself.
+- Items and exits are instant under `prefers-reduced-motion`: a removed item unmounts at once.
+- The inner wrapper clips overflow while animating and at rest; leave room for focus rings of controls at its edge.
+- Keys must be unique and stable. Adding a key that is still leaving brings the same item back.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-motion-duration-enter`, `--lufia-motion-duration-exit`, `--lufia-motion-easing-in`, `--lufia-motion-easing-out`.
+
+### Stories
+
+- `components-motion-listtransition--default`
+- `components-motion-listtransition--empty`
+- `components-motion-listtransition--all-themes`
+
+## Reveal
+
+> Fades and lifts content in as it enters, once.
+
+- Status: beta
+- Category: Motion
+- Import: `import { Reveal } from "@lufia/design-system/motion"`
+- Also from: `@lufia/design-system`
+- Source: [src/motion/Reveal](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/motion/Reveal)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-motion-reveal--docs)
+
+### Purpose
+
+Mounts and unmounts content with an enter and an exit animation. Entrances use `--lufia-motion-duration-enter`, exits the
+shorter `--lufia-motion-duration-exit`.
+
+### When to use
+
+- A notice, panel or row that appears or disappears because of something the person did.
+
+### When not to use
+
+- Content that changes height in place: use [Collapse](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-motion-collapse--docs).
+- Content that is on screen from the first paint. `Reveal` does not animate on mount unless you set `appear`: only real state changes animate.
+- Dialogs and popovers. They need focus management that belongs to their own components.
+
+### API
+
+#### `Reveal`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `as` | `"div" \| "section" \| "article" \| "li" \| "p"` | no | `"div"` | The element the content renders as. `"div"` (default), or `"section"`, `"article"`, `"p"` or `"li"` when the revealed content is that element, so an entrance does not cost a wrapper or the element's meaning. All of them are block-level, which the `rise` and `scale` variants need: a transform does nothing on an inline box. |
+| `show` | `boolean` | yes |  | Whether the content is shown. Toggling it plays the enter or exit animation. |
+| `variant` | `"scale" \| "fade" \| "rise"` | no | `"fade"` | `fade` changes opacity only, `rise` also moves the content up, `scale` grows it slightly. |
+| `appear` | `boolean` | no | `false` | Play the enter animation when the component mounts already shown. Off by default: only real changes animate. |
+| `onExited` | `() => void` | no |  | Called once the content is gone after a hide: the exit animation ended, or there was none. Not called when it re-opens first. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `RevealProps`: `HTMLAttributes<HTMLElement> & { as?: "div" | "section" | "article" | "li" | "p" | undefined; show: boolean; variant?: "scale" | "fade" | "rise" | undefined; appear?: boolean | undefined; onExited?: (() => void) | undefined; }`
+
+### Example
+
+```tsx
+import { Reveal } from "@lufia/design-system/motion";
+
+<Reveal show={saved} variant="rise">
+  <Banner>Changes saved</Banner>
+</Reveal>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- Under `prefers-reduced-motion` the content appears and disappears at once.
+- Nothing is conveyed by the motion alone: the content is in the DOM and the accessibility tree whenever it is shown.
+- If the content is an important status, put it in (or wrap it with) a live region so it is announced. `Reveal` adds no roles.
+- During the exit the content is no longer clickable (`pointer-events: none`), but it is still focusable for the 160 ms it takes to leave. Move focus yourself if the focused element is inside.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-motion-distance-rise`, `--lufia-motion-duration-enter`, `--lufia-motion-duration-exit`, `--lufia-motion-easing-in`, `--lufia-motion-easing-out`.
+
+### Stories
+
+- `components-motion-reveal--default`
+- `components-motion-reveal--fade`
+- `components-motion-reveal--scale`
+- `components-motion-reveal--starts-hidden`
+- `components-motion-reveal--appears-on-mount`
+- `components-motion-reveal--as-paragraph`
+- `components-motion-reveal--all-themes`
+
+## RouteTransition
+
+> Fades the content region in when the page changes, with no router dependency.
+
+- Status: beta
+- Category: Motion
+- Import: `import { RouteTransition } from "@lufia/design-system/motion"`
+- Also from: `@lufia/design-system`
+- Source: [src/motion/RouteTransition](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/motion/RouteTransition)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-motion-routetransition--docs)
+
+### Purpose
+
+The content region of an app: when the page changes, the new content enters with a short fade and rise. It does not depend on any router.
+
+### When to use
+
+- The main content region of an app, keyed by the pathname.
+- Tabbed or stepped content that behaves like pages.
+
+### When not to use
+
+- Persistent chrome such as headers and sidebars: keep them outside the region.
+- Content that changes with search params or data refreshes: keep the key stable.
+- Single elements that appear and disappear: use `Reveal`.
+
+### API
+
+#### `RouteTransition`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `transitionKey` | `string \| number` | yes |  | Identifies the page being shown, usually the pathname. When it changes after the first render, the region's content enters. Anything that keeps the same key (a search-param change, a refresh, the first load) plays nothing. |
+| `variant` | `"fade" \| "rise"` | no | `"rise"` | `rise` fades in and lifts a few pixels, `fade` only changes opacity (for a page that replaces a skeleton). |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `RouteTransitionProps`: `HTMLAttributes<HTMLDivElement> & { transitionKey: string | number; variant?: "fade" | "rise" | undefined; }`
+
+### Example
+
+```tsx
+import { RouteTransition } from "@lufia/design-system/motion";
+
+// With any router: pass the current path as the key.
+<RouteTransition transitionKey={pathname}>
+  <Banner data-route-static="" />
+  {children}
+</RouteTransition>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- Nothing is remounted: the region, its layouts and providers (toasts, filters, form state) keep their state. Only a marker attribute is set on the direct children, after React commits and before the browser paints, so the old page never animates.
+- The first render, a refresh and any change that keeps the same `transitionKey` play nothing.
+- Children with `data-route-static` and `position: fixed` children are skipped: a transform on them would restart a banner or change what a fixed element is fixed to.
+- Under `prefers-reduced-motion` nothing is marked, so the page is simply there.
+- Focus and scroll are not touched. Move focus to the new page yourself, as your router recommends.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-motion-distance-rise`, `--lufia-motion-duration-enter`, `--lufia-motion-easing-out`.
+
+### Stories
+
+- `components-motion-routetransition--rise`
+- `components-motion-routetransition--fade`
+- `components-motion-routetransition--all-themes`
+
+## Skeleton
+
+> A placeholder with the shape of the content that is loading.
+
+- Status: beta
+- Category: Motion
+- Import: `import { Skeleton } from "@lufia/design-system/motion"`
+- Also from: `@lufia/design-system`
+- Source: [src/motion/Skeleton](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/motion/Skeleton)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-motion-skeleton--docs)
+
+### Purpose
+
+A placeholder that holds the shape of content while it loads, with a calm shimmer.
+
+### When to use
+
+- A region whose layout is known while its data is pending: cards, lists, table rows, profile headers.
+
+### When not to use
+
+- Unknown shape or very short waits (under about 300 ms): show nothing, or a spinner on the triggering control.
+- Errors or empty results: use an error message or [EmptyState](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-feedback-emptystate--docs).
+
+### API
+
+#### `Skeleton`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `variant` | `"circle" \| "rect" \| "text"` | no | `"text"` | `text` is one line of text, `rect` a block, `circle` an avatar. |
+| `width` | `string` | no |  | CSS length. Give the size of the content that will replace the placeholder so nothing jumps. |
+| `height` | `string` | no |  | CSS length. Text defaults to one line height. |
+| `still` | `boolean` | no | `false` | Turn the shimmer off. It also stops under `prefers-reduced-motion`. |
+| `label` | `string` | no |  | Accessible name for the loading state, for example "Loading invoices". Set it on one skeleton per loading region: it renders a polite status message. Without it the skeleton is hidden from assistive technology. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `SkeletonProps`: `Omit<HTMLAttributes<HTMLSpanElement>, "children"> & { variant?: "circle" | "rect" | "text" | undefined; width?: string | undefined; height?: string | undefined; still?: boolean | undefined; label?: string | undefined; }`
+
+### Example
+
+```tsx
+import { Skeleton } from "@lufia/design-system/motion";
+
+<div aria-busy={loading}>
+  {loading ? (
+    <>
+      <Skeleton width="60%" />
+      <Skeleton variant="rect" height="6rem" label="Loading profile" />
+    </>
+  ) : (
+    <Profile />
+  )}
+</div>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- Skeletons are `aria-hidden` by default. Set `label` on **one** skeleton per loading region: it renders a polite `role="status"` message ("Loading profile"). The string is yours, so it can be translated.
+- Mark the region `aria-busy="true"` while loading.
+- The shimmer is `transform` only, and it stops under `prefers-reduced-motion` (the shape stays). `still` turns it off everywhere.
+- In `forced-colors` mode the skeleton becomes an outlined box and the shimmer is removed.
+- No information is carried by the motion.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-color-bg-surface-solid`, `--lufia-color-border-subtle`, `--lufia-radius-card`, `--lufia-radius-full`, `--lufia-radius-sm`, `--lufia-skeleton-bg`, `--lufia-skeleton-shine`.
+
+### Stories
+
+- `components-motion-skeleton--text`
+- `components-motion-skeleton--rect`
+- `components-motion-skeleton--circle`
+- `components-motion-skeleton--still`
+- `components-motion-skeleton--composed`
+- `components-motion-skeleton--all-themes`
+
+## Stagger
+
+> Children that enter one after another, capped in length and still under reduced motion.
+
+- Status: beta
+- Category: Motion
+- Import: `import { Stagger } from "@lufia/design-system/motion"`
+- Also from: `@lufia/design-system`
+- Source: [src/motion/Stagger](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/motion/Stagger)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-motion-stagger--docs)
+
+### Purpose
+
+Children that enter in sequence on mount: each fades in and rises a few pixels, one step after the previous.
+
+### When to use
+
+- A grid of tiles or cards that appear together when a page opens.
+- A short list entering after a skeleton.
+
+### When not to use
+
+- Long lists or tables: the stagger is capped, and a wall of motion is noise.
+- Content people are already aiming at, such as controls that were visible before.
+- A whole page changing: use `RouteTransition`.
+
+### API
+
+#### `Stagger`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `as` | `"div" \| "dl" \| "ol" \| "ul"` | no | `"div"` | The element the group renders as. `"div"` (default), or `"ul"` / `"ol"` so the group is a real list: pass `li` elements as children and they are the direct children of the list, with no wrapper in between. `"dl"` makes it a description list: pass `div` elements that each wrap a `dt` and its `dd`, the grouping HTML allows inside a `dl`. |
+| `ref` | `Ref<HTMLElement>` | no |  | The root element, for measuring it or observing its size. |
+| `limit` | `number` | no | `5` | How many children get their own step. Children after the limit enter together with the last one, so the whole sequence is at most `limit - 1` steps long (about 120 ms of delay at the default). Defaults to 5, and values above 8 are treated as 8, so the total delay stays short whatever is passed. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `StaggerProps`: `HTMLAttributes<HTMLElement> & { as?: "div" | "dl" | "ol" | "ul" | undefined; ref?: Ref<HTMLElement> | undefined; limit?: number | undefined; }`
+
+### Example
+
+```tsx
+import { Stagger } from "@lufia/design-system/motion";
+
+<Stagger style={{ display: "grid", gap: "0.75rem" }}>
+  <StatTile label="Open" value="12" />
+  <StatTile label="Overdue" value="4" />
+  <StatTile label="Done" value="96%" />
+</Stagger>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- Only `opacity` and `transform` move. The layout is final from the first frame, so nothing shifts (no layout shift) and focus order is untouched.
+- Each step is a quarter of the instant duration token (about 30 ms), and children past `limit` enter together with the last step, so a long list never makes people wait: the default total is about 120 ms of delay plus the 240 ms enter.
+- Under `prefers-reduced-motion` the children are simply there: no animation, no delay.
+- Content is in the DOM and readable at once; screen readers are not affected by the entrance.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-motion-distance-rise`, `--lufia-motion-duration-enter`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`.
+
+### Stories
+
+- `components-motion-stagger--default`
+- `components-motion-stagger--long-list`
+- `components-motion-stagger--low-limit`
+- `components-motion-stagger--as-list`
+- `components-motion-stagger--semantic-list`
+- `components-motion-stagger--all-themes`

@@ -56,6 +56,8 @@ import { Sparkline } from "@lufia/design-system/components/Sparkline";
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - `label` is required. With a string, the drawing is `role="img"` named by that sentence, so put the numbers in it. With `null`, it is hidden from assistive technology: do that only when the numbers are printed as text next to it.
 - The tone only reinforces. Never use a tone as the only way to tell good from bad.
 - The draw-in is `transform` and stroke only and plays once, on mount. Under `prefers-reduced-motion` it is removed and the finished drawing is there at once.

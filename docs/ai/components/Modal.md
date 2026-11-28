@@ -105,6 +105,18 @@ import { Modal } from "@lufia/design-system/components/Modal";
 
 Follows the WAI-ARIA Authoring Practices pattern: [Dialog (modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
 
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves to the next tabbable element in the dialog; from the last one, wraps to the first. |
+| Shift+Tab | Moves backwards; from the first (or the dialog itself), wraps to the last. |
+| Escape | Calls `onClose` (when `closeOnEscape`). Only the topmost of stacked dialogs reacts. |
+| Click on the backdrop | Calls `onClose` (when `closeOnOutsideClick`) if the press also began there. |
+| Drag the header down | Phone bottom sheet only (`swipeToClose`): closes past a threshold, springs back otherwise. Not a keyboard route. |
+| Open | Focus moves to the dialog (named by its title). `initialFocus="first"` or a ref chooses otherwise. |
+| Close | Focus returns to the element that opened it. |
+
 - `role="dialog"` (or `alertdialog`), `aria-modal="true"`, `aria-labelledby` the title and `aria-describedby` the description when there is one.
 - The page behind is made `inert` and page scroll is locked, so neither keyboard, pointer nor screen reader can reach it. The notification region of `ToastProvider` stays live.
 - The dialog is the scroll container, with the header and footer sticky. Long content scrolls with the arrow keys while focus is on the dialog, with no extra tab stop.

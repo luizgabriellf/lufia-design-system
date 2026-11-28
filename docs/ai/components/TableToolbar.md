@@ -65,6 +65,13 @@ import { TableToolbar } from "@lufia/design-system/components/TableToolbar";
 
 ## Accessibility
 
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves through the filter chips, the search input and its clear button. |
+| Enter / Space | On a chip, selects it (`aria-pressed`); on the clear button, clears the search. |
+
 - Chips are toggle buttons with `aria-pressed`; the group has `role="group"` (add `aria-label` through props to name it).
 - The search input is `type="search"` and named by its placeholder text. **Always pass `searchPlaceholder`** (localised); it doubles as the accessible name. The clear button takes `clearSearchLabel`, which defaults to the provider's `labels.clearSearch` (English without a provider).
 - The search wrapper shows the focus ring through `:focus-within`, so the native outline is replaced, never removed.

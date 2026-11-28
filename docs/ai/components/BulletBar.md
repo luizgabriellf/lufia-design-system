@@ -51,6 +51,8 @@ import { BulletBar } from "@lufia/design-system/components/BulletBar";
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - `label` is required: `role="img"` named by a sentence with the value, the target and what they mean. Pass `null` to hide the bar only when those numbers are printed as text next to it.
 - The tick is a dark mark, not a colour: it reads without colour vision.
 - The draw-in is `transform` only and plays once, on mount; it is removed under `prefers-reduced-motion`.

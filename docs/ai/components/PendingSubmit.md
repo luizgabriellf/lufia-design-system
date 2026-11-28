@@ -61,6 +61,13 @@ import { PendingSubmit } from "@lufia/design-system/components/PendingSubmit";
 
 ## Accessibility
 
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Focuses the button. It stays in the tab order while pending. |
+| Enter / Space | Submits when idle. While pending nothing happens. |
+
 - `aria-busy` and `aria-disabled` are set while pending (Button dims it, which is right while it waits). The button keeps its accessible name (the idle label).
 - A live region next to the button (`role="status"`) announces `pendingLabel` when the wait starts and clears afterwards. It sits outside the button because a live region inside a button is often ignored.
 - The ring and the progress labels are `aria-hidden`; the status carries the meaning. The ring stops under `prefers-reduced-motion` and the label still changes.

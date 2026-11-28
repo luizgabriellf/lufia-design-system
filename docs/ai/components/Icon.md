@@ -144,6 +144,8 @@ const RouteIcon = createIcon("route", [
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - **Decorative by default**: `aria-hidden="true"` and `focusable="false"`, so assistive technology skips it.
 - **Meaningful on request**: `title` (rendered as an SVG `title`) or `aria-label` adds `role="img"` with that name. Prefer naming the button or link around the icon, so the name is announced once.
 - Icons inherit `currentColor`: their contrast is that of the text colour they sit in (3:1 for non-text content).

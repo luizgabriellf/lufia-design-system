@@ -5,7 +5,7 @@
  * summary and WAI-ARIA pattern of a component have exactly one source. The output is deterministic: no timestamps and no
  * package version, so the committed copy only changes when a component changes.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
@@ -15,6 +15,36 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 export const PACKAGE_NAME = "@lufia/design-system";
 
 const read = (file) => readFileSync(path.join(ROOT, file), "utf8");
+
+/**
+ * Components that carry a `"use client"` directive (state, effects or refs for layout) but have no keyboard
+ * interaction of their own: nothing in them takes focus or handles a key, so a keyboard table would be empty. The
+ * reason is the contract; `npm run verify:ai-docs` fails when a client component has neither a keyboard table nor an
+ * entry here, and when an entry is stale (the component has a table, or is not a client component).
+ */
+export const KEYBOARD_EXEMPT = {
+  AnimatedNumber:
+    "Wrapper that animates what you pass it; it renders no focusable element and handles no key.",
+  ChangeHighlight:
+    "Wrapper that animates what you pass it; it renders no focusable element and handles no key.",
+  ListTransition:
+    "Wrapper that animates what you pass it; it renders no focusable element and handles no key.",
+  Reveal: "Wrapper that animates what you pass it; it renders no focusable element and handles no key.",
+  RouteTransition:
+    "Wrapper that animates what you pass it; it renders no focusable element and handles no key.",
+  Stagger: "Wrapper that animates what you pass it; it renders no focusable element and handles no key.",
+  LufiaProvider:
+    "Context provider (theme, labels, link adapter); it renders no focusable element and handles no key.",
+  useBodyScrollLock: "Locks page scroll; no key handling and no focus.",
+  useMediaQuery: "Hook that returns state or a value; it binds no key handler and renders nothing focusable.",
+  useModalState: "Hook that returns state or a value; it binds no key handler and renders nothing focusable.",
+  usePagination: "Hook that returns state or a value; it binds no key handler and renders nothing focusable.",
+  usePrefersReducedMotion:
+    "Hook that returns state or a value; it binds no key handler and renders nothing focusable.",
+  useSlidingIndicator: "Measures an indicator's position; it binds no key handler.",
+  useStepDirection:
+    "Hook that returns state or a value; it binds no key handler and renders nothing focusable.",
+};
 
 /** Directory names exported by `export * from "./<dir>/<Name>"` lines of src/index.ts, in file order. */
 function indexExports() {
@@ -470,6 +500,18 @@ function tableRows(text) {
     .map((cells) => ({ keys: cells[0], action: cells.slice(1).join(" | ") }));
 }
 
+/** The first table of `text` whose first header cell starts with "Key" (a keyboard table written inside another section). */
+function keyboardTable(text) {
+  if (!text) return null;
+  const lines = text.split("\n");
+  for (let i = 0; i < lines.length - 1; i += 1) {
+    if (!/^\s*\|\s*keys?\b[^|]*\|/i.test(lines[i]) || !/^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) continue;
+    const end = lines.findIndex((line, at) => at > i && !/^\s*\|/.test(line));
+    return lines.slice(i, end < 0 ? undefined : end).join("\n");
+  }
+  return null;
+}
+
 function firstCodeFence(text) {
   const match = text ? /```(\w+)?\n([\s\S]*?)```/.exec(text) : null;
   return match ? { language: match[1] ?? "tsx", code: match[2].trimEnd() } : null;
@@ -497,6 +539,17 @@ function storyExports(file) {
       if (ts.isIdentifier(d.name)) names.push(d.name.text);
   }
   return names;
+}
+
+/** True when a non-test, non-story source file of the directory starts with the `"use client"` directive. */
+export function isClientComponent(dirRel) {
+  const dir = path.join(ROOT, dirRel);
+  return readdirSync(dir).some(
+    (file) =>
+      /\.tsx?$/.test(file) &&
+      !/\.(test|stories)\./.test(file) &&
+      /^\s*(?:\/\*[\s\S]*?\*\/\s*|\/\/.*\n\s*)*["']use client["']/.test(read(`${dirRel}/${file}`)),
+  );
 }
 
 function tokensUsed(dir, name) {
@@ -556,7 +609,17 @@ export function buildManifest() {
     const docsId = entry ? docsIdFor(name) : null;
     const stories = storyExports(path.join(ROOT, dirRel, `${name}.stories.tsx`));
     const importPath = dir === "motion" ? `${PACKAGE_NAME}/motion` : `${PACKAGE_NAME}/components/${name}`;
-    const keyboardText = mdx?.body("Keyboard") ?? mdx?.body("Keyboard and accessibility") ?? null;
+    // The "Keyboard" section, or else a key table written inside "Accessibility".
+    const keyboardText =
+      mdx?.body("Keyboard") ??
+      mdx?.body("Keyboard and accessibility") ??
+      keyboardTable(mdx?.body("Accessibility")) ??
+      null;
+    const client = isClientComponent(dirRel);
+    const keyboardRows = tableRows(keyboardText);
+    // "none" is explicit: a static component, or a listed exemption, has no keyboard interaction of its own. A client
+    // component with neither a table nor notes stays an empty list, which verify:ai-docs rejects. Notes are kept either way.
+    const noKeyboard = keyboardRows.length === 0 && (!client || name in KEYBOARD_EXEMPT);
     const motionHeading = mdx?.headings.find((h) => /^(Motion|Reduced motion|Timing)$/i.test(h));
 
     components.push({
@@ -588,8 +651,8 @@ export function buildManifest() {
         : null,
       a11y: {
         pattern: entry?.apg ? { label: entry.apg.label, url: entry.apg.path } : null,
-        keyboard: tableRows(keyboardText),
-        keyboardNotes: keyboardText && tableRows(keyboardText).length === 0 ? keyboardText : null,
+        keyboard: noKeyboard ? "none" : keyboardRows,
+        keyboardNotes: keyboardText && keyboardRows.length === 0 ? keyboardText : null,
         notes: bullets(mdx?.body("Accessibility") ?? null),
       },
       motion: {

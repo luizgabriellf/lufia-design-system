@@ -59,6 +59,8 @@ import { Skeleton } from "@lufia/design-system/motion";
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - Skeletons are `aria-hidden` by default. Set `label` on **one** skeleton per loading region: it renders a polite `role="status"` message ("Loading profile"). The string is yours, so it can be translated.
 - Mark the region `aria-busy="true"` while loading.
 - The shimmer is `transform` only, and it stops under `prefers-reduced-motion` (the shape stays). `still` turns it off everywhere.

@@ -74,7 +74,7 @@ import { Badge, StatusBadge } from "@lufia/design-system/components/Badge";
 
 ## Accessibility
 
-Keyboard:
+No keyboard interaction of its own.
 
 A badge is not interactive and takes no focus. If it needs to act, use a `Button` or `Link`.
 

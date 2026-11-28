@@ -34,7 +34,7 @@ accessibility note.
 
 ### AI-assisted component discovery
 
-Lufia exposes machine-readable component specs through `llms.txt`, `components.json`, and per-component docs on GitHub Pages. From a source checkout, use `npm run ai:search -- "searchable selector"` and `npm run ai:show -- Combobox` to retrieve only the real documented APIs.
+Lufia exposes machine-readable component specs on GitHub Pages: [`llms.txt`](https://luizgabriellf.github.io/lufia-design-system/llms.txt) (the index, with the Foundations pages and one smaller `llms-<category>.txt` per category), [`llms-full.txt`](https://luizgabriellf.github.io/lufia-design-system/llms-full.txt) (everything in one file), [`agent-index.md`](https://luizgabriellf.github.io/lufia-design-system/agent-index.md) (a block to paste into an app's `AGENTS.md`), [`components.json`](https://luizgabriellf.github.io/lufia-design-system/components.json) (typed props) and per-component docs. The installed package carries the same data for its own version, plus design tokens and release notes, through `npx --no-install lufia-ai` and its MCP server. From a source checkout, use `npm run ai:search -- "searchable selector"` and `npm run ai:show -- Combobox` to retrieve only the real documented APIs.
 
 For local coding agents, `npm run storybook` exposes the official Storybook MCP server at `http://127.0.0.1:6006/mcp`. The published GitHub Pages site provides static manifests, **not** a live MCP endpoint. See [the consuming guide](docs/ai/CONSUMING.md).
 

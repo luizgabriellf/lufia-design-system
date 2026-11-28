@@ -245,7 +245,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "**Decorative by default**: `aria-hidden=\"true\"` and `focusable=\"false\"`, so assistive technology skips it.",
@@ -378,7 +378,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "It is an ordered list (`ol`): the order is the meaning. Name it with `aria-label` or `aria-labelledby`.",
@@ -500,7 +500,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "It is not a live region. If the change matters to someone using a screen reader, announce it yourself (for example \"Total updated to 1,280 euros\" in a polite live region), or pair it with [ChangeHighlight](?path=/docs/components-motion-changehighlight--docs).",
@@ -2464,7 +2464,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "It is a `ul`. Name it with `aria-label` or `aria-labelledby`.",
@@ -2698,7 +2698,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": "A badge is not interactive and takes no focus. If it needs to act, use a `Button` or `Link`.",
         "notes": [
           "The text is always present and carries the meaning. The tone and the dot only reinforce it (WCAG 1.4.1), so never omit the text and never reuse one word for two tones.",
@@ -3237,7 +3237,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "The text is the data. It is a `figure` named by its `title`, and every name and value is a list item a screen reader reads in order. The bars are `aria-hidden` shape on top, so no separate table is needed.",
@@ -3657,7 +3657,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "`label` is required: `role=\"img\"` named by a sentence with the value, the target and what they mean. Pass `null` to hide the bar only when those numbers are printed as text next to it.",
@@ -4522,7 +4522,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Decoration only. It is not announced and carries no meaning by itself: if the change matters, make it readable in text, or announce it in a polite live region.",
@@ -4565,7 +4565,7 @@
       "docs": null,
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": []
       },
@@ -4737,7 +4737,20 @@
           "label": "Checkbox",
           "url": "https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/"
         },
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves focus to and from the checkbox."
+          },
+          {
+            "keys": "Space",
+            "action": "Toggles the checkbox. A mixed box becomes checked or unchecked."
+          },
+          {
+            "keys": "Click label",
+            "action": "Toggles the checkbox."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "The label is a real `<label for>`, so the accessible name is the label text. The row is at least 44px tall (32px with `size=\"sm\"`) and the box has a 24px target (WCAG 2.5.8).",
@@ -4907,7 +4920,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "A native `<ul>`. The title names it through `aria-labelledby`; without a title, `aria-label` or `aria-labelledby` on the component go to the list.",
@@ -5635,7 +5648,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "A native `<ul>`. The title names it through `aria-labelledby`; without a title, `aria-label` or `aria-labelledby` on the component go to the list.",
@@ -5737,7 +5750,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "The trigger is yours. It must be a button with `aria-expanded` and `aria-controls` pointing at the `id` you pass.",
@@ -6400,7 +6413,44 @@
           "label": "Combobox",
           "url": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"
         },
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Typing",
+            "action": "Opens the list and narrows it by the text. The first enabled match is highlighted."
+          },
+          {
+            "keys": "Down arrow",
+            "action": "Closed: opens on the chosen option, or the first. Open: next enabled option, wrapping."
+          },
+          {
+            "keys": "Up arrow",
+            "action": "Closed: opens on the chosen option, or the last. Open: previous enabled option, wrapping."
+          },
+          {
+            "keys": "Enter",
+            "action": "Chooses the highlighted option, closes the list and does not submit the form. With none, native."
+          },
+          {
+            "keys": "Escape",
+            "action": "Open: closes the list and restores the chosen text. Closed and `clearable`: clears the choice."
+          },
+          {
+            "keys": "Tab",
+            "action": "Closes the list without choosing; focus moves on."
+          },
+          {
+            "keys": "Home / End",
+            "action": "Move the caret in the text, as in any text field."
+          },
+          {
+            "keys": "Click an option",
+            "action": "Chooses it. Focus stays in the input. A disabled option ignores the click."
+          },
+          {
+            "keys": "Click the box",
+            "action": "Opens the list and selects the text, so typing replaces it."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "Option ids come from their `value` and do not change between renders, so assistive technology keeps its place when the list updates.",
@@ -7041,7 +7091,24 @@
           "label": "Alert dialog",
           "url": "https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/"
         },
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Cycles between Cancel and Confirm only; the page behind is inert."
+          },
+          {
+            "keys": "Shift+Tab",
+            "action": "Cycles backwards."
+          },
+          {
+            "keys": "Escape",
+            "action": "Cancels (unless busy)."
+          },
+          {
+            "keys": "Enter",
+            "action": "Activates the focused button. With `destructive`, the focused button is Cancel at the start."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "`role=\"alertdialog\"`, named by the title and described by the message, so a screen reader reads both when it opens.",
@@ -7736,7 +7803,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Renders a `<section>` with an `<h3>`. Make sure the page's heading hierarchy fits, or wrap it in a labelled region.",
@@ -7836,7 +7903,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Uses `<dl>`, `<dt>` and `<dd>`, which expose the label-value relationship to screen readers without extra ARIA.",
@@ -7962,7 +8029,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "A `<section>` with an `<h3>` title. Mind the heading level in the host page; it is fixed at 3 today.",
@@ -8322,7 +8389,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "The root is `role=\"status\"`, a polite live region. When the empty state replaces a list after a filter changes, the new message is announced. If it is present on first render it is not announced, which is the right behaviour.",
@@ -8616,7 +8683,24 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves to the (visually hidden) file input, then through the remove buttons."
+          },
+          {
+            "keys": "Enter / Space",
+            "action": "On the input, opens the file picker. On a remove button, removes that file."
+          },
+          {
+            "keys": "Click the button",
+            "action": "Opens the file picker (the button is the input's label)."
+          },
+          {
+            "keys": "Drop files",
+            "action": "Adds them after the same checks as a pick. A mouse and touch convenience only."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "The real input is the control: it has the field's accessible name and description, `aria-invalid`, and `required`. The visible button is its label and is hidden from assistive technology, so the name is not read twice.",
@@ -9099,7 +9183,16 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Click label",
+            "action": "Moves focus to the control (native `for`/`id` association)."
+          },
+          {
+            "keys": "Tab",
+            "action": "The wrapper is not a tab stop; focus goes straight to the control."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "The label is a real `<label for>`, so the control's accessible name is the label text.",
@@ -10744,7 +10837,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "**Decorative by default**: `aria-hidden=\"true\"` and `focusable=\"false\"`, so assistive technology skips it.",
@@ -11624,7 +11717,24 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves through the entries, their remove buttons, the add input and the add button."
+          },
+          {
+            "keys": "Enter in the add input",
+            "action": "Adds the text as an entry. It never submits the surrounding form."
+          },
+          {
+            "keys": "Enter in an entry",
+            "action": "Keeps the edit and moves focus to the add input. It never submits the form."
+          },
+          {
+            "keys": "Remove button",
+            "action": "Removes the entry and moves focus to the add input, so focus is never lost with the row."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "The field is a `group` named by its label. Each entry input is named by `labels.entry(index)`, each remove button by `labels.remove(index, text)`.",
@@ -11756,7 +11866,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "`ul > li` (or `ol > li`) stays valid: the item is the `li`, with the animated content inside it, so no element sits between the list and its items.",
@@ -11943,7 +12053,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "The defaults are neutral English so a missing provider never leaves a control without a name. In a localised app, always override them: a Portuguese page with an English \"Close\" button is an accessibility defect.",
@@ -12403,7 +12513,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "It is decorative and always `aria-hidden`; it cannot take a `title` or an `aria-label`. The button that holds it carries the name and `aria-expanded`, and the name should say what the press will do.",
@@ -12821,7 +12931,36 @@
           "label": "Dialog (modal)",
           "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/"
         },
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves to the next tabbable element in the dialog; from the last one, wraps to the first."
+          },
+          {
+            "keys": "Shift+Tab",
+            "action": "Moves backwards; from the first (or the dialog itself), wraps to the last."
+          },
+          {
+            "keys": "Escape",
+            "action": "Calls `onClose` (when `closeOnEscape`). Only the topmost of stacked dialogs reacts."
+          },
+          {
+            "keys": "Click on the backdrop",
+            "action": "Calls `onClose` (when `closeOnOutsideClick`) if the press also began there."
+          },
+          {
+            "keys": "Drag the header down",
+            "action": "Phone bottom sheet only (`swipeToClose`): closes past a threshold, springs back otherwise. Not a keyboard route."
+          },
+          {
+            "keys": "Open",
+            "action": "Focus moves to the dialog (named by its title). `initialFocus=\"first\"` or a ref chooses otherwise."
+          },
+          {
+            "keys": "Close",
+            "action": "Focus returns to the element that opened it."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "`role=\"dialog\"` (or `alertdialog`), `aria-modal=\"true\"`, `aria-labelledby` the title and `aria-describedby` the description when there is one.",
@@ -13333,14 +13472,27 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves focus to the row (a disabled link leaves the tab order)."
+          },
+          {
+            "keys": "Enter",
+            "action": "Follows a link row; activates a button row."
+          },
+          {
+            "keys": "Space",
+            "action": "Activates a button row."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "A link row is announced as a link and a button row as a button. The accessible name is the visible text, in reading order (title, badge, description, meta), so there is no `aria-label` to drift from what people see. Pass your own `aria-label` only when it contains the visible text.",
           "`meta` is read as part of the accessible name, after the title and description, so it must carry its own context: \"3 items\" or \"Due 12 Nov\", not a bare \"3\" or a date with no word saying what it is. The same goes for a numeric `badge`.",
           "Icon and chevron are decorative. The chevron mirrors in right-to-left layouts.",
           "A disabled link has `aria-disabled`, leaves the tab order and ignores clicks; a disabled button is natively disabled. Disabled rows read at reduced contrast by design; keep the reason in the meta line.",
-          "Keyboard: Tab to reach it, Enter follows a link, Enter or Space activates a button. Focus shows a 2px ring. Minimum height is 3.5rem, well above the 24px target size.",
+          "Focus shows a 2px ring. Minimum height is 3.5rem, well above the 24px target size.",
           "Put rows in a `ul` so a screen reader announces the count."
         ]
       },
@@ -14809,7 +14961,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": "The header is not interactive. Its actions follow the keyboard behaviour of the controls you pass.",
         "notes": [
           "The title is a real heading. A page should have one level 1; use `headingLevel` for secondary headers so the outline stays in order.",
@@ -15561,7 +15713,16 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Focuses the button. It stays in the tab order while pending."
+          },
+          {
+            "keys": "Enter / Space",
+            "action": "Submits when idle. While pending nothing happens."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "`aria-busy` and `aria-disabled` are set while pending (Button dims it, which is right while it waits). The button keeps its accessible name (the idle label).",
@@ -16030,7 +16191,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "`role=\"progressbar\"` with `aria-valuemin`, `aria-valuemax` and `aria-valuenow`. `label` is required: without a name a progress bar is announced as a bare number.",
@@ -16180,7 +16341,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": []
       },
@@ -16537,7 +16698,24 @@
           "label": "Radio group",
           "url": "https://www.w3.org/WAI/ARIA/apg/patterns/radio/"
         },
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab / Shift+Tab",
+            "action": "Enters the group at the chosen option (the first enabled one if none); leaves it."
+          },
+          {
+            "keys": "Down / Right arrow",
+            "action": "Moves to the next option and chooses it. Wraps. Skips disabled options."
+          },
+          {
+            "keys": "Up / Left arrow",
+            "action": "Moves to the previous option and chooses it. Wraps."
+          },
+          {
+            "keys": "Space",
+            "action": "Chooses the focused option (a click)."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "In right-to-left layouts Left and Right swap.",
@@ -16706,7 +16884,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Under `prefers-reduced-motion` the content appears and disappears at once.",
@@ -16807,7 +16985,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Nothing is remounted: the region, its layouts and providers (toasts, filters, form state) keep their state. Only a marker attribute is set on the direct children, after React commits and before the browser paints, so the old page never animates.",
@@ -17063,7 +17241,24 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Focus moves to the input, then to the clear button when there is text."
+          },
+          {
+            "keys": "Enter",
+            "action": "Runs the search at once (and submits a surrounding form, as a native search box does)."
+          },
+          {
+            "keys": "Escape",
+            "action": "Clears the text and keeps focus. With nothing to clear it does nothing, so a dialog can close."
+          },
+          {
+            "keys": "Click clear",
+            "action": "Clears, searches for the empty text and returns focus to the input."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "Needs a name: put it in a `FormField`, pass `aria-label`, or the placeholder is used as a last resort.",
@@ -17218,7 +17413,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "`title` is a heading, level 2 by default. Set `headingLevel` to keep the page outline in order (a section inside a card is usually a 3).",
@@ -17443,7 +17638,24 @@
           "label": "Radio group",
           "url": "https://www.w3.org/WAI/ARIA/apg/patterns/radio/"
         },
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab / Shift+Tab",
+            "action": "Enters the group at the chosen segment (the first enabled one when none is); leaves it."
+          },
+          {
+            "keys": "Right / Down arrow",
+            "action": "Moves to the next enabled segment and chooses it. Wraps. Reversed in RTL for Left/Right."
+          },
+          {
+            "keys": "Left / Up arrow",
+            "action": "Moves to the previous enabled segment and chooses it. Wraps."
+          },
+          {
+            "keys": "Space / click",
+            "action": "Chooses the focused segment; with `allowDeselect`, clears it when already chosen."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "`label` names the group and is required. Icons are decorative.",
@@ -17706,7 +17918,28 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves focus to and from the select."
+          },
+          {
+            "keys": "Space / Enter / Down",
+            "action": "Opens the list (browser dependent)."
+          },
+          {
+            "keys": "Up / Down arrow",
+            "action": "Changes the option, or moves in the open list."
+          },
+          {
+            "keys": "Typing",
+            "action": "Jumps to the next option that starts with the typed letters."
+          },
+          {
+            "keys": "Escape",
+            "action": "Closes the list."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "Always inside a `FormField`, or give `aria-label`, or a `<label htmlFor>` (it may wrap `VisuallyHidden`). A compact select in a toolbar has no visible label, so it needs one of the last two.",
@@ -17844,7 +18077,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Skeletons are `aria-hidden` by default. Set `label` on **one** skeleton per loading region: it renders a polite `role=\"status\"` message (\"Loading profile\"). The string is yours, so it can be translated.",
@@ -18011,7 +18244,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "The card is decorative (`aria-hidden`) and has no heading. Name the loading state once for the region, for example with a `Skeleton` that has a `label`, and mark the region `aria-busy=\"true\"`.",
@@ -18131,7 +18364,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Decorative (`aria-hidden`), and a plain `div`: no heading and no landmark until the real `PageHeader` arrives. Name the loading state once for the page, and mark the region `aria-busy=\"true\"`.",
@@ -18226,7 +18459,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "The root carries `aria-busy=\"true\"` for as long as it is rendered. Unmount it when the content arrives; the component owns the attribute, so a passed `aria-busy` is ignored.",
@@ -18345,7 +18578,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "The whole table is decorative (`aria-hidden`), whatever props it gets. Name the loading state once for the region, for example with a `VisuallyHidden` status or a `Skeleton` that has a `label`, and mark the region `aria-busy=\"true\"`.",
@@ -18491,7 +18724,7 @@
           "label": "Sortable table",
           "url": "https://www.w3.org/WAI/ARIA/apg/patterns/table/"
         },
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Follows the WAI-ARIA Authoring Practices **sortable table** pattern: `aria-sort=\"ascending\" | \"descending\" | \"none\"` is set on the column header, the control inside is a native button (Tab to focus, Enter or Space to activate).",
@@ -18642,7 +18875,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "`label` is required. With a string, the drawing is `role=\"img\"` named by that sentence, so put the numbers in it. With `null`, it is hidden from assistive technology: do that only when the numbers are printed as text next to it.",
@@ -18764,7 +18997,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "With a `label` the spinner is `role=\"status\"` and its text is read by assistive technology. Mount it when the work starts, or put the label on a region that already exists, so the announcement is reliable.",
@@ -18935,7 +19168,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "The root is a `role=\"group\"` named by `label` (required). The drawing is `aria-hidden`; the text alternative is a list with one item per segment: its label, its value and its share (\"Active 48 (62%)\").",
@@ -19071,7 +19304,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Only `opacity` and `transform` move. The layout is final from the first frame, so nothing shifts (no layout shift) and focus order is untouched.",
@@ -19647,7 +19880,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Decorative by default (`aria-hidden`): text next to it names the status.",
@@ -19788,7 +20021,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Each track is a `<section>` with an `<h3>`; each node list is an ordered list, so order and count are announced.",
@@ -19934,7 +20167,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "A visually hidden `role=\"status\"` live region announces \"2 / 4: Review\" when `current` changes, at every viewport.",
@@ -20049,7 +20282,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Decorative: `aria-hidden=\"true\"` and `focusable=\"false\"`. The adjacent text carries the meaning, so the check is never the only cue.",
@@ -20307,7 +20540,24 @@
           "label": "Switch",
           "url": "https://www.w3.org/WAI/ARIA/apg/patterns/switch/"
         },
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves focus to and from it."
+          },
+          {
+            "keys": "Space",
+            "action": "Toggles the switch."
+          },
+          {
+            "keys": "Enter",
+            "action": "Toggles the switch."
+          },
+          {
+            "keys": "Click label",
+            "action": "Toggles the switch."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "`SwitchInput` is a native checkbox with `role=\"switch\"`, so the checked state is exposed natively and Space toggles it (Enter does not, as on any checkbox); the label, hint and error wiring is the same.",
@@ -21567,7 +21817,16 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves through the filter chips, the search input and its clear button."
+          },
+          {
+            "keys": "Enter / Space",
+            "action": "On a chip, selects it (`aria-pressed`); on the clear button, clears the search."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "Chips are toggle buttons with `aria-pressed`; the group has `role=\"group\"` (add `aria-label` through props to name it).",
@@ -22028,7 +22287,16 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves focus into and out of the input (and to a button in the suffix)."
+          },
+          {
+            "keys": "Typing",
+            "action": "Native text entry. Nothing is intercepted."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "Always inside a `FormField`, or give `aria-label`. A placeholder is not a label.",
@@ -22240,7 +22508,20 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves focus in and out. Tab does not insert a tab character."
+          },
+          {
+            "keys": "Enter",
+            "action": "Inserts a new line. It never submits the form."
+          },
+          {
+            "keys": "Typing",
+            "action": "Native. The count is updated but not announced until close to the limit."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "The resize handle is vertical only, so the box cannot grow wider than its container at 320px.",
@@ -22550,13 +22831,21 @@
           "label": "Alert",
           "url": "https://www.w3.org/WAI/ARIA/apg/patterns/alert/"
         },
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves through the toasts in DOM order: each action (if any), then its dismiss button."
+          },
+          {
+            "keys": "Escape",
+            "action": "Dismisses the focused toast. While a toast has focus its timer is paused."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "Announcing is separate from showing. Visually hidden live regions (`role=\"alert\"` for errors, `role=\"status\"` for the rest) hold a text copy of each message. One pair lives in `document.body`; another is created inside each open modal `<dialog>` for as long as it is open, because the browser makes the body inert behind it. A message goes to the announcer of the topmost open dialog, or the body's, and each one exists before anything is added to it. The visible stack is a labelled `region` that moves into the topmost dialog and back. Errors interrupt, the rest wait.",
           "The announcer regions keep `role=\"alert\"` and `role=\"status\"` while empty, on purpose. A live region only announces content added after it exists, so both must be mounted first. `aria-live` alone is meant to be enough, but the explicit role is what the screen reader and browser pairs we know of announce most reliably (older VoiceOver and JAWS builds are the usual failures with a bare `aria-live`), and `role=\"alert\"` is what marks the assertive region as errors. An empty live region is not read out, so the node costs nothing to users. We kept the roles rather than risk a silent toast.",
           "In tests the copy means `getByText` can find the message twice. Assert what is announced with `getByRole(\"status\")` (`\"alert\"` for errors) and query the visible toast inside the `Notifications` region.",
-          "Keyboard: toasts are reached in DOM order with Tab; each has its action (if any) and a dismiss button. Escape on a focused toast dismisses it. While a toast has focus its timer is paused.",
           "The notification region stays live while a [Modal](?path=/docs/components-overlays-modal--docs) is open (the modal marks the rest of the page `inert`, except `data-lufia-inert-exempt`), though Tab cycles only inside the modal while it is open.",
           "Swipe: on touch screens a toast can be swiped sideways to dismiss; the close button remains the accessible path. It follows the finger, leaves in the direction of the swipe past 40% of its width or on a quick flick, and returns otherwise. Mouse input is not affected. Vertical page scrolling is untouched (`touch-action: pan-y`), and the timer is held while the toast is dragged.",
           "Targets: the dismiss button and action are at least 28 px tall (WCAG 2.5.8 asks for 24 px).",
@@ -23307,7 +23596,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "It uses the clip pattern (not `display: none`), so the text stays in the accessibility tree.",
@@ -23395,7 +23684,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Locking scroll does not move focus or trap it. Pair it with a focus trap and `aria-modal` on the dialog.",
@@ -23488,7 +23777,12 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Escape",
+            "action": "Closes the topmost popup and returns focus to the control that opened it."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "Escape closes and returns focus to the control that opened the popup (WAI-ARIA APG menu button pattern). The key is ignored when another handler already used it (`defaultPrevented`), so a nested control can claim it first.",
@@ -23623,7 +23917,24 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Next tabbable element; from the last one, wraps to the first."
+          },
+          {
+            "keys": "Shift+Tab",
+            "action": "Previous tabbable element; from the first (or the container), wraps to the last."
+          },
+          {
+            "keys": "Tab with focus lost",
+            "action": "If focus escaped (a click on the backdrop), Tab brings it back to the first element."
+          },
+          {
+            "keys": "Escape",
+            "action": "`onEscape`, for the topmost trap only, so stacked overlays close one at a time."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "The default `initialFocus` is the container, which needs a name (`aria-label` or `aria-labelledby`) and `tabIndex={-1}`. It avoids opening a mobile keyboard and never picks an action for the person. For a destructive confirmation, point `initialFocus` at the safe button.",
@@ -23716,7 +24027,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "The server cannot know the query, so it renders `defaultValue` (default `false`). On the client React re-reads the real value during hydration, which can cause one extra render but never a hydration mismatch. Pick the default that is safest without JavaScript.",
@@ -23877,7 +24188,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "A refresh reopens the modal, and there is no opener to return focus to. Focus then goes back to the page body when it closes. If that matters, manage focus in the consumer.",
@@ -24034,7 +24345,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Render the controls in a `nav` with a label, disable (not hide) Previous/Next at the ends, and announce the position with a polite live region (\"Page 2 of 3\").",
@@ -24096,7 +24407,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Reduced motion means _less_ motion, not none of the information: render the final state, do not hide the change.",
@@ -24199,7 +24510,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "The indicator is decorative: give it `aria-hidden=\"true\"`. State stays on the items (`aria-current`, `aria-pressed`).",
@@ -24283,7 +24594,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "The hook only returns a value; it moves nothing. Keep the keyframes `from`-only and driven by `--lufia-motion-*` tokens so they collapse under `prefers-reduced-motion` (see Motion).",

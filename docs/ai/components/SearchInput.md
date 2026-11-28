@@ -62,6 +62,15 @@ import { SearchInput } from "@lufia/design-system/components/SearchInput";
 
 ## Accessibility
 
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Focus moves to the input, then to the clear button when there is text. |
+| Enter | Runs the search at once (and submits a surrounding form, as a native search box does). |
+| Escape | Clears the text and keeps focus. With nothing to clear it does nothing, so a dialog can close. |
+| Click clear | Clears, searches for the empty text and returns focus to the input. |
+
 - Needs a name: put it in a `FormField`, pass `aria-label`, or the placeholder is used as a last resort.
 - The clear button has its own accessible name (`clearLabel`, defaulting to the provider's `labels.clearSearch`) and is 32px square inside a 44px box.
 - While `loading`, the input has `aria-busy` and a status region announces `loadingLabel`. The ring stops under `prefers-reduced-motion`.

@@ -59,6 +59,8 @@ import { SectionHeader } from "@lufia/design-system/components/SectionHeader";
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - `title` is a heading, level 2 by default. Set `headingLevel` to keep the page outline in order (a section inside a card is usually a 3).
 - Give the heading an id with `titleId` and point the section at it with `aria-labelledby`, so the section is a named region.
 - Actions follow the heading in the reading order and wrap under the text on narrow screens.

@@ -113,6 +113,15 @@ function Panel({ open, onClose }: { open: boolean; onClose: () => void }) {
 
 ## Accessibility
 
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Next tabbable element; from the last one, wraps to the first. |
+| Shift+Tab | Previous tabbable element; from the first (or the container), wraps to the last. |
+| Tab with focus lost | If focus escaped (a click on the backdrop), Tab brings it back to the first element. |
+| Escape | `onEscape`, for the topmost trap only, so stacked overlays close one at a time. |
+
 - The default `initialFocus` is the container, which needs a name (`aria-label` or `aria-labelledby`) and `tabIndex={-1}`. It avoids opening a mobile keyboard and never picks an action for the person. For a destructive confirmation, point `initialFocus` at the safe button.
 - Tabbable elements are found by selector and visibility (`hidden`, `inert`, `display: none`, `visibility: hidden` are skipped). Fixed-position children count.
 - On close, whatever is focused is blurred first (iOS Safari resets its zoom on a real blur), then focus is restored. If something moved focus elsewhere on purpose in the meantime, it is left alone.

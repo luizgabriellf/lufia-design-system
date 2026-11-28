@@ -1,0 +1,2102 @@
+# Lufia Design System: Forms
+
+> One slice of llms-full.txt: the Forms component specs. The index of everything is in llms.txt.
+
+## Checkbox
+
+> A checkbox with a mixed state, for independent on/off choices.
+
+- Status: beta
+- Category: Forms
+- Import: `import { Checkbox } from "@lufia/design-system/components/Checkbox"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Checkbox](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Checkbox)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-forms-checkbox--docs)
+
+### Purpose
+
+A native checkbox with a drawn box, a label that is part of the click target, an optional hint and error, and the mixed
+(indeterminate) state.
+
+### When to use
+
+- Independent yes/no choices, and consent that is submitted with a form.
+- A list where several items can be chosen at once.
+
+### When not to use
+
+- A setting that applies the moment it is flipped: use `Switch`.
+- One choice from several: use `RadioGroup`.
+- A group of checkboxes needs a group name: wrap them in a `<fieldset>` with a `<legend>`; `FormField` is for single controls.
+
+### API
+
+#### `Checkbox`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `ReactNode` | yes |  | The visible label, to the side of the box. Required: a checkbox without text is not understandable. |
+| `hint` | `ReactNode` | no |  | Help under the label, linked with `aria-describedby`. |
+| `error` | `ReactNode` | no |  | Error under the label. Marks the checkbox `aria-invalid`. |
+| `indeterminate` | `boolean` | no | `false` | The mixed state of a parent whose children are partly checked. It is a display state: the native `checked` stays what it was, and the person's click sets it to a plain checked or unchecked value, so the next render should clear this prop. |
+| `size` | `"sm" \| "md"` | no | `"md"` | `md` (default) is the 16px label in a 44px row. `sm` is for dense panels: a 14px label in a shorter row, so it sits next to 13px helper text. The drawn box and its 24px target are the same in both. |
+| `className` | `string` | no |  | Goes on the root element. |
+| `ref` | `Ref<HTMLInputElement>` | no |  | Ref to the native checkbox input. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `CheckboxProps`: `Omit<InputHTMLAttributes<HTMLInputElement>, "className" | "type" | "size"> & { label: ReactNode; hint?: ReactNode; error?: ReactNode; indeterminate?: boolean | undefined; size?: "sm" | "md" | undefined; className?: string | undefined; ref?: Ref<HTMLInputElement> | undefined; }`
+
+### Example
+
+```tsx
+import { Checkbox } from "@lufia/design-system/components/Checkbox";
+
+<Checkbox name="terms" label="I accept the terms of service" required error={errors.terms} />;
+```
+
+### Accessibility
+
+Follows the WAI-ARIA Authoring Practices pattern: [Checkbox](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/).
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves focus to and from the checkbox. |
+| Space | Toggles the checkbox. A mixed box becomes checked or unchecked. |
+| Click label | Toggles the checkbox. |
+
+- The label is a real `<label for>`, so the accessible name is the label text. The row is at least 44px tall (32px with `size="sm"`) and the box has a 24px target (WCAG 2.5.8).
+- A mixed box exposes `aria-checked="mixed"` through the native `indeterminate` property.
+- Hint and error are in the accessible description; the error has `role="alert"` and the input `aria-invalid`.
+- Under `forced-colors` the checked box uses `Highlight` and its mark `HighlightText`.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-color-accent-default`, `--lufia-color-bg-field`, `--lufia-color-border-strong`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-fg`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-on-accent`, `--lufia-control-height`, `--lufia-font-line-height-normal`, `--lufia-font-size-md`, `--lufia-font-size-sm`, `--lufia-motion-duration-fast`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press`, `--lufia-opacity-disabled`, `--lufia-radius-xs`, `--lufia-space-1`, `--lufia-space-3`.
+
+### Content guidelines
+
+Write the label as the statement that is true when the box is checked ("Send me the weekly report"), never as a question or
+a negative ("Don't send..."). Put the long legal text in the hint or a link next to the control, not in the label.
+
+### Stories
+
+- `components-forms-checkbox--default`
+- `components-forms-checkbox--checked`
+- `components-forms-checkbox--indeterminate`
+- `components-forms-checkbox--with-hint`
+- `components-forms-checkbox--required`
+- `components-forms-checkbox--invalid`
+- `components-forms-checkbox--disabled`
+- `components-forms-checkbox--disabled-checked`
+- `components-forms-checkbox--select-all`
+- `components-forms-checkbox--long-text`
+- `components-forms-checkbox--small`
+- `components-forms-checkbox--phone-320`
+- `components-forms-checkbox--right-to-left`
+- `components-forms-checkbox--all-themes`
+
+## ChoiceTile
+
+> A pressable, selectable tile for one value out of a short visible set: a day, a time slot, a plan or a size.
+
+- Status: beta
+- Category: Forms
+- Import: `import { ChoiceTile } from "@lufia/design-system/components/ChoiceTile"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/ChoiceTile](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/ChoiceTile)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-forms-choicetile--docs)
+
+### Purpose
+
+A pressable, selectable tile for picking one value out of a short visible set: a day, a time slot, a plan or a size. The
+tiles sit in a row, a wrapping grid or a horizontally scrolling strip. It is larger than a `Chip` and has room for an
+eyebrow and a description.
+
+### When to use
+
+- One value from a short, visible set where the values are scannable: dates, times, plans, sizes.
+
+### When not to use
+
+- A small one-line filter or tag: use a `Chip`.
+- A vertical list of choices with descriptions or icons: use an `OptionRow`.
+- Two to four exclusive views that change the content below: use `SegmentedToggle`.
+- A long set: use a `Select` or a `Combobox`.
+
+### API
+
+#### `ChoiceTile`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `disabled` | `boolean` | no | `false` | Dims the tile, removes it from the tab order and ignores activation. |
+| `label` | `ReactNode` | yes |  | The value being picked, such as a date or a time. It is the main line: semibold, with tabular numbers. |
+| `eyebrow` | `ReactNode` | no |  | Small muted line above the label, such as a weekday. Without it the tile is a single line. |
+| `description` | `ReactNode` | no |  | Small muted line below the label. |
+| `selected` | `boolean` | no |  | Marks the tile as the chosen one and exposes it as `aria-pressed`. Tiles are toggle buttons: put the set in a labelled `role="group"` and keep exactly one `selected`. |
+| `emphasis` | `"solid" \| "subtle"` | no | `"solid"` | How the selected tile reads. `solid` (default) is the accent fill with the on-accent text, the strongest element of its set. `subtle` is the accent subtle fill with the accent border and text, for a set that sits inside an already emphasised surface. |
+| `size` | `"sm" \| "md"` | no | `"md"` | `md` (default) is at least `--lufia-target-touch` tall. `sm` is 36px on a fine pointer and regains the touch floor on a coarse one. |
+| `fullWidth` | `boolean` | no | `false` | Stretches the tile to the width of its container, for a grid column or a stacked list. |
+| `ref` | `Ref<HTMLButtonElement>` | no |  | Ref to the tile's `<button>`. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `ChoiceTileEmphasis`: `"solid" | "subtle"`
+- `ChoiceTileSize`: `"sm" | "md"`
+
+### Example
+
+```tsx
+import { ChoiceTile } from "@lufia/design-system/components/ChoiceTile";
+
+<div role="group" aria-label="Time">
+  {slots.map((slot) => (
+    <ChoiceTile key={slot} label={slot} selected={slot === picked} onClick={() => setPicked(slot)} />
+  ))}
+</div>
+
+<ChoiceTile eyebrow="Thursday" label="19/11" selected />
+```
+
+### Accessibility
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| `Tab` | Moves to the next tile |
+| `Enter` / `Space` | Activates the focused tile |
+
+- The tile is a native `<button type="button">`. `selected` is exposed as `aria-pressed`, so the state is never only a colour.
+- The accessible name is the eyebrow, the label and the description, in that order.
+- The tiles are toggle buttons, not radios. Put the set in a labelled `role="group"` and keep exactly one tile `selected`; the package ships no group component.
+- Focus shows the shared focus ring; the press scale and transitions are off under `prefers-reduced-motion`.
+- In forced-colors mode the selected tile takes a thicker `Highlight` border.
+- Label, eyebrow and description wrap instead of overflowing, so 200% text size does not clip them.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-accent-default`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-strong`, `--lufia-color-focus-ring`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-on-accent`, `--lufia-font-family-body`, `--lufia-font-line-height-tight`, `--lufia-font-numeric-tabular`, `--lufia-font-size-md`, `--lufia-font-size-xs`, `--lufia-font-weight-medium`, `--lufia-font-weight-semibold`, `--lufia-motion-duration-fast`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press`, `--lufia-opacity-disabled`, `--lufia-radius-control`, `--lufia-target-touch`.
+
+### Content guidelines
+
+Keep the label short and scannable. Use the eyebrow for the unit that gives it context, such as the weekday.
+
+### Stories
+
+- `components-forms-choicetile--default`
+- `components-forms-choicetile--selected`
+- `components-forms-choicetile--selected-subtle`
+- `components-forms-choicetile--small`
+- `components-forms-choicetile--with-eyebrow`
+- `components-forms-choicetile--with-description`
+- `components-forms-choicetile--disabled`
+- `components-forms-choicetile--full-width`
+- `components-forms-choicetile--long-label`
+- `components-forms-choicetile--time-slot-grid`
+- `components-forms-choicetile--day-strip-scrolling`
+- `components-forms-choicetile--subtle-emphasis`
+- `components-forms-choicetile--sizes`
+- `components-forms-choicetile--all-states`
+- `components-forms-choicetile--phone-320`
+- `components-forms-choicetile--right-to-left`
+- `components-forms-choicetile--all-themes`
+
+## Combobox
+
+> A searchable single-select dropdown input with async options, following the APG combobox pattern.
+
+- Status: beta
+- Category: Forms
+- Import: `import { Combobox } from "@lufia/design-system/components/Combobox"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Combobox](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Combobox)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-forms-combobox--docs)
+
+### Purpose
+
+A searchable single select. The person types to narrow a list and picks one option. Options can arrive asynchronously, and
+the empty and loading states are part of the component.
+
+### When to use
+
+- A list too long to scan (more than about fifteen options), or one where people know what they are looking for.
+- Data that is loaded as the person types.
+
+### When not to use
+
+- A short list: use `Select` (native, with the platform's picker on phones) or `RadioGroup`.
+- A plain text field: use `TextInput`. Without `freeText` the box only accepts a listed option.
+- Several choices at once: this is a single select.
+- A search that opens a results page: use `SearchInput`.
+
+### API
+
+#### `Combobox`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `name` | `string` | no |  | Submitted with the form as `name=value` (empty when nothing is chosen). The visible text is not submitted. |
+| `options` | `readonly ComboboxOption[]` | yes |  | The options to offer. For async data, replace them as results arrive and set `filter={false}`. |
+| `value` | `string \| null` | no |  | Chosen option value, or `null` for none. Controlled. |
+| `defaultValue` | `string \| null` | no | `null` | Initial value when `value` is not given. |
+| `onValueChange` | `(value: string \| null, option: ComboboxOption \| null) => void` | no |  | Called when the chosen value changes, with the option's `value` and the option itself, or `null` and `null` when the choice is cleared. With `freeText` it receives the typed text and `null` as the option. |
+| `onQueryChange` | `(query: string) => void` | no |  | Called on every keystroke with the typed text, and with `""` once the box is cleared. Use it to load options. |
+| `filter` | `false \| ((option: ComboboxOption, query: string) => boolean)` | no |  | How typed text narrows the list. Default: the label contains the text, ignoring case and diacritics. Pass a function to match your own way, or `false` to show `options` as given (the server already filtered them). |
+| `loading` | `boolean` | no | `false` | Options are being loaded. Shows a ring and `loadingLabel`, and sets `aria-busy`. |
+| `loadingLabel` | `ReactNode` | yes |  | Shown, and announced, while `loading`. |
+| `emptyLabel` | `ReactNode` | yes |  | Shown, and announced, when nothing matches. |
+| `resultsLabel` | `(count: number, total: number) => string` | no |  | Announced when the list changes ("3 results"). Gets the number of options shown and, as `total`, the number that matched before `maxResults` cut the list ("20 of 134 results"). Optional; the empty and loading texts are always announced. |
+| `maxResults` | `number` | no |  | Show at most this many matching options, in their order in `options`, for a long local list (typing narrows it). Applied after `filter`. Default: no limit. |
+| `valueLabel` | `string` | no |  | Label of the chosen option when it is not in `options` (a value set before the options loaded). |
+| `freeText` | `boolean` | no | `false` | Lets the person submit text that is not an option. The value then is the typed text, trimmed (`null` when empty, also for whitespace only) and `onValueChange` reports it with `null` as the option; it follows every keystroke, so a button that waits on the value does not stay stuck. Enter, Tab, Escape, the toggle button and blur settle the text. Enter with nothing highlighted keeps the text, closes the list and does not submit the form, and the first match is not highlighted on its own. Typed text never resolves to an option, even when it equals an option's `value`, and it wins over `valueLabel`. Choosing an option sets that option's `value`; a `value` set by the parent resolves to its option. |
+| `wrapValue` | `boolean` | no | `false` | Lets the chosen label wrap onto up to `maxValueLines` lines while the list is closed, instead of being cut with an ellipsis, so a long label stays readable on a narrow screen. The box grows with it; the clear and toggle buttons stay level with the first line. Opening the list or typing returns the box to a single editable line. Default: off. |
+| `maxValueLines` | `number` | no | `2` | The most lines the wrapped label may take (`wrapValue`); a longer label is cut with an ellipsis. Default: 2. |
+| `clearable` | `boolean` | no | `false` | Shows a clear button while something is chosen. Escape clears too, when the list is closed. |
+| `clearLabel` | `string` | no |  | Accessible name of the clear button. Aria-only. Defaults to the provider's `labels.clear`. |
+| `toggleLabel` | `string` | no |  | Accessible name of the button that opens the list. Aria-only. Defaults to the provider's `labels.showOptions`. |
+| `requiredMessage` | `string` | no |  | Message the browser shows when a `required` combobox is submitted with nothing chosen. Defaults to the browser's own "please fill out this field" in the person's language. |
+| `invalid` | `boolean` | no |  | Marks the control invalid without a `FormField`. |
+| `size` | `"sm" \| "md"` | no | `"md"` | `sm` is the compact control for toolbars and filter rows, with the metrics of `TextInput size="sm"` and `Select size="sm"`: a 2rem box with the small font size. On touch screens and phone widths it grows to the touch target, like `Button`. Give it an `aria-label` or a visually hidden label. Default `md`. |
+| `className` | `string` | no |  | Goes on the root element. |
+| `ref` | `Ref<HTMLInputElement>` | no |  | Ref to the text input. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `ComboboxOption`: `{ value: string; label: string; description?: string | undefined; disabled?: boolean | undefined; }`
+
+### Example
+
+```tsx
+import { FormField } from "@lufia/design-system/components/FormField";
+import { Combobox } from "@lufia/design-system/components/Combobox";
+
+<FormField label="City" error={errors.city}>
+  <Combobox
+    name="city"
+    options={cities}
+    placeholder="Search for a city"
+    emptyLabel="No city matches that search."
+    loadingLabel="Loading cities…"
+    onValueChange={(value) => setCity(value)}
+  />
+</FormField>;
+```
+
+### Accessibility
+
+Follows the WAI-ARIA Authoring Practices pattern: [Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/).
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Typing | Opens the list and narrows it by the text. The first enabled match is highlighted. |
+| Down arrow | Closed: opens on the chosen option, or the first. Open: next enabled option, wrapping. |
+| Up arrow | Closed: opens on the chosen option, or the last. Open: previous enabled option, wrapping. |
+| Enter | Chooses the highlighted option, closes the list and does not submit the form. With none, native. |
+| Escape | Open: closes the list and restores the chosen text. Closed and `clearable`: clears the choice. |
+| Tab | Closes the list without choosing; focus moves on. |
+| Home / End | Move the caret in the text, as in any text field. |
+| Click an option | Chooses it. Focus stays in the input. A disabled option ignores the click. |
+| Click the box | Opens the list and selects the text, so typing replaces it. |
+
+- Option ids come from their `value` and do not change between renders, so assistive technology keeps its place when the list updates.
+- A visually hidden status region announces the empty and loading texts, and the result count when you pass `resultsLabel`.
+- A list that is empty or loading is not "expanded": there is nothing to point `aria-controls` at, so the message lives in the status region only.
+- The highlighted option is shown with a fill and a bar on its start edge, and in forced-colors with the system highlight.
+- A `required` combobox is invalid until an option is chosen, whatever text is typed: the browser refuses to submit, focuses the box and shows its own message (or `requiredMessage`). It also carries `aria-required`.
+- A form `reset` returns it to `defaultValue`.
+- It opens upward when there is little room below the box. Room is measured against the viewport and every ancestor that clips vertically (a scrollable dialog body, a table cell), taking the room they all leave, and the list is shortened to the room that is left, never taller than that room (down to one option row); when neither side has about six rem, it opens on the side with more room. Room is taken from the visual viewport, so an on-screen keyboard that shrinks the visible area is accounted for (not while the page is pinch-zoomed). The measure is repeated, once per frame, while the page or any container scrolls and when the window or the visual viewport is resized or scrolled; scrolling does not close the list. The list is placed inside the field and is not portaled, so a clipping parent still bounds it. A portaled list is planned as a follow-up.
+- Given an `id`, the input keeps it, the list is `<id>-listbox` and each option is `<id>-option-<encoded value>`: any character of the value outside `A-Za-z0-9-` is written as `_<hex code point>_`.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-default`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface-raised`, `--lufia-color-bg-surface-solid`, `--lufia-color-border-strong`, `--lufia-color-focus-ring`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-control-height`, `--lufia-control-height-sm`, `--lufia-font-line-height-normal`, `--lufia-font-line-height-tight`, `--lufia-font-size-md`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-semibold`, `--lufia-motion-distance-nudge`, `--lufia-motion-duration-exit`, `--lufia-motion-duration-fast`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-in`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press`, `--lufia-motion-scale-press-subtle`, `--lufia-opacity-disabled`, `--lufia-radius-control`, `--lufia-radius-full`, `--lufia-radius-md`, `--lufia-shadow-md`, `--lufia-space-1`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-target-touch`, `--lufia-z-dropdown`.
+
+### Content guidelines
+
+Labels are the thing being chosen ("City", "Assignee"), the placeholder says how ("Search for a city"). The empty text says
+what to do next ("No city matches that search. Try another name."), and the loading text names what loads. Keep option labels
+short and put the secondary detail (country, e-mail, code) in the description. Do not include the description in what must be
+unique to tell options apart.
+
+### Stories
+
+- `components-forms-combobox--default`
+- `components-forms-combobox--small`
+- `components-forms-combobox--open`
+- `components-forms-combobox--with-value`
+- `components-forms-combobox--with-hint`
+- `components-forms-combobox--required`
+- `components-forms-combobox--invalid`
+- `components-forms-combobox--disabled`
+- `components-forms-combobox--read-only`
+- `components-forms-combobox--clearable`
+- `components-forms-combobox--free-text`
+- `components-forms-combobox--empty`
+- `components-forms-combobox--loading`
+- `components-forms-combobox--async-options`
+- `components-forms-combobox--long-options`
+- `components-forms-combobox--many-options`
+- `components-forms-combobox--capped-results`
+- `components-forms-combobox--inside-dialog`
+- `components-forms-combobox--inside-clipping-box`
+- `components-forms-combobox--wrapped-value`
+- `components-forms-combobox--wrapped-value-phone-320`
+- `components-forms-combobox--phone-320`
+- `components-forms-combobox--right-to-left`
+- `components-forms-combobox--all-themes`
+
+## DateField
+
+> A native date, time, date-and-time or month control in the shared field box, with icon and optional clear button.
+
+- Status: beta
+- Category: Forms
+- Import: `import { DateField } from "@lufia/design-system/components/DateField"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/DateField](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/DateField)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-forms-datefield--docs)
+
+### Purpose
+
+A native date, time, date-and-time or month control in the shared field box: the same height, padding, focus ring and
+states as `TextInput`, a calendar or clock icon, and an optional clear button. It enhances the browser's own control, it does
+not replace it: editing, the keyboard and the mobile picker are the platform's.
+
+### When to use
+
+- A date, a time of day, a local date and time or a month, entered by typing or through the platform picker.
+- A mobile form: the native picker is usually the best one there is.
+
+### When not to use
+
+- A custom calendar popup, presets such as "last 7 days" or a range in one control: not provided here.
+- Two ends of one range: use `DateRangeField`.
+- A birth date or any date far in the past: three `Select`s or a text field with a format hint can be faster than scrolling.
+
+### API
+
+#### `DateField`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `type` | `"date" \| "time" \| "datetime-local" \| "month"` | no | `"date"` | Which native control to render. `date` (default), `time`, `datetime-local` or `month`. |
+| `value` | `string` | no |  | Controlled value, as the native control emits it: `2030-01-31`, `14:30`, `2030-01-31T14:30` or `2030-01`. `""` is empty. |
+| `defaultValue` | `string` | no | `""` | Initial value when `value` is not given, in the same format as `value`. A form reset restores it. |
+| `onValueChange` | `(value: string) => void` | no |  | Called with the value the native control emits, or `""` when it is emptied or cleared. |
+| `min` | `string` | no |  | The earliest value, in the same format as `value`. |
+| `max` | `string` | no |  | The latest value, in the same format as `value`. |
+| `step` | `string \| number` | no |  | The step of the native control: days for `date`, seconds for `time` and `datetime-local`, months for `month`. |
+| `clearLabel` | `string` | no |  | The accessible name of a clear button, in your language. Giving it adds the button, which shows only while the field has a value and is neither required, disabled nor read-only. Clearing dispatches bubbling `input` and `change` events, as an edit would. Aria-only: the package has no copy. |
+| `invalid` | `boolean` | no |  | Marks the control invalid without a `FormField`. Inside a field the error does it. |
+| `size` | `"sm" \| "md"` | no | `"md"` | `sm` is the compact control for toolbars and filter rows, with the metrics of `TextInput size="sm"` and `Select size="sm"`: a 2rem box with the small font size. On touch screens and phone widths it grows to the touch target, like `Button`. Give it an `aria-label` or a visually hidden label. Default `md`. |
+| `className` | `string` | no |  | Goes on the box that draws the border; the native input gets the rest props. |
+| `ref` | `Ref<HTMLInputElement>` | no |  | Ref to the native input. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `DateFieldType`: `"date" | "time" | "datetime-local" | "month"`
+
+### Example
+
+```tsx
+import { DateField } from "@lufia/design-system/components/DateField";
+import { FormField } from "@lufia/design-system/components/FormField";
+
+<FormField label="Start date" error={errors.start}>
+  <DateField name="start" min="2030-01-01" clearLabel="Clear date" onValueChange={setStart} />
+</FormField>;
+```
+
+### Accessibility
+
+Keyboard:
+
+A native input, so the platform's behaviour applies: Tab moves in and out, the arrow keys change the focused segment and
+typing fills it. The clear button is in the tab order after the input and works with Enter and Space.
+
+- Always inside a `FormField`, or give `aria-label`.
+- The calendar or clock icon is decorative and hidden from assistive technology. It appears only where the browser lets a script open its picker (`showPicker`) and the native indicator can be hidden; elsewhere the native indicator stays, so there is always exactly one. Clicking the icon is a pointer convenience: keyboard and screen-reader users use the native control.
+- The icon is drawn after the first render, so server-rendered markup shows the native indicator until it hydrates.
+- Empty controls keep their height and start alignment, including on iOS Safari, where the native control otherwise collapses or centres its text.
+- The clear button is named by `clearLabel`. Without it there is no button.
+- Under `forced-colors` the box, the icon and the focus ring use system colours.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-bg-surface-raised`, `--lufia-color-focus-ring`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-subtle`, `--lufia-control-height-sm`, `--lufia-font-numeric-tabular`, `--lufia-font-size-sm`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press`, `--lufia-radius-full`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-target-touch`.
+
+### Content guidelines
+
+Label the field with what the date is ("Start date"), not the control ("Date picker"). Put the expected range or time zone in
+the hint.
+
+### Stories
+
+- `components-forms-datefield--default`
+- `components-forms-datefield--small`
+- `components-forms-datefield--all-types`
+- `components-forms-datefield--all-types-empty`
+- `components-forms-datefield--with-hint`
+- `components-forms-datefield--with-min-and-max`
+- `components-forms-datefield--required`
+- `components-forms-datefield--invalid`
+- `components-forms-datefield--disabled`
+- `components-forms-datefield--read-only`
+- `components-forms-datefield--clearable`
+- `components-forms-datefield--controlled`
+- `components-forms-datefield--narrow`
+- `components-forms-datefield--phone-320`
+- `components-forms-datefield--right-to-left`
+- `components-forms-datefield--all-themes`
+
+## DateRangeField
+
+> Two date fields that form one range, in a fieldset, where the start is never after the end.
+
+- Status: beta
+- Category: Forms
+- Import: `import { DateRangeField } from "@lufia/design-system/components/DateRangeField"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/DateRangeField](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/DateRangeField)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-forms-daterangefield--docs)
+
+### Purpose
+
+Two `DateField`s that form one range, in a fieldset named by a legend. The start is never after the end. The native `max` of
+the start and `min` of the end steer the picker, and a typed or picked value that would break the order is corrected: the end
+the person just edited is kept and the other end moves to the same value (both ends equal). `onValueChange` is called once,
+with the corrected range. Any `min` and `max` of the whole range apply on top. The ends sit side by side and stack when the
+room is narrow.
+
+### When to use
+
+- A start and an end that belong together: a stay, a reporting period, an event window.
+
+### When not to use
+
+- A single date: use `DateField`.
+- Presets ("last 30 days"), a calendar showing the range or ranges across more than two ends: not provided here.
+
+### API
+
+#### `DateRangeField`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `legend` | `ReactNode` | yes |  | Names the group, as a `<legend>` ("Stay"). |
+| `startLabel` | `ReactNode` | yes |  | The label of the first field ("From"). |
+| `endLabel` | `ReactNode` | yes |  | The label of the second field ("To"). |
+| `type` | `"date" \| "time" \| "datetime-local" \| "month"` | no | `"date"` | Which native control both ends use. `date` (default), `time`, `datetime-local` or `month`. |
+| `value` | `DateRange` | no |  | Controlled range. |
+| `defaultValue` | `DateRange` | no | `EMPTY` | Initial range when `value` is not given. A form reset restores it. Default both ends empty. |
+| `onValueChange` | `(value: DateRange) => void` | no |  | Called once with the whole range whenever either end changes. The order is enforced: when an edit would put the start after the end, the end just edited is kept and the other end moves to the same value (both ends equal), and the range reported here is already corrected. |
+| `min` | `string` | no | `""` | The earliest value of the range. The end also cannot go below the start. |
+| `max` | `string` | no | `""` | The latest value of the range. The start also cannot go above the end. |
+| `step` | `string \| number` | no |  | The step of both native controls. |
+| `startName` | `string` | no |  | Names the form entries of the two ends, so they submit as `startName=…&endName=…`. |
+| `endName` | `string` | no |  | Form name of the end field, submitted as `endName=…`. |
+| `hint` | `ReactNode` | no |  | Help shown under the group, linked to it with `aria-describedby`. |
+| `error` | `ReactNode` | no |  | Error text for the group. It marks both ends invalid and shows the message with an icon. |
+| `required` | `boolean` | no |  | Marks both ends required; each label shows the mark and the text for assistive technology. |
+| `nativeRequired` | `boolean` | no |  | As on `FormField`: whether `required` also sets the native `required` attribute. Defaults to `true`. |
+| `requiredLabel` | `string` | no |  | Text read after a label when `required`. Defaults to the `required` label of `LufiaProvider`. |
+| `clearLabel` | `string` | no |  | The accessible name of the clear buttons, in your language. See `DateField`. |
+| `className` | `string` | no |  | Goes on the fieldset. |
+| `ref` | `Ref<HTMLFieldSetElement>` | no |  | Ref to the `<fieldset>`. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `DateRange`: `{ start: string; end: string; }`
+
+### Example
+
+```tsx
+import { DateRangeField } from "@lufia/design-system/components/DateRangeField";
+
+<DateRangeField
+  legend="Stay"
+  startLabel="From"
+  endLabel="To"
+  startName="from"
+  endName="to"
+  value={range}
+  onValueChange={setRange}
+  error={errors.range}
+/>;
+```
+
+### Accessibility
+
+Keyboard:
+
+Each end is a native input with the platform's keyboard behaviour; Tab goes from the start to the end, in reading order.
+
+- A `<fieldset>` with a `<legend>` names the group; each end has its own visible label. The hint and the error are the description of the group.
+- An error marks both ends `aria-invalid`, is announced when it appears, and is part of the description of the group and of each end.
+- `required` marks both labels with the mark and the text for assistive technology, and sets the native `required` unless `nativeRequired={false}`.
+- A disabled group disables both ends and the fieldset.
+- The ends stack through the grid itself (no media query), so nothing overflows at 320px or at 200% zoom.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-line-height-tight`, `--lufia-font-size-sm`, `--lufia-font-weight-semibold`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`.
+
+### Content guidelines
+
+A legend that names the range ("Stay", "Reporting period"), and short parallel labels ("From", "To"). Say a length limit in the
+hint, not only in the error.
+
+### Stories
+
+- `components-forms-daterangefield--default`
+- `components-forms-daterangefield--with-values`
+- `components-forms-daterangefield--with-min-and-max`
+- `components-forms-daterangefield--months`
+- `components-forms-daterangefield--dates-and-times`
+- `components-forms-daterangefield--required`
+- `components-forms-daterangefield--invalid`
+- `components-forms-daterangefield--disabled`
+- `components-forms-daterangefield--clearable`
+- `components-forms-daterangefield--controlled`
+- `components-forms-daterangefield--narrow`
+- `components-forms-daterangefield--phone-320`
+- `components-forms-daterangefield--right-to-left`
+- `components-forms-daterangefield--all-themes`
+
+## FileField
+
+> A file picker with drag and drop, validation and a list of chosen files.
+
+- Status: beta
+- Category: Forms
+- Import: `import { FileField, formatFileSize, matchesAccept } from "@lufia/design-system/components/FileField"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/FileField](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/FileField)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-forms-filefield--docs)
+
+### Purpose
+
+A file picker with a drop area. The native `<input type="file">` stays in the form, limits on type, size and count are checked
+with messages you provide, and the chosen files are listed with a remove button each.
+
+### When to use
+
+- Attachments, documents and images that are submitted with a form, where people may have the files on their desktop.
+
+### When not to use
+
+- Importing data that needs a preview and column mapping: build that flow around a plain file input.
+- Large or resumable uploads: use a dedicated uploader and show its progress.
+
+### Exports
+
+| Name | Kind |
+| --- | --- |
+| `FileField` | component |
+| `formatFileSize` | function |
+| `matchesAccept` | function |
+
+### API
+
+#### `FileField`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `chooseLabel` | `string` | yes |  | Text of the button that opens the file picker. |
+| `replaceLabel` | `string` | no |  | Text of the button once a single file is chosen. Defaults to `chooseLabel`. |
+| `dropLabel` | `ReactNode` | no |  | Hint inside the drop area ("or drop files here"). Hidden from assistive technology: the button does the same job. |
+| `emptyLabel` | `ReactNode` | no |  | Shown in place of the list while nothing is chosen ("No file chosen"). |
+| `maxSize` | `number` | no |  | Largest file in bytes. Larger files are rejected with reason `"size"`. |
+| `maxFiles` | `number` | no |  | Most files at once (with `multiple`). The extra ones are rejected with reason `"count"`. |
+| `formatRejection` | `(rejection: FileRejection, limits: FileLimits) => string` | yes |  | The message for a rejected file. Required: every rejection is shown to the person in their language. |
+| `removeLabel` | `(file: File) => string` | no | `defaultRemoveLabel` | Accessible name of a file's remove button. Aria-only. Defaults to "Remove" and the file name. |
+| `removeText` | `string` | no |  | Visible text on the remove button. Defaults to a cross icon only. |
+| `describeFiles` | `(files: readonly File[]) => string` | no |  | Read out politely when the chosen files change ("2 files chosen"). Optional. |
+| `locale` | `string` | no |  | Locale of the sizes. The runtime's when omitted. |
+| `preview` | `boolean \| ((file: File) => boolean)` | no | `false` | Show a small local thumbnail beside each chosen image (a file whose type starts with `image/`). `true` previews every image; a function decides per file. The thumbnail is decorative (the file name sits next to it), is read from the person's own device with an object URL that is released when the file leaves the list, and is never uploaded by itself. Default `false`. |
+| `files` | `readonly File[]` | no |  | Controlled files. |
+| `onFilesChange` | `(files: File[]) => void` | no |  | Called with the whole list after a pick, a drop or a removal. |
+| `onReject` | `(rejections: FileRejection[]) => void` | no |  | Called with files that were refused, after the message is shown. |
+| `invalid` | `boolean` | no |  | Marks the control invalid without a `FormField`. |
+| `className` | `string` | no |  | Goes on the root element. |
+| `ref` | `Ref<HTMLInputElement>` | no |  | Ref to the native file input. |
+
+Other native element attributes pass through to the root element.
+
+#### `formatFileSize`
+
+A readable file size: "820 B", "12.4 KB", "1.4 MB". Units are symbols, not words; the number follows `locale` (the runtime's when omitted), so "1,4 MB" in Portuguese.
+
+```ts
+formatFileSize(bytes: number, locale?: string | undefined): string
+```
+
+#### `matchesAccept`
+
+The rule of the native `accept` attribute (extensions, MIME types and `type/*` wildcards, comma separated), applied by hand because a dropped file bypasses the attribute. An empty rule accepts everything.
+
+```ts
+matchesAccept(file: Pick<File, "name" | "type">, accept?: string | undefined): boolean
+```
+
+### Types
+
+- `FileLimits`: `{ accept?: string | undefined; maxSize?: number | undefined; maxFiles?: number | undefined; }`
+- `FileRejection`: `{ file: File; reason: FileRejectionReason; }`
+- `FileRejectionReason`: `"type" | "size" | "count"`
+
+### Example
+
+```tsx
+import { FormField } from "@lufia/design-system/components/FormField";
+import { FileField } from "@lufia/design-system/components/FileField";
+
+<FormField label="Attachments" hint="PDF, PNG or JPG, up to 5 MB each.">
+  <FileField
+    name="attachments"
+    multiple
+    accept=".pdf,.png,.jpg"
+    maxSize={5 * 1024 * 1024}
+    maxFiles={4}
+    chooseLabel="Choose files"
+    dropLabel="or drop files here"
+    emptyLabel="No file chosen"
+    formatRejection={({ file, reason }, limits) => messages[reason](file.name, limits)}
+    onFilesChange={setFiles}
+  />
+</FormField>;
+```
+
+### Accessibility
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves to the (visually hidden) file input, then through the remove buttons. |
+| Enter / Space | On the input, opens the file picker. On a remove button, removes that file. |
+| Click the button | Opens the file picker (the button is the input's label). |
+| Drop files | Adds them after the same checks as a pick. A mouse and touch convenience only. |
+
+- The real input is the control: it has the field's accessible name and description, `aria-invalid`, and `required`. The visible button is its label and is hidden from assistive technology, so the name is not read twice.
+- Focus on the input draws the focus ring on the button.
+- Refusals use `role="alert"` and are part of the input's description. Several are shown as a list.
+- Each remove button is named after its file ("Remove report.pdf"; change it with `removeLabel`). After a removal focus returns to the input.
+- Pass `describeFiles` to have a polite status announce the new count ("2 files chosen") after a pick.
+- The drop area is a dashed border that fills with the accent when files are dragged over it, which is not colour alone.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-default`, `--lufia-color-accent-subtle`, `--lufia-color-bg-field`, `--lufia-color-bg-surface`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-strong`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-fg`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-control-height`, `--lufia-font-numeric-tabular`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-medium`, `--lufia-font-weight-semibold`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press`, `--lufia-opacity-disabled`, `--lufia-radius-card`, `--lufia-radius-control`, `--lufia-radius-md`, `--lufia-radius-xs`, `--lufia-space-1`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-target-touch`.
+
+### Content guidelines
+
+Say what is accepted before the person chooses, in the hint: types and the size limit. Refusals say which file and why, and
+what to do: "report.docx is not supported. Use a PDF.", "huge.pdf is larger than 5 MB.". Keep the button a verb phrase
+("Choose files") and the drop text secondary ("or drop files here"), since many people will not drag.
+
+### Stories
+
+- `components-forms-filefield--default`
+- `components-forms-filefield--single-file`
+- `components-forms-filefield--narrow-slot`
+- `components-forms-filefield--with-files`
+- `components-forms-filefield--with-preview`
+- `components-forms-filefield--rejected`
+- `components-forms-filefield--required`
+- `components-forms-filefield--invalid`
+- `components-forms-filefield--disabled`
+- `components-forms-filefield--long-text`
+- `components-forms-filefield--phone-320`
+- `components-forms-filefield--modal-width`
+- `components-forms-filefield--right-to-left`
+- `components-forms-filefield--all-themes`
+
+## FormField
+
+> Label, hint and error wired to any control, so the control stays accessible by default.
+
+- Status: beta
+- Category: Forms
+- Import: `import { FormField, FormFieldContext, useFormFieldControl, useFormFieldLabelId } from "@lufia/design-system/components/FormField"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/FormField](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/FormField)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-forms-formfield--docs)
+
+### Purpose
+
+The wrapper that turns a bare control into a field: a label, an optional hint, an optional error, and the wiring between
+them. It generates the ids, points the label at the control, links the hint and the error with `aria-describedby`, sets
+`aria-invalid` when there is an error, and marks a required field in text.
+
+### When to use
+
+- Every single-value control that has a label of its own: text, select, search, file, combobox.
+
+### When not to use
+
+- A group of checkboxes or radios. Those have a legend, not a label: use `RadioGroup`, or a native `<fieldset>`.
+- A checkbox or switch on its own line. They carry their own label.
+- A placeholder in place of a label. A placeholder disappears as soon as the person types.
+
+### Exports
+
+| Name | Kind |
+| --- | --- |
+| `FormField` | component |
+| `FormFieldContext` | component |
+| `useFormFieldControl` | hook |
+| `useFormFieldLabelId` | hook |
+
+### API
+
+#### `FormField`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `id` | `string` | no |  | Base id of the control; the hint and error ids derive from it. Generated when omitted. |
+| `label` | `ReactNode` | yes |  | The visible label. Every control needs one. |
+| `labelHidden` | `boolean` | no | `false` | Hides the label visually with the package's visually-hidden technique. It stays in the DOM, still names the control and still carries the required text for assistive technology; it takes no space, so no gap is left. Use it when the surrounding context already shows what the control is (a search box under a heading, a column of inline editors). Default `false`. |
+| `hint` | `ReactNode` | no |  | Help shown under the control, linked to it with `aria-describedby`. |
+| `error` | `ReactNode` | no |  | Error text. Its presence marks the control `aria-invalid` and shows the message with an icon. |
+| `required` | `boolean` | no |  | Marks the control required and shows an asterisk plus text for assistive technology. A read-only control inside the field is not required from the person's point of view: the mark, the text and `aria-required` are dropped. |
+| `nativeRequired` | `boolean` | no | `true` | Whether `required` also puts the native `required` attribute on the control. Defaults to `true`. Set `false` when the form validates on its own and shows its own messages: the control then gets `aria-required="true"` and no `required`, so the browser shows no native bubble and the form needs no `noValidate`. The label still shows the mark and text. |
+| `disabled` | `boolean` | no |  | Disables the control and dims the field. Passed to the control as `disabled`. Default `false`. |
+| `requiredLabel` | `string` | no |  | Text read after the label when `required`. Aria-only: the visible mark is a glyph. Defaults to the `required` label of `LufiaProvider` ("required"), so an app sets the word once; this prop wins when given. |
+| `children` | `ReactNode \| ((control: FormFieldControlProps) => ReactNode)` | yes |  | The control. A node reaches the controls of this package through context; a function receives the props to spread on any other control (a third-party input, a native element). |
+
+Other native element attributes pass through to the root element.
+
+#### `FormFieldContext`
+
+No props of its own. Native element attributes pass through.
+
+#### `useFormFieldControl`
+
+Merges the props a control got from its own caller with the ones of the surrounding `FormField`. Outside a field it returns the caller's props untouched, so every control works on its own. Inside a field, the first control to render takes the field's `id` unless it has its own `id`, which wins; the label follows that control. A second control in the same field keeps its own `id` or gets a generated one, never the field's, so ids stay unique and the label names only one control. `aria-describedby` is the union of both lists without repeated ids, and a control is invalid, required or disabled when either side says so. A field with `nativeRequired={false}` yields `aria-required` and no `required`. A read-only control (`readOnly`) is never required from the person's point of view, so it gets neither, and the field hides its required mark. Use this when building a control that should join a field; the controls of this package already do.
+
+```ts
+useFormFieldControl(own?: OwnProps): { id: string | undefined; "aria-describedby": string | undefined; "aria-invalid": true | undefined; required: true | undefined; "aria-required": true | undefined; disabled: true | undefined; }
+```
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `own` | `OwnProps` | no |  |
+
+Returned members:
+
+| Member | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string \| undefined` | yes |  |
+| `aria-describedby` | `string \| undefined` | yes |  |
+| `aria-invalid` | `true \| undefined` | yes |  |
+| `required` | `true \| undefined` | yes |  |
+| `aria-required` | `true \| undefined` | yes |  |
+| `disabled` | `true \| undefined` | yes |  |
+
+#### `useFormFieldLabelId`
+
+The id of the surrounding `FormField`'s label element, for widgets that need to name a second element (a listbox, a popup) after the field. `undefined` outside a field.
+
+```ts
+useFormFieldLabelId(): string | undefined
+```
+
+### Types
+
+- `FormFieldControlProps`: `{ id: string; "aria-describedby"?: string | undefined; "aria-invalid"?: true | undefined; required?: boolean | undefined; "aria-required"?: true | undefined; disabled?: boolean | undefined; }`
+
+### Example
+
+```tsx
+import { FormField } from "@lufia/design-system/components/FormField";
+import { TextInput } from "@lufia/design-system/components/TextInput";
+
+<FormField label="Project name" hint="Shown on invoices." required error={errors.name}>
+  <TextInput name="name" />
+</FormField>;
+```
+
+### Accessibility
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Click label | Moves focus to the control (native `for`/`id` association). |
+| Tab | The wrapper is not a tab stop; focus goes straight to the control. |
+
+- The label is a real `<label for>`, so the control's accessible name is the label text.
+- The control's accessible description is the hint followed by the error.
+- `aria-invalid="true"` is present only while there is an error, so a pristine field is not announced as invalid.
+- Validate on blur or on submit, not on every keystroke, so the alert does not interrupt typing.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-color-status-danger-fg`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-line-height-tight`, `--lufia-font-size-sm`, `--lufia-font-weight-semibold`, `--lufia-space-1`, `--lufia-space-2`.
+
+### Content guidelines
+
+Labels are nouns, short, in sentence case: "Project name", not "Please enter the name of your project". Hints say what is
+allowed or why it is asked ("Up to 40 characters"). Errors say what to do, not what went wrong: "Enter a project name to
+continue", not "Invalid input". Never rely on "required" in colour; do not write "(required)" yourself, the component adds it
+for assistive technology.
+
+### Stories
+
+- `components-forms-formfield--default`
+- `components-forms-formfield--with-hint`
+- `components-forms-formfield--required`
+- `components-forms-formfield--invalid`
+- `components-forms-formfield--label-hidden`
+- `components-forms-formfield--disabled`
+- `components-forms-formfield--required-from-provider`
+- `components-forms-formfield--long-text`
+- `components-forms-formfield--phone-320`
+- `components-forms-formfield--right-to-left`
+- `components-forms-formfield--all-themes`
+
+## ListField
+
+> A field holding a list of short text entries, each editable in place, with an add row and a remove button.
+
+- Status: beta
+- Category: Forms
+- Import: `import { ListField } from "@lufia/design-system/components/ListField"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/ListField](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/ListField)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-forms-listfield--docs)
+
+### Purpose
+
+A form field that holds a list of short text entries: one text input per entry, editable in place, an add row and a remove
+button on each entry. The entries are submitted as one hidden text value.
+
+### When to use
+
+- A list of short values the person writes themselves: tasks, tags, phone numbers, keywords.
+- Storing the list as one text column, with your own delimiter.
+
+### When not to use
+
+- Long or formatted entries: use `Textarea`.
+- Choosing from known options: use `Combobox` or a set of checkboxes.
+- Entries with several fields each: build a form for the row.
+
+### API
+
+#### `ListField`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `ReactNode` | yes |  | Names the group, and the add input unless `labels.addInput` is set. |
+| `labels` | `ListFieldLabels` | yes |  | Every user-facing string of the field. The package has no built-in language. |
+| `name` | `string` | no |  | Submitted with the form as ONE hidden text value under this name: `serialize(items)`. |
+| `items` | `readonly string[]` | no |  | Controlled entries. A value that differs from what the field holds replaces its rows. |
+| `defaultItems` | `readonly string[]` | no |  | Initial entries when `items` is not given. A form reset restores them. |
+| `onChange` | `(items: string[]) => void` | no |  | Called with the entries (sanitized, empty ones left out) after every add, edit and removal. |
+| `serialize` | `(items: readonly string[]) => string` | no | `joinLines` | Turns the entries into the submitted value. Defaults to joining them with a line feed. |
+| `sanitizeItem` | `(text: string) => string` | no |  | Cleans one entry when it is added and whenever the entries are read (trimming, collapsing spaces). Must be idempotent. |
+| `maxItems` | `number` | no | `30` | The most entries. Adding is disabled when reached. Default 30. |
+| `itemMaxLength` | `number` | no |  | The longest entry, in characters. |
+| `maxTotalLength` | `number` | no |  | The longest serialized value, in characters. The add input stops accepting text at the room left, and adding is disabled when none is. |
+| `required` | `boolean` | no |  | At least one entry is needed. The add input then carries `labels.requiredMessage` as its custom validity until there is one. Text waiting in the add input does not count unless `includeDraft` is on. |
+| `includeDraft` | `boolean` | no |  | Puts the text waiting in the add input in the submitted value, as if the add button had been pressed: the hidden value is `serialize([...items, draft])` while the draft is not empty after `sanitizeItem` and `maxItems` and `maxTotalLength` leave room for it. `onChange` is not called for it, and the add input keeps its text. With `required`, a valid draft also satisfies the rule. Off by default: the draft is then only added by the add button, Enter or `commitDraft()`. |
+| `placeholder` | `string` | no |  | Placeholder of the add input. |
+| `hint` | `ReactNode` | no |  | Help text under the group, linked to it with `aria-describedby`. |
+| `renderCount` | `(count: ListFieldCount) => ReactNode` | no |  | Renders a counter, such as "2 of 30 entries" or "34 of 200 characters", as secondary text under the hint and tied to the group with `aria-describedby`. The package has no built-in language: phrase it here. Nothing is rendered without it. Keep it phrasing content (text and inline elements). |
+| `error` | `ReactNode` | no |  | Error message under the group, linked to it with `aria-describedby`. |
+| `badge` | `ReactNode` | no |  | Content next to the label, such as a `Badge`. |
+| `disabled` | `boolean` | no |  | Disables the add input, the add button, and every entry and its remove button. Default `false`. |
+| `requiredLabel` | `string` | no |  | Text read after the label when `required`. Aria-only: the visible mark is a glyph. Defaults to the `required` label of `LufiaProvider`. |
+| `ref` | `Ref<ListFieldHandle>` | no |  | Imperative handle: `commitDraft()`. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `ListFieldCount`: `{ count: number; maxItems: number; length: number; maxTotalLength: number | undefined; }`
+- `ListFieldHandle`: `{ commitDraft: () => boolean; }`
+- `ListFieldLabels`: `{ add: string; addInput?: string | undefined; remove: (index: number, text: string) => string; entry: (index: number) => string; requiredMessage?: string | undefined; }`
+
+### Example
+
+```tsx
+import { ListField } from "@lufia/design-system/components/ListField";
+
+<ListField
+  name="responsibilities"
+  label="Responsibilities"
+  labels={{
+    add: "Add",
+    addInput: "New responsibility",
+    remove: (index, text) => `Remove entry ${index}: ${text}`,
+    entry: (index) => `Entry ${index}`,
+    requiredMessage: "Add at least one entry.",
+  }}
+  defaultItems={["Inspect the site"]}
+/>;
+```
+
+### Accessibility
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves through the entries, their remove buttons, the add input and the add button. |
+| Enter in the add input | Adds the text as an entry. It never submits the surrounding form. |
+| Enter in an entry | Keeps the edit and moves focus to the add input. It never submits the form. |
+| Remove button | Removes the entry and moves focus to the add input, so focus is never lost with the row. |
+
+- The field is a `group` named by its label. Each entry input is named by `labels.entry(index)`, each remove button by `labels.remove(index, text)`.
+- The label points at the add input, which takes the label as its name unless `labels.addInput` is set. Set it (for example "New hazard" under a group "Hazards" with an "Add" button) so the input and the button never share a name. The hint, the counter and the error describe the group.
+- Rows enter with a rise and fade and leave with a fade, using only `opacity` and `transform`; under `prefers-reduced-motion` they appear and disappear at once. A leaving row is `inert`.
+- Remove buttons are at least 32px tall and grow to the 44px touch target on touch screens and phone widths.
+- No live region: the list is the content, and focus stays on a control the person is using.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-color-status-danger-fg`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-line-height-tight`, `--lufia-font-size-sm`, `--lufia-font-weight-semibold`, `--lufia-space-1`, `--lufia-space-2`.
+
+### Content guidelines
+
+Say what one entry is in the label and what the delimiter or limit is in the hint. Name the remove button after the entry
+it removes ("Remove entry 2: Inspect the site"), not just "Remove".
+
+### Stories
+
+- `components-forms-listfield--default`
+- `components-forms-listfield--long-add-label`
+- `components-forms-listfield--empty`
+- `components-forms-listfield--with-hint-and-badge`
+- `components-forms-listfield--controlled`
+- `components-forms-listfield--required`
+- `components-forms-listfield--include-draft`
+- `components-forms-listfield--named-add-input`
+- `components-forms-listfield--with-counter`
+- `components-forms-listfield--invalid`
+- `components-forms-listfield--disabled`
+- `components-forms-listfield--full`
+- `components-forms-listfield--max-items`
+- `components-forms-listfield--long-entries`
+- `components-forms-listfield--phone-320`
+- `components-forms-listfield--right-to-left`
+- `components-forms-listfield--all-themes`
+
+## OptionRow
+
+> A full-width row that is one button, with leading and trailing slots and a selected state, for a list of choices.
+
+- Status: beta
+- Category: Forms
+- Import: `import { OptionRow } from "@lufia/design-system/components/OptionRow"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/OptionRow](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/OptionRow)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-forms-optionrow--docs)
+
+### Purpose
+
+A full-width row that is one button: a leading slot, a title, an optional description, a trailing slot and a selected state.
+It is for a list of choices the user picks from. `NavRow` is the sibling for a row that goes somewhere.
+
+### When to use
+
+- A short list of options, each with a name and a line of detail: a plan, a template, a delivery address.
+
+### When not to use
+
+- A row that navigates to another page: use `NavRow`.
+- A set where exactly one choice applies and the options are one word: use `RadioGroup`.
+- A choice among a few short labels in a bar: use `SegmentedToggle`.
+
+### API
+
+#### `OptionRow`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `disabled` | `boolean` | no | `false` | The row cannot be chosen: a native `disabled` on the button, or `aria-disabled` on an element given to `render`. No effect with `interactive={false}`. Default `false`. |
+| `title` | `ReactNode` | yes |  | The option's name. It is the row's accessible name together with the description. |
+| `eyebrow` | `ReactNode` | no |  | Small accent line above the title, such as a category or a step. It is read before the title. |
+| `description` | `ReactNode` | no |  | Supporting line under the title. |
+| `meta` | `ReactNode` | no |  | Small muted line under the description, which may hold inline icons. It is read after the description. |
+| `leading` | `ReactNode` | no |  | Decorative slot before the text, such as an icon or an avatar; hidden from assistive technology. |
+| `trailing` | `ReactNode` | no |  | Slot after the text, such as a check mark, a price or a count. It is read after the title, so text in it must carry its own context. Mark a purely decorative one `aria-hidden` yourself. |
+| `selected` | `boolean` | no |  | Marks the row as the chosen one: the accent subtle fill and border, and `aria-pressed` on the button (`aria-current` on an element given to `render`, which is usually a link). Leave it out for a row that is not a choice. |
+| `density` | `"compact" \| "comfortable"` | no | `"comfortable"` | `comfortable` (default) is a bordered card row, for a short list of choices. `compact` is for a long pick list inside a menu, sheet or modal: no border or shadow, tighter block padding, a medium-weight title and a small muted description. The rows are separated by the parent's gap, or a hairline the parent draws. On a coarse pointer a compact row is still at least `--lufia-target-touch` tall. |
+| `truncate` | `boolean` | no | `false` | Keeps the title, the description, the eyebrow and the meta each on one line, cut with an ellipsis, for a row in a narrow container such as a menu trigger. Default `false`: the text wraps. |
+| `highlighted` | `boolean` | no | `false` | A purely visual emphasis: the accent subtle fill and border of `selected`, with no `aria-pressed` or `aria-current`. For a suggested or recommended option. Exposed as `data-highlighted`. |
+| `interactive` | `boolean` | no | `true` | Default `true`. `false` renders the same layout as a plain `<div>` (or the element given to `render`) with no button semantics, no hover, press or focus affordance and no `onClick`, for a row that only displays. `selected` and `highlighted` still style it. `disabled` has no effect. |
+| `ref` | `Ref<HTMLElement>` | no |  | The row's element (the button, or the `render` or static element), so a menu or popover can anchor to it. A trigger's spread props (`aria-expanded` and the rest) pass through. |
+| `onClick` | `MouseEventHandler<HTMLElement>` | no |  | Called when the row is activated. Not called while `disabled`; not available with `interactive={false}`. |
+| `render` | `ReactElement<RenderedElementProps, string \| JSXElementConstructor<any>>` | no |  | The element to render instead of the default `<button>`, such as a router link. It receives the row's class, state, content and `onClick`, and keeps its own props. It is not natively disabled: `disabled` marks it `aria-disabled` and ignores activation. Create it in a Client Component. With `interactive={false}` it is the static container instead. |
+
+Other native element attributes pass through to the root element.
+
+### Example
+
+```tsx
+import { OptionRow } from "@lufia/design-system/components/OptionRow";
+
+<ul>
+  <li>
+    <OptionRow
+      title="Team plan"
+      description="Up to ten people."
+      leading={<UsersIcon />}
+      selected={picked === "team"}
+      trailing={picked === "team" ? <CheckIcon /> : undefined}
+      onClick={() => setPicked("team")}
+    />
+  </li>
+</ul>;
+```
+
+### Accessibility
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| `Tab` | Moves focus to the row (a disabled one is skipped) |
+| `Enter` / `Space` | Activates the row |
+
+- The row is a native `<button type="button">`; its name is the title, the description and any text in the trailing slot.
+- `selected` is `aria-pressed`, so the chosen row is announced as pressed and the state is never colour alone: the border and fill change, and the trailing slot can carry a check. Group the rows in a list or a labelled group.
+- The leading slot is decorative and hidden from assistive technology.
+- The `selected` state is `aria-pressed` on the button and `aria-current` on an element given to `render`; pick the one the element's role fits and do not set both.
+- Comfortable rows are at least 3.5rem tall, above the touch target floor. Compact rows are 2.5rem on a fine pointer and at least `--lufia-target-touch` on a coarse one. Focus shows the shared ring.
+- In forced-colors mode a selected, highlighted or expanded row takes a thicker `Highlight` border.
+- `highlighted` and the eyebrow are not announced as a state. A static row is plain content, not a control.
+- The press scale is off under `prefers-reduced-motion`.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-strong`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-bold`, `--lufia-font-weight-medium`, `--lufia-font-weight-semibold`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press-subtle`, `--lufia-opacity-disabled`, `--lufia-option-row-description-size`, `--lufia-option-row-min-block-size`, `--lufia-option-row-padding-block`, `--lufia-option-row-padding-inline`, `--lufia-option-row-title-size`, `--lufia-radius-card`, `--lufia-radius-control`, `--lufia-target-touch`.
+
+### Content guidelines
+
+A title of one to four words, and a description that says what picking it means.
+
+### Stories
+
+- `components-forms-optionrow--default`
+- `components-forms-optionrow--selected`
+- `components-forms-optionrow--with-trailing-text`
+- `components-forms-optionrow--title-only`
+- `components-forms-optionrow--disabled`
+- `components-forms-optionrow--rendered`
+- `components-forms-optionrow--long-text`
+- `components-forms-optionrow--guide-row`
+- `components-forms-optionrow--truncated-trigger`
+- `components-forms-optionrow--expanded`
+- `components-forms-optionrow--highlighted`
+- `components-forms-optionrow--static`
+- `components-forms-optionrow--size-hooks`
+- `components-forms-optionrow--choice-list`
+- `components-forms-optionrow--compact-list`
+- `components-forms-optionrow--compact-as-link`
+- `components-forms-optionrow--compact-disabled`
+- `components-forms-optionrow--phone-320`
+- `components-forms-optionrow--right-to-left`
+- `components-forms-optionrow--all-themes`
+
+## PendingSubmit
+
+> A submit button that reads the pending state of its form and prevents double submits.
+
+- Status: beta
+- Category: Forms
+- Import: `import { PendingSubmit } from "@lufia/design-system/components/PendingSubmit"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/PendingSubmit](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/PendingSubmit)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-forms-pendingsubmit--docs)
+
+### Purpose
+
+The submit button of a form that takes a moment. While the form is pending it cannot be submitted again, shows a ring and a
+pending label, and for a long wait moves through further labels.
+
+### When to use
+
+- The primary submit action of any form that waits for a server, so it never looks idle while it works.
+
+### When not to use
+
+- A button that is not a form submit: it does not read form state. Use a regular button.
+- Actions that need a determinate progress bar (uploads): show the bar next to the form and use `pending` for the button.
+
+### API
+
+#### `PendingSubmit`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `children` | `ReactNode` | yes |  | The label while idle ("Save changes"). |
+| `pendingLabel` | `string` | yes |  | The label while the form is submitting ("Saving…"). It is announced to assistive technology. |
+| `progress` | `PendingProgress` | no | `[]` | Labels that replace `pendingLabel` after a delay, for actions that can take long. |
+| `pending` | `boolean` | no | `false` | Treat the button as pending although the form is not (yet). Use it to drive the button from `useActionState`, a `useTransition` or your own request state. It is combined with the form's own pending state. |
+| `variant` | `"danger" \| "primary" \| "secondary" \| "ghost" \| "link" \| "unstyled"` | no | `"primary"` | Look of the underlying `Button`. Default `"primary"`. `"unstyled"` drops the package look and renders a plain `<button>` that carries only `className` (and the pending ring and labels): for an app that keeps its own button classes while it moves to `Button`. `size` and `fullWidth` do nothing then. |
+| `size` | `"sm" \| "md" \| "lg"` | no |  | Size of the underlying `Button`. Ignored with `variant="unstyled"`. |
+| `fullWidth` | `boolean` | no |  | Stretches to the full width of its container. Ignored with `variant="unstyled"`. |
+| `iconStart` | `ReactNode` | no |  | Decorative icon before the label, hidden from assistive technology. It sits in the idle label layer, so while the button is pending the ring replaces it and the button keeps its width. |
+| `ref` | `Ref<HTMLButtonElement>` | no |  | Ref to the `<button>`. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `PendingProgress`: `readonly (readonly [afterMs: number, label: string])[]`
+- `PendingSubmitVariant`: `"danger" | "primary" | "secondary" | "ghost" | "link" | "unstyled"`
+
+### Example
+
+```tsx
+import { PendingSubmit } from "@lufia/design-system/components/PendingSubmit";
+
+<form action={saveProject}>
+  {/* fields */}
+  <PendingSubmit pendingLabel="Saving…" progress={[[4000, "Still saving, this can take a moment…"]]}>
+    Save changes
+  </PendingSubmit>
+</form>;
+```
+
+### Accessibility
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Focuses the button. It stays in the tab order while pending. |
+| Enter / Space | Submits when idle. While pending nothing happens. |
+
+- `aria-busy` and `aria-disabled` are set while pending (Button dims it, which is right while it waits). The button keeps its accessible name (the idle label).
+- A live region next to the button (`role="status"`) announces `pendingLabel` when the wait starts and clears afterwards. It sits outside the button because a live region inside a button is often ignored.
+- The ring and the progress labels are `aria-hidden`; the status carries the meaning. The ring stops under `prefers-reduced-motion` and the label still changes.
+- The button keeps the width of its longest label (invisible copies reserve it), so it does not jump when the label changes.
+- Target height is at least 44px; focus is a 2px ring.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-color-focus-ring`, `--lufia-space-2`, `--lufia-spinner-arc`, `--lufia-spinner-track`.
+
+### Content guidelines
+
+The idle label says what happens ("Save changes"), the pending label is the same verb in progress ("Saving…"), and a
+progress label reassures ("Still saving, this can take a moment…"). Do not change the meaning between them, and do not leave the
+button without a pending label.
+
+### Stories
+
+- `components-forms-pendingsubmit--default`
+- `components-forms-pendingsubmit--secondary`
+- `components-forms-pendingsubmit--pending`
+- `components-forms-pendingsubmit--pending-secondary`
+- `components-forms-pendingsubmit--with-progress`
+- `components-forms-pendingsubmit--with-icon`
+- `components-forms-pendingsubmit--with-icon-pending`
+- `components-forms-pendingsubmit--disabled`
+- `components-forms-pendingsubmit--unstyled`
+- `components-forms-pendingsubmit--in-a-form`
+- `components-forms-pendingsubmit--long-text`
+- `components-forms-pendingsubmit--phone-320`
+- `components-forms-pendingsubmit--right-to-left`
+- `components-forms-pendingsubmit--all-themes`
+
+## RadioGroup
+
+> A set of radios where exactly one choice applies.
+
+- Status: beta
+- Category: Forms
+- Import: `import { RadioGroup } from "@lufia/design-system/components/RadioGroup"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/RadioGroup](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/RadioGroup)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-forms-radiogroup--docs)
+
+### Purpose
+
+One choice from a short, visible list. Each option has a label and may have a description. The group has a roving tab stop
+and arrow-key navigation.
+
+### When to use
+
+- Two to six mutually exclusive options, where seeing them all helps the decision.
+
+### When not to use
+
+- Seven or more options: use `Select` or `Combobox`.
+- On/off: use `Switch` or `Checkbox`.
+- A compact two-or-three-way view switch: use `SegmentedToggle`.
+
+### API
+
+#### `RadioGroup`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `ReactNode` | no |  | Names the group, like a `<legend>`. |
+| `aria-label` | `string` | no |  | Names the group without a visible legend. |
+| `aria-labelledby` | `string` | no |  | Names the group by the id of an element the host already shows, without a visible legend. |
+| `options` | `readonly RadioOption[]` | yes |  | The choices, in display order. Each has a unique `value` and a `label`; the user picks exactly one. |
+| `hint` | `ReactNode` | no |  | Help text under the group, linked to it with `aria-describedby`. |
+| `error` | `ReactNode` | no |  | Error message under the group. Marks the group invalid (`aria-invalid`) and is linked with `aria-describedby`; it takes precedence over the message of a refused required submission. |
+| `required` | `boolean` | no |  | Marks the group as required: shows a required glyph beside the label (when there is one), sets `aria-required`, and makes a form refuse to submit while nothing is chosen, unless the group is disabled. Default `false`. |
+| `disabled` | `boolean` | no |  | Disables every option; an option can also be disabled on its own with `disabled` on the option. Default `false`. |
+| `value` | `string` | no |  | Controlled value. `""` means nothing chosen. |
+| `defaultValue` | `string` | no | `""` | Initial value when `value` is not given. Default `""` (nothing chosen); a form reset restores it. |
+| `onValueChange` | `(value: string) => void` | no |  | Called with the `value` of the option the user chooses (a click or an arrow key), whether the group is controlled or not. A form reset also calls it, with `defaultValue`. |
+| `name` | `string` | no |  | Submitted with the form as `name=value`. |
+| `orientation` | `"vertical" \| "horizontal"` | no | `"vertical"` | `"vertical"` (default) stacks the options; `"horizontal"` wraps them in a row. |
+| `variant` | `"default" \| "card"` | no | `"default"` | `"default"` draws the options as plain rows. `"card"` draws each as a bordered, selectable row (a card when it carries `meta` or `content`), with the chosen one outlined in the accent colour. The radio semantics and the keyboard are the same. Defaults to `"default"`. |
+| `requiredLabel` | `string` | no |  | Text read after the label when `required`. Aria-only: the visible mark is a glyph. Defaults to the `required` label of `LufiaProvider`. |
+| `requiredMessage` | `string` | no |  | Shown when a required group is submitted with nothing chosen. Defaults to the browser's own message. |
+| `ref` | `Ref<HTMLDivElement>` | no |  | Ref to the `radiogroup` element. |
+
+Other native element attributes pass through to the root element.
+
+##### Variants
+
+The props are a union of forms; `aria-label` selects the form. Only the props that differ between forms are listed: a prop with the same type and requirement in every form is not repeated.
+
+###### `aria-label: undefined`
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `aria-label` | `undefined` | no |  |
+| `aria-labelledby` | `undefined` | no |  |
+| `label` | `ReactNode` | yes | Names the group, like a `<legend>`. |
+
+###### `aria-label: string`
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `aria-label` | `string` | yes | Names the group without a visible legend. |
+| `aria-labelledby` | `undefined` | no |  |
+| `label` | `undefined` | no |  |
+
+###### `aria-label: undefined`
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `aria-label` | `undefined` | no |  |
+| `aria-labelledby` | `string` | yes | Names the group by the id of an element the host already shows, without a visible legend. |
+| `label` | `undefined` | no |  |
+
+### Types
+
+- `RadioOption`: `{ value: string; label: ReactNode; description?: ReactNode; meta?: ReactNode; content?: ReactNode; disabled?: boolean | undefined; }`
+
+### Example
+
+```tsx
+import { RadioGroup } from "@lufia/design-system/components/RadioGroup";
+
+<RadioGroup
+  label="Payment method"
+  name="payment"
+  value={method}
+  onValueChange={setMethod}
+  options={[
+    { value: "card", label: "Card", description: "Charged today." },
+    { value: "transfer", label: "Bank transfer" },
+  ]}
+  error={errors.payment}
+/>;
+```
+
+### Accessibility
+
+Follows the WAI-ARIA Authoring Practices pattern: [Radio group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/).
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab / Shift+Tab | Enters the group at the chosen option (the first enabled one if none); leaves it. |
+| Down / Right arrow | Moves to the next option and chooses it. Wraps. Skips disabled options. |
+| Up / Left arrow | Moves to the previous option and chooses it. Wraps. |
+| Space | Chooses the focused option (a click). |
+
+- In right-to-left layouts Left and Right swap.
+- `role="radiogroup"` named by the label (plus the hidden required text when `required`), or by `aria-label` / `aria-labelledby`; each option is `role="radio"` with `aria-checked`, named by its label and described by its description.
+- Querying (tests and tooling): `getByRole("radiogroup", { name })` finds the group; with a visible label and `required` the name ends with the hidden suffix, so match with a regex such as `/^Payment/`. `getByRole("radio", { name: "Card" })` finds an option and its state is `aria-checked`. An empty required group has `aria-required="true"`; a refused submit focuses the first enabled radio (or the chosen one) and describes the group with the message.
+- A required group blocks form submission until an option is chosen, with the browser's own message: an invisible, unsubmitted input mirrors the value for that. A form `reset` returns the group to `defaultValue`.
+- The card variant changes the look only: the same roving focus, arrow keys and `radio` semantics. `meta` and `content` join the option's `aria-describedby`.
+- Required adds an asterisk, the text `required` for screen readers (the `required` label of `LufiaProvider`, or `requiredLabel`), and `aria-required`.
+- The error is in the group's description, with `role="alert"` and `aria-invalid`.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-default`, `--lufia-color-accent-subtle`, `--lufia-color-bg-field`, `--lufia-color-bg-surface`, `--lufia-color-border-strong`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-fg`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-on-accent`, `--lufia-control-height`, `--lufia-font-line-height-normal`, `--lufia-font-line-height-tight`, `--lufia-font-numeric-tabular`, `--lufia-font-size-md`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-semibold`, `--lufia-motion-duration-fast`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-easing-spring`, `--lufia-motion-scale-press`, `--lufia-opacity-disabled`, `--lufia-radius-card`, `--lufia-radius-control`, `--lufia-radius-full`, `--lufia-space-1`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-space-6`.
+
+### Content guidelines
+
+The group label is the question or the noun ("Payment method"). Options are parallel, short and sentence case. Describe the
+consequence in the description, not the label. Pre-select the safe default when there is one; otherwise leave nothing chosen
+and require a choice.
+
+### Stories
+
+- `components-forms-radiogroup--default`
+- `components-forms-radiogroup--nothing-chosen`
+- `components-forms-radiogroup--with-hint`
+- `components-forms-radiogroup--required`
+- `components-forms-radiogroup--aria-label`
+- `components-forms-radiogroup--aria-labelled-by`
+- `components-forms-radiogroup--invalid`
+- `components-forms-radiogroup--card-variant`
+- `components-forms-radiogroup--card-horizontal`
+- `components-forms-radiogroup--card-invalid`
+- `components-forms-radiogroup--card-long-text`
+- `components-forms-radiogroup--card-phone-320`
+- `components-forms-radiogroup--disabled`
+- `components-forms-radiogroup--horizontal`
+- `components-forms-radiogroup--long-text`
+- `components-forms-radiogroup--phone-320`
+- `components-forms-radiogroup--right-to-left`
+- `components-forms-radiogroup--all-themes`
+
+## SearchInput
+
+> A search field with a clear button, optional debounce and a shortcut hint.
+
+- Status: beta
+- Category: Forms
+- Import: `import { SearchInput } from "@lufia/design-system/components/SearchInput"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/SearchInput](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/SearchInput)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-forms-searchinput--docs)
+
+### Purpose
+
+A search box: a magnifier, a native `type="search"` input, a clear button, an optional shortcut hint and a debounced
+`onSearch`.
+
+### When to use
+
+- Filtering or finding items in a list, a table or a whole product.
+
+### When not to use
+
+- Choosing one value from a list of known options: use `Combobox`, which keeps the choice and its keyboard model.
+- A form field whose text is data, not a query: use `TextInput`.
+
+### API
+
+#### `SearchInput`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `onChange` | `ChangeEventHandler<HTMLInputElement, HTMLInputElement> & ChangeEventHandler<HTMLInputElement>` | no |  | The native change event, called on every keystroke before `onValueChange`. Pair it with `value` as with any input. |
+| `value` | `string` | no |  | Controlled text. |
+| `defaultValue` | `string` | no | `""` | Initial text when `value` is not given. A form reset restores it. Default `""`. |
+| `onValueChange` | `(value: string) => void` | no |  | Called on every keystroke with the current text. |
+| `onSearch` | `(value: string) => void` | no |  | Called with the text once the person stops typing for `debounceMs`, at once on Enter, and at once when the text is cleared. It does not fire for the initial value, or twice for the same text in a row. |
+| `debounceMs` | `number` | no | `300` | Quiet time before `onSearch` fires while typing, in milliseconds. Default 300. |
+| `clearLabel` | `string` | no |  | Accessible name of the clear button. Aria-only. Defaults to the provider's `labels.clearSearch`. |
+| `shortcut` | `string` | no |  | A hint for the key that focuses the field, such as "/" or "Ctrl K". Display only: the app binds the key. |
+| `loading` | `boolean` | no | `false` | A search is running. Shows a ring, sets `aria-busy` and announces `loadingLabel`. |
+| `loadingLabel` | `string` | no | `"Searching"` | Text announced while `loading`. Aria-only. |
+| `invalid` | `boolean` | no |  | Marks the control invalid without a `FormField`. |
+| `size` | `"sm" \| "md"` | no | `"md"` | `sm` is the compact control for toolbars and filter rows, with the metrics of `TextInput size="sm"` and `Select size="sm"`: a 2rem box with the small font size. On touch screens and phone widths it grows to the touch target, like `Button`. Give it an `aria-label` or a visually hidden label. Default `md`. |
+| `className` | `string` | no |  | Goes on the box that draws the border; the native input gets the rest props. |
+| `ref` | `Ref<HTMLInputElement>` | no |  | Ref to the native input. |
+
+Other native element attributes pass through to the root element.
+
+### Example
+
+```tsx
+import { SearchInput } from "@lufia/design-system/components/SearchInput";
+
+<SearchInput
+  placeholder="Search customers"
+  clearLabel="Clear search"
+  shortcut="/"
+  onSearch={(text) => load(text)}
+  loading={isLoading}
+/>;
+```
+
+### Accessibility
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Focus moves to the input, then to the clear button when there is text. |
+| Enter | Runs the search at once (and submits a surrounding form, as a native search box does). |
+| Escape | Clears the text and keeps focus. With nothing to clear it does nothing, so a dialog can close. |
+| Click clear | Clears, searches for the empty text and returns focus to the input. |
+
+- Needs a name: put it in a `FormField`, pass `aria-label`, or the placeholder is used as a last resort.
+- The clear button has its own accessible name (`clearLabel`, defaulting to the provider's `labels.clearSearch`) and is 32px square inside a 44px box.
+- While `loading`, the input has `aria-busy` and a status region announces `loadingLabel`. The ring stops under `prefers-reduced-motion`.
+- Results are not announced by this component: the list you update should announce its own count (a live region).
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-control-height-sm`, `--lufia-font-family-mono`, `--lufia-font-line-height-normal`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press`, `--lufia-radius-full`, `--lufia-radius-xs`, `--lufia-space-2`, `--lufia-target-touch`.
+
+### Content guidelines
+
+The placeholder says what can be searched ("Search customers"), not "Search...". Put the scope in it when there is more than one
+search on a page. `clearLabel` and `loadingLabel` are read aloud: "Clear search", "Searching customers".
+
+### Stories
+
+- `components-forms-searchinput--default`
+- `components-forms-searchinput--with-value`
+- `components-forms-searchinput--small`
+- `components-forms-searchinput--with-shortcut`
+- `components-forms-searchinput--inside-form-field`
+- `components-forms-searchinput--invalid`
+- `components-forms-searchinput--loading`
+- `components-forms-searchinput--disabled`
+- `components-forms-searchinput--read-only`
+- `components-forms-searchinput--debounced`
+- `components-forms-searchinput--long-text`
+- `components-forms-searchinput--in-toolbar`
+- `components-forms-searchinput--in-grid-form`
+- `components-forms-searchinput--in-filter-form-grid`
+- `components-forms-searchinput--in-filter-form-single-column`
+- `components-forms-searchinput--in-filter-form-flex-wrap`
+- `components-forms-searchinput--in-filter-form-align-end`
+- `components-forms-searchinput--in-filter-form-justify-start`
+- `components-forms-searchinput--in-column-flex`
+- `components-forms-searchinput--phone-320`
+- `components-forms-searchinput--right-to-left`
+- `components-forms-searchinput--all-themes`
+
+## SegmentedToggle
+
+> A compact single-choice control for switching between a few views or modes.
+
+- Status: beta
+- Category: Forms
+- Import: `import { SegmentedToggle } from "@lufia/design-system/components/SegmentedToggle"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/SegmentedToggle](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/SegmentedToggle)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-forms-segmentedtoggle--docs)
+
+### Purpose
+
+Two to four compact choices in one bordered group, where one is chosen (always, unless `value` is `null`). An indicator slides behind the chosen
+segment.
+
+### When to use
+
+- Switching how the same content is shown or sourced: list or board, upload or link, monthly or yearly.
+
+### When not to use
+
+- Moving between pages or sibling views with their own content: use `PeerNav` (links or tabs).
+- On and off: use `Switch`.
+- More than four options, or labels longer than a few words: use `RadioGroup` or `Select`.
+
+### API
+
+#### `SegmentedToggle`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | yes |  | Accessible name of the group ("Display mode"). Required: the visible segments do not say what they choose. |
+| `options` | `readonly SegmentedToggleOption[]` | yes |  | The segments, in order. Each has a unique `value` and a `label`; exactly one can be chosen. |
+| `value` | `string \| null` | no |  | Controlled value. `null` is controlled with nothing chosen: no segment is checked and the indicator is hidden. The first enabled segment is still the tab stop, and an arrow key chooses (selection follows focus) as it does with a value. |
+| `defaultValue` | `string \| null` | no |  | Initial value when `value` is not given; `null` starts with nothing chosen. Defaults to the first enabled option. A form reset goes back to it (to `null` when a controlled `value` started as `null`). |
+| `onValueChange` | `(value: string) => void` | no |  | Called with the value the user chose. Never `null`: a deselect is reported by `onDeselect`. |
+| `allowDeselect` | `boolean` | no |  | When true, activating the chosen segment again clears the choice and calls `onDeselect`. With a controlled `value`, set it to `null` there; an uncontrolled toggle clears itself. |
+| `onDeselect` | `() => void` | no |  | Called when `allowDeselect` is on and the user clears the choice, or when a form reset returns to nothing chosen. |
+| `disabled` | `boolean` | no |  | Disables every segment; one segment can also be disabled on its own with `disabled` on the option. Default `false`. |
+| `name` | `string` | no |  | Submitted with the form as `name=value`. |
+| `width` | `"fill" \| "fit"` | no | `"fit"` | `"fit"` (default) shrinks to its content; `"fill"` shares the full width between the segments. |
+| `size` | `"sm" \| "md"` | no | `"md"` | `"md"` (default) or the denser `"sm"` for rows in a list or a table. |
+| `ref` | `Ref<HTMLDivElement>` | no |  | Ref to the `radiogroup` element. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `SegmentedToggleOption`: `{ value: string; label: ReactNode; icon?: ReactNode; disabled?: boolean | undefined; tone?: SegmentedToggleTone | undefined; }`
+- `SegmentedToggleTone`: `"neutral" | "success" | "warning" | "danger"`
+
+### Example
+
+```tsx
+import { SegmentedToggle } from "@lufia/design-system/components/SegmentedToggle";
+
+<SegmentedToggle
+  label="View"
+  value={view}
+  onValueChange={setView}
+  options={[
+    { value: "list", label: "List" },
+    { value: "board", label: "Board" },
+  ]}
+/>;
+```
+
+### Accessibility
+
+Follows the WAI-ARIA Authoring Practices pattern: [Radio group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/).
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab / Shift+Tab | Enters the group at the chosen segment (the first enabled one when none is); leaves it. |
+| Right / Down arrow | Moves to the next enabled segment and chooses it. Wraps. Reversed in RTL for Left/Right. |
+| Left / Up arrow | Moves to the previous enabled segment and chooses it. Wraps. |
+| Space / click | Chooses the focused segment; with `allowDeselect`, clears it when already chosen. |
+
+- `label` names the group and is required. Icons are decorative.
+- The indicator animates `transform` only, jumps on resize, and does not animate under `prefers-reduced-motion`.
+- Before scripts run the chosen segment paints its own border and fill, so the choice is visible without the indicator.
+- Under `forced-colors` the chosen segment keeps a `Highlight` border.
+- Selection follows focus: an arrow key moves focus and chooses, also when nothing was chosen. Space or a click on a focused segment chooses it.
+- `tone` is never the only cue: the chosen segment also has the selected border and the indicator. Text and fill pairs are the status `fg` on `bg` pairs checked by `npm run contrast`.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-border-strong`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-bg`, `--lufia-color-status-danger-border`, `--lufia-color-status-danger-fg`, `--lufia-color-status-neutral-bg`, `--lufia-color-status-success-bg`, `--lufia-color-status-success-border`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-border`, `--lufia-color-status-warning-fg`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-line-height-tight`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-semibold`, `--lufia-motion-duration-enter`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-easing-spring`, `--lufia-motion-scale-press-subtle`, `--lufia-opacity-disabled`, `--lufia-radius-control`, `--lufia-radius-md`, `--lufia-shadow-sm`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`.
+
+### Content guidelines
+
+Labels are one or two words and parallel ("List", "Board"). They name what is shown, not the action. The group `label` names
+the dimension being chosen ("View", "Billing period").
+
+### Stories
+
+- `components-forms-segmentedtoggle--default`
+- `components-forms-segmentedtoggle--two-choices`
+- `components-forms-segmentedtoggle--with-icons`
+- `components-forms-segmentedtoggle--disabled-segment`
+- `components-forms-segmentedtoggle--disabled`
+- `components-forms-segmentedtoggle--fill`
+- `components-forms-segmentedtoggle--long-text`
+- `components-forms-segmentedtoggle--phone-320`
+- `components-forms-segmentedtoggle--narrow-container`
+- `components-forms-segmentedtoggle--right-to-left`
+- `components-forms-segmentedtoggle--all-themes`
+- `components-forms-segmentedtoggle--status-picker`
+
+## Select
+
+> A native select (dropdown) styled with tokens, for choosing one option from a short list.
+
+- Status: beta
+- Category: Forms
+- Import: `import { Select } from "@lufia/design-system/components/Select"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Select](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Select)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-forms-select--docs)
+
+### Purpose
+
+A native `<select>` in the shared field box, with a drawn chevron. The browser keeps its own list, keyboard handling,
+typeahead and mobile picker.
+
+### When to use
+
+- Three to about fifteen options the person can recognise by name, where a native picker is a feature (phones).
+- A compact `size="sm"` select as one filter among several in a toolbar.
+
+### When not to use
+
+- Fewer than four options that matter equally: a `RadioGroup` shows them all at once.
+- Long lists, search, async data or options with more than text: use `Combobox`.
+- Option labels that may be longer than a phone-width field: the closed select shows one line, and how the browser draws it is not ours to control (iOS Safari is not guaranteed to wrap it). Use `Combobox` with `wrapValue`, which wraps the chosen label predictably.
+
+### API
+
+#### `Select`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `size` | `"sm" \| "md"` | no | `"md"` | `sm` is the compact control for toolbars and filter rows: a shorter box that sizes to its content instead of filling the row, so it sits beside buttons. On touch screens and phone widths it grows to the touch target, like `Button`. Give it an `aria-label` or a visually hidden label. Default `md`. |
+| `variant` | `"default" \| "pill"` | no | `"default"` | `pill` rounds the box fully, to match pill-shaped buttons and chips in the same row. Default `default`. |
+| `options` | `readonly SelectOption[]` | no |  | The choices. Use `groups` for `<optgroup>`s. |
+| `groups` | `readonly SelectOptionGroup[]` | no |  | Labelled groups of choices, rendered as `<optgroup>`s after `options`. |
+| `children` | `ReactNode` | no |  | `<option>` and `<optgroup>` elements, when `options` is not enough. |
+| `placeholder` | `string` | no |  | Text of the empty first choice ("Choose a country"). It is selectable only before a choice is made: once chosen, the person cannot go back to nothing unless the field is optional, so set `allowEmpty` for that. |
+| `allowEmpty` | `boolean` | no | `false` | Keeps the placeholder choosable after a value is picked, for optional fields. |
+| `invalid` | `boolean` | no |  | Marks the control invalid without a `FormField`. Inside a field the error does it. |
+| `className` | `string` | no |  | Goes on the box that draws the border; the native select gets the rest props. |
+| `ref` | `Ref<HTMLSelectElement>` | no |  | Ref to the native `<select>`. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `SelectOption`: `{ value: string; label: string; disabled?: boolean | undefined; }`
+- `SelectOptionGroup`: `{ label: string; options: readonly SelectOption[]; disabled?: boolean | undefined; }`
+
+### Example
+
+```tsx
+import { FormField } from "@lufia/design-system/components/FormField";
+import { Select } from "@lufia/design-system/components/Select";
+
+<FormField label="Country" error={errors.country}>
+  <Select
+    name="country"
+    placeholder="Choose a country"
+    defaultValue=""
+    options={[
+      { value: "pt", label: "Portugal" },
+      { value: "es", label: "Spain" },
+    ]}
+  />
+</FormField>;
+```
+
+### Accessibility
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves focus to and from the select. |
+| Space / Enter / Down | Opens the list (browser dependent). |
+| Up / Down arrow | Changes the option, or moves in the open list. |
+| Typing | Jumps to the next option that starts with the typed letters. |
+| Escape | Closes the list. |
+
+- Always inside a `FormField`, or give `aria-label`, or a `<label htmlFor>` (it may wrap `VisuallyHidden`). A compact select in a toolbar has no visible label, so it needs one of the last two.
+- The chevron is decorative and does not take clicks; the whole box opens the list.
+- Under `forced-colors` the box and focus ring use system colours.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-color-bg-surface-solid`, `--lufia-color-text-default`, `--lufia-control-height-sm`, `--lufia-font-size-sm`, `--lufia-icon-size-sm`, `--lufia-opacity-disabled`, `--lufia-radius-full`, `--lufia-space-1`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-target-touch`.
+
+### Content guidelines
+
+Options are sentence case, parallel and sorted in a way that fits the data (alphabetical for names, natural order for
+ranges). The placeholder is an instruction, "Choose a country", never the label again.
+
+### Stories
+
+- `components-forms-select--default`
+- `components-forms-select--with-placeholder`
+- `components-forms-select--optional-with-empty-choice`
+- `components-forms-select--with-hint`
+- `components-forms-select--required`
+- `components-forms-select--invalid`
+- `components-forms-select--disabled`
+- `components-forms-select--with-groups`
+- `components-forms-select--with-child-groups`
+- `components-forms-select--long-text`
+- `components-forms-select--narrow-long-label`
+- `components-forms-select--compact`
+- `components-forms-select--compact-pill`
+- `components-forms-select--in-filter-row`
+- `components-forms-select--compact-narrow-long-label`
+- `components-forms-select--phone-320`
+- `components-forms-select--right-to-left`
+- `components-forms-select--all-themes`
+
+## Switch
+
+> An on/off control whose change takes effect immediately.
+
+- Status: beta
+- Category: Forms
+- Import: `import { Switch, SwitchInput } from "@lufia/design-system/components/Switch"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Switch](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Switch)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-forms-switch--docs)
+
+### Purpose
+
+An on/off control for a setting that takes effect immediately: a `role="switch"` button with a label, an optional hint and
+error, and a thumb that slides.
+
+### When to use
+
+- A setting that applies at once, with no Save button: notifications, dark mode, a feature flag.
+
+### When not to use
+
+- A choice that is submitted later with a form: use `Checkbox`, or `SwitchInput` when an on/off switch reads better.
+- A choice between two named options that are not on and off ("Monthly" or "Yearly"): use `SegmentedToggle`.
+
+### Exports
+
+| Name | Kind |
+| --- | --- |
+| `Switch` | component |
+| `SwitchInput` | component |
+
+### API
+
+#### `Switch`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `name` | `string` | no |  | Submitted as `name=value` while on, like a checkbox. Without `name` nothing is submitted. |
+| `defaultChecked` | `boolean` | no | `false` | Initial state when `checked` is not given. |
+| `label` | `ReactNode` | yes |  | The visible label. Clicking it toggles the switch. |
+| `hint` | `ReactNode` | no |  | Help text under the switch, linked to it with `aria-describedby`. |
+| `error` | `ReactNode` | no |  | Error message under the switch. Marks it invalid (`aria-invalid`) and is linked with `aria-describedby`. |
+| `checked` | `boolean` | no |  | Controlled state. |
+| `onCheckedChange` | `(checked: boolean) => void` | no |  | Called with the new state when the user toggles the switch, whether it is controlled or not. A form reset also calls it, with `defaultChecked`. |
+| `value` | `string` | no | `"on"` | Value submitted with `name` while the switch is on. Default `"on"`. |
+| `className` | `string` | no |  | Goes on the root element. |
+| `ref` | `Ref<HTMLButtonElement>` | no |  | Ref to the `role="switch"` button. |
+
+Other native element attributes pass through to the root element.
+
+#### `SwitchInput`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `ReactNode` | yes |  | The visible label. Clicking it toggles the switch. |
+| `hint` | `ReactNode` | no |  | Help text under the switch, linked to it with `aria-describedby`. |
+| `error` | `ReactNode` | no |  | Error message under the switch. Marks it invalid (`aria-invalid`) and is linked with `aria-describedby`. |
+| `value` | `string` | no | `"on"` | Submitted as `name=value` while on. Defaults to `"on"`, like a checkbox. |
+| `onCheckedChange` | `(checked: boolean) => void` | no |  | Called with the new state. A plain `onChange` also works; both fire. |
+| `className` | `string` | no |  | Goes on the root element. |
+| `ref` | `Ref<HTMLInputElement>` | no |  | Ref to the `<input type="checkbox" role="switch">`. |
+
+Other native element attributes pass through to the root element.
+
+### Example
+
+```tsx
+import { Switch } from "@lufia/design-system/components/Switch";
+
+<Switch label="Email alerts" hint="One message a day, at most." checked={on} onCheckedChange={save} />;
+```
+
+### Accessibility
+
+Follows the WAI-ARIA Authoring Practices pattern: [Switch](https://www.w3.org/WAI/ARIA/apg/patterns/switch/).
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves focus to and from it. |
+| Space | Toggles the switch. |
+| Enter | Toggles the switch. |
+| Click label | Toggles the switch. |
+
+- `SwitchInput` is a native checkbox with `role="switch"`, so the checked state is exposed natively and Space toggles it (Enter does not, as on any checkbox); the label, hint and error wiring is the same.
+- `role="switch"` with `aria-checked`, on a `<button>`. The label is a real `<label for>`; the track is 44 by 28px.
+- If saving can fail, do the optimistic update, and on failure set the state back and pass `error`.
+- Under `forced-colors` the on track uses `Highlight` and the thumb `HighlightText`. The thumb slides with `transform`, mirrored in right-to-left, and stays still under `prefers-reduced-motion`.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-color-accent-default`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-strong`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-fg`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-on-accent`, `--lufia-control-height`, `--lufia-font-line-height-normal`, `--lufia-font-size-md`, `--lufia-motion-duration-fast`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-easing-spring`, `--lufia-motion-scale-press`, `--lufia-opacity-disabled`, `--lufia-radius-full`, `--lufia-space-1`, `--lufia-space-3`.
+
+### Content guidelines
+
+Name the setting as a noun phrase ("Email alerts", "Dark mode"). The hint says what happens when it is on. Do not use a verb
+that flips meaning with the state ("Enable alerts").
+
+### Stories
+
+- `components-forms-switch--default`
+- `components-forms-switch--on`
+- `components-forms-switch--with-hint`
+- `components-forms-switch--invalid`
+- `components-forms-switch--disabled`
+- `components-forms-switch--disabled-on`
+- `components-forms-switch--controlled`
+- `components-forms-switch--in-form`
+- `components-forms-switch--input-states`
+- `components-forms-switch--input-right-to-left`
+- `components-forms-switch--long-text`
+- `components-forms-switch--phone-320`
+- `components-forms-switch--right-to-left`
+- `components-forms-switch--all-themes`
+
+## TextInput
+
+> A single-line text field with optional prefix and suffix.
+
+- Status: beta
+- Category: Forms
+- Import: `import { TextInput } from "@lufia/design-system/components/TextInput"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/TextInput](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/TextInput)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-forms-textinput--docs)
+
+### Purpose
+
+A single-line text control: a native `<input>` in a bordered box, with optional prefix and suffix slots for units, signs and
+icons.
+
+### When to use
+
+- Short free text, numbers, e-mail, URLs, passwords: anything that fits on one line.
+- Set `type`, `inputMode` and `autoComplete` for the data: they pick the on-screen keyboard and enable autofill. When the browser autofills the value, the whole box, prefix and suffix included, takes the autofill colour, so a show/hide button in the suffix stays on one fill with the text.
+
+### When not to use
+
+- More than one line of text: use `Textarea`.
+- A choice from a known list: use `Select` or `Combobox`.
+- Searching: use `SearchInput`, which adds a clear button and debouncing.
+
+### API
+
+#### `TextInput`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `size` | `"sm" \| "md"` | no | `"md"` | `sm` is the compact control for toolbars and filter rows, with the metrics of `Select size="sm"`: a 2rem box with the small font size. It still fills its row. On touch screens and phone widths it grows to the touch target, like `Button`. Give it an `aria-label` or a visually hidden label. Default `md`. This replaces the native numeric `size`: a props type that extends the native input attributes and is spread into `TextInput` must omit it (`Omit<InputHTMLAttributes<HTMLInputElement>, "size">`). |
+| `prefix` | `ReactNode` | no |  | Content before the text: a unit, a currency sign, a decorative icon (give an icon `aria-hidden`). |
+| `suffix` | `ReactNode` | no |  | Content after the text: a unit, a button. |
+| `invalid` | `boolean` | no |  | Marks the control invalid without a `FormField`. Inside a field the error does it. |
+| `className` | `string` | no |  | Goes on the box that draws the border; the native input gets the rest props. |
+| `ref` | `Ref<HTMLInputElement>` | no |  | Ref to the native `<input>`. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `TextInputProps`: `Omit<InputHTMLAttributes<HTMLInputElement>, "className" | "prefix" | "size"> & { size?: TextInputSize | undefined; prefix?: ReactNode; suffix?: ReactNode; invalid?: boolean | undefined; className?: string | undefined; ref?: Ref<HTMLInputElement> | undefined; }`
+
+### Example
+
+```tsx
+import { FormField } from "@lufia/design-system/components/FormField";
+import { TextInput } from "@lufia/design-system/components/TextInput";
+
+<FormField label="Amount" hint="Without tax." error={errors.amount}>
+  <TextInput name="amount" prefix="EUR" inputMode="decimal" />
+</FormField>;
+```
+
+### Accessibility
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves focus into and out of the input (and to a button in the suffix). |
+| Typing | Native text entry. Nothing is intercepted. |
+
+- Always inside a `FormField`, or give `aria-label`. A placeholder is not a label.
+- The box draws a 2px focus ring around the whole control; the native outline is replaced, not removed. Under `forced-colors` the ring uses `Highlight`, and an invalid control gets a thicker border.
+- Height is at least 44px; the text is 16px so iOS does not zoom on focus. The compact `size="sm"` is 32px with 14px text on a fine pointer and grows to 44px on touch screens and phone widths (never below the 24px minimum of WCAG 2.5.8).
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-control-height-sm`, `--lufia-font-size-sm`, `--lufia-space-2`, `--lufia-target-touch`.
+
+### Content guidelines
+
+Placeholders show an example ("Quarterly report"), never an instruction and never the label again. Units go in the prefix or
+suffix, not in the label. Keep error text next to the field, in the `FormField`.
+
+### Stories
+
+- `components-forms-textinput--default`
+- `components-forms-textinput--with-value`
+- `components-forms-textinput--with-hint`
+- `components-forms-textinput--required`
+- `components-forms-textinput--invalid`
+- `components-forms-textinput--disabled`
+- `components-forms-textinput--read-only`
+- `components-forms-textinput--prefix`
+- `components-forms-textinput--suffix`
+- `components-forms-textinput--prefix-and-suffix`
+- `components-forms-textinput--with-icon`
+- `components-forms-textinput--password`
+- `components-forms-textinput--long-text`
+- `components-forms-textinput--compact`
+- `components-forms-textinput--compact-with-affixes`
+- `components-forms-textinput--compact-beside-select`
+- `components-forms-textinput--phone-320`
+- `components-forms-textinput--right-to-left`
+- `components-forms-textinput--all-themes`
+
+## Textarea
+
+> A multi-line text field that can show a character count.
+
+- Status: beta
+- Category: Forms
+- Import: `import { Textarea } from "@lufia/design-system/components/Textarea"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Textarea](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Textarea)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-forms-textarea--docs)
+
+### Purpose
+
+A multi-line text control with the same box as `TextInput`, vertical resizing and an optional character count.
+
+### When to use
+
+- Free text that may run past one line: notes, descriptions, messages.
+
+### When not to use
+
+- A short value: use `TextInput`. Do not stretch a textarea to look like an input.
+- Formatted text. This is plain text only.
+
+### API
+
+#### `Textarea`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `invalid` | `boolean` | no |  | Marks the control invalid without a `FormField`. Inside a field the error does it. |
+| `showCount` | `boolean` | no |  | Shows a character count under the box. With `maxLength` it reads "12 / 200". |
+| `formatCount` | `(length: number, max: number \| undefined) => ReactNode` | no | `defaultCount` | Text of the count. Defaults to `12 / 200` with a limit and `12` without. Pass it to localise or reword. |
+| `formatCountAnnouncement` | `(length: number, max: number) => string` | no | `defaultAnnouncement` | Text read out when the person is close to the limit (the last tenth) or over it. Aria-only. |
+| `autoSize` | `boolean` | no | `false` | Grows the box with its content instead of scrolling. `rows` is the minimum height and `maxRows` the optional maximum, after which the box scrolls. Uses CSS `field-sizing: content` where the browser has it and measures the content in script where it does not. The manual resize handle is removed. Works controlled and uncontrolled. |
+| `maxRows` | `number` | no |  | With `autoSize`, the number of rows after which the box stops growing and scrolls. Never below `rows`. Unset means no limit. |
+| `className` | `string` | no |  | Goes on the box that draws the border; the native textarea gets the rest props. |
+| `rootClassName` | `string` | no |  | Goes on the root element that wraps the box and the count. Use it to size the field in a row or grid. |
+| `ref` | `Ref<HTMLTextAreaElement>` | no |  | Ref to the native `<textarea>`. |
+
+Other native element attributes pass through to the root element.
+
+### Example
+
+```tsx
+import { FormField } from "@lufia/design-system/components/FormField";
+import { Textarea } from "@lufia/design-system/components/Textarea";
+
+<FormField label="Notes" hint="Visible to everyone on the project.">
+  <Textarea name="notes" rows={5} maxLength={500} showCount />
+</FormField>;
+```
+
+### Accessibility
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves focus in and out. Tab does not insert a tab character. |
+| Enter | Inserts a new line. It never submits the form. |
+| Typing | Native. The count is updated but not announced until close to the limit. |
+
+- The resize handle is vertical only, so the box cannot grow wider than its container at 320px.
+- A read-only textarea inside a required `FormField` is not required: it gets no `required`, no `aria-required` and no mark.
+- With `autoSize`, a box that reached `maxRows` scrolls inside and stays keyboard-scrollable like any textarea; the growing never moves focus or announces anything.
+- Focus ring, forced-colors and invalid styling match `TextInput`.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-color-status-warning-fg`, `--lufia-color-text-muted`, `--lufia-font-numeric-tabular`, `--lufia-font-size-xs`, `--lufia-font-weight-bold`, `--lufia-space-1`.
+
+### Content guidelines
+
+Say how much is expected in the hint ("A sentence or two is enough"). Show the count only when a limit exists or matters.
+Phrase `formatCount` as what is left ("12 characters left") when the limit is tight.
+
+### Stories
+
+- `components-forms-textarea--default`
+- `components-forms-textarea--with-hint`
+- `components-forms-textarea--required`
+- `components-forms-textarea--invalid`
+- `components-forms-textarea--disabled`
+- `components-forms-textarea--read-only`
+- `components-forms-textarea--with-count`
+- `components-forms-textarea--near-limit`
+- `components-forms-textarea--count-without-limit`
+- `components-forms-textarea--custom-count`
+- `components-forms-textarea--controlled`
+- `components-forms-textarea--auto-size`
+- `components-forms-textarea--auto-size-unbounded`
+- `components-forms-textarea--auto-size-controlled`
+- `components-forms-textarea--in-flex-row`
+- `components-forms-textarea--read-only-required`
+- `components-forms-textarea--long-text`
+- `components-forms-textarea--phone-320`
+- `components-forms-textarea--right-to-left`
+- `components-forms-textarea--all-themes`

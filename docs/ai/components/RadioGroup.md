@@ -104,6 +104,15 @@ import { RadioGroup } from "@lufia/design-system/components/RadioGroup";
 
 Follows the WAI-ARIA Authoring Practices pattern: [Radio group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/).
 
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab / Shift+Tab | Enters the group at the chosen option (the first enabled one if none); leaves it. |
+| Down / Right arrow | Moves to the next option and chooses it. Wraps. Skips disabled options. |
+| Up / Left arrow | Moves to the previous option and chooses it. Wraps. |
+| Space | Chooses the focused option (a click). |
+
 - In right-to-left layouts Left and Right swap.
 - `role="radiogroup"` named by the label (plus the hidden required text when `required`), or by `aria-label` / `aria-labelledby`; each option is `role="radio"` with `aria-checked`, named by its label and described by its description.
 - Querying (tests and tooling): `getByRole("radiogroup", { name })` finds the group; with a visible label and `required` the name ends with the hidden suffix, so match with a regex such as `/^Payment/`. `getByRole("radio", { name: "Card" })` finds an option and its state is `aria-checked`. An empty required group has `aria-required="true"`; a refused submit focuses the first enabled radio (or the chosen one) and describes the group with the message.

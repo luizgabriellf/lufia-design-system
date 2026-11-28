@@ -52,6 +52,8 @@ import { Collapse } from "@lufia/design-system/motion";
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - The trigger is yours. It must be a button with `aria-expanded` and `aria-controls` pointing at the `id` you pass.
 - While closed the content is `inert` and `visibility: hidden`: it cannot receive focus and is not read by screen readers, but it is still in the server-rendered HTML.
 - Opening and closing are instant under `prefers-reduced-motion`.

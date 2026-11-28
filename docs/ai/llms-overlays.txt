@@ -1,0 +1,1211 @@
+# Lufia Design System: Overlays
+
+> One slice of llms-full.txt: the Overlays component specs. The index of everything is in llms.txt.
+
+## CommandPalette
+
+> A keyboard-first launcher that filters commands and pages.
+
+- Status: beta
+- Category: Overlays
+- Import: `import { CommandPalette, filterCommands } from "@lufia/design-system/components/CommandPalette"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/CommandPalette](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/CommandPalette)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-overlays-commandpalette--docs)
+
+### Purpose
+
+A search-and-run overlay opened with Ctrl+K or Cmd+K: type to filter navigation targets and actions, choose with the
+arrow keys, run with Enter.
+
+### When to use
+
+- Apps with many destinations and actions, where power users want the keyboard.
+
+### When not to use
+
+- As the only way to reach something: every command should also exist in the visible UI.
+
+### Exports
+
+| Name | Kind |
+| --- | --- |
+| `CommandPalette` | component |
+| `filterCommands` | function |
+
+### API
+
+#### `CommandPalette`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `className` | `string` | no |  | Added to the outermost layer, the fixed root that holds the backdrop and the dialog. The palette is portalled out of the app's tree, so a palette or theme an app scopes to a class or a `data-*` attribute on its own wrapper does not reach it: put the same class or attribute here (`data-*` attributes go to the same layer; `data-lufia-theme` and `data-lufia-mode` work too). |
+| `open` | `boolean` | yes |  | Whether the palette is shown. Controlled: the parent owns it and updates it from `onOpenChange`. |
+| `onOpenChange` | `(open: boolean) => void` | yes |  | Called with the next open state: `true` on the keyboard shortcut (when `shortcut` is on), `false` on Escape, a press on the backdrop, the close button, or after a command runs (unless it has `keepOpen`). |
+| `items` | `readonly CommandItem[]` | yes |  | The commands, before filtering by the query. Each has a unique `key`, a `label` and an `onSelect`. |
+| `labels` | `CommandPaletteLabels` | yes |  | Every user-facing string of the palette, in the app's language. |
+| `hint` | `ReactNode \| ((state: { query: string; }) => ReactNode)` | no |  | A tip about what can be searched. A node is shown while the field is empty. A function is called with the current query on every render and decides for itself (return `null` to show nothing), so a hint can show for a short query ("Type at least 2 characters"). It is not shown while `bodyOverride` is set. |
+| `hintPlacement` | `"top" \| "bottom"` | no | `"bottom"` | Where the hint sits: `bottom` (default) under the results, `top` above them so it stays in view in a long list. |
+| `notice` | `ReactNode` | no |  | Content above the results that does not replace them (an error from the server search, a warning about stale results). It sits in a region outside the listbox, so it is not an option, and the arrows and Enter keep working on the commands. The palette gives it no role: wrap an error in `role="alert"` and a plain note in nothing. |
+| `filter` | `(item: CommandItem, query: string) => boolean` | no | `filterCommands` | Decides which commands match the query. Defaults to {@link filterCommands}: every word of the query, ignoring case and accents, must appear in the label, description, group or keywords. Pass `() => true` when `items` already comes filtered (a server search driven by `onQueryChange`). |
+| `onQueryChange` | `(query: string) => void` | no |  | Called as the person types, for searches that ask a server: replace `items` with the answer, pass `filter={() => true}` so the palette does not filter it again, and set `loading` while the request runs. |
+| `loading` | `boolean` | no | `false` | A search is in flight: `aria-busy` on the results, the empty message waits, so "No results" does not flash before the server answers, and `labels.loading` (when given) is shown below the commands and announced each time `loading` turns on. |
+| `groupOrder` | `readonly string[]` | no |  | The order of the group headings, by name. Groups not listed follow, in the order they are first used; listed groups with no results are left out. Default: the order of first use. |
+| `bodyOverride` | `ReactNode \| ((state: { query: string; }) => ReactNode)` | no |  | Replaces the results (and the empty message and hint) with your own content, such as an answer to the query. A function gets the current query. While it is set the field is not a listbox: arrows do nothing, Enter calls `onSubmit`, and the results are not announced. The field keeps focus. |
+| `onSubmit` | `(query: string) => void` | no |  | Called with the query when Enter is pressed while `bodyOverride` is shown (ask the question again, send it to an assistant). The palette stays open. Not called while the commands are listed: there Enter runs the highlighted one. |
+| `onEscape` | `() => boolean \| void` | no |  | Called on Escape before the palette closes. Return `true` when you handled it (left a sub-mode, cleared an answer): the palette then stays open, and the next Escape closes it. Return anything else to close. |
+| `escapeClearsQuery` | `boolean` | no | `false` | Two-step Escape: while the field holds text, Escape first clears it (and calls `onQueryChange("")`), and the next Escape closes. `onEscape` is asked first and wins when it returns `true`. Default `false`: Escape closes at once. |
+| `shortcut` | `boolean` | no | `true` | Open on Ctrl+K and Cmd+K. Default `true`. |
+| `container` | `HTMLElement \| null` | no |  | Where the palette is mounted. Defaults to `document.body`. |
+
+#### `filterCommands`
+
+The default matcher: every word of `query` appears, ignoring case and accents, in the label, description, group or keywords.
+
+```ts
+filterCommands(item: CommandItem, query: string): boolean
+```
+
+### Types
+
+- `CommandItem`: `{ key: string; label: string; description?: string | undefined; group?: string | undefined; icon?: ReactNode; tone?: CommandItemTone | undefined; keywords?: string | undefined; keepOpen?: boolean | undefined; onSelect: () => void; }`
+- `CommandItemTone`: `"default" | "accent" | "danger"`
+- `CommandPaletteDataAttributes`: `{ [name: 'data-${string}']: string | number | boolean | undefined; }`
+- `CommandPaletteLabels`: `{ title: string; placeholder: string; empty: (query: string) => ReactNode; resultCount: (count: number) => string; loading?: string | undefined; }`
+
+### Example
+
+```tsx
+import { CommandPalette } from "@lufia/design-system/components/CommandPalette";
+
+<CommandPalette
+  open={open}
+  onOpenChange={setOpen}
+  items={[
+    { key: "new", label: "New document", group: "Actions", icon: <PlusIcon />, onSelect: createDocument },
+    {
+      key: "settings",
+      label: "Settings",
+      group: "Go to",
+      keywords: "preferences",
+      onSelect: () => router.push("/settings"),
+    },
+  ]}
+  labels={{
+    title: "Search or run a command",
+    placeholder: "Type a command or search…",
+    empty: (query) => `No results for “${query}”`,
+    resultCount: (count) => `${count} results`,
+  }}
+  hint="Search by name, or choose an action."
+/>;
+```
+
+### Accessibility
+
+Follows the WAI-ARIA Authoring Practices pattern: [Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/).
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Ctrl/Cmd + K | Opens the palette; closes it when open (`shortcut={false}` turns it off) |
+| Type | Filters; the first match is highlighted |
+| Down / Up | Moves the highlight, wrapping at the ends |
+| Enter | Runs the highlighted command; with `bodyOverride` shown, calls `onSubmit(query)` |
+| Escape | Closes; focus returns to where it was (with `escapeClearsQuery`, first clears typed text) |
+| Tab | Cycles between the field and the close button |
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-default`, `--lufia-color-accent-subtle`, `--lufia-color-bg-canvas`, `--lufia-color-bg-surface-raised`, `--lufia-color-bg-surface-solid`, `--lufia-color-border-strong`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-bg`, `--lufia-color-status-danger-fg`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-subtle`, `--lufia-font-family-mono`, `--lufia-font-size-2xs`, `--lufia-font-size-lg`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-medium`, `--lufia-letter-spacing-wide`, `--lufia-motion-distance-rise`, `--lufia-motion-duration-enter`, `--lufia-motion-duration-exit`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-in`, `--lufia-motion-easing-out`, `--lufia-motion-scale-enter-subtle`, `--lufia-motion-scale-exit`, `--lufia-motion-scale-press`, `--lufia-motion-scale-press-subtle`, `--lufia-radius-control`, `--lufia-radius-full`, `--lufia-radius-md`, `--lufia-radius-panel`, `--lufia-radius-xs`, `--lufia-shadow-lg`, `--lufia-space-1`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-space-5`, `--lufia-target-touch`, `--lufia-z-modal`.
+
+### Content guidelines
+
+Command labels are verbs for actions ("New document") and nouns for destinations ("Settings"). Use `keywords` for the words
+people might type that the label does not contain.
+
+### Stories
+
+- `components-overlays-commandpalette--default`
+- `components-overlays-commandpalette--open-on-load`
+- `components-overlays-commandpalette--single-group`
+- `components-overlays-commandpalette--long-text`
+- `components-overlays-commandpalette--phone-390`
+- `components-overlays-commandpalette--phone-320`
+- `components-overlays-commandpalette--escape-clears-query`
+- `components-overlays-commandpalette--fixed-section-order`
+- `components-overlays-commandpalette--answer-replaces-results`
+- `components-overlays-commandpalette--server-side-search`
+- `components-overlays-commandpalette--server-search-with-status`
+- `components-overlays-commandpalette--icon-tones`
+- `components-overlays-commandpalette--submit-while-answering`
+- `components-overlays-commandpalette--scoped-layer`
+
+## ConfirmDialog
+
+> A modal question that has to be answered, with a destructive variant.
+
+- Status: beta
+- Category: Overlays
+- Import: `import { ConfirmDialog, useConfirmDialog } from "@lufia/design-system/components/ConfirmDialog"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/ConfirmDialog](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/ConfirmDialog)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-overlays-confirmdialog--docs)
+
+### Purpose
+
+A question that has to be answered before anything else can happen: "Delete invoice 2041?" It is a [Modal](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-overlays-modal--docs)
+with `role="alertdialog"`, two buttons, a destructive variant and a busy state.
+
+### When to use
+
+- An action that is hard or impossible to undo, or whose consequence is not obvious from the button: delete, discard, publish, remove access.
+
+### When not to use
+
+- Routine, reversible actions. Prefer doing it and offering **Undo** in a [Toast](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-feedback-toast--docs): it is faster and does not train people to click through confirmations.
+- Collecting input. Use a Modal with a form.
+
+### Exports
+
+| Name | Kind |
+| --- | --- |
+| `ConfirmDialog` | component |
+| `useConfirmDialog` | hook |
+
+### API
+
+#### `ConfirmDialog`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | yes |  | Whether the modal is shown. Controlled: the modal never closes itself, it calls `onClose`. |
+| `closeLabel` | `string` | no |  | Accessible name of the close button. Defaults to the provider's `labels.close`. |
+| `container` | `Element \| DocumentFragment \| null` | no |  | Where the modal is portaled. Defaults to `document.body`. Pass an element of the same document, for example a preview frame; a container inside another document (an iframe) is not supported. |
+| `sheetPlacement` | `"none" \| "top" \| "bottom"` | no |  | How the dialog is presented on a phone (600px and below). `bottom` (default) is a sheet that rises from the bottom edge; `top` is a sheet that hangs from `--lufia-modal-sheet-offset`; `none` opts out of the sheet: the dialog stays a centred floating panel with a margin on every side and the same scale entrance as on larger screens, for content such as an image viewer. Larger screens ignore this prop. |
+| `classNames` | `ConfirmDialogClassNames` | no |  | Extra class names for the parts, for an app that attaches its own styles or test selectors. Every part also carries a stable `data-lufia-part` attribute: those of `Modal`, plus `cancel` and `confirm` on the buttons. |
+| `size` | `ModalSize \| (string & {})` | no | `"sm"` | Maximum width on screens wider than a phone: a step or any CSS length, as on `Modal`. Default `sm` (not `md`). |
+| `title` | `ReactNode` | yes |  | What is being decided, as a question or an action: "Delete invoice 2041?". |
+| `message` | `ReactNode` | yes |  | The consequence, in a sentence or two. Read out when the dialog opens. |
+| `confirmLabel` | `string` | yes |  | Text of the confirming button. Name the action ("Delete invoice"), not "OK". |
+| `cancelLabel` | `string` | yes |  | Text of the cancelling button. |
+| `onConfirm` | `() => void` | yes |  | Called when the user presses the confirm button. Not called while `busy`. |
+| `onCancel` | `() => void` | yes |  | Cancel button, Escape and a click on the backdrop. Not called while `busy`. |
+| `destructive` | `boolean` | no | `false` | The action cannot be undone: the confirm button is styled as dangerous and focus starts on Cancel. |
+| `busy` | `boolean` | no | `false` | The confirmed action is running. The dialog refuses to close (no Escape, outside click or Cancel), keeps focus where it is and marks the confirm button `aria-busy`. Clear it when the action settles. |
+
+Other native element attributes pass through to the root element.
+
+#### `useConfirmDialog`
+
+A promise-based replacement for `window.confirm()`: ```tsx const { confirm, confirmDialog } = useConfirmDialog(); if (!(await confirm({ title, message, confirmLabel, cancelLabel, destructive: true }))) return; // render {confirmDialog} once in the component's JSX ``` One at a time: a new `confirm()` while one is open settles the first with `false`. Unmounting settles it with `false`.
+
+```ts
+useConfirmDialog(): { confirm: (next: ConfirmOptions) => Promise<boolean>; confirmDialog: Element | null; }
+```
+
+Returned members:
+
+| Member | Type | Required | Description |
+| --- | --- | --- | --- |
+| `confirm` | `(next: ConfirmOptions) => Promise<boolean>` | yes |  |
+| `confirmDialog` | `Element \| null` | yes |  |
+
+### Types
+
+- `ConfirmDialogClassNames`: `ModalClassNames & { cancel?: string | undefined; confirm?: string | undefined; }`
+- `ConfirmOptions`: `Pick<ConfirmDialogProps, "className" | "size" | "sheetPlacement" | "classNames"> & { title: ReactNode; message: ReactNode; confirmLabel: string; cancelLabel: string; destructive?: boolean | undefined; }`
+
+### Example
+
+```tsx
+import { ConfirmDialog } from "@lufia/design-system/components/ConfirmDialog";
+
+<ConfirmDialog
+  open={open}
+  title="Delete invoice 2041?"
+  message="The invoice and its payment history are removed. This cannot be undone."
+  confirmLabel="Delete invoice"
+  cancelLabel="Keep invoice"
+  destructive
+  busy={deleting}
+  onConfirm={deleteInvoice}
+  onCancel={() => setOpen(false)}
+/>;
+```
+
+### Accessibility
+
+Follows the WAI-ARIA Authoring Practices pattern: [Alert dialog](https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/).
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Cycles between Cancel and Confirm only; the page behind is inert. |
+| Shift+Tab | Cycles backwards. |
+| Escape | Cancels (unless busy). |
+| Enter | Activates the focused button. With `destructive`, the focused button is Cancel at the start. |
+
+- `role="alertdialog"`, named by the title and described by the message, so a screen reader reads both when it opens.
+- No close button: the two explicit choices are the way out. Escape still cancels.
+- Focus returns to the control that opened it.
+- Under `prefers-reduced-motion` the dialog appears at once and the busy spinner stops (the dimmed button and `aria-busy` still carry the state).
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-default`, `--lufia-color-accent-hover`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-strong`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-on-solid`, `--lufia-color-status-danger-solid`, `--lufia-color-text-default`, `--lufia-color-text-on-accent`, `--lufia-font-size-md`, `--lufia-font-weight-semibold`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-opacity-disabled`, `--lufia-radius-control`, `--lufia-radius-full`, `--lufia-space-2`, `--lufia-space-4`.
+
+### Content guidelines
+
+Title: the question, with the object ("Delete invoice 2041?"). Message: the consequence, one or two sentences. Buttons:
+the verb ("Delete invoice" / "Keep invoice"), never "Yes" / "No" or "OK".
+
+### Stories
+
+- `components-overlays-confirmdialog--default`
+- `components-overlays-confirmdialog--open-by-default`
+- `components-overlays-confirmdialog--destructive`
+- `components-overlays-confirmdialog--wide-top-sheet`
+- `components-overlays-confirmdialog--part-class-names`
+- `components-overlays-confirmdialog--busy`
+- `components-overlays-confirmdialog--slow-confirmation`
+- `components-overlays-confirmdialog--long-text`
+- `components-overlays-confirmdialog--phone`
+- `components-overlays-confirmdialog--promise-based`
+- `components-overlays-confirmdialog--all-themes`
+
+## Menu
+
+> A list of actions, links or choices that hangs from a trigger, as a menu or a listbox, with arrow-key navigation and type-ahead.
+
+- Status: beta
+- Category: Overlays
+- Import: `import { Menu } from "@lufia/design-system/components/Menu"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Menu](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Menu)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-overlays-menu--docs)
+
+### Purpose
+
+A list of choices that hangs from a trigger: a workspace or scope switcher, an export menu, a set of section links. It owns
+the keyboard model of a list (arrow keys, Home, End, type-ahead), which `Popover` deliberately does not have.
+
+### When to use
+
+- A short list of actions, links or choices that hangs from one control.
+- A picker for one value (scope, workspace, sort order) with `role="listbox"`.
+
+### When not to use
+
+- A panel with a form, filters or rich content: use `Popover`.
+- Overflow actions behind an icon button, with a bottom sheet on phones: use `MoreActions`.
+- A searchable or free-text choice: use `Combobox`. A choice inside a form: use `Select` or `RadioGroup`.
+- A question that must be answered: use `Modal` or `ConfirmDialog`.
+
+### API
+
+#### `Menu`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | yes |  | Accessible name of the list, such as "Switch workspace" or "Export". |
+| `items` | `readonly MenuEntry[]` | yes |  | The choices, in order. Entries are items, groups (with an optional heading) or separators. |
+| `role` | `"menu" \| "listbox"` | no |  | `"menu"` (default): a list of actions or links, items are `menuitem`. `"listbox"`: a choice of one value, items are `option` and the `current` one is `aria-selected`. |
+| `presentation` | `"popover" \| "inline"` | no | `"popover"` | `"popover"` (default): a list that hangs from `trigger`. `"inline"`: the same items as a plain, always-visible list, with no trigger and no popover, for placing inside a sheet or a page. Keyboard navigation works the same; the props that belong to the trigger and the popover (`trigger`, `open`, `defaultOpen`, `onOpenChange`, `placement`, `align`, `matchTriggerWidth`, `closeOnSelect`) do not apply. |
+| `trigger` | `(props: MenuTriggerProps) => ReactNode` | no |  | Required unless `presentation="inline"`; without it nothing is rendered. Renders the element that opens the list (usually a `Button`) and spreads the given props onto it. Called on every render, so keep it cheap: `trigger={(props) => <Button {...props}>Export</Button>}`. |
+| `initialFocus` | `"current" \| "first"` | no |  | Where focus goes when the list opens: the `current` item, or the first when none is (`"current"`, default), or always the first (`"first"`). |
+| `closeOnSelect` | `boolean` | no |  | Close the list after an item is activated. Default `true`. |
+| `open` | `boolean` | no |  | Whether the list is open. Controlled; pair it with `onOpenChange`. |
+| `defaultOpen` | `boolean` | no |  | Whether the list starts open when `open` is not given. For documentation and tests; focus is not moved on first paint. |
+| `onOpenChange` | `(open: boolean) => void` | no |  | Called with the next state when the trigger, Escape, Tab, a press outside or a selection asks to change it. |
+| `placement` | `"end" \| "top" \| "bottom" \| "start"` | no |  | Which side of the trigger the list opens on. `start` and `end` follow the writing direction. It flips to the opposite side when it does not fit. Default `bottom`. |
+| `align` | `"end" \| "center" \| "start"` | no |  | How the list lines up with the trigger along the other axis. It shifts to stay in the viewport. Default `start`. |
+| `matchTriggerWidth` | `boolean` | no |  | Makes the list at least as wide as the trigger (it grows for longer labels). Default `false`. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `MenuEntry`: `MenuItem | MenuGroup | MenuSeparator`
+- `MenuGroup`: `{ type: "group"; key: string; label?: string | undefined; items: readonly MenuItem[]; }`
+- `MenuSeparator`: `{ type: "separator"; key: string; }`
+- `MenuTriggerProps`: `{ ref: (element: HTMLElement | null) => void; onClick: () => void; onKeyDown: (event: KeyboardEvent<HTMLElement>) => void; "aria-expanded": boolean; "aria-controls": string | undefined; "aria-haspopup": "menu" | "listbox"; }`
+
+### Example
+
+```tsx
+import { Menu } from "@lufia/design-system/components/Menu";
+
+<Menu
+  label="Export"
+  trigger={(props) => <Button {...props}>Export</Button>}
+  items={[
+    { key: "csv", label: "Export as CSV", onSelect: exportCsv },
+    { key: "pdf", label: "Export as PDF", onSelect: exportPdf },
+  ]}
+/>;
+```
+
+### Accessibility
+
+Follows the WAI-ARIA Authoring Practices pattern: [Menu button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/).
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Enter / Space | Trigger \| Opens or closes the list; focus goes to the current item, or the first |
+| ArrowDown | Trigger \| Opens the list and focuses the current item, or the first |
+| ArrowUp | Trigger \| Opens the list and focuses the last item |
+| ArrowDown / ArrowUp | In the list \| Next or previous item, wrapping at the ends |
+| Home / End | In the list \| First or last item |
+| Letters | In the list \| Focus the next item whose label starts with what was typed; the same letter again cycles |
+| Enter / Space | On an item \| Activates it (a link navigates); the list closes and focus returns to the trigger |
+| Escape | In the list \| Closes the list and returns focus to the trigger |
+| Tab / Shift+Tab | In the list \| Closes the list; focus moves on from the trigger |
+
+- The trigger carries `aria-haspopup` (`menu` or `listbox`), `aria-expanded` and `aria-controls` while the list is rendered.
+- The list is `role="menu"` with `menuitem` items, or `role="listbox"` with `option` items; `label` is its accessible name. A link item in a menu has `aria-current="page"` when it is `current`. A listbox sets `aria-selected` on every option.
+- Focus is real focus on the items (a roving tabindex), not `aria-activedescendant`. The current item is the one Tab stop.
+- Group headings name their `role="group"`. Separators are `role="separator"` in a menu and presentational in a listbox, where the role is not allowed.
+- The list is `inert` while it animates out. Under reduced motion it appears and disappears without the scale and fade. In forced-colors mode the border is `CanvasText` and the current item has an outline.
+- Items are at least 36px tall, and 44px under a coarse pointer; both sizes are above the 24px minimum of WCAG 2.5.8.
+- This follows the WAI-ARIA menu button pattern. A list of navigation links is better as a disclosure of links when it is not an application menu; use `role="menu"` for it only when the arrow-key model is wanted.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface-solid`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-line-height-normal`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-semibold`, `--lufia-menu-item-min-block-size`, `--lufia-menu-max-inline-size`, `--lufia-menu-padding`, `--lufia-menu-radius`, `--lufia-motion-duration-enter`, `--lufia-motion-duration-exit`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-in`, `--lufia-motion-easing-out`, `--lufia-motion-scale-enter`, `--lufia-motion-scale-exit`, `--lufia-motion-scale-press-subtle`, `--lufia-opacity-disabled`, `--lufia-radius-panel`, `--lufia-radius-sm`, `--lufia-shadow-lg`, `--lufia-space-1`, `--lufia-space-2`, `--lufia-target-touch`, `--lufia-z-dropdown`.
+
+### Content guidelines
+
+Start action labels with a verb ("Export as CSV"). Keep labels short and put detail in `description`, not in the label.
+Name the list by what it holds ("Export", "Switch workspace"); the trigger's visible text is often the same.
+
+### Stories
+
+- `components-overlays-menu--default`
+- `components-overlays-menu--open`
+- `components-overlays-menu--link-items`
+- `components-overlays-menu--native-link-items`
+- `components-overlays-menu--with-descriptions-and-groups`
+- `components-overlays-menu--listbox`
+- `components-overlays-menu--listbox-picked`
+- `components-overlays-menu--long-labels`
+- `components-overlays-menu--controlled-by-the-caller`
+- `components-overlays-menu--placed-above`
+- `components-overlays-menu--placed-at-end`
+- `components-overlays-menu--aligned-to-end`
+- `components-overlays-menu--flips-near-the-bottom`
+- `components-overlays-menu--in-clipping-card`
+- `components-overlays-menu--inline`
+- `components-overlays-menu--inline-links`
+- `components-overlays-menu--inline-in-modal-sheet`
+- `components-overlays-menu--phone-320`
+- `components-overlays-menu--phone-390`
+- `components-overlays-menu--right-to-left`
+- `components-overlays-menu--all-themes`
+
+## Modal
+
+> A dialog that interrupts the page and traps focus until it is dismissed.
+
+- Status: beta
+- Category: Overlays
+- Import: `import { Modal, notifyTopModalDialogChanged } from "@lufia/design-system/components/Modal"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Modal](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Modal)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-overlays-modal--docs)
+
+### Purpose
+
+A dialog that blocks the page behind it until the person answers or dismisses it. Portaled to `document.body`, with focus
+containment, scroll lock, an inert background and an enter/exit motion.
+
+### When to use
+
+- A focused task or a decision that must be finished or abandoned before returning to the page: editing a record, picking from a list, confirming settings.
+- Anything that interrupts and needs an answer: build on it with [ConfirmDialog](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-overlays-confirmdialog--docs).
+
+### When not to use
+
+- A message that does not need a response: use a [Toast](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-feedback-toast--docs).
+- Content the person should be able to compare with the page. A side panel or an inline expansion lets them keep the context a modal hides.
+- Navigation. If the content has its own URL and is more than a step, make it a page. To make a modal linkable, drive `open` with `useModalState`.
+
+### Exports
+
+| Name | Kind |
+| --- | --- |
+| `Modal` | component |
+| `notifyTopModalDialogChanged` | function |
+
+### API
+
+#### `Modal`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | yes |  | Whether the modal is shown. Controlled: the modal never closes itself, it calls `onClose`. |
+| `onClose` | `() => void` | yes |  | Called when the person asks to close: the close button, Escape, or a click outside (see the policy props). |
+| `title` | `ReactNode` | yes |  | The dialog's accessible name and visible heading. |
+| `description` | `ReactNode` | no |  | Optional supporting text, wired to `aria-describedby`. |
+| `size` | `ModalSize \| (string & {})` | no | `"md"` | Maximum width on screens wider than a phone: a step, or any CSS length for a custom maximum inline size (`"62rem"`, `"min(100%, 70ch)"`). On a phone every size is a sheet unless `sheetPlacement="none"`. Default `md`. |
+| `sheetPlacement` | `"none" \| "top" \| "bottom"` | no | `"bottom"` | How the dialog is presented on a phone (600px and below). `bottom` (default) is a sheet that rises from the bottom edge; `top` is a sheet that hangs from `--lufia-modal-sheet-offset`; `none` opts out of the sheet: the dialog stays a centred floating panel with a margin on every side and the same scale entrance as on larger screens, for content such as an image viewer. Larger screens ignore this prop. |
+| `sheetHeight` | `"auto" \| "full"` | no | `"auto"` | The height of the phone sheet. `auto` (default) fits the content up to the screen minus `--lufia-modal-sheet-offset` (`--lufia-space-12` when unset). `full` fills the screen below `--lufia-modal-sheet-offset` (`0` when unset), for a full-screen dialog such as an editor. Larger screens and `sheetPlacement="none"` ignore it. |
+| `titleWrap` | `"wrap" \| "ellipsis"` | no | `"wrap"` | `wrap` (default) lets a long title wrap onto several lines; `ellipsis` keeps it on one line and truncates it. |
+| `scrollShadow` | `boolean` | no | `false` | Scroll the body between the fixed header and footer and show an edge shadow where more content is hidden. |
+| `keepMounted` | `boolean` | no | `false` | Keep the content mounted while the modal is closed, so typed input and component state survive. The closed modal is hidden and inert; it plays the same exit as any other modal, then is hidden. |
+| `renderAs` | `"portal" \| "dialog"` | no | `"portal"` | `portal` (default) renders a fixed-position layer in a portal. `dialog` renders a native `<dialog>` opened with `showModal()`, which sits in the browser's top layer above everything, including other fixed layers. Focus trap, Escape, scroll lock and the shared layer stack behave the same in both. Differences in `dialog` mode: the page behind is made inert by the browser, not by the package; the dialog stays open while it animates out, so focus returns to the opener once it has closed (a modal layer that opens meanwhile finishes it at once and takes over that focus return); the backdrop is the native `::backdrop`. |
+| `classNames` | `ModalClassNames` | no |  | Extra class names for the parts, for an app that attaches its own styles or test selectors. Every part also carries a stable `data-lufia-part` attribute: `layer`, `backdrop`, `frame`, `panel`, `header`, `title`, `description`, `body`, `footer`, `close`. |
+| `headerAction` | `ReactNode` | no |  | Extra controls placed beside the close button in the header. |
+| `footer` | `ReactNode` | no |  | Content of the footer bar, usually the actions. The bar is left out when this is empty. |
+| `footerLayout` | `"row" \| "stack"` | no | `"row"` | How the footer actions are laid out on a narrow phone (30rem and below). `row` (default) keeps them side by side in DOM order, so the primary action goes last, at the inline end; text actions grow to fill the bar and wrap if their labels cannot fit, while icon-only triggers keep their size. `stack` puts them in a full-width column, primary on top. |
+| `footerStackAt` | `"sheet" \| "narrow"` | no | `"narrow"` | Up to which width `footerLayout="stack"` stacks the actions. `narrow` (default) stacks at 30rem (480px) and below; `sheet` stacks at 37.5rem (600px) and below, the width where the dialog becomes a bottom sheet, so a footer with long labels never sits side by side in a sheet. Ignored with `footerLayout="row"`. |
+| `closeLabel` | `string` | no |  | Accessible name of the close button. Defaults to the provider's `labels.close`. |
+| `hideCloseButton` | `boolean` | no | `false` | Leave out the close button, e.g. when the footer already offers the way out. Escape and outside click still apply. |
+| `busy` | `boolean` | no | `false` | An action that dismissing would not abort is in flight. Sets `aria-busy`, disables the close button and refuses every dismissal (Escape, outside click, the close button), so a refused dismissal is perceivable and not a silent no-op. |
+| `closeOnEscape` | `boolean` | no | `true` | Escape calls `onClose`. Default `true`. |
+| `closeOnOutsideClick` | `boolean` | no | `true` | A click on the backdrop calls `onClose`. Default `true`. Turn it off for forms with unsaved input. |
+| `initialFocus` | `RefObject<HTMLElement \| null> \| "container" \| "first"` | no | `"container"` | Where focus lands on open. Default: the dialog itself (named by the title, no keyboard pops up). |
+| `role` | `"dialog" \| "alertdialog"` | no | `"dialog"` | `alertdialog` for an interruption that needs an answer (see `ConfirmDialog`). Default `dialog`. |
+| `container` | `Element \| DocumentFragment \| null` | no |  | Where the modal is portaled. Defaults to `document.body`. Pass an element of the same document, for example a preview frame; a container inside another document (an iframe) is not supported. |
+| `swipeToClose` | `boolean` | no | `true` | On a phone bottom sheet, dragging the header down closes the dialog (swipe to close); a short drag springs back. It applies only where an outside click would also close: `closeOnOutsideClick` on, not `busy`, and `role="dialog"`. Escape and the close button remain the keyboard route. Default `true`; turn it off to keep the sheet in place. |
+| `scrollContainerSelectors` | `readonly string[]` | no |  | Inner scroll containers to lock instead of the document, for app shells that scroll an inner pane. |
+
+Other native element attributes pass through to the root element.
+
+#### `notifyTopModalDialogChanged`
+
+Tells the store of open modal dialogs to look again. The package calls it itself when it closes or removes a native `Modal` (`renderAs="dialog"`): a dialog React removes is detached before its `open` attribute changes, so the attribute observer cannot see it. Public for an app that opens or closes its own native `<dialog>` and wants anything following the topmost dialog (the `ToastProvider` region that moves into it) to update at once. Cheap and safe to call at any time; it does nothing when nothing is listening.
+
+```ts
+notifyTopModalDialogChanged(): void
+```
+
+### Types
+
+- `ModalClassNames`: `{ layer?: string | undefined; backdrop?: string | undefined; frame?: string | undefined; panel?: string | undefined; header?: string | undefined; title?: string | undefined; description?: string | undefined; body?: string | undefined; footer?: string | undefined; close?: string | undefined; }`
+- `ModalSize`: `"sm" | "md" | "lg" | "xl"`
+
+### Example
+
+```tsx
+import { Modal } from "@lufia/design-system/components/Modal";
+
+<Modal
+  open={open}
+  onClose={() => setOpen(false)}
+  title="Edit project"
+  description="Rename the project or change who can see it."
+  footer={
+    <>
+      <button onClick={() => setOpen(false)}>Cancel</button>
+      <button onClick={save}>Save changes</button>
+    </>
+  }
+>
+  <form>...</form>
+</Modal>;
+```
+
+### Accessibility
+
+Follows the WAI-ARIA Authoring Practices pattern: [Dialog (modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves to the next tabbable element in the dialog; from the last one, wraps to the first. |
+| Shift+Tab | Moves backwards; from the first (or the dialog itself), wraps to the last. |
+| Escape | Calls `onClose` (when `closeOnEscape`). Only the topmost of stacked dialogs reacts. |
+| Click on the backdrop | Calls `onClose` (when `closeOnOutsideClick`) if the press also began there. |
+| Drag the header down | Phone bottom sheet only (`swipeToClose`): closes past a threshold, springs back otherwise. Not a keyboard route. |
+| Open | Focus moves to the dialog (named by its title). `initialFocus="first"` or a ref chooses otherwise. |
+| Close | Focus returns to the element that opened it. |
+
+- `role="dialog"` (or `alertdialog`), `aria-modal="true"`, `aria-labelledby` the title and `aria-describedby` the description when there is one.
+- The page behind is made `inert` and page scroll is locked, so neither keyboard, pointer nor screen reader can reach it. The notification region of `ToastProvider` stays live.
+- The dialog is the scroll container, with the header and footer sticky. Long content scrolls with the arrow keys while focus is on the dialog, with no extra tab stop.
+- Close button: 36 px on desktop and 44 px on phones. Focus is always visible. Under `forced-colors` the border uses `CanvasText`.
+- Motion uses `--lufia-motion-duration-enter` (240 ms) and `-exit` (160 ms), scale on desktop and rise on phones. Under `prefers-reduced-motion` it appears and disappears at once.
+- Choose the initial focus deliberately. The default (the dialog) is safe for informational content; for a destructive prompt focus the safe action (`ConfirmDialog` does).
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-bg-canvas`, `--lufia-color-bg-surface-raised`, `--lufia-color-bg-surface-solid`, `--lufia-color-border-strong`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-family-display`, `--lufia-font-line-height-normal`, `--lufia-font-line-height-tight`, `--lufia-font-size-md`, `--lufia-font-weight-semibold`, `--lufia-modal-backdrop`, `--lufia-modal-body-padding`, `--lufia-modal-close-size`, `--lufia-modal-footer-padding`, `--lufia-modal-header-padding`, `--lufia-modal-radius`, `--lufia-modal-scroll-shadow`, `--lufia-modal-sheet-offset`, `--lufia-modal-sheet-radius`, `--lufia-modal-size`, `--lufia-modal-title-size`, `--lufia-motion-distance-rise`, `--lufia-motion-distance-travel`, `--lufia-motion-duration-enter`, `--lufia-motion-duration-exit`, `--lufia-motion-duration-fast`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-drawer`, `--lufia-motion-easing-in`, `--lufia-motion-easing-out`, `--lufia-motion-scale-enter-subtle`, `--lufia-motion-scale-press`, `--lufia-opacity-disabled`, `--lufia-radius-full`, `--lufia-radius-md`, `--lufia-radius-panel`, `--lufia-shadow-lg`, `--lufia-sheet-drag`, `--lufia-space-12`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-space-5`, `--lufia-z-modal`, `--lufia-z-overlay`.
+
+### Content guidelines
+
+Titles say what the dialog is for ("Edit project", "Delete invoice 2041?"), not "Are you sure?". Buttons say what they do
+("Save changes"), not "OK". Put the primary action last and the cancel action before it; on phones the order reverses so the
+primary action sits on top.
+
+### Stories
+
+- `components-overlays-modal--default`
+- `components-overlays-modal--open-by-default`
+- `components-overlays-modal--with-description`
+- `components-overlays-modal--small`
+- `components-overlays-modal--large`
+- `components-overlays-modal--extra-large`
+- `components-overlays-modal--long-content`
+- `components-overlays-modal--long-title`
+- `components-overlays-modal--header-action`
+- `components-overlays-modal--no-close-button`
+- `components-overlays-modal--busy-while-saving`
+- `components-overlays-modal--strict-dismissal`
+- `components-overlays-modal--focus-first-element`
+- `components-overlays-modal--title-ellipsis`
+- `components-overlays-modal--scroll-shadow`
+- `components-overlays-modal--sticky-content-under-header`
+- `components-overlays-modal--custom-size`
+- `components-overlays-modal--part-class-names`
+- `components-overlays-modal--themed-by-variables`
+- `components-overlays-modal--top-sheet-on-phone`
+- `components-overlays-modal--full-height-sheet-on-phone`
+- `components-overlays-modal--full-height-sheet-below-bar`
+- `components-overlays-modal--centered-on-phone`
+- `components-overlays-modal--centered-on-phone-320`
+- `components-overlays-modal--native-top-layer`
+- `components-overlays-modal--native-keep-mounted`
+- `components-overlays-modal--keep-mounted`
+- `components-overlays-modal--swipe-to-close-phone`
+- `components-overlays-modal--phone`
+- `components-overlays-modal--stacked-modals`
+- `components-overlays-modal--native-then-portal-modal`
+- `components-overlays-modal--stacked-native-modals`
+- `components-overlays-modal--phone-footer`
+- `components-overlays-modal--phone-footer-stacked`
+- `components-overlays-modal--sheet-footer-stacked`
+- `components-overlays-modal--all-themes`
+
+## NotificationCenter
+
+> A bell with an unread count that opens a panel of notifications: a popover on wide pages, a sheet on narrow ones.
+
+- Status: beta
+- Category: Overlays
+- Import: `import { NotificationCenter, NotificationPanel, NotificationSummary } from "@lufia/design-system/components/NotificationCenter"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/NotificationCenter](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/NotificationCenter)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-overlays-notificationcenter--docs)
+
+### Purpose
+
+A bell button with an unread count that opens a panel of notifications. On wide pages the panel hangs from the bell as a
+non-modal popover; below 60rem it is a modal bottom sheet. The data and every string come from the caller: the package has
+no i18n and no data layer.
+
+### When to use
+
+- A feed of things that happened or need a decision, with an unread state, reachable from anywhere in an app.
+
+### When not to use
+
+- A single transient confirmation: use `Toast`.
+- Blocking questions: use `Modal` or `ConfirmDialog`.
+- A page-length activity log with no unread state: use `ActivityList`.
+
+### Exports
+
+| Name | Kind |
+| --- | --- |
+| `NotificationCenter` | component |
+| `NotificationPanel` | component |
+| `NotificationSummary` | component |
+
+### API
+
+#### `NotificationCenter`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | yes |  | The panel's heading and, on a landmark panel, its accessible name ("Notifications"). |
+| `unreadCount` | `number` | yes |  | How many notifications are unread, across every tab. Drives the badge, "Mark all as read" and the live region. |
+| `unreadLabel` | `string` | yes |  | Read before the title of an unread row, so the state is not carried by the dot alone ("unread"). |
+| `unreadCountLabel` | `(count: number) => string` | yes |  | Says a count in words ("4 unread"). Used for the hidden text of the badge and the live region. |
+| `tabs` | `readonly NotificationTab[]` | no |  | The tabs, in order. Without them the panel is one list. Tabs are the caller's: "All", "Approvals", "Stock". |
+| `activeTab` | `string` | no |  | Key of the chosen tab. Controlled. |
+| `defaultActiveTab` | `string` | no |  | Initial tab when `activeTab` is not given. Defaults to the first. |
+| `onTabChange` | `(key: string) => void` | no |  | Called with the key of the tab the person chose. |
+| `items` | `readonly NotificationItem[]` | yes |  | Every notification, newest first. Tabs and groups pick from this one list. |
+| `groups` | `readonly NotificationGroup[]` | no |  | The headings, in order. Items are placed by `NotificationItem.group`. Without groups the list has no headings. |
+| `summary` | `ReactNode` | no |  | A highlight above the list, usually a `NotificationSummary`. It shows under every tab. |
+| `onMarkAllRead` | `() => void` | no |  | Runs when "Mark all as read" is pressed. The button shows when this and `markAllLabel` are set. |
+| `markAllLabel` | `string` | no |  | Text of the mark-all action ("Mark all as read"). |
+| `footer` | `NotificationFooter` | no |  | The link or button at the bottom ("Notification settings"), with a chevron. |
+| `loading` | `boolean` | no |  | Shows skeleton rows in place of the list. |
+| `loadingLabel` | `string` | no |  | Name of the loading state, read once as a polite status ("Loading notifications"). |
+| `empty` | `NotificationEmpty` | no |  | What to show when the chosen tab has no items. A tab's own `empty` wins. |
+| `error` | `ReactNode` | no |  | Replaces the list when loading failed. It is announced as an alert; include the way to retry. |
+| `open` | `boolean` | no |  | Open state. Controlled: pair it with `onOpenChange`. |
+| `defaultOpen` | `boolean` | no | `false` | Initial open state when `open` is not given. For documentation and tests; people open it themselves. |
+| `onOpenChange` | `(open: boolean) => void` | no |  | Called with the next open state when the user opens or closes the panel (the bell, Escape, a press outside or on the backdrop), whether it is controlled or not. |
+| `presentation` | `"popover" \| "sheet" \| "auto"` | no | `"auto"` | How the open panel is shown. `"popover"` hangs it from the bell as a non-modal dialog. `"sheet"` shows it as a modal bottom sheet over a backdrop that covers the page. `"auto"` (default) is a sheet below 60rem (the `medium` breakpoint) and a popover from there up. |
+| `align` | `"end" \| "start"` | no | `"end"` | Which edge of the bell the popover lines up with. Defaults to the end. |
+| `size` | `"sm" \| "md" \| "lg"` | no | `"md"` | Size of the bell button. Default `md`. |
+| `variant` | `"primary" \| "secondary" \| "ghost" \| "danger" \| "link"` | no | `"ghost"` | Visual variant of the bell button. Default `ghost`. |
+| `icon` | `ReactNode` | no |  | Replaces the default bell icon. |
+| `maxCount` | `number` | no | `99` | Counts above this show as "99+". Default 99. |
+
+Other native element attributes pass through to the root element.
+
+#### `NotificationPanel`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | yes |  | The panel's heading and, on a landmark panel, its accessible name ("Notifications"). |
+| `unreadCount` | `number` | yes |  | How many notifications are unread, across every tab. Drives the badge, "Mark all as read" and the live region. |
+| `unreadLabel` | `string` | yes |  | Read before the title of an unread row, so the state is not carried by the dot alone ("unread"). |
+| `unreadCountLabel` | `(count: number) => string` | yes |  | Says a count in words ("4 unread"). Used for the hidden text of the badge and the live region. |
+| `tabs` | `readonly NotificationTab[]` | no |  | The tabs, in order. Without them the panel is one list. Tabs are the caller's: "All", "Approvals", "Stock". |
+| `activeTab` | `string` | no |  | Key of the chosen tab. Controlled. |
+| `defaultActiveTab` | `string` | no |  | Initial tab when `activeTab` is not given. Defaults to the first. |
+| `onTabChange` | `(key: string) => void` | no |  | Called with the key of the tab the person chose. |
+| `items` | `readonly NotificationItem[]` | yes |  | Every notification, newest first. Tabs and groups pick from this one list. |
+| `groups` | `readonly NotificationGroup[]` | no |  | The headings, in order. Items are placed by `NotificationItem.group`. Without groups the list has no headings. |
+| `summary` | `ReactNode` | no |  | A highlight above the list, usually a `NotificationSummary`. It shows under every tab. |
+| `onMarkAllRead` | `() => void` | no |  | Runs when "Mark all as read" is pressed. The button shows when this and `markAllLabel` are set. |
+| `markAllLabel` | `string` | no |  | Text of the mark-all action ("Mark all as read"). |
+| `footer` | `NotificationFooter` | no |  | The link or button at the bottom ("Notification settings"), with a chevron. |
+| `loading` | `boolean` | no | `false` | Shows skeleton rows in place of the list. |
+| `loadingLabel` | `string` | no |  | Name of the loading state, read once as a polite status ("Loading notifications"). |
+| `empty` | `NotificationEmpty` | no |  | What to show when the chosen tab has no items. A tab's own `empty` wins. |
+| `error` | `ReactNode` | no |  | Replaces the list when loading failed. It is announced as an alert; include the way to retry. |
+| `onClose` | `() => void` | no |  | Adds a close button to the header, for a panel shown as a sheet. |
+| `onAction` | `(run: () => void) => void` | no |  | Receives what a row, the footer or the summary's action is about to do, so a host can close itself first and run it once focus is back where it belongs. Omit it and the action runs at once. |
+| `titleId` | `string` | no |  | Id of the heading, for a host that names its dialog with it. Generated when omitted. |
+| `landmark` | `boolean` | no | `true` | Whether the root is a labelled region (`<section>`). Default `true`. A host that already names the panel, such as the dialog of `NotificationCenter`, sets `false` to get a plain element. |
+| `announce` | `boolean` | no | `true` | Renders the polite live region that announces changes of `unreadCount`. Default `true`; a host that has its own turns it off. |
+| `ref` | `Ref<HTMLElement>` | no |  | Ref to the root element: a `<section>`, or a `<div>` when `landmark` is `false`. |
+
+Other native element attributes pass through to the root element.
+
+#### `NotificationSummary`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | yes |  | The headline ("2 proposals due today"). |
+| `description` | `string` | no |  | One line under the headline. |
+| `progress` | `{ done: number; total: number; label: string; valueText?: string \| undefined; }` | no |  | A segmented bar: `done` of `total` segments are filled. It is a native `progressbar`, so `label` names it. |
+| `action` | `{ label: string; href?: string \| undefined; onSelect?: (() => void) \| undefined; }` | no |  | The one primary action: a link with `href`, a button otherwise. |
+| `footnote` | `string` | no |  | Small print under the action ("2 due today · 6 later this week"). |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `NotificationEmpty`: `{ title: string; description?: string | undefined; icon?: ReactNode; action?: ReactNode; }`
+- `NotificationFooter`: `{ label: string; href?: string | undefined; onSelect?: (() => void) | undefined; }`
+- `NotificationGroup`: `{ key: string; label: string; }`
+- `NotificationItem`: `{ id: string; group?: string | undefined; tab?: string | undefined; title: string; meta?: ReactNode; time?: ReactNode; icon?: ReactNode; avatar?: ReactNode; unread?: boolean | undefined; href?: string | undefined; onSelect?: (() => void) | undefined; }`
+- `NotificationTab`: `{ key: string; label: string; count?: number | undefined; all?: boolean | undefined; empty?: NotificationEmpty | undefined; }`
+
+### Example
+
+```tsx
+import { NotificationCenter, NotificationSummary } from "@lufia/design-system/components/NotificationCenter";
+
+<NotificationCenter
+  label="Notifications"
+  unreadCount={5}
+  unreadLabel="unread"
+  unreadCountLabel={(count) => `${count} unread`}
+  tabs={[
+    { key: "all", label: "All", count: 8, all: true },
+    { key: "approvals", label: "Approvals", count: 5 },
+  ]}
+  groups={[
+    { key: "today", label: "Today" },
+    { key: "earlier", label: "Earlier" },
+  ]}
+  items={[
+    {
+      id: "1",
+      group: "today",
+      tab: "approvals",
+      title: "Supplier proposal needs your review",
+      meta: "Procurement assistant",
+      time: "07:52",
+      unread: true,
+      href: "/proposals/1",
+    },
+  ]}
+  summary={
+    <NotificationSummary title="2 proposals due today" action={{ label: "Review", href: "/review" }} />
+  }
+  markAllLabel="Mark all as read"
+  onMarkAllRead={markAllRead}
+  footer={{ label: "Notification settings", href: "/settings" }}
+  empty={{ title: "You are all caught up" }}
+/>;
+```
+
+### Accessibility
+
+Follows the WAI-ARIA Authoring Practices pattern: [Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/).
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Enter / Space | Bell \| Opens or closes the panel; focus moves into the panel |
+| Tab / Shift+Tab | Popover \| Moves through the panel's controls in order; the popover stays open |
+| Tab / Shift+Tab | Sheet \| Moves through the sheet's controls, wrapping: focus stays in the sheet |
+| Left / Right arrow | Tabs \| Previous / next tab, wrapping; the tab is chosen as it takes focus |
+| Home / End | Tabs \| First / last tab |
+| Enter / Space | Row, buttons \| Activates the row (and closes the panel), "Mark all as read" or the footer |
+| Escape | Popover, sheet \| Closes the panel and returns focus to the bell |
+
+- The bell is a button named by `label` and the count, "Notifications, 4 unread", with `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls`. The visible count repeats the name and is hidden from assistive technology.
+- The popover is a non-modal `role="dialog"` labelled by its heading. Focus moves to it on open; Escape returns focus to the bell. The sheet is `aria-modal`, traps focus and makes the page behind inert.
+- Tabs follow the WAI-ARIA tabs pattern with automatic activation and one shared `tabpanel` that lists the chosen tab's items. The arrow keys mirror in right-to-left text. A row of tabs that does not fit scrolls sideways, and the edge that hides more fades.
+- Each group is a heading and a list. Unread rows say so in text (`unreadLabel`, read before the title), not by the dot or the tint alone. Rows are links or buttons, so the whole row is the target and is at least 3.5rem tall.
+- A polite live region announces changes of `unreadCount` ("Notifications, 5 unread"). It says nothing on first paint.
+- "Mark all as read" stays focusable and is `aria-disabled` when nothing is unread, so focus is not lost when the last one is read.
+- Loading is one polite status with skeleton rows; a failure is an alert.
+- In forced-colors mode the unread dot and the row's start edge use `Highlight`, the selected tab keeps its underline and the summary's progress segments draw with borders.
+
+### Motion
+
+Motion uses the package's tokens and primitives and only moves `transform` and `opacity`. Every piece collapses under
+`prefers-reduced-motion`: the panel simply appears and disappears, and nothing is hidden.
+
+| Moment                         | What happens                                                                                                                     |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| The panel opens                | It grows out of the bell's corner (scale 0.96 to 1 with a fade). A sheet slides up, as the `MoreActions` sheet                   |
+| The panel closes               | A shorter fade and a slight shrink (`--lufia-motion-duration-exit`); a sheet slides back down. Then it unmounts, inert meanwhile |
+| The first view of the panel    | Rows rise in a short step apart, the same sequence as the `Stagger` primitive, capped at six steps                               |
+| A tab changes                  | The indicator slides to the tab (`useSlidingIndicator`) and the list crossfades; rows do not re-enter                            |
+| The unread count changes       | The bell's badge counts with `AnimatedNumber` and pops; tab and header counts flash with `ChangeHighlight`                       |
+| A notification arrives         | The new row enters at the top and flashes once; nothing moves for rows that were already there                                   |
+| "Mark all as read"             | Each unread dot scales and fades out and the row tint fades, from top to bottom, 40 ms apart                                     |
+| The highlight card first shows | Its progress segments fill one after another                                                                                     |
+
+Nothing animates on first paint of a closed bell, and a re-render never replays an entrance. Try it in **Interactive**: open
+the panel, switch tabs, mark everything read and simulate an arrival.
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-default`, `--lufia-color-bg-canvas`, `--lufia-color-bg-surface-solid`, `--lufia-color-border-strong`, `--lufia-color-border-subtle`, `--lufia-color-text-on-accent`, `--lufia-font-family-body`, `--lufia-font-numeric-tabular`, `--lufia-font-size-2xs`, `--lufia-font-weight-bold`, `--lufia-motion-distance-nudge`, `--lufia-motion-duration-enter`, `--lufia-motion-duration-exit`, `--lufia-motion-duration-fast`, `--lufia-motion-easing-drawer`, `--lufia-motion-easing-in`, `--lufia-motion-easing-out`, `--lufia-motion-scale-enter`, `--lufia-motion-scale-exit`, `--lufia-overlay-z`, `--lufia-radius-full`, `--lufia-radius-panel`, `--lufia-shadow-lg`, `--lufia-sheet-backdrop`, `--lufia-sheet-drag`, `--lufia-sheet-max-block-size`, `--lufia-sheet-max-inline-size`, `--lufia-z-dropdown`, `--lufia-z-modal`.
+
+### Content guidelines
+
+Titles say what happened in one line. The meta line names the source; the time is formatted for the locale by the caller.
+Keep tab labels to one word and the number of tabs to four or five. The `unreadLabel` is one word ("unread").
+
+### Stories
+
+- `components-overlays-notificationcenter--default`
+- `components-overlays-notificationcenter--open`
+- `components-overlays-notificationcenter--with-summary`
+- `components-overlays-notificationcenter--loading`
+- `components-overlays-notificationcenter--empty`
+- `components-overlays-notificationcenter--failed`
+- `components-overlays-notificationcenter--many-items`
+- `components-overlays-notificationcenter--sheet-phone-390`
+- `components-overlays-notificationcenter--sheet-phone-320`
+- `components-overlays-notificationcenter--sheet-over-dock`
+- `components-overlays-notificationcenter--dark`
+- `components-overlays-notificationcenter--interactive`
+- `components-overlays-notificationcenter--panel-only`
+
+## Popover
+
+> A non-modal panel anchored to a trigger, for content that needs more room than a menu and less ceremony than a dialog.
+
+- Status: beta
+- Category: Overlays
+- Import: `import { Popover } from "@lufia/design-system/components/Popover"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Popover](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Popover)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-overlays-popover--docs)
+
+### Purpose
+
+A non-modal panel anchored to a trigger. It holds content that needs more room than a menu, such as a small form, a filter
+set or an explanation, and it never blocks the page: no focus trap, no scroll lock, nothing made inert.
+
+### When to use
+
+- Contextual content tied to one control: a few filters, a short form, a rich explanation.
+- Something the person may want to consult while still working on the page.
+
+### When not to use
+
+- A list of actions: use `MoreActions`.
+- A question that must be answered, or content that needs the whole page's attention: use `Modal` or `ConfirmDialog`.
+- A one-line hint: use a tooltip or help text.
+- Long flows or large forms: use a page or a `Modal`.
+
+### API
+
+#### `Popover`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `trigger` | `(props: PopoverTriggerProps) => ReactNode` | yes |  | Renders the element that opens the panel (usually a `Button`) and spreads the given props onto it. Called on every render, so keep it cheap: `trigger={(props) => <Button {...props}>Filters</Button>}`. |
+| `children` | `ReactNode` | yes |  | The panel's content. Rendered only while the panel is open (and while it animates out). |
+| `label` | `string` | yes |  | Accessible name of the panel (`role="dialog"`), such as "Filters". |
+| `open` | `boolean` | no |  | Whether the panel is open. Controlled; pair it with `onOpenChange`. |
+| `defaultOpen` | `boolean` | no | `false` | Whether the panel starts open when `open` is not given. For documentation and tests; focus is not moved on first paint. |
+| `onOpenChange` | `(open: boolean) => void` | no |  | Called with the next state when the trigger, Escape or a press outside asks to change it. |
+| `placement` | `"end" \| "top" \| "bottom" \| "start"` | no | `"bottom"` | Which side of the trigger the panel opens on. `start` and `end` follow the writing direction. It flips to the opposite side when it does not fit. Default `bottom`. |
+| `align` | `"end" \| "center" \| "start"` | no | `"start"` | How the panel lines up with the trigger along the other axis. It shifts to stay in the viewport. Default `start`. |
+| `initialFocus` | `"first" \| "panel"` | no | `"first"` | Where focus goes when the panel opens: the first focusable element inside (`"first"`, default; the panel itself when there is none) or the panel. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `PopoverTriggerProps`: `{ ref: (element: HTMLElement | null) => void; onClick: () => void; "aria-expanded": boolean; "aria-controls": string | undefined; "aria-haspopup": "dialog"; }`
+
+### Example
+
+```tsx
+import { Popover } from "@lufia/design-system/components/Popover";
+
+<Popover label="Filters" trigger={(props) => <Button {...props}>Filters</Button>}>
+  <FilterForm />
+</Popover>;
+```
+
+### Accessibility
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Enter / Space | Trigger \| Opens or closes the panel; focus moves to the first control inside (or the panel) |
+| Escape | Anywhere \| Closes the panel and returns focus to the trigger |
+| Tab | Last control in the panel \| Focus goes to the trigger and on to the next element after it; the panel stays open |
+| Shift+Tab | First control in the panel \| Focus goes back to the trigger; the panel stays open |
+
+- The trigger carries `aria-expanded` and `aria-haspopup="dialog"`, and `aria-controls` while the panel is rendered.
+- The panel is `role="dialog"` named by `label`. It is not `aria-modal`: the page behind stays in the accessibility tree and operable. Focus moves in on open (so a screen reader announces the dialog) and returns to the trigger on Escape, and when the panel is closed from inside while focus was in it.
+- The panel is portalled to the end of the body, so the browser's own Tab order would skip the rest of the page; leaving the panel at either end goes through the trigger instead.
+- The panel is `inert` while it animates out. Under reduced motion it appears and disappears without the scale and fade. In forced-colors mode its border is `CanvasText`.
+- The panel is not closed when the trigger scrolls out of view; it keeps following it and stays clamped inside the viewport. Close it from `onOpenChange` or your own scroll handling when that matters.
+- This is the non-modal variant of the WAI-ARIA dialog pattern; the APG documents only the modal one, so the focus rules above are the ones this component follows.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-bg-surface-solid`, `--lufia-color-border-subtle`, `--lufia-color-text-default`, `--lufia-font-size-sm`, `--lufia-motion-duration-enter`, `--lufia-motion-duration-exit`, `--lufia-motion-easing-in`, `--lufia-motion-easing-out`, `--lufia-motion-scale-enter`, `--lufia-motion-scale-exit`, `--lufia-popover-max-inline-size`, `--lufia-popover-padding`, `--lufia-popover-radius`, `--lufia-radius-panel`, `--lufia-shadow-lg`, `--lufia-space-4`, `--lufia-z-dropdown`.
+
+### Content guidelines
+
+Name the panel by what it holds ("Filters", "Share settings"). Keep it short; put the primary action last.
+
+### Stories
+
+- `components-overlays-popover--default`
+- `components-overlays-popover--open`
+- `components-overlays-popover--placed-above`
+- `components-overlays-popover--placed-at-start`
+- `components-overlays-popover--placed-at-end`
+- `components-overlays-popover--aligned-to-end`
+- `components-overlays-popover--centered`
+- `components-overlays-popover--long-content`
+- `components-overlays-popover--controlled-by-the-caller`
+- `components-overlays-popover--flips-near-the-bottom`
+- `components-overlays-popover--shifts-near-the-edge`
+- `components-overlays-popover--in-clipping-card`
+- `components-overlays-popover--phone-320`
+- `components-overlays-popover--phone-390`
+- `components-overlays-popover--right-to-left`
+- `components-overlays-popover--all-themes`
+
+## Tooltip
+
+> A short, non-interactive text that names or explains a control on hover and keyboard focus.
+
+- Status: beta
+- Category: Overlays
+- Import: `import { Tooltip } from "@lufia/design-system/components/Tooltip"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Tooltip](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Tooltip)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-overlays-tooltip--docs)
+
+### Purpose
+
+A short text that names or explains one control. It appears when the pointer rests on the control or when it gets keyboard
+focus, and goes away when either leaves.
+
+### When to use
+
+- Naming an icon-only control, or adding a few words of context to a control whose label is short.
+- A collapsed rail or toolbar where the label is hidden.
+
+### When not to use
+
+- Content with a link, a button or a form: use `Popover`.
+- Help that every user needs, including on touch: use visible help text or a `FormField` hint.
+- Errors and status: use `Banner`, `Toast` or the field's error text.
+
+### API
+
+#### `Tooltip`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `children` | `(props: TooltipTrigger) => ReactNode` | yes |  | Renders the one focusable element the tooltip belongs to and spreads the given props onto it: `{(props) => <IconButton {...props} icon={...} aria-label="Save" />}`. Put your own handlers before the spread, or call the given ones from them: the spread replaces a handler of the same name. |
+| `content` | `ReactNode` | yes |  | The text of the tooltip. Short and non-interactive: a hovering person can move onto it, but it never takes focus. |
+| `placement` | `"end" \| "top" \| "bottom" \| "start"` | no | `"top"` | Which side of the trigger it opens on (`start` and `end` follow the writing direction). It flips to the opposite side when it does not fit. Default `top`. |
+| `relation` | `"label" \| "description"` | no | `"description"` | How the control relates to the text. `description` (default): `aria-describedby`, for a control that already has a name. `label`: the tooltip is the control's only name, so `aria-labelledby` points at a visually hidden copy of `content` that is always in the DOM; prefer a real `aria-label` when you can. |
+| `delay` | `number` | no | `TOOLTIP_DELAY_MS` | Milliseconds a hovering pointer waits before the tooltip shows. Keyboard focus shows it at once. Default 250. |
+| `disabled` | `boolean` | no | `false` | Turns the tooltip off without changing the tree, for example while a menu the control opens is showing. With `relation="label"` the control keeps its name. |
+
+### Types
+
+- `TooltipProps`: `{ children: (props: TooltipTrigger) => ReactNode; content: ReactNode; placement?: Side | undefined; relation?: "label" | "description" | undefined; delay?: number | undefined; disabled?: boolean | undefined; }`
+- `TooltipTriggerProps`: `TooltipHandlers & { "aria-describedby"?: string | undefined; "aria-labelledby"?: string | undefined; }`
+
+### Example
+
+```tsx
+import { Tooltip } from "@lufia/design-system/components/Tooltip";
+
+<Tooltip content="Export the table as CSV">
+  {(props) => (
+    <Button variant="secondary" {...props}>
+      Export
+    </Button>
+  )}
+</Tooltip>;
+```
+
+### Accessibility
+
+Follows the WAI-ARIA Authoring Practices pattern: [Tooltip](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/).
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Anywhere \| Focus on the control shows the tooltip at once |
+| Escape | Anywhere \| Hides the tooltip; focus stays where it is |
+| Tab away | Control \| Blur hides it |
+
+- It follows the WAI-ARIA tooltip pattern: `role="tooltip"`, linked from the control by `aria-describedby` (or `aria-labelledby` with `relation="label"`), never focusable and never holding interactive content.
+- It meets WCAG 1.4.13: dismissible with Escape without moving the pointer or focus, hoverable (the pointer can move onto it and it stays), and persistent until the pointer or focus leaves, Escape is pressed or the page scrolls.
+- A touch hover never shows it (a tap would leave it stuck); keyboard focus does. Touch users do not see it, so never put information in it that is not available another way.
+- Enter and exit are a fade with the motion tokens; under `prefers-reduced-motion` it appears and disappears at once. In forced-colors mode its border is `CanvasText`.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thin`, `--lufia-color-bg-surface-solid`, `--lufia-color-border-subtle`, `--lufia-color-text-default`, `--lufia-font-size-sm`, `--lufia-font-weight-medium`, `--lufia-motion-duration-exit`, `--lufia-motion-duration-fast`, `--lufia-motion-easing-in`, `--lufia-motion-easing-out`, `--lufia-radius-control`, `--lufia-shadow-md`, `--lufia-space-1`, `--lufia-space-3`, `--lufia-z-tooltip`.
+
+### Content guidelines
+
+One short phrase, no full stop for a fragment, no markup. Do not repeat the control's visible label.
+
+### Stories
+
+- `components-overlays-tooltip--default`
+- `components-overlays-tooltip--below`
+- `components-overlays-tooltip--at-start`
+- `components-overlays-tooltip--at-end`
+- `components-overlays-tooltip--no-delay`
+- `components-overlays-tooltip--disabled`
+- `components-overlays-tooltip--only-name`
+- `components-overlays-tooltip--on-icon-button`
+- `components-overlays-tooltip--flips-near-the-edge`
+- `components-overlays-tooltip--long-text`
+- `components-overlays-tooltip--all-themes`
+
+## Tour
+
+> A non-modal guided tour: a card that walks through steps with a spotlight on each target, while the page stays usable.
+
+- Status: beta
+- Category: Overlays
+- Import: `import { Tour } from "@lufia/design-system/components/Tour"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Tour](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Tour)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-overlays-tour--docs)
+
+### Purpose
+
+A guided tour: a card that walks through a list of steps, with a spotlight on each step's target. It is non-modal. The
+spotlight only dims the page around the target; it does not block it, so the person can use the highlighted control, or any
+other, while the card stays on screen. Nothing is made inert and page scroll is not locked.
+
+### When to use
+
+- Introducing a screen's main controls once, the first time a person visits it.
+- A short, optional walkthrough that can be reopened from a help menu.
+
+### When not to use
+
+- Instructions the person needs to complete a task: put them next to the control, in help text.
+- A choice or a question: use `Modal` or `ConfirmDialog`.
+- Anchored content without steps: use `Popover`.
+- Anything long. Keep a tour to about five steps and let the person skip it.
+
+### API
+
+#### `Tour`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `steps` | `readonly TourStep[]` | yes |  | The steps, in order. Each has a `title` and a `body`, and may point at a `target` on the page. |
+| `open` | `boolean` | yes |  | Whether the tour is showing. The app decides when it starts and remembers that it was seen. |
+| `stepIndex` | `number` | no |  | The current step, zero-based. Controlled; pair it with `onStepChange`. |
+| `defaultStepIndex` | `number` | no | `0` | The step a tour that manages its own state starts on each time it opens. Default `0`. |
+| `onStepChange` | `(index: number) => void` | no |  | Called with the next step when the buttons or the arrow keys move. |
+| `onClose` | `(reason: TourCloseReason) => void` | no |  | Called when the person leaves early. The tour does not close itself: set `open` to `false`. |
+| `onFinish` | `() => void` | no |  | Called when the person finishes the last step. Set `open` to `false` here. |
+| `labels` | `TourLabels` | yes |  | Every user-facing string of the card, in the app's language. |
+| `spotlightPadding` | `number` | no | `6` | Space between the target and the edge of the spotlight, in pixels. Default `6`. |
+| `targetStatus` | `"ready" \| "seeking" \| "missing" \| "blocked"` | no | `"ready"` | The status of the current step's target, supplied by the host. Default `ready`. |
+| `resolveTarget` | `(step: TourStep) => Element \| null` | no |  | Finds a step's target in place of (and before) `target`. Return `null` to fall back to `target`. Called on every frame while the tour shows, so keep it cheap. It receives the current step. |
+| `isStandIn` | `(element: Element, step: TourStep) => boolean` | no |  | Tells the tour that the resolved element only stands in for the real target, so `standInNote` is appended. |
+| `dialogLayout` | `TourDialogLayout` | no |  | Layout switches for a target inside an open modal `dialog`. |
+| `compactOnTyping` | `boolean \| { hideBelowHeight: number; }` | no | `false` | Below 40rem, while a text field outside the card has focus, set `data-compact` on the card (CSS then hides the body, the hint, the note and the step counter, leaving the title, the close button and the actions) so the card does not cover the field being filled. It settles 300 ms after focus leaves and never changes mid-press. Default `false`. Pass `{ hideBelowHeight }` to also hide the card entirely while the field has focus and the visual viewport is shorter than that many pixels (an on-screen keyboard on a short phone). The card then has `data-typing-hidden` and is `display: none`: it leaves the accessibility tree and the tab order until typing stops or the viewport grows back (the step counter is still announced through the live region). `true` only compacts. |
+| `showCloseButton` | `boolean` | no | `true` | Whether the card has its close button. Default `true`. |
+| `skipOnLastStep` | `boolean` | no | `false` | Keep the skip button (`labels.skip`, calling `onClose("skip")`) on the last step, next to the finish button, so a host that always offers an explicit leave action keeps it there. Default `false`. Independently of this prop, a last step in `do` mode shows the skip button when `showCloseButton` is `false`, because that step has no finish button and would otherwise have no action at all. |
+| `closeOnEscape` | `boolean` | no | `true` | Whether Escape calls `onClose("escape")`. Default `true`. |
+| `arrowKeyNavigation` | `boolean` | no | `true` | Whether the arrow keys step while focus is on the card. Default `true`. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `TourCloseReason`: `"skip" | "close" | "escape"`
+- `TourDialogLayout`: `{ dock?: boolean | undefined; beside?: boolean | undefined; clipSpotlight?: boolean | undefined; }`
+- `TourLabels`: `{ next: string; back: string; skip: string; close: string; finish: string; stepOf: (current: number, total: number) => string; doHint?: string | undefined; skipStep?: string | undefined; seeking?: string | undefined; blocked?: string | undefined; }`
+- `TourStep`: `{ target?: string | RefObject<Element | null> | undefined; title: ReactNode; body: ReactNode; placement?: "auto" | Side | undefined; mode?: "read" | "do" | undefined; missingBody?: ReactNode; standInNote?: ReactNode; }`
+- `TourTargetStatus`: `"ready" | "seeking" | "missing" | "blocked"`
+
+### Example
+
+```tsx
+import { Tour } from "@lufia/design-system/components/Tour";
+
+<Tour
+  open={open}
+  steps={[
+    { target: '[data-tour="search"]', title: "Find anything", body: "Type a name or a number." },
+    { target: searchButtonRef, title: "Narrow it down", body: "Filters stay in place.", placement: "bottom" },
+    { title: "That is all", body: "Open this tour again from the help menu." },
+  ]}
+  labels={{
+    next: "Next",
+    back: "Back",
+    skip: "Skip tour",
+    close: "Close tour",
+    finish: "Done",
+    stepOf: (current, total) => `Step ${current} of ${total}`,
+  }}
+  onFinish={() => {
+    markSeen();
+    setOpen(false);
+  }}
+  onClose={(reason) => {
+    markDismissed(reason);
+    setOpen(false);
+  }}
+/>;
+```
+
+### Accessibility
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Right / Left arrow | Focus on the card \| Next / previous step (reversed in right-to-left text); an arrow key never finishes the tour |
+| Escape | Card or no focus \| Calls `onClose("escape")` |
+| Tab / Shift+Tab | Card \| Moves between the card's buttons; focus is not trapped |
+| Enter / Space | A button \| Activates it |
+
+- The card is `role="dialog"` with `aria-modal="false"`, named by the step title and described by its body. The page behind stays in the accessibility tree and operable.
+- Each step moves focus to the card's heading (without scrolling the page) so a screen reader reads the new step. A hidden polite status region announces the counter from `labels.stepOf` when the step changes.
+- Closing from the card hands focus back to the element that had it when the tour opened, when that element is still in the page.
+- The spotlight and the dimming are decoration (`aria-hidden`) and never the only signal: the card says what the step is about. In forced-colors mode the spotlight is a `Highlight` border and the card border is `CanvasText`.
+- The card is portalled to the end of the body, so the browser's Tab order leaves it at the end of the page; the arrow keys and the buttons are the way through the steps.
+- A sheet, menu or dialog opened after the tour started sits below the card (`--lufia-tour-z`). The package's inert page skips the tour layer, so the card stays operable by pointer. The overlay's focus trap still owns Tab and Shift+Tab while focus is inside the overlay, so the card is not in the keyboard path then; once focus is on the card (a press on one of its buttons) Tab follows the browser's order instead of being pulled back. A step whose target is outside such an overlay stays on `document.body`; a step with no target is hosted in the topmost open modal, as above.
+- The card and its content fade in; the spotlight glides between targets. Under reduced motion both appear without motion and scrolling is not smooth.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-default`, `--lufia-color-accent-subtle`, `--lufia-color-bg-canvas`, `--lufia-color-bg-surface-solid`, `--lufia-color-border-strong`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-line-height-normal`, `--lufia-font-line-height-tight`, `--lufia-font-numeric-tabular`, `--lufia-font-size-md`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-semibold`, `--lufia-motion-distance-rise`, `--lufia-motion-duration-enter`, `--lufia-motion-duration-exit`, `--lufia-motion-easing-in`, `--lufia-motion-easing-in-out`, `--lufia-motion-easing-out`, `--lufia-radius-md`, `--lufia-radius-panel`, `--lufia-shadow-lg`, `--lufia-space-2`, `--lufia-space-4`, `--lufia-tour-card-inline-size`, `--lufia-tour-scrim`, `--lufia-tour-z`, `--lufia-z-tour`.
+
+### Content guidelines
+
+Titles say what the control is for ("Find anything"). Bodies are one or two short sentences. Always offer `skip` and `close`
+through `labels`, and never start a tour the person did not ask for more than once.
+
+### Stories
+
+- `components-overlays-tour--default`
+- `components-overlays-tour--second-step`
+- `components-overlays-tour--placed-at-start`
+- `components-overlays-tour--centred-card`
+- `components-overlays-tour--missing-target`
+- `components-overlays-tour--closed`
+- `components-overlays-tour--phone-390`
+- `components-overlays-tour--phone-320`
+- `components-overlays-tour--right-to-left`
+- `components-overlays-tour--inside-a-modal`
+- `components-overlays-tour--do-step`
+- `components-overlays-tour--do-step-missing`
+- `components-overlays-tour--seeking`
+- `components-overlays-tour--blocked`
+- `components-overlays-tour--custom-target`
+- `components-overlays-tour--compact-while-typing`
+- `components-overlays-tour--skip-on-last-step`
+- `components-overlays-tour--last-do-step-no-close`
+- `components-overlays-tour--switches-off`
+- `components-overlays-tour--beside-the-dialog`
+- `components-overlays-tour--docked-dialog`
+- `components-overlays-tour--docked-modal`
+- `components-overlays-tour--docked-portal-modal`
+- `components-overlays-tour--no-target-in-native-dialog`
+- `components-overlays-tour--no-target-in-dialog-modal`
+- `components-overlays-tour--no-target-in-portal-modal`
+- `components-overlays-tour--no-target-among-closed-kept-modals`
+- `components-overlays-tour--no-target-docked-phone`
+- `components-overlays-tour--no-target-beside-modal`
+- `components-overlays-tour--hidden-while-typing-on-short-viewport`
+- `components-overlays-tour--auto-placement`
+- `components-overlays-tour--focus-after-seeking`
+- `components-overlays-tour--overlay-opened-after-tour`
+- `components-overlays-tour--overlay-opened-after-tour-phone-390`
+- `components-overlays-tour--short-sheet-no-target`
+- `components-overlays-tour--short-sheet-target`
+- `components-overlays-tour--wide-dialog-form`
+- `components-overlays-tour--target-fills-dialog-body`
