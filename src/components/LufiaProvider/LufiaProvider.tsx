@@ -35,6 +35,8 @@ export type LufiaLabels = {
   dismiss: string;
   /** Accessible name of the region that holds notifications. */
   notifications: string;
+  /** Accessible name of a board card's move menu button, before the item's label ("Move Draft brief"). */
+  moveItem: string;
   /** Text read after the label of a required field ("required"). Set it once for the app's language. */
   required: string;
   /** Accessible name of the button that opens a combobox's list. */
@@ -47,6 +49,7 @@ export const DEFAULT_LABELS: LufiaLabels = {
   close: "Close",
   dismiss: "Dismiss",
   notifications: "Notifications",
+  moveItem: "Move",
   required: "required",
   showOptions: "Show options",
 };

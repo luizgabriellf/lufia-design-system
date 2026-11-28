@@ -38,7 +38,8 @@ mouse, or through the move menu on the card, which is the path for keyboard and 
 | `moveTargets` | `(item: BoardItem, fromColumn: string) => readonly BoardMoveTarget[]` | no |  | The columns an item may move to from its column. An empty list, or leaving the prop out, means the item cannot move: its card is not draggable and has no move menu. |
 | `moveToLabel` | `string` | no |  | Text placed before each destination in the move menu, such as "Move to". The menu item reads `${moveToLabel} ${target.label}`. |
 | `onMove` | `(item: BoardItem, toColumn: string) => void` | no |  | Called when a card is dropped on an allowed column or a destination is chosen in its move menu. The app performs the move (often asynchronously, or by navigating) and re-renders with new `columns`: the board never reorders items itself. Without it the board is read only: no drag and no menu. |
-| `moveMenuLabel` | `(item: BoardItem) => string` | no |  | Accessible name of an item's move menu button, such as "Move" followed by the item label. Required when `onMove` is given: without it the cards can be dragged but have no menu, which leaves keyboard and touch with no way to move. |
+| `moveMenuLabel` | `(item: BoardItem) => string` | no |  | Accessible name of an item's move menu button, such as "Move" followed by the item label. Without it the name is the `moveItem` label of `LufiaProvider` (English "Move") followed by the item's `label`; set one of the two for the app's language. |
+| `announcement` | `(item: BoardItem, toColumn: BoardColumn) => string` | no |  | Text announced to assistive technology (a polite status) once a move has landed: the item has appeared in another column after `onMove`, whether by menu or by drag. Without it nothing is announced. After a move from the menu, focus also goes to the card's move button in its new column. |
 
 Other native element attributes pass through to the root element.
 
@@ -80,13 +81,14 @@ Keyboard:
 | Up arrow | Move menu button \| Opens the menu and focuses the last destination |
 | Down / Up arrow | Move menu \| Next / previous destination, wrapping |
 | Home / End | Move menu \| First / last destination |
-| Enter / Space | Destination \| Calls `onMove` with the card and the column, and returns focus |
+| Enter / Space | Destination \| Calls `onMove`; focus follows the card to its new column |
 | Escape | Move menu \| Closes the menu and returns focus to its button |
 
-- The board is a named `region`. Each column is a `section` named by its heading, with a list of cards; the count is a badge next to the heading. Card titles are headings one level below the column titles (`headingLevel`).
-- The move button is named by `moveMenuLabel`, so each one says which card it moves.
+- The board is a named `region`; it takes a tab stop only while its columns overflow sideways, so the arrow keys can scroll it. Each column is a `group` named by its heading, with a list of cards; the count is a badge inside the heading, so heading navigation reads "To do 3". Card titles are headings one level below the column titles (`headingLevel`).
+- The move button is named by `moveMenuLabel`, so each one says which card it moves. Without it the name is the `moveItem` label of `LufiaProvider` (English "Move") followed by the item's `label`.
+- After a move from the menu, once the card appears in its new column, focus goes to its move button (or its link) there. A move the app refuses, or has not rendered by the next update, leaves focus where it was.
+- `announcement` returns the text of a polite status read after a move has landed, by menu or by drag.
 - An empty column says so in text (`emptyLabel`). Nothing is conveyed by colour alone: the drop outline is a shape (dashed or solid), and in forced-colors mode it uses `Highlight`.
-- Moves are announced by the app: after `onMove` the card appears in its new column. Move focus there if the move keeps the person on the same screen.
 - Transitions use the motion tokens and are removed under `prefers-reduced-motion`.
 
 ## Motion
@@ -95,7 +97,7 @@ Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion com
 
 ## Tokens
 
-Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-accent-default`, `--lufia-color-accent-subtle`, `--lufia-color-bg-canvas`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-muted`, `--lufia-font-family-display`, `--lufia-font-line-height-tight`, `--lufia-font-size-md`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-semibold`, `--lufia-motion-duration-fast`, `--lufia-motion-easing-out`, `--lufia-radius-card`, `--lufia-radius-md`.
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-accent-default`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-muted`, `--lufia-font-family-display`, `--lufia-font-line-height-tight`, `--lufia-font-size-md`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-semibold`, `--lufia-motion-duration-fast`, `--lufia-motion-easing-out`, `--lufia-radius-card`, `--lufia-radius-md`.
 
 ## Content guidelines
 

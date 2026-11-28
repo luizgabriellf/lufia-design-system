@@ -1,9 +1,20 @@
 "use client";
 
-import { useId, useState, type DragEvent, type HTMLAttributes, type ReactNode, type Ref } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type DragEvent,
+  type HTMLAttributes,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { Badge } from "../Badge";
 import { Card } from "../Card";
+import { useLufia } from "../LufiaProvider";
 import { MoreActions } from "../MoreActions";
+import { VisuallyHidden } from "../VisuallyHidden";
 import styles from "./Board.module.css";
 
 export type BoardItem = {
@@ -72,13 +83,21 @@ export type BoardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
    */
   onMove?: (item: BoardItem, toColumn: string) => void;
   /**
-   * Accessible name of an item's move menu button, such as "Move" followed by the item label. Required when `onMove`
-   * is given: without it the cards can be dragged but have no menu, which leaves keyboard and touch with no way to move.
+   * Accessible name of an item's move menu button, such as "Move" followed by the item label. Without it the name is
+   * the `moveItem` label of `LufiaProvider` (English "Move") followed by the item's `label`; set one of the two for the
+   * app's language.
    */
   moveMenuLabel?: (item: BoardItem) => string;
+  /**
+   * Text announced to assistive technology (a polite status) once a move has landed: the item has appeared in another
+   * column after `onMove`, whether by menu or by drag. Without it nothing is announced. After a move from the menu,
+   * focus also goes to the card's move button in its new column.
+   */
+  announcement?: (item: BoardItem, toColumn: BoardColumn) => string;
 };
 
 type Dragging = { item: BoardItem; allowed: ReadonlySet<string> };
+type PendingMove = { id: string; from: string; focus: boolean; seen: boolean };
 
 /**
  * A board of cards in columns, where a card can move to another column. Wide screens show the columns side by side; narrow
@@ -94,14 +113,19 @@ export function Board({
   onMove,
   moveMenuLabel,
   moveToLabel,
+  announcement,
   headingLevel = 3,
   className,
   ref,
   ...rest
 }: BoardProps) {
   const baseId = useId();
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const pendingRef = useRef<PendingMove | null>(null);
   const [dragging, setDragging] = useState<Dragging | null>(null);
   const [over, setOver] = useState<string | null>(null);
+  const [scrollable, setScrollable] = useState(false);
+  const [status, setStatus] = useState("");
   const cardHeading = Math.min(6, headingLevel + 1) as 3 | 4 | 5 | 6;
   const Heading = `h${headingLevel}` as const;
 
@@ -114,25 +138,83 @@ export function Board({
 
   const dropAllowed = (key: string) => dragging?.allowed.has(key) === true;
 
+  const requestMove = (item: BoardItem, from: string, to: string, focus: boolean) => {
+    pendingRef.current = { id: item.id, from, focus, seen: false };
+    onMove?.(item, to);
+  };
+
+  const setRoot = (node: HTMLDivElement | null) => {
+    rootRef.current = node;
+    if (typeof ref === "function") ref(node);
+    else if (ref) ref.current = node;
+  };
+
+  // A move landed when the item shows up in another column. The card remounts there, so focus (menu moves) is put back
+  // on its move button, or on its link. An item still in its old column after one more render was refused.
+  useEffect(() => {
+    const pending = pendingRef.current;
+    if (!pending) return;
+    const column = columns.find((candidate) => candidate.items.some((item) => item.id === pending.id));
+    if (!column) {
+      pendingRef.current = null;
+      return;
+    }
+    if (column.key === pending.from) {
+      if (pending.seen) pendingRef.current = null;
+      else pending.seen = true;
+      return;
+    }
+    pendingRef.current = null;
+    const item = column.items.find((candidate) => candidate.id === pending.id)!;
+    if (pending.focus) {
+      const card = Array.from(rootRef.current?.querySelectorAll<HTMLElement>("[data-item]") ?? []).find(
+        (node) => node.dataset.item === pending.id,
+      );
+      card?.querySelector<HTMLElement>('button[aria-haspopup="menu"], a')?.focus();
+    }
+    setStatus(announcement?.(item, column) ?? "");
+  }, [columns, announcement]);
+
+  // A card dragged out of the board (removed while the drag runs) leaves no drag to finish.
+  useEffect(() => {
+    if (dragging && !columns.some((column) => column.items.some((item) => item.id === dragging.item.id))) {
+      setDragging(null); // eslint-disable-line react-hooks/set-state-in-effect -- the dragged item is gone
+      setOver(null);
+    }
+  }, [columns, dragging]);
+
+  // The board is a tab stop only while it scrolls sideways, so a keyboard user can scroll it with the arrow keys.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || typeof ResizeObserver === "undefined") return;
+    const measure = () => setScrollable(root.scrollWidth > root.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    for (const child of Array.from(root.children)) observer.observe(child);
+    return () => observer.disconnect();
+  }, [columns.length]);
+
   return (
     <div
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the board scrolls sideways, so it must be focusable
-      tabIndex={0}
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- focusable only while it scrolls sideways
+      tabIndex={scrollable ? 0 : undefined}
       {...rest}
-      ref={ref}
+      ref={setRoot}
       role="region"
       aria-label={label}
       className={[styles.root, className].filter(Boolean).join(" ")}
       data-lufia-part="board"
       data-dragging={dragging ? "" : undefined}
     >
-      {columns.map((column) => {
-        const headingId = `${baseId}-${column.key}`;
+      {columns.map((column, index) => {
+        const headingId = `${baseId}-column-${index}`;
         const drop =
           dragging && dropAllowed(column.key) ? (over === column.key ? "active" : "allowed") : undefined;
         return (
           <section
             key={column.key}
+            role="group"
             className={styles.column}
             aria-labelledby={headingId}
             data-lufia-part="board-column"
@@ -153,28 +235,28 @@ export function Board({
               event.preventDefault();
               const { item } = dragging;
               endDrag();
-              onMove?.(item, column.key);
+              requestMove(item, findColumnOf(columns, item.id) ?? column.key, column.key, false);
             }}
           >
-            <div className={styles.header}>
-              <Heading id={headingId} className={styles.title}>
-                {column.title}
-              </Heading>
+            <Heading id={headingId} className={styles.title}>
+              <span className={styles.titleText}>{column.title}</span>{" "}
               <Badge>{column.count ?? column.items.length}</Badge>
-            </div>
+            </Heading>
             {column.items.length === 0 ? (
               <p className={styles.empty}>{column.emptyLabel}</p>
             ) : (
-              <ul className={styles.list}>
+              // eslint-disable-next-line jsx-a11y/no-redundant-roles -- Safari drops list semantics when list-style is none
+              <ul role="list" className={styles.list}>
                 {column.items.map((item) => (
                   <li key={item.id} className={styles.item}>
                     <BoardCard
                       item={item}
+                      fromColumn={column.key}
                       headingLevel={cardHeading}
                       targets={targetsOf(item, column.key)}
                       moveToLabel={moveToLabel}
                       moveMenuLabel={moveMenuLabel}
-                      onMove={onMove}
+                      onMove={onMove ? requestMove : undefined}
                       onDragStart={(allowed) => setDragging({ item, allowed })}
                       onDragEnd={endDrag}
                     />
@@ -186,23 +268,30 @@ export function Board({
           </section>
         );
       })}
+      <VisuallyHidden role="status">{status}</VisuallyHidden>
     </div>
   );
 }
 
+function findColumnOf(columns: readonly BoardColumn[], id: string) {
+  return columns.find((column) => column.items.some((item) => item.id === id))?.key;
+}
+
 type BoardCardProps = {
   item: BoardItem;
+  fromColumn: string;
   headingLevel: 3 | 4 | 5 | 6;
   targets: readonly BoardMoveTarget[];
   moveToLabel?: string;
   moveMenuLabel?: (item: BoardItem) => string;
-  onMove?: (item: BoardItem, toColumn: string) => void;
+  onMove?: (item: BoardItem, from: string, to: string, focus: boolean) => void;
   onDragStart: (allowed: ReadonlySet<string>) => void;
   onDragEnd: () => void;
 };
 
 function BoardCard({
   item,
+  fromColumn,
   headingLevel,
   targets,
   moveToLabel,
@@ -211,6 +300,7 @@ function BoardCard({
   onDragStart,
   onDragEnd,
 }: BoardCardProps) {
+  const { labels } = useLufia();
   const movable = onMove !== undefined && targets.length > 0;
   const hasMeta = item.meta !== undefined && item.meta !== null && item.meta !== false;
   const hasBadges = item.badges !== undefined && item.badges !== null && item.badges !== false;
@@ -239,15 +329,15 @@ function BoardCard({
       }
       onDragEnd={movable ? onDragEnd : undefined}
       headerAction={
-        movable && moveMenuLabel ? (
+        movable ? (
           <MoreActions
-            label={moveMenuLabel(item)}
+            label={moveMenuLabel ? moveMenuLabel(item) : `${labels.moveItem} ${item.label}`}
             size="sm"
             presentation="auto"
             items={targets.map((target) => ({
               key: target.key,
               label: moveToLabel ? `${moveToLabel} ${target.label}` : target.label,
-              onSelect: () => onMove(item, target.key),
+              onSelect: () => onMove(item, fromColumn, target.key, true),
             }))}
           />
         ) : undefined

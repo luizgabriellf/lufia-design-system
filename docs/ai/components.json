@@ -3347,7 +3347,14 @@
               "type": "(item: BoardItem) => string",
               "required": false,
               "default": null,
-              "description": "Accessible name of an item's move menu button, such as \"Move\" followed by the item label. Required when `onMove` is given: without it the cards can be dragged but have no menu, which leaves keyboard and touch with no way to move."
+              "description": "Accessible name of an item's move menu button, such as \"Move\" followed by the item label. Without it the name is the `moveItem` label of `LufiaProvider` (English \"Move\") followed by the item's `label`; set one of the two for the app's language."
+            },
+            {
+              "name": "announcement",
+              "type": "(item: BoardItem, toColumn: BoardColumn) => string",
+              "required": false,
+              "default": null,
+              "description": "Text announced to assistive technology (a polite status) once a move has landed: the item has appeared in another column after `onMove`, whether by menu or by drag. Without it nothing is announced. After a move from the menu, focus also goes to the card's move button in its new column."
             }
           ],
           "nativeProps": true
@@ -3478,7 +3485,7 @@
           },
           {
             "keys": "Enter / Space",
-            "action": "Destination | Calls `onMove` with the card and the column, and returns focus"
+            "action": "Destination | Calls `onMove`; focus follows the card to its new column"
           },
           {
             "keys": "Escape",
@@ -3487,10 +3494,11 @@
         ],
         "keyboardNotes": null,
         "notes": [
-          "The board is a named `region`. Each column is a `section` named by its heading, with a list of cards; the count is a badge next to the heading. Card titles are headings one level below the column titles (`headingLevel`).",
-          "The move button is named by `moveMenuLabel`, so each one says which card it moves.",
+          "The board is a named `region`; it takes a tab stop only while its columns overflow sideways, so the arrow keys can scroll it. Each column is a `group` named by its heading, with a list of cards; the count is a badge inside the heading, so heading navigation reads \"To do 3\". Card titles are headings one level below the column titles (`headingLevel`).",
+          "The move button is named by `moveMenuLabel`, so each one says which card it moves. Without it the name is the `moveItem` label of `LufiaProvider` (English \"Move\") followed by the item's `label`.",
+          "After a move from the menu, once the card appears in its new column, focus goes to its move button (or its link) there. A move the app refuses, or has not rendered by the next update, leaves focus where it was.",
+          "`announcement` returns the text of a polite status read after a move has landed, by menu or by drag.",
           "An empty column says so in text (`emptyLabel`). Nothing is conveyed by colour alone: the drop outline is a shape (dashed or solid), and in forced-colors mode it uses `Highlight`.",
-          "Moves are announced by the app: after `onMove` the card appears in its new column. Move focus there if the move keeps the person on the same screen.",
           "Transitions use the motion tokens and are removed under `prefers-reduced-motion`."
         ]
       },
@@ -3504,7 +3512,7 @@
         "--lufia-color-accent-border",
         "--lufia-color-accent-default",
         "--lufia-color-accent-subtle",
-        "--lufia-color-bg-canvas",
+        "--lufia-color-bg-surface-raised",
         "--lufia-color-border-subtle",
         "--lufia-color-focus-ring",
         "--lufia-color-text-muted",
@@ -11802,7 +11810,7 @@
           "name": "LufiaLabels",
           "kind": "type",
           "description": "Text that only assistive technology reads. Visible copy never lives here: it arrives through each component's props. Every key has a neutral English default, so a missing provider is harmless; override them for the app's language.",
-          "definition": "{ clear: string; clearSearch: string; close: string; dismiss: string; notifications: string; required: string; showOptions: string; }"
+          "definition": "{ clear: string; clearSearch: string; close: string; dismiss: string; notifications: string; moveItem: string; required: string; showOptions: string; }"
         },
         {
           "name": "LufiaLink",
@@ -11888,7 +11896,7 @@
         "LinkComponent": "ComponentClass<LinkComponentProps, any> | FunctionComponent<LinkComponentProps>",
         "LinkComponentProps": "AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; ref?: Ref<HTMLAnchorElement> | undefined; }",
         "LufiaContextValue": "{ linkComponent: LinkComponent; labels: LufiaLabels; }",
-        "LufiaLabels": "{ clear: string; clearSearch: string; close: string; dismiss: string; notifications: string; required: string; showOptions: string; }",
+        "LufiaLabels": "{ clear: string; clearSearch: string; close: string; dismiss: string; notifications: string; moveItem: string; required: string; showOptions: string; }",
         "LufiaProviderProps": "{ linkComponent?: LinkComponent | undefined; labels?: Partial<LufiaLabels> | undefined; children: ReactNode; }"
       },
       "story": {

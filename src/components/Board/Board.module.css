@@ -41,22 +41,19 @@
   padding: 0.75rem;
   border: var(--lufia-border-width-thin) solid var(--lufia-color-border-subtle);
   border-radius: var(--lufia-radius-card);
-  background: var(--lufia-color-bg-canvas);
+  background: var(--lufia-color-bg-surface-raised);
   scroll-snap-align: start;
   transition:
     background-color var(--lufia-motion-duration-fast) var(--lufia-motion-easing-out),
     border-color var(--lufia-motion-duration-fast) var(--lufia-motion-easing-out);
 }
 
-.header {
+.title {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   min-block-size: 1.5rem;
-}
-
-.title {
   min-inline-size: 0;
   margin: 0;
   font-family: var(--lufia-font-family-display);
@@ -64,6 +61,10 @@
   font-weight: var(--lufia-font-weight-semibold);
   line-height: var(--lufia-font-line-height-tight);
   overflow-wrap: anywhere;
+}
+
+.titleText {
+  min-inline-size: 0;
 }
 
 .list {

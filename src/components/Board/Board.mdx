@@ -78,8 +78,8 @@ may go; an empty list pins it.
 
 From 60rem the columns share the width equally, each at least 16rem; with more columns than fit, the board scrolls
 sideways. Below 60rem the columns are 85% of the board's width inside a scroller with scroll snap, so the next column
-peeks and the page itself never scrolls sideways. The board takes the tab stop of that scroller (`tabindex="0"`), so a
-keyboard user can scroll it with the arrow keys.
+peeks and the page itself never scrolls sideways. The board takes a tab stop (`tabindex="0"`) only while it overflows
+sideways, so a keyboard user can scroll it with the arrow keys.
 
 <Canvas of={Stories.Phone320} />
 
@@ -114,7 +114,7 @@ drop. The board root has `data-dragging` while a drag is running.
 | Up arrow                   | Move menu button | Opens the menu and focuses the last destination                     |
 | Down / Up arrow            | Move menu        | Next / previous destination, wrapping                               |
 | Home / End                 | Move menu        | First / last destination                                            |
-| Enter / Space              | Destination      | Calls `onMove` with the card and the column, and returns focus      |
+| Enter / Space              | Destination      | Calls `onMove`; focus follows the card to its new column            |
 | Escape                     | Move menu        | Closes the menu and returns focus to its button                     |
 
 Dragging is a mouse enhancement only. HTML5 drag and drop does not work on touch screens and has no keyboard form, so every
@@ -123,13 +123,16 @@ to hide. The menu opens as a bottom sheet on narrow screens (through `MoreAction
 
 ### Accessibility
 
-- The board is a named `region`. Each column is a `section` named by its heading, with a list of cards; the count is a
-  badge next to the heading. Card titles are headings one level below the column titles (`headingLevel`).
-- The move button is named by `moveMenuLabel`, so each one says which card it moves.
+- The board is a named `region`; it takes a tab stop only while its columns overflow sideways, so the arrow keys can scroll
+  it. Each column is a `group` named by its heading, with a list of cards; the count is a badge inside the heading, so
+  heading navigation reads "To do 3". Card titles are headings one level below the column titles (`headingLevel`).
+- The move button is named by `moveMenuLabel`, so each one says which card it moves. Without it the name is the `moveItem`
+  label of `LufiaProvider` (English "Move") followed by the item's `label`.
+- After a move from the menu, once the card appears in its new column, focus goes to its move button (or its link) there.
+  A move the app refuses, or has not rendered by the next update, leaves focus where it was.
+- `announcement` returns the text of a polite status read after a move has landed, by menu or by drag.
 - An empty column says so in text (`emptyLabel`). Nothing is conveyed by colour alone: the drop outline is a shape (dashed
   or solid), and in forced-colors mode it uses `Highlight`.
-- Moves are announced by the app: after `onMove` the card appears in its new column. Move focus there if the move keeps
-  the person on the same screen.
 - Transitions use the motion tokens and are removed under `prefers-reduced-motion`.
 
 </Section>

@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "../../test/axe";
+import { useState } from "react";
 import { LufiaProvider, type LinkComponent } from "../LufiaProvider";
 import { Board, type BoardColumn, type BoardItem } from "./Board";
 
@@ -43,7 +44,7 @@ function setup(props: Partial<React.ComponentProps<typeof Board>> = {}) {
   return { onMove, ...view };
 }
 
-const column = (name: string) => screen.getByRole("region", { name });
+const column = (name: string) => screen.getByRole("group", { name: new RegExp(`^${name}( \\d+)?$`) });
 /** A minimal DataTransfer, which jsdom does not provide. */
 const transfer = () => ({
   data: {} as Record<string, string>,
@@ -64,7 +65,7 @@ describe("Board", () => {
     const board = screen.getByRole("region", { name: "Tasks" });
     expect(board).toHaveAttribute("data-lufia-part", "board");
     const todo = column("To do");
-    expect(within(todo).getByRole("heading", { level: 3, name: "To do" })).toBeInTheDocument();
+    expect(within(todo).getByRole("heading", { level: 3, name: "To do 2" })).toBeInTheDocument();
     expect(within(todo).getAllByRole("listitem")).toHaveLength(2);
     expect(within(todo).getByText("2")).toBeInTheDocument();
     expect(within(todo).getByRole("heading", { level: 4, name: "Draft brief" })).toBeInTheDocument();
@@ -229,5 +230,113 @@ describe("Board", () => {
     expect(link).toHaveAttribute("data-adapter");
     const button = screen.getByRole("button", { name: "Move Draft brief" });
     expect(link.contains(button)).toBe(false);
+  });
+
+  it("keeps generated ids valid when a column key has spaces", () => {
+    render(
+      <Board
+        label="Tasks"
+        columns={[{ key: "in progress", title: "In progress", emptyLabel: "Empty", items: [] }]}
+      />,
+    );
+    const group = screen.getByRole("group", { name: "In progress 0" });
+    const id = group.getAttribute("aria-labelledby")!;
+    expect(id).not.toMatch(/\s/);
+    expect(document.getElementById(id)).toHaveTextContent("In progress");
+  });
+
+  it("uses list and group semantics, and no tab stop when nothing scrolls", () => {
+    setup();
+    expect(screen.getByRole("region", { name: "Tasks" })).not.toHaveAttribute("tabindex");
+    expect(within(column("To do")).getByRole("list")).toHaveAttribute("role", "list");
+  });
+
+  it("names the move button from the provider label when there is no moveMenuLabel", async () => {
+    const user = userEvent.setup();
+    const { onMove } = setup({ moveMenuLabel: undefined });
+    await user.click(screen.getByRole("button", { name: "Move Draft brief" }));
+    await user.click(screen.getByRole("menuitem", { name: "Move to Done" }));
+    expect(onMove).toHaveBeenCalledWith(columns[0]!.items[0], "done");
+  });
+
+  it("reads the default move name from LufiaProvider labels", () => {
+    render(
+      <LufiaProvider labels={{ moveItem: "Mover" }}>
+        <Board label="Tasks" columns={columns} moveTargets={moveTargets} onMove={() => {}} />
+      </LufiaProvider>,
+    );
+    expect(screen.getByRole("button", { name: "Mover Draft brief" })).toBeInTheDocument();
+  });
+
+  describe("after a move", () => {
+    /** An app that really moves the item when `onMove` is called, which remounts the card in the other column. */
+    function Stateful({ refuse = false }: { refuse?: boolean }) {
+      const [cols, setCols] = useState(columns);
+      return (
+        <Board
+          label="Tasks"
+          columns={cols}
+          moveTargets={moveTargets}
+          moveMenuLabel={(item) => `Move ${item.label}`}
+          announcement={(item, to) => `${item.label} moved to ${to.title}`}
+          onMove={(item, to) => {
+            if (refuse) {
+              setCols((current) => [...current]);
+              return;
+            }
+            setCols((current) =>
+              current.map((col) => ({
+                ...col,
+                items:
+                  col.key === to
+                    ? [...col.items, item]
+                    : col.items.filter((candidate) => candidate.id !== item.id),
+              })),
+            );
+          }}
+        />
+      );
+    }
+
+    it("focuses the card's move button in the new column and announces the move", async () => {
+      const user = userEvent.setup();
+      render(<Stateful />);
+      await user.click(screen.getByRole("button", { name: "Move Draft brief" }));
+      await user.click(screen.getByRole("menuitem", { name: "Done" }));
+      await waitFor(() => {
+        const button = within(column("Done")).getByRole("button", { name: "Move Draft brief" });
+        expect(document.activeElement).toBe(button);
+      });
+      expect(screen.getByRole("status")).toHaveTextContent("Draft brief moved to Done");
+    });
+
+    it("announces a drag move without moving focus", () => {
+      render(<Stateful />);
+      const card = screen.getByRole("heading", { name: "Draft brief" }).closest("[data-item]")!;
+      const dataTransfer = transfer();
+      fireEvent.dragStart(card, { dataTransfer });
+      fireEvent.drop(column("In progress"), { dataTransfer });
+      expect(within(column("In progress")).getByRole("heading", { name: "Draft brief" })).toBeInTheDocument();
+      expect(screen.getByRole("status")).toHaveTextContent("Draft brief moved to In progress");
+      expect(document.body).toHaveFocus();
+    });
+
+    it("says nothing and keeps focus when the app refuses the move", async () => {
+      const user = userEvent.setup();
+      render(<Stateful refuse />);
+      await user.click(screen.getByRole("button", { name: "Move Draft brief" }));
+      await user.click(screen.getByRole("menuitem", { name: "Done" }));
+      expect(screen.getByRole("status")).toBeEmptyDOMElement();
+      expect(within(column("To do")).getByRole("button", { name: "Move Draft brief" })).toBeInTheDocument();
+    });
+  });
+
+  it("ends a drag whose item disappears from the columns", () => {
+    const { rerender } = setup();
+    const card = screen.getByRole("heading", { name: "Draft brief" }).closest("[data-item]")!;
+    fireEvent.dragStart(card, { dataTransfer: transfer() });
+    expect(column("Done")).toHaveAttribute("data-drop", "allowed");
+    rerender(<Board label="Tasks" columns={[{ ...columns[0]!, items: [] }, columns[1]!, columns[2]!]} />);
+    expect(column("Done")).not.toHaveAttribute("data-drop");
   });
 });
