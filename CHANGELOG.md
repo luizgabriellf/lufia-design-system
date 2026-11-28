@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.82.0
+
+### Minor Changes
+
+- [#299](https://github.com/luizgabriellf/lufia-design-system/pull/299) [`af40ced`](https://github.com/luizgabriellf/lufia-design-system/commit/af40cedcb905a7ea6ab28e367a37068509888c1a) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - New `Board` (alpha): columns of cards, where a card moves to another column by dragging it (mouse) or through its move menu (keyboard and touch). Wide screens show equal columns side by side; narrow ones scroll them sideways inside the board with scroll snap. Each column has a heading, a count (which can exceed the cards rendered), an empty text and an optional footer; a card can be a link, with the move menu as a separate control. `onMove` reports the intent and the app re-renders: the board keeps no order of its own.
+
 ## 0.81.1
 
 ### Patch Changes
