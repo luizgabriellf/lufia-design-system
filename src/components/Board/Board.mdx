@@ -13,7 +13,8 @@ import * as Stories from "./Board.stories";
 <Section id="overview">
 
 Columns of cards, where a card can move from one column to another. A card moves by dragging it onto a column with a
-mouse, or through the move menu on the card, which is the path for keyboard and touch.
+mouse, by a long press and drag with a finger or pen, or through the move menu on the card, which is the path for keyboard
+and assistive technology.
 
 <Canvas of={Stories.Default} />
 
@@ -89,6 +90,24 @@ The columns that accept the card get `data-drop="allowed"` (a dashed outline); t
 `data-drop="active"` (a solid outline and a tint). A column that does not accept the card shows nothing and refuses the
 drop. The board root has `data-dragging` while a drag is running.
 
+### Touch and pen
+
+| Gesture                                              | Result                                                                                |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Swipe on a card                                      | Scrolls the page or the board as usual                                                |
+| Tap on a card                                        | Follows its link, if it has one                                                       |
+| Press and hold (`longPressDelay`, 450 ms by default) | Picks the card up: a ghost follows the finger and the columns that accept it light up |
+| Drag near the left or right edge of the board        | Scrolls the board sideways, so a column off screen can be reached                     |
+| Lift over an allowed column                          | Calls `onMove`, like a mouse drop                                                     |
+| Lift anywhere else, a second finger, or Escape       | Cancels the drag                                                                      |
+
+Moving more than a few pixels before the delay is a scroll, so the press is dropped. The page is only held still once the
+card has been picked up. A press on the move menu button never starts a drag. Where the device supports it, picking a card
+up gives a short vibration. Under `prefers-reduced-motion` the ghost has no animation and the edge scroll runs at a steady
+speed.
+
+<Canvas of={Stories.Phone320} />
+
 ### All themes
 
 <Canvas of={Stories.AllThemes} />
@@ -117,9 +136,9 @@ drop. The board root has `data-dragging` while a drag is running.
 | Enter / Space              | Destination      | Calls `onMove`; focus follows the card to its new column            |
 | Escape                     | Move menu        | Closes the menu and returns focus to its button                     |
 
-Dragging is a mouse enhancement only. HTML5 drag and drop does not work on touch screens and has no keyboard form, so every
-movable card also has the menu: that is the intended path for touch, keyboard and assistive technology, and not a fallback
-to hide. The menu opens as a bottom sheet on narrow screens (through `MoreActions`).
+Dragging, by mouse or by a long press on a touch screen, is an enhancement only. A drag has no keyboard form and is hard
+to use with assistive technology, so every movable card also has the menu: that is the accessible path for keyboard, screen
+readers and switch control, and not a fallback to hide. The menu opens as a bottom sheet on narrow screens (through `MoreActions`).
 
 ### Accessibility
 

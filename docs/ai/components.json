@@ -3291,7 +3291,7 @@
         {
           "name": "Board",
           "kind": "component",
-          "description": "A board of cards in columns, where a card can move to another column. Wide screens show the columns side by side; narrow ones scroll them sideways inside the board, one column at a time. A card moves by dragging it onto a column (mouse) or through its move menu (keyboard and touch: HTML5 drag and drop does not work on touch screens). The board holds no order of its own: `onMove` reports the intent and the app re-renders.",
+          "description": "A board of cards in columns, where a card can move to another column. Wide screens show the columns side by side; narrow ones scroll them sideways inside the board, one column at a time. A card moves by dragging it onto a column (mouse), by a long press and drag (touch and pen: HTML5 drag and drop does not work with a finger) or through its move menu (keyboard and assistive technology, always there). The board holds no order of its own: `onMove` reports the intent and the app re-renders.",
           "props": [
             {
               "name": "label",
@@ -3355,6 +3355,13 @@
               "required": false,
               "default": null,
               "description": "Text announced to assistive technology (a polite status) once a move has landed: the item has appeared in another column after `onMove`, whether by menu or by drag. Without it nothing is announced. After a move from the menu, focus also goes to the card in its new column when focus is on the page body or inside the board: its move button, else its link, else the card itself. The board waits up to 10 seconds for the move to show up in `columns`."
+            },
+            {
+              "name": "longPressDelay",
+              "type": "number",
+              "required": false,
+              "default": "DEFAULT_LONG_PRESS_MS",
+              "description": "How long, in milliseconds, a finger or pen must stay on a card before it starts to drag. Moving more than a few pixels first is a scroll, and lifting first is a tap: neither starts a drag. Defaults to 450."
             }
           ],
           "nativeProps": true
@@ -3436,7 +3443,7 @@
       },
       "docs": {
         "mdx": "src/components/Board/Board.mdx",
-        "overview": "Columns of cards, where a card can move from one column to another. A card moves by dragging it onto a column with a\nmouse, or through the move menu on the card, which is the path for keyboard and touch.",
+        "overview": "Columns of cards, where a card can move from one column to another. A card moves by dragging it onto a column with a\nmouse, by a long press and drag with a finger or pen, or through the move menu on the card, which is the path for keyboard\nand assistive technology.",
         "usage": {
           "language": "tsx",
           "code": "import { Board } from \"@lufia/design-system/components/Board\";\n\n<Board\n  label=\"Tasks\"\n  columns={[\n    { key: \"todo\", title: \"To do\", emptyLabel: \"Nothing here\", items: [{ id: \"1\", label: \"Draft brief\" }] },\n    { key: \"doing\", title: \"In progress\", emptyLabel: \"Nothing here\", items: [] },\n    { key: \"done\", title: \"Done\", emptyLabel: \"Nothing here\", items: [] },\n  ]}\n  moveTargets={(item, from) => allColumns.filter((column) => column.key !== from)}\n  moveMenuLabel={(item) => `Move ${item.label}`}\n  moveToLabel=\"Move to\"\n  onMove={(item, toColumn) => save(item.id, toColumn)}\n/>;"
@@ -3525,7 +3532,9 @@
         "--lufia-motion-duration-fast",
         "--lufia-motion-easing-out",
         "--lufia-radius-card",
-        "--lufia-radius-md"
+        "--lufia-radius-md",
+        "--lufia-shadow-lg",
+        "--lufia-z-overlay"
       ]
     },
     {

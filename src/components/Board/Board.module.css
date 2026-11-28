@@ -119,12 +119,31 @@
   outline-offset: 2px;
 }
 
+/* A long press must not open the browser's callout, link preview or text selection on the card. */
 .card[data-movable] {
+  -webkit-touch-callout: none;
   cursor: grab;
+  user-select: none;
 }
 
 .card[data-movable]:active {
   cursor: grabbing;
+}
+
+/* The card a finger or pen has picked up stays in place, dimmed, and the ghost follows the finger. */
+.card[data-dragging] {
+  opacity: 0.5;
+}
+
+.ghost {
+  position: fixed;
+  z-index: var(--lufia-z-overlay);
+  margin: 0;
+  box-shadow: var(--lufia-shadow-lg);
+  cursor: grabbing;
+  opacity: 0.95;
+  pointer-events: none;
+  will-change: transform;
 }
 
 /* While a card is dragged: the columns that accept it are outlined, the hovered one is tinted. Others show nothing. */

@@ -8,6 +8,7 @@ import {
   useState,
   type DragEvent,
   type HTMLAttributes,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
   type Ref,
 } from "react";
@@ -96,20 +97,58 @@ export type BoardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
    * button, else its link, else the card itself. The board waits up to 10 seconds for the move to show up in `columns`.
    */
   announcement?: (item: BoardItem, toColumn: BoardColumn) => string;
+  /**
+   * How long, in milliseconds, a finger or pen must stay on a card before it starts to drag. Moving more than a few pixels
+   * first is a scroll, and lifting first is a tap: neither starts a drag. Defaults to 450.
+   */
+  longPressDelay?: number;
 };
 
-type Dragging = { item: BoardItem; allowed: ReadonlySet<string> };
+type Dragging = { item: BoardItem; allowed: ReadonlySet<string>; touch?: boolean };
 type PendingMove = { id: string; from: string; focus: boolean; startedAt: number };
+
+/** The press, then drag, of a finger or pen. `ghost` and the frame loop exist only once the drag is active. */
+type TouchDrag = {
+  pointerId: number;
+  card: HTMLElement;
+  item: BoardItem;
+  from: string;
+  allowed: ReadonlySet<string>;
+  startX: number;
+  startY: number;
+  x: number;
+  y: number;
+  offsetX: number;
+  offsetY: number;
+  active: boolean;
+  timer: ReturnType<typeof setTimeout> | undefined;
+  frame: number | undefined;
+  ghost: HTMLElement | undefined;
+  stop: () => void;
+};
 
 /** How long a requested move may take to show up in `columns` before the board stops waiting for it. */
 const MOVE_BUDGET_MS = 10_000;
+/** Pixels a press may travel before it counts as a scroll rather than a long press. */
+const PRESS_SLOP = 8;
+/** Distance from the board's edge, in pixels, where a dragged card scrolls the board sideways. */
+const EDGE_ZONE = 40;
+const DEFAULT_LONG_PRESS_MS = 450;
+/** Descendants that keep their own touch behaviour: a press on them never starts a drag. */
+const OWN_TOUCH = "button, input, select, textarea, [role='button'], [role^='menuitem']";
+
+const reducedMotion = () =>
+  typeof window !== "undefined" && typeof window.matchMedia === "function"
+    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    : false;
 
 /**
  * A board of cards in columns, where a card can move to another column. Wide screens show the columns side by side; narrow
  * ones scroll them sideways inside the board, one column at a time.
  *
- * A card moves by dragging it onto a column (mouse) or through its move menu (keyboard and touch: HTML5 drag and drop does
- * not work on touch screens). The board holds no order of its own: `onMove` reports the intent and the app re-renders.
+ * A card moves by dragging it onto a column (mouse), by a long press and drag (touch and pen: HTML5 drag and drop does not
+ * work with a finger) or through its move menu (keyboard and assistive technology, always there). The board holds no order
+ * of its own: `onMove` reports the intent and the app re-renders.
  */
 export function Board({
   label,
@@ -119,6 +158,7 @@ export function Board({
   moveMenuLabel,
   moveToLabel,
   announcement,
+  longPressDelay = DEFAULT_LONG_PRESS_MS,
   headingLevel = 3,
   className,
   ref,
@@ -127,6 +167,10 @@ export function Board({
   const baseId = useId();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const pendingRef = useRef<PendingMove | null>(null);
+  const touchRef = useRef<TouchDrag | null>(null);
+  const requestMoveRef = useRef<(item: BoardItem, from: string, to: string, focus: boolean) => void>(
+    () => {},
+  );
   const announcementRef = useRef(announcement);
   const [dragging, setDragging] = useState<Dragging | null>(null);
   const [over, setOver] = useState<string | null>(null);
@@ -143,6 +187,170 @@ export function Board({
   };
 
   const dropAllowed = (key: string) => dragging?.allowed.has(key) === true;
+
+  // Finger and pen: a long press picks the card up, a ghost follows the finger, the columns are found by hit-testing.
+  // The page scroll is only held back once the drag is active, so a quick swipe on a card still scrolls.
+  const startTouchPress = (
+    event: ReactPointerEvent<HTMLElement>,
+    item: BoardItem,
+    from: string,
+    allowed: ReadonlySet<string>,
+  ) => {
+    if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+    if (event.target instanceof Element && event.target.closest(OWN_TOUCH)) return;
+    if (touchRef.current) {
+      touchRef.current.stop();
+      return;
+    }
+    const card = event.currentTarget;
+    const touch: TouchDrag = {
+      pointerId: event.pointerId,
+      card,
+      item,
+      from,
+      allowed,
+      startX: event.clientX,
+      startY: event.clientY,
+      x: event.clientX,
+      y: event.clientY,
+      offsetX: 0,
+      offsetY: 0,
+      active: false,
+      timer: undefined,
+      frame: undefined,
+      ghost: undefined,
+      stop: () => {},
+    };
+    touchRef.current = touch;
+
+    const columnAt = (x: number, y: number) => {
+      const hit = document.elementFromPoint(x, y);
+      const column = hit?.closest<HTMLElement>("[data-column]");
+      const key = column?.dataset.column;
+      return key !== undefined && rootRef.current?.contains(column ?? null) && allowed.has(key) ? key : null;
+    };
+    const place = () => {
+      if (touch.ghost) {
+        touch.ghost.style.transform = `translate3d(${touch.x - touch.offsetX}px, ${touch.y - touch.offsetY}px, 0)`;
+      }
+    };
+    const hover = () => {
+      const key = columnAt(touch.x, touch.y);
+      setOver((current) => (current === key ? current : key));
+    };
+    const frame = () => {
+      touch.frame = requestAnimationFrame(frame);
+      const root = rootRef.current;
+      if (!root) return;
+      const rect = root.getBoundingClientRect();
+      const toStart = touch.x - rect.left;
+      const toEnd = rect.right - touch.x;
+      const reduced = reducedMotion();
+      let step = 0;
+      if (toStart < EDGE_ZONE) step = -(reduced ? 8 : 2 + 14 * (1 - Math.max(toStart, 0) / EDGE_ZONE));
+      else if (toEnd < EDGE_ZONE) step = reduced ? 8 : 2 + 14 * (1 - Math.max(toEnd, 0) / EDGE_ZONE);
+      if (step === 0) return;
+      const before = root.scrollLeft;
+      root.scrollLeft += step;
+      if (root.scrollLeft !== before) hover();
+    };
+    const block = (e: Event) => {
+      if (e.cancelable) e.preventDefault();
+    };
+    const onTouchMove = (e: Event) => {
+      if (touch.active) block(e);
+    };
+    const onContextMenu = block;
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerId !== touch.pointerId) return;
+      touch.x = e.clientX;
+      touch.y = e.clientY;
+      if (!touch.active) {
+        if (Math.hypot(touch.x - touch.startX, touch.y - touch.startY) > PRESS_SLOP) touch.stop();
+        return;
+      }
+      place();
+      hover();
+    };
+    const onUp = (e: PointerEvent) => {
+      if (e.pointerId !== touch.pointerId) return;
+      const wasActive = touch.active;
+      touch.x = e.clientX;
+      touch.y = e.clientY;
+      const target = wasActive ? columnAt(touch.x, touch.y) : null;
+      touch.stop();
+      if (!wasActive) return;
+      // The pointer-up of a drag must not also follow the card's link.
+      const swallow = (click: Event) => click.preventDefault();
+      document.addEventListener("click", swallow, { capture: true, once: true });
+      setTimeout(() => document.removeEventListener("click", swallow, true), 100);
+      if (target && target !== from) {
+        requestMoveRef.current(item, findColumnOf(columns, item.id) ?? from, target, false);
+      }
+    };
+    const onCancel = (e: PointerEvent) => {
+      if (e.pointerId === touch.pointerId) touch.stop();
+    };
+    const onOtherPointer = (e: PointerEvent) => {
+      if (e.pointerId !== touch.pointerId) touch.stop();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") touch.stop();
+    };
+
+    const listeners: [string, EventListener, AddEventListenerOptions?][] = [
+      ["pointermove", onMove as EventListener],
+      ["pointerup", onUp as EventListener],
+      ["pointercancel", onCancel as EventListener],
+      ["pointerdown", onOtherPointer as EventListener],
+      ["keydown", onKey as EventListener],
+      ["contextmenu", onContextMenu],
+      // Non-passive and registered at press time, so the drag can hold the page still once it starts.
+      ["touchmove", onTouchMove, { passive: false }],
+    ];
+    for (const [type, listener, options] of listeners) document.addEventListener(type, listener, options);
+
+    touch.stop = () => {
+      clearTimeout(touch.timer);
+      if (touch.frame !== undefined) cancelAnimationFrame(touch.frame);
+      for (const [type, listener, options] of listeners)
+        document.removeEventListener(type, listener, options);
+      touch.ghost?.remove();
+      if (card.hasPointerCapture?.(touch.pointerId)) card.releasePointerCapture(touch.pointerId);
+      if (touchRef.current === touch) touchRef.current = null;
+      if (touch.active) {
+        touch.active = false;
+        setDragging(null);
+        setOver(null);
+      }
+    };
+
+    touch.timer = setTimeout(() => {
+      touch.active = true;
+      const rect = card.getBoundingClientRect();
+      touch.offsetX = touch.startX - rect.left;
+      touch.offsetY = touch.startY - rect.top;
+      const ghost = card.cloneNode(true) as HTMLElement;
+      ghost.className = [ghost.className, styles.ghost].filter(Boolean).join(" ");
+      ghost.removeAttribute("data-item");
+      ghost.removeAttribute("tabindex");
+      ghost.setAttribute("aria-hidden", "true");
+      ghost.setAttribute("inert", "");
+      for (const node of Array.from(ghost.querySelectorAll("[id]"))) node.removeAttribute("id");
+      // Physical on purpose: the transform carries viewport coordinates, which are the same in either direction.
+      ghost.style.left = "0";
+      ghost.style.top = "0";
+      ghost.style.inlineSize = `${rect.width}px`;
+      ghost.style.blockSize = `${rect.height}px`;
+      document.body.append(ghost);
+      touch.ghost = ghost;
+      place();
+      card.setPointerCapture?.(touch.pointerId);
+      navigator.vibrate?.(10);
+      setDragging({ item, allowed, touch: true });
+      touch.frame = requestAnimationFrame(frame);
+    }, longPressDelay);
+  };
 
   const requestMove = (item: BoardItem, from: string, to: string, focus: boolean) => {
     // eslint-disable-next-line react-hooks/purity -- runs from event handlers, never during render
@@ -161,7 +369,18 @@ export function Board({
 
   useEffect(() => {
     announcementRef.current = announcement;
+    requestMoveRef.current = requestMove;
   });
+
+  // A touch drag lives in document listeners, a ghost and a frame loop: all of it goes with the board.
+  useEffect(() => () => touchRef.current?.stop(), []);
+
+  // The pressed or dragged card left the board: nothing is left to drag.
+  useEffect(() => {
+    const touch = touchRef.current;
+    if (touch && !columns.some((column) => column.items.some((item) => item.id === touch.item.id)))
+      touch.stop();
+  }, [columns]);
 
   // A requested move is waited for until the item shows up in another column (the app may save first, and re-render
   // meanwhile), it disappears, a newer request replaces it, or the budget runs out. It then announces the move and, for
@@ -279,6 +498,9 @@ export function Board({
                       moveToLabel={moveToLabel}
                       moveMenuLabel={moveMenuLabel}
                       onMove={onMove ? requestMove : undefined}
+                      touchPressing={() => touchRef.current !== null}
+                      onTouchPress={(event, allowed) => startTouchPress(event, item, column.key, allowed)}
+                      dragged={dragging?.touch === true && dragging.item.id === item.id}
                       onDragStart={(allowed) => setDragging({ item, allowed })}
                       onDragEnd={endDrag}
                     />
@@ -309,6 +531,12 @@ type BoardCardProps = {
   onMove?: (item: BoardItem, from: string, to: string, focus: boolean) => void;
   onDragStart: (allowed: ReadonlySet<string>) => void;
   onDragEnd: () => void;
+  /** A finger or pen went down on the card. */
+  onTouchPress: (event: ReactPointerEvent<HTMLElement>, allowed: ReadonlySet<string>) => void;
+  /** A touch press is pending or running: the browser's own drag of the card must not start. */
+  touchPressing: () => boolean;
+  /** The card is being dragged by touch. */
+  dragged: boolean;
 };
 
 function BoardCard({
@@ -321,6 +549,9 @@ function BoardCard({
   onMove,
   onDragStart,
   onDragEnd,
+  onTouchPress,
+  touchPressing,
+  dragged,
 }: BoardCardProps) {
   const { labels } = useLufia();
   const movable = onMove !== undefined && targets.length > 0;
@@ -336,10 +567,19 @@ function BoardCard({
       data-item={item.id}
       tabIndex={-1}
       data-movable={movable || undefined}
+      data-dragging={dragged ? "" : undefined}
       draggable={movable || undefined}
+      onPointerDown={
+        movable ? (event) => onTouchPress(event, new Set(targets.map((target) => target.key))) : undefined
+      }
       onDragStart={
         movable
           ? (event) => {
+              if (touchPressing()) {
+                // Some touch browsers start a native drag on a long press; the pointer drag owns it.
+                event.preventDefault();
+                return;
+              }
               const { dataTransfer } = event;
               // A stretched link is itself draggable: replace its URL payload so the drag carries the card.
               dataTransfer.clearData();

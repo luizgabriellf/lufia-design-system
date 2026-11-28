@@ -12,7 +12,8 @@
 ## Purpose
 
 Columns of cards, where a card can move from one column to another. A card moves by dragging it onto a column with a
-mouse, or through the move menu on the card, which is the path for keyboard and touch.
+mouse, by a long press and drag with a finger or pen, or through the move menu on the card, which is the path for keyboard
+and assistive technology.
 
 ## When to use
 
@@ -40,6 +41,7 @@ mouse, or through the move menu on the card, which is the path for keyboard and 
 | `onMove` | `(item: BoardItem, toColumn: string) => void` | no |  | Called when a card is dropped on an allowed column or a destination is chosen in its move menu. The app performs the move (often asynchronously, or by navigating) and re-renders with new `columns`: the board never reorders items itself. Without it the board is read only: no drag and no menu. |
 | `moveMenuLabel` | `(item: BoardItem) => string` | no |  | Accessible name of an item's move menu button, such as "Move" followed by the item label. Without it the name is the `moveItem` label of `LufiaProvider` (English "Move") followed by the item's `label`; set one of the two for the app's language. |
 | `announcement` | `(item: BoardItem, toColumn: BoardColumn) => string` | no |  | Text announced to assistive technology (a polite status) once a move has landed: the item has appeared in another column after `onMove`, whether by menu or by drag. Without it nothing is announced. After a move from the menu, focus also goes to the card in its new column when focus is on the page body or inside the board: its move button, else its link, else the card itself. The board waits up to 10 seconds for the move to show up in `columns`. |
+| `longPressDelay` | `number` | no | `DEFAULT_LONG_PRESS_MS` | How long, in milliseconds, a finger or pen must stay on a card before it starts to drag. Moving more than a few pixels first is a scroll, and lifting first is a tap: neither starts a drag. Defaults to 450. |
 
 Other native element attributes pass through to the root element.
 
@@ -97,7 +99,7 @@ Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion com
 
 ## Tokens
 
-Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-accent-default`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-muted`, `--lufia-font-family-display`, `--lufia-font-line-height-tight`, `--lufia-font-size-md`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-semibold`, `--lufia-motion-duration-fast`, `--lufia-motion-easing-out`, `--lufia-radius-card`, `--lufia-radius-md`.
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-accent-default`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-muted`, `--lufia-font-family-display`, `--lufia-font-line-height-tight`, `--lufia-font-size-md`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-semibold`, `--lufia-motion-duration-fast`, `--lufia-motion-easing-out`, `--lufia-radius-card`, `--lufia-radius-md`, `--lufia-shadow-lg`, `--lufia-z-overlay`.
 
 ## Content guidelines
 

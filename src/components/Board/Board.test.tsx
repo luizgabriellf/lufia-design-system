@@ -469,4 +469,212 @@ describe("Board", () => {
     rerender(<Board label="Tasks" columns={[{ ...columns[0]!, items: [] }, columns[1]!, columns[2]!]} />);
     expect(column("Done")).not.toHaveAttribute("data-drop");
   });
+  describe("touch and pen drag", () => {
+    const touch = { pointerType: "touch", pointerId: 1 };
+    let hit: Element | null = null;
+    let touchMoveListeners: number;
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      hit = null;
+      document.elementFromPoint = vi.fn(() => hit);
+      touchMoveListeners = 0;
+      const add = document.addEventListener.bind(document);
+      vi.spyOn(document, "addEventListener").mockImplementation((type, listener, options) => {
+        if (type === "touchmove") touchMoveListeners += 1;
+        add(type, listener, options);
+      });
+      const remove = document.removeEventListener.bind(document);
+      vi.spyOn(document, "removeEventListener").mockImplementation((type, listener, options) => {
+        if (type === "touchmove") touchMoveListeners -= 1;
+        remove(type, listener, options);
+      });
+    });
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.useRealTimers();
+    });
+
+    const cardOf = (name: string) =>
+      screen.getByRole("heading", { name }).closest<HTMLElement>("[data-item]")!;
+    const press = (card: HTMLElement, extra: Record<string, unknown> = {}) =>
+      fireEvent.pointerDown(card, { ...touch, clientX: 10, clientY: 10, ...extra });
+    const longPress = (card: HTMLElement) => {
+      press(card);
+      act(() => {
+        vi.advanceTimersByTime(450);
+      });
+    };
+    const board = () => screen.getByRole("region", { name: "Tasks" });
+
+    it("picks a card up after the long press and drops it on an allowed column", () => {
+      const { onMove } = setup();
+      const card = cardOf("Draft brief");
+      longPress(card);
+      expect(board()).toHaveAttribute("data-dragging");
+      expect(card).toHaveAttribute("data-dragging");
+      expect(column("Done")).toHaveAttribute("data-drop", "allowed");
+      expect(document.body.querySelectorAll("[data-lufia-part='card'][aria-hidden='true']")).toHaveLength(1);
+      hit = column("Done");
+      fireEvent.pointerMove(document, { ...touch, clientX: 200, clientY: 20 });
+      expect(column("Done")).toHaveAttribute("data-drop", "active");
+      fireEvent.pointerUp(document, { ...touch, clientX: 200, clientY: 20 });
+      expect(onMove).toHaveBeenCalledWith(expect.objectContaining({ id: "a" }), "done");
+      expect(board()).not.toHaveAttribute("data-dragging");
+      expect(card).not.toHaveAttribute("data-dragging");
+      expect(document.body.querySelector("[aria-hidden='true'][inert]")).toBeNull();
+    });
+
+    it("starts no drag when the finger moves before the delay", () => {
+      const { onMove } = setup();
+      const card = cardOf("Draft brief");
+      press(card);
+      fireEvent.pointerMove(document, { ...touch, clientX: 10, clientY: 40 });
+      act(() => {
+        vi.advanceTimersByTime(600);
+      });
+      expect(board()).not.toHaveAttribute("data-dragging");
+      hit = column("Done");
+      fireEvent.pointerUp(document, { ...touch, clientX: 200, clientY: 20 });
+      expect(onMove).not.toHaveBeenCalled();
+    });
+
+    it("treats a quick tap as no drag", () => {
+      const { onMove } = setup();
+      press(cardOf("Draft brief"));
+      fireEvent.pointerUp(document, { ...touch, clientX: 10, clientY: 10 });
+      act(() => {
+        vi.advanceTimersByTime(600);
+      });
+      expect(board()).not.toHaveAttribute("data-dragging");
+      expect(onMove).not.toHaveBeenCalled();
+    });
+
+    it("refuses a drop on a column that does not accept the card", () => {
+      const { onMove } = setup();
+      longPress(cardOf("Set up"));
+      expect(column("Done")).not.toHaveAttribute("data-drop");
+      hit = column("Done");
+      fireEvent.pointerMove(document, { ...touch, clientX: 200, clientY: 20 });
+      expect(column("Done")).not.toHaveAttribute("data-drop");
+      fireEvent.pointerUp(document, { ...touch, clientX: 200, clientY: 20 });
+      expect(onMove).not.toHaveBeenCalled();
+      expect(board()).not.toHaveAttribute("data-dragging");
+    });
+
+    it("cleans up on pointercancel", () => {
+      const { onMove } = setup();
+      longPress(cardOf("Draft brief"));
+      fireEvent.pointerCancel(document, touch);
+      expect(board()).not.toHaveAttribute("data-dragging");
+      expect(column("Done")).not.toHaveAttribute("data-drop");
+      expect(document.body.querySelector("[aria-hidden='true'][inert]")).toBeNull();
+      expect(onMove).not.toHaveBeenCalled();
+    });
+
+    it("cancels on Escape", () => {
+      const { onMove } = setup();
+      longPress(cardOf("Draft brief"));
+      hit = column("Done");
+      fireEvent.keyDown(document, { key: "Escape" });
+      fireEvent.pointerUp(document, { ...touch, clientX: 200, clientY: 20 });
+      expect(board()).not.toHaveAttribute("data-dragging");
+      expect(onMove).not.toHaveBeenCalled();
+    });
+
+    it("is cancelled by a second pointer", () => {
+      setup();
+      press(cardOf("Draft brief"));
+      fireEvent.pointerDown(document, { ...touch, pointerId: 2 });
+      act(() => {
+        vi.advanceTimersByTime(600);
+      });
+      expect(board()).not.toHaveAttribute("data-dragging");
+    });
+
+    it("leaves the mouse to the native drag", () => {
+      const { onMove } = setup();
+      press(cardOf("Draft brief"), { pointerType: "mouse" });
+      act(() => {
+        vi.advanceTimersByTime(600);
+      });
+      expect(board()).not.toHaveAttribute("data-dragging");
+      expect(onMove).not.toHaveBeenCalled();
+    });
+
+    it("does not start from the move menu button", () => {
+      setup();
+      fireEvent.pointerDown(screen.getByRole("button", { name: "Move Draft brief" }), {
+        ...touch,
+        clientX: 1,
+      });
+      act(() => {
+        vi.advanceTimersByTime(600);
+      });
+      expect(board()).not.toHaveAttribute("data-dragging");
+    });
+
+    it("works with a pen and honours longPressDelay", () => {
+      const { onMove } = setup({ longPressDelay: 100 });
+      press(cardOf("Draft brief"), { pointerType: "pen" });
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+      expect(board()).toHaveAttribute("data-dragging");
+      hit = column("In progress");
+      fireEvent.pointerUp(document, { pointerType: "pen", pointerId: 1, clientX: 5, clientY: 5 });
+      expect(onMove).toHaveBeenCalledWith(expect.objectContaining({ id: "a" }), "doing");
+    });
+
+    it("holds the page still only while a drag is active, and removes its listener after", () => {
+      setup();
+      const card = cardOf("Draft brief");
+      press(card);
+      expect(touchMoveListeners).toBe(1);
+      const early = new Event("touchmove", { cancelable: true, bubbles: true });
+      document.dispatchEvent(early);
+      expect(early.defaultPrevented).toBe(false);
+      act(() => {
+        vi.advanceTimersByTime(450);
+      });
+      const late = new Event("touchmove", { cancelable: true, bubbles: true });
+      document.dispatchEvent(late);
+      expect(late.defaultPrevented).toBe(true);
+      fireEvent.pointerUp(document, { ...touch, clientX: 10, clientY: 10 });
+      expect(touchMoveListeners).toBe(0);
+    });
+
+    it("scrolls the board near its edge and stops when the drag ends", () => {
+      const frames: FrameRequestCallback[] = [];
+      vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => frames.push(callback));
+      vi.stubGlobal("cancelAnimationFrame", vi.fn());
+      setup();
+      const root = board();
+      root.getBoundingClientRect = () =>
+        ({ left: 0, right: 300, top: 0, bottom: 400, width: 300, height: 400 }) as DOMRect;
+      press(cardOf("Draft brief"), { clientX: 290 });
+      act(() => {
+        vi.advanceTimersByTime(450);
+      });
+      fireEvent.pointerMove(document, { ...touch, clientX: 295, clientY: 10 });
+      act(() => frames.shift()?.(0));
+      expect(root.scrollLeft).toBeGreaterThan(0);
+      fireEvent.pointerUp(document, { ...touch, clientX: 295, clientY: 10 });
+      expect(cancelAnimationFrame).toHaveBeenCalled();
+      vi.unstubAllGlobals();
+    });
+
+    it("tears the drag down when the card leaves the board and on unmount", () => {
+      const { rerender, unmount } = setup();
+      longPress(cardOf("Draft brief"));
+      rerender(<Board label="Tasks" columns={[{ ...columns[0]!, items: [] }, columns[1]!, columns[2]!]} />);
+      expect(board()).not.toHaveAttribute("data-dragging");
+      expect(document.body.querySelector("[aria-hidden='true'][inert]")).toBeNull();
+      rerender(<Board label="Tasks" columns={columns} moveTargets={moveTargets} onMove={vi.fn()} />);
+      longPress(cardOf("Draft brief"));
+      unmount();
+      expect(document.body.querySelector("[aria-hidden='true'][inert]")).toBeNull();
+      expect(touchMoveListeners).toBe(0);
+    });
+  });
 });
