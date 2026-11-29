@@ -52,6 +52,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { Popover } from "@lufia/design-system/components/Popover";
+import { Button } from "@lufia/design-system/components/Button";
 
 <Popover label="Filters" trigger={(props) => <Button {...props}>Filters</Button>}>
   <FilterForm />

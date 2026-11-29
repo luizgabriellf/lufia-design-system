@@ -16,13 +16,50 @@ export const PACKAGE_NAME = "@lufia/design-system";
 
 const read = (file) => readFileSync(path.join(ROOT, file), "utf8");
 
+const STATIC_REASON = "Static display: renders no focusable element and handles no key.";
+/** Components without `"use client"` that only display; the generator checks their source for focusable output. */
+const STATIC_DISPLAY = [
+  "ActionIcons",
+  "ActivityList",
+  "Badge",
+  "BarList",
+  "BulletBar",
+  "ChartKit",
+  "Checklist",
+  "Collapse",
+  "DetailAttentionCard",
+  "DetailList",
+  "DetailSectionCard",
+  "EmptyState",
+  "Icon",
+  "MenuToggleIcon",
+  "PageHeader",
+  "ProgressBar",
+  "SectionHeader",
+  "Skeleton",
+  "SkeletonCard",
+  "SkeletonPageHeader",
+  "SkeletonRegion",
+  "SkeletonTable",
+  "Sparkline",
+  "Spinner",
+  "StackedBar",
+  "StatusIcon",
+  "StatusTimeline",
+  "SuccessCheck",
+  "VisuallyHidden",
+];
+
 /**
- * Components that carry a `"use client"` directive (state, effects or refs for layout) but have no keyboard
- * interaction of their own: nothing in them takes focus or handles a key, so a keyboard table would be empty. The
- * reason is the contract; `npm run verify:ai-docs` fails when a client component has neither a keyboard table nor an
- * entry here, and when an entry is stale (the component has a table, or is not a client component).
+ * Components documented as having no keyboard interaction of their own, each with the reason. `a11y.keyboard` is
+ * `"none"` only for a component listed here: a missing table is never read as "no keyboard". `npm run verify:ai-docs`
+ * fails on a component that has neither a keyboard table (a "Keyboard" section, or a Key table in "Accessibility")
+ * nor an entry here, when it has `"use client"` or renders something focusable (see `rendersFocusable`), and on a
+ * stale entry (the component has a table, or is gone). An entry overrides the focusable-output check, so the reason has
+ * to say why a focusable-looking source does not take focus.
  */
 export const KEYBOARD_EXEMPT = {
+  ...Object.fromEntries(STATIC_DISPLAY.map((name) => [name, STATIC_REASON])),
   AnimatedNumber:
     "Wrapper that animates what you pass it; it renders no focusable element and handles no key.",
   ChangeHighlight:
@@ -552,6 +589,27 @@ export function isClientComponent(dirRel) {
   );
 }
 
+/**
+ * True when a non-test, non-story source file of the directory renders something a keyboard can reach: a native
+ * `<button>`, `<a>`, `<input>`, `<select>` or `<textarea>`, an `href=` attribute, a `tabIndex`, an `onKeyDown`, or a
+ * link or button component of the package. Comments are ignored.
+ */
+export function rendersFocusable(dirRel) {
+  const dir = path.join(ROOT, dirRel);
+  const focusable =
+    /<button\b|<a[\s>]|<input\b|<select\b|<textarea\b|<LufiaLink\b|<(?:Button|IconButton|Link|MoreActions)\b|\btabIndex\b|\bonKeyDown\b|\bhref=/;
+  return readdirSync(dir).some(
+    (file) =>
+      /\.tsx?$/.test(file) &&
+      !/\.(test|stories)\./.test(file) &&
+      focusable.test(
+        read(`${dirRel}/${file}`)
+          .replace(/\/\*[\s\S]*?\*\//g, "")
+          .replace(/^\s*\/\/.*$/gm, ""),
+      ),
+  );
+}
+
 function tokensUsed(dir, name) {
   const file = path.join(ROOT, dir, `${name}.module.css`);
   if (!existsSync(file)) return [];
@@ -615,11 +673,10 @@ export function buildManifest() {
       mdx?.body("Keyboard and accessibility") ??
       keyboardTable(mdx?.body("Accessibility")) ??
       null;
-    const client = isClientComponent(dirRel);
     const keyboardRows = tableRows(keyboardText);
-    // "none" is explicit: a static component, or a listed exemption, has no keyboard interaction of its own. A client
-    // component with neither a table nor notes stays an empty list, which verify:ai-docs rejects. Notes are kept either way.
-    const noKeyboard = keyboardRows.length === 0 && (!client || name in KEYBOARD_EXEMPT);
+    // "none" only for a listed exemption (with its reason). A component with neither a table nor an exemption keeps
+    // an empty list, which verify:ai-docs rejects when it is a client component or renders something focusable.
+    const noKeyboard = keyboardRows.length === 0 && name in KEYBOARD_EXEMPT;
     const motionHeading = mdx?.headings.find((h) => /^(Motion|Reduced motion|Timing)$/i.test(h));
 
     components.push({

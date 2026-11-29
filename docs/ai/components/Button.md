@@ -85,6 +85,7 @@ The props are a union of forms; `href` selects the form. Only the props that dif
 
 ```tsx
 import { Button } from "@lufia/design-system/components/Button";
+import { PlusIcon, ArrowRightIcon } from "@lufia/design-system/icons";
 
 <Button variant="primary" iconStart={<PlusIcon />} onClick={create}>
   New report

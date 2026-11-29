@@ -43,6 +43,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { SkeletonPageHeader } from "@lufia/design-system/components/SkeletonPageHeader";
+import { PageHeader } from "@lufia/design-system/components/PageHeader";
 
 {
   loading ? <SkeletonPageHeader eyebrow actions={1} /> : <PageHeader title={title} actions={actions} />;

@@ -45,6 +45,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { SectionHeader } from "@lufia/design-system/components/SectionHeader";
+import { Link } from "@lufia/design-system/components/Link";
 
 <section aria-labelledby="recent-title">
   <SectionHeader

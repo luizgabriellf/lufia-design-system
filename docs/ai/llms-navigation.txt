@@ -428,6 +428,7 @@ Returned members:
 
 ```tsx
 import { AppShell } from "@lufia/design-system/components/AppShell";
+import { HomeIcon, InboxIcon, PlusIcon } from "@lufia/design-system/icons";
 
 <AppShell
   groups={[
@@ -680,6 +681,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { NavRow } from "@lufia/design-system/components/NavRow";
+import { UsersIcon } from "@lufia/design-system/icons";
 
 <ul>
   <li>
@@ -788,6 +790,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { PageHeader } from "@lufia/design-system/components/PageHeader";
+import { Button } from "@lufia/design-system/components/Button";
 
 <PageHeader
   eyebrow="Reports"
@@ -998,6 +1001,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { PeerNav } from "@lufia/design-system/components/PeerNav";
+import { GridIcon, InboxIcon } from "@lufia/design-system/icons";
 
 <PeerNav
   label="Dashboard views"
@@ -1116,6 +1120,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { SectionHeader } from "@lufia/design-system/components/SectionHeader";
+import { Link } from "@lufia/design-system/components/Link";
 
 <section aria-labelledby="recent-title">
   <SectionHeader
@@ -1206,7 +1211,12 @@ import { Stepper } from "@lufia/design-system/components/Stepper";
 
 ### Accessibility
 
-No keyboard interaction of its own.
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves to each already-visited step shown as a button (only when `onStepClick` is given); upcoming and current steps are not tab stops. |
+| Enter / Space | Goes back to the focused step. |
 
 - A visually hidden `role="status"` live region announces "2 / 4: Review" when `current` changes, at every viewport.
 - The active step's list item has `aria-current="step"`; every step exposes the name "2. Review" (visually hidden text, or the button's `aria-label`).

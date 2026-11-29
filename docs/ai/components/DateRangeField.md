@@ -80,7 +80,10 @@ import { DateRangeField } from "@lufia/design-system/components/DateRangeField";
 
 Keyboard:
 
-Each end is a native input with the platform's keyboard behaviour; Tab goes from the start to the end, in reading order.
+| Key | Action |
+| --- | --- |
+| Tab | Moves from the start input to the end input, then on. |
+| Arrow keys | Change the focused date segment of an input (browser dependent). |
 
 - A `<fieldset>` with a `<legend>` names the group; each end has its own visible label. The hint and the error are the description of the group.
 - An error marks both ends `aria-invalid`, is announced when it appears, and is part of the description of the group and of each end.

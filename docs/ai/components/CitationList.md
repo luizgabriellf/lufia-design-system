@@ -53,7 +53,12 @@ import { CitationList } from "@lufia/design-system/components/CitationList";
 
 ## Accessibility
 
-No keyboard interaction of its own.
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves to each linked reference, in reading order. An unlinked reference is not a tab stop. |
+| Enter | Follows the focused reference. |
 
 - A native `<ul>`. The title names it through `aria-labelledby`; without a title, `aria-label` or `aria-labelledby` on the component go to the list.
 - A linked reference renders through `Link`, so it uses the `linkComponent` set on `LufiaProvider`, has a visible focus ring and keeps a target of at least 24px (WCAG 2.5.8).

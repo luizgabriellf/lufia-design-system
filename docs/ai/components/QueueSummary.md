@@ -59,7 +59,19 @@ import { QueueSummary } from "@lufia/design-system/components/QueueSummary";
 
 ## Accessibility
 
-No keyboard interaction of its own.
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves to each queue row, and to the fold line that opens the rest. |
+| Enter | Follows a queue row that is a link; activates one that is a button. |
+| Space | Activates a queue row that is a button, and toggles the fold. |
+
+- Open queues are a list; each row is one link whose description carries the figure and the hint.
+- The fold is a native `details` and `summary`, so it needs no script and is operable by keyboard. Each queue behind it stays a link.
+- Rows and the fold line are at least `--lufia-target-touch` tall.
+- The tone is reinforced by position and never carried by colour alone: rows are ordered by it, and the label says what the queue is.
+- The chevron rotation and the row entrance stop under reduced motion.
 
 ## Motion
 

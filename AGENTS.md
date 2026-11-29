@@ -72,7 +72,7 @@ Run in this order and stop at the first failure. `npm run check` runs 1 to 7 and
 6. `npm run contrast` (WCAG 2.2 AA for every text and UI pair, every theme and mode)
 7. `npm run verify:motion` (motion rules over `src`)
 8. `npm run build` (tsup plus type declarations)
-9. `npm run verify:ai-docs` (AI layer is not stale, every exported prop has a JSDoc description, exports and manifest agree, every client component documents its keyboard or is exempt with a reason, every usage snippet type-checks, and leaks no denylisted identifier when a denylist is configured; see `docs/ai/README.md`), then `npm run verify:consumer-smoke` (the generated consumer smoke page matches the manifest)
+9. `npm run verify:ai-docs` (AI layer is not stale, every exported prop has a JSDoc description, exports and manifest agree, every component that is client or renders focusable output has a keyboard table (or a reasoned exemption), every usage snippet type-checks with its imports, and leaks no denylisted identifier when a denylist is configured; see `docs/ai/README.md`), then `npm run verify:consumer-smoke` (the generated consumer smoke page matches the manifest)
 10. `npm run build-storybook` (also publishes the llms files and the agent index into `storybook-static`)
 11. `npm run test:coverage` (floor enforced in `vitest.config.ts`)
 12. `npm run test:consumer:next` (after `build`; the `consumer` CI job; packed package in a Next.js 16 App Router app that renders every manifest component: those without `"use client"` in a Server Component, the rest through a client boundary)

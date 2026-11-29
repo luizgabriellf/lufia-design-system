@@ -10,12 +10,18 @@ const token = (path, value, description = "") => ({
 });
 
 const docs = {
-  shared: { "space.2": token(["space", "2"], "8px") },
+  shared: {
+    "space.2": token(["space", "2"], "8px"),
+    "shadow.sm": token(["shadow", "sm"], "0 1px 2px #0003", "Small shadow"),
+  },
   primitives: { "core.color.red.500": token(["core", "color", "red", "500"], "#ef4444") },
   themes: {
     default: {
       light: { "color.bg.canvas": token(["color", "bg", "canvas"], "#fff", "The page") },
-      dark: { "color.bg.canvas": token(["color", "bg", "canvas"], "#000", "The page") },
+      dark: {
+        "color.bg.canvas": token(["color", "bg", "canvas"], "#000", "The page"),
+        "shadow.sm": token(["shadow", "sm"], "0 1px 2px #000c", "Small shadow"),
+      },
     },
     "other-theme": {
       light: { "color.bg.canvas": token(["color", "bg", "canvas"], "#ff0") },
@@ -31,6 +37,7 @@ describe("compactTokens", () => {
   it("names every token as its custom property and keeps semantic tokens first", () => {
     expect(data.tokens.map((t) => t.name)).toEqual([
       "--lufia-color-bg-canvas",
+      "--lufia-shadow-sm",
       "--lufia-space-2",
       "--lufia-core-color-red-500",
     ]);
@@ -52,6 +59,14 @@ describe("compactTokens", () => {
 
   it("gives a mode-independent token one value in both modes", () => {
     expect(byName("--lufia-space-2")).toMatchObject({ light: "8px", dark: "8px", modeDependent: false });
+  });
+
+  it("reports a dark-only override of a shared token as mode dependent", () => {
+    expect(byName("--lufia-shadow-sm")).toMatchObject({
+      light: "0 1px 2px #0003",
+      dark: "0 1px 2px #000c",
+      modeDependent: true,
+    });
   });
 
   it("marks a primitive as not usable and drops the core prefix from its category", () => {

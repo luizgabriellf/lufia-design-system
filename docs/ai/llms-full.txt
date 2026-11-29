@@ -1706,6 +1706,7 @@ Returned members:
 
 ```tsx
 import { AppShell } from "@lufia/design-system/components/AppShell";
+import { HomeIcon, InboxIcon, PlusIcon } from "@lufia/design-system/icons";
 
 <AppShell
   groups={[
@@ -1887,7 +1888,13 @@ import { AttentionList } from "@lufia/design-system/components/AttentionList";
 
 ### Accessibility
 
-No keyboard interaction of its own.
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves to each row that is a link or a button, and to a per-row action. |
+| Enter | Follows a row link; activates a row button or an action. |
+| Space | Activates a row button or an action. |
 
 - It is a `ul`. Name it with `aria-label` or `aria-labelledby`.
 - With `groups`, each group is a nested list named by its label and count, so the urgency is announced in words. The status mark is decorative next to that label.
@@ -2125,8 +2132,10 @@ Follows the WAI-ARIA Authoring Practices pattern: [Alert](https://www.w3.org/WAI
 
 Keyboard:
 
-The banner takes no focus unless `focusOnMount` is set (then only on mount, and it is not a tab stop). The dismiss button and any buttons or links in `action` are in the tab order, in reading order,
-and the dismiss button works with Enter and Space.
+| Key | Action |
+| --- | --- |
+| Tab | Moves to the dismiss button and to any button or link in `action`, in reading order. |
+| Enter / Space | Activates the focused button; Enter follows a link. |
 
 - `info`, `success` and `neutral` are `role="status"` (a polite live region); `warning` and `danger` are `role="alert"` (assertive). A live region only announces what is added after it exists, so a banner present at load is not read out unprompted; set `live="off"` (`role="note"`) for one that is part of the page and must not interrupt.
 - Meaning never rests on colour (WCAG 1.4.1): each variant has its own icon shape, and the text states the message. If you hide the icon with `icon={null}`, say the kind of message in the title or text.
@@ -2561,6 +2570,7 @@ The props are a union of forms; `href` selects the form. Only the props that dif
 
 ```tsx
 import { Button } from "@lufia/design-system/components/Button";
+import { PlusIcon, ArrowRightIcon } from "@lufia/design-system/icons";
 
 <Button variant="primary" iconStart={<PlusIcon />} onClick={create}>
   New report
@@ -2695,6 +2705,8 @@ No props of its own. Native element attributes pass through.
 
 ```tsx
 import { Card } from "@lufia/design-system/components/Card";
+import { Badge } from "@lufia/design-system/components/Badge";
+import { Button } from "@lufia/design-system/components/Button";
 
 <Card title="Quarterly report" headerAction={<Badge tone="info">New</Badge>} footer={<Button size="sm">Download</Button>}>
   Totals for the period.
@@ -2797,6 +2809,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { ChangeHighlight } from "@lufia/design-system/motion";
+import { Badge } from "@lufia/design-system/components/Badge";
 
 <ChangeHighlight value={order.status}>
   <Badge>{order.statusLabel}</Badge>
@@ -3367,7 +3380,12 @@ import { CitationList } from "@lufia/design-system/components/CitationList";
 
 ### Accessibility
 
-No keyboard interaction of its own.
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves to each linked reference, in reading order. An unlinked reference is not a tab stop. |
+| Enter | Follows the focused reference. |
 
 - A native `<ul>`. The title names it through `aria-labelledby`; without a title, `aria-label` or `aria-labelledby` on the component go to the list.
 - A linked reference renders through `Link`, so it uses the `linkComponent` set on `LufiaProvider`, has a visible focus ring and keeps a target of at least 24px (WCAG 2.5.8).
@@ -3841,6 +3859,7 @@ filterCommands(item: CommandItem, query: string): boolean
 
 ```tsx
 import { CommandPalette } from "@lufia/design-system/components/CommandPalette";
+import { PlusIcon } from "@lufia/design-system/icons";
 
 <CommandPalette
   open={open}
@@ -4116,8 +4135,11 @@ import { FormField } from "@lufia/design-system/components/FormField";
 
 Keyboard:
 
-A native input, so the platform's behaviour applies: Tab moves in and out, the arrow keys change the focused segment and
-typing fills it. The clear button is in the tab order after the input and works with Enter and Space.
+| Key | Action |
+| --- | --- |
+| Tab | Moves in and out of the input, then to the clear button. |
+| Arrow keys | Change the focused date segment (browser dependent). |
+| Enter / Space | On the clear button, clears the value. |
 
 - Always inside a `FormField`, or give `aria-label`.
 - The calendar or clock icon is decorative and hidden from assistive technology. It appears only where the browser lets a script open its picker (`showPicker`) and the native indicator can be hidden; elsewhere the native indicator stays, so there is always exactly one. Clicking the icon is a pointer convenience: keyboard and screen-reader users use the native control.
@@ -4240,7 +4262,10 @@ import { DateRangeField } from "@lufia/design-system/components/DateRangeField";
 
 Keyboard:
 
-Each end is a native input with the platform's keyboard behaviour; Tab goes from the start to the end, in reading order.
+| Key | Action |
+| --- | --- |
+| Tab | Moves from the start input to the end input, then on. |
+| Arrow keys | Change the focused date segment of an input (browser dependent). |
 
 - A `<fieldset>` with a `<legend>` names the group; each end has its own visible label. The hint and the error are the description of the group.
 - An error marks both ends `aria-invalid`, is announced when it appears, and is part of the description of the group and of each end.
@@ -4495,6 +4520,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { DetailSectionCard } from "@lufia/design-system/components/DetailSectionCard";
+import { DetailList } from "@lufia/design-system/components/DetailList";
 
 <DetailSectionCard title="Contact details" action={<a href="/contacts/edit">Edit</a>}>
   <DetailList rows={rows} />
@@ -5382,6 +5408,7 @@ The props are a union of forms; `href` selects the form. Only the props that dif
 
 ```tsx
 import { IconButton } from "@lufia/design-system/components/IconButton";
+import { SettingsIcon } from "@lufia/design-system/icons";
 
 <IconButton icon={<SettingsIcon />} aria-label="Open settings" onClick={openSettings} />;
 ```
@@ -5915,6 +5942,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { Menu } from "@lufia/design-system/components/Menu";
+import { Button } from "@lufia/design-system/components/Button";
 
 <Menu
   label="Export"
@@ -6413,6 +6441,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { NavRow } from "@lufia/design-system/components/NavRow";
+import { UsersIcon } from "@lufia/design-system/icons";
 
 <ul>
   <li>
@@ -6851,6 +6880,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { OptionRow } from "@lufia/design-system/components/OptionRow";
+import { UsersIcon, CheckIcon } from "@lufia/design-system/icons";
 
 <ul>
   <li>
@@ -6983,7 +7013,11 @@ import { PageActions } from "@lufia/design-system/components/PageActions";
 
 Keyboard:
 
-Buttons follow `Button`; the menu follows `MoreActions` (arrow keys, Home, End, typeahead, Escape). See both pages.
+| Key | Action |
+| --- | --- |
+| Tab | Moves to each action button, then to the overflow menu button. |
+| Enter / Space | Activates the focused action or opens the menu. |
+| Arrow keys, Home, End, Escape | Move through and close the open menu, as in `MoreActions`. |
 
 - Every control is a native button or link, or the menu from `MoreActions`; the menu button is named by `moreLabel`.
 - On narrow screens an action is reachable in the menu only, so keep labels meaningful out of context.
@@ -7070,6 +7104,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { PageHeader } from "@lufia/design-system/components/PageHeader";
+import { Button } from "@lufia/design-system/components/Button";
 
 <PageHeader
   eyebrow="Reports"
@@ -7280,6 +7315,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { PeerNav } from "@lufia/design-system/components/PeerNav";
+import { GridIcon, InboxIcon } from "@lufia/design-system/icons";
 
 <PeerNav
   label="Dashboard views"
@@ -7512,6 +7548,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { Popover } from "@lufia/design-system/components/Popover";
+import { Button } from "@lufia/design-system/components/Button";
 
 <Popover label="Filters" trigger={(props) => <Button {...props}>Filters</Button>}>
   <FilterForm />
@@ -7737,7 +7774,19 @@ import { QueueSummary } from "@lufia/design-system/components/QueueSummary";
 
 ### Accessibility
 
-No keyboard interaction of its own.
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves to each queue row, and to the fold line that opens the rest. |
+| Enter | Follows a queue row that is a link; activates one that is a button. |
+| Space | Activates a queue row that is a button, and toggles the fold. |
+
+- Open queues are a list; each row is one link whose description carries the figure and the hint.
+- The fold is a native `details` and `summary`, so it needs no script and is operable by keyboard. Each queue behind it stays a link.
+- Rows and the fold line are at least `--lufia-target-touch` tall.
+- The tone is reinforced by position and never carried by colour alone: rows are ordered by it, and the label says what the queue is.
+- The chevron rotation and the row entrance stop under reduced motion.
 
 ### Motion
 
@@ -7962,6 +8011,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { Reveal } from "@lufia/design-system/motion";
+import { Banner } from "@lufia/design-system/components/Banner";
 
 <Reveal show={saved} variant="rise">
   <Banner>Changes saved</Banner>
@@ -8040,6 +8090,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { RouteTransition } from "@lufia/design-system/motion";
+import { Banner } from "@lufia/design-system/components/Banner";
 
 // With any router: pass the current path as the key.
 <RouteTransition transitionKey={pathname}>
@@ -8235,6 +8286,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { SectionHeader } from "@lufia/design-system/components/SectionHeader";
+import { Link } from "@lufia/design-system/components/Link";
 
 <section aria-labelledby="recent-title">
   <SectionHeader
@@ -8721,6 +8773,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { SkeletonPageHeader } from "@lufia/design-system/components/SkeletonPageHeader";
+import { PageHeader } from "@lufia/design-system/components/PageHeader";
 
 {
   loading ? <SkeletonPageHeader eyebrow actions={1} /> : <PageHeader title={title} actions={actions} />;
@@ -8974,7 +9027,12 @@ import { SortableTh } from "@lufia/design-system/components/SortableTh";
 
 Follows the WAI-ARIA Authoring Practices pattern: [Sortable table](https://www.w3.org/WAI/ARIA/apg/patterns/table/).
 
-No keyboard interaction of its own.
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves focus to the header button. |
+| Enter / Space | Toggles the sort: calls `onSort` for this column. |
 
 - Follows the WAI-ARIA Authoring Practices **sortable table** pattern: `aria-sort="ascending" | "descending" | "none"` is set on the column header, the control inside is a native button (Tab to focus, Enter or Space to activate).
 - The direction arrow is `aria-hidden`; `aria-sort` is what assistive technology announces, so the arrow does not pollute the button's name.
@@ -9317,6 +9375,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { Stagger } from "@lufia/design-system/motion";
+import { StatTile } from "@lufia/design-system/components/StatTile";
 
 <Stagger style={{ display: "grid", gap: "0.75rem" }}>
   <StatTile label="Open" value="12" />
@@ -9744,7 +9803,12 @@ import { Stepper } from "@lufia/design-system/components/Stepper";
 
 ### Accessibility
 
-No keyboard interaction of its own.
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves to each already-visited step shown as a button (only when `onStepClick` is given); upcoming and current steps are not tab stops. |
+| Enter / Space | Goes back to the focused step. |
 
 - A visually hidden `role="status"` live region announces "2 / 4: Review" when `current` changes, at every viewport.
 - The active step's list item has `aria-current="step"`; every step exposes the name "2. Review" (visually hidden text, or the button's `aria-label`).
@@ -10942,6 +11006,7 @@ focus, and goes away when either leaves.
 
 ```tsx
 import { Tooltip } from "@lufia/design-system/components/Tooltip";
+import { Button } from "@lufia/design-system/components/Button";
 
 <Tooltip content="Export the table as CSV">
   {(props) => (
@@ -11684,6 +11749,7 @@ Returned members:
 
 ```tsx
 import { useModalState } from "@lufia/design-system/components/useModalState";
+import { Modal } from "@lufia/design-system/components/Modal";
 
 const { modal, id, open, close } = useModalState();
 

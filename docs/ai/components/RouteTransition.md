@@ -43,6 +43,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { RouteTransition } from "@lufia/design-system/motion";
+import { Banner } from "@lufia/design-system/components/Banner";
 
 // With any router: pass the current path as the key.
 <RouteTransition transitionKey={pathname}>

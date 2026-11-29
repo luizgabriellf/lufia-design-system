@@ -44,6 +44,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { Stagger } from "@lufia/design-system/motion";
+import { StatTile } from "@lufia/design-system/components/StatTile";
 
 <Stagger style={{ display: "grid", gap: "0.75rem" }}>
   <StatTile label="Open" value="12" />

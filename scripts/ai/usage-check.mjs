@@ -2,8 +2,9 @@
  * Type-checks the `usage` snippet of every component against the package source, so an example in the generated specs
  * cannot use a prop or an import that no longer exists.
  *
- * A snippet is a fragment: it names app code it does not show (`open`, `save`, `HomeIcon`). Those free names are
- * declared as `any`, and "cannot find module" is ignored for anything outside the package; every other diagnostic fails.
+ * A snippet is a fragment: it names app code it does not show (`open`, `save`). Those free names are
+ * declared as `any`, but a name the package exports (`Button`, `PlusIcon`) never is: it has to be imported, so a
+ * snippet that uses one without its import fails. "Cannot find module" is ignored for anything outside the package; every other diagnostic fails.
  * The snippets are checked in one TypeScript program as virtual `.tsx` files (nothing is written to disk), with the
  * package specifiers (`@lufia/design-system/...`) mapped onto `src/`.
  */
@@ -103,14 +104,17 @@ function freeNames(source) {
 }
 
 /** The checkable text of a snippet: imports first, then a declaration of every name the snippet leaves to the app. */
-function prepare(code, { fragment }) {
+function prepare(code, { fragment, packageNames }) {
   const parsed = ts.createSourceFile("snippet.tsx", code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const imports = parsed.statements.filter(ts.isImportDeclaration).map((node) => node.getText());
   const body = parsed.statements
     .filter((node) => !ts.isImportDeclaration(node))
     .map((node) => node.getFullText())
     .join("\n");
-  const { values, types } = freeNames(parsed);
+  // A name the package exports is never shimmed: using it without importing it is a mistake in the example.
+  const free = freeNames(parsed);
+  const values = new Set([...free.values].filter((name) => !packageNames.has(name)));
+  const types = new Set([...free.types].filter((name) => !packageNames.has(name)));
   // React hooks a snippet uses without importing them come from React, so their generics are checked.
   const reactNames = [...values].filter((name) => /^use[A-Z]/.test(name) && name in React);
   const shims = [
@@ -144,6 +148,9 @@ export function checkUsageSnippets(manifest) {
     baseUrl: ROOT,
     paths: PATHS,
   };
+  const packageNames = new Set(
+    manifest.components.flatMap((component) => (component.exports ?? []).map((e) => e.name)),
+  );
   const withSnippet = manifest.components.filter((component) => component.docs?.usage);
   const skipped = manifest.components.filter((component) => !component.docs?.usage).map((c) => c.name);
   const virtual = new Map();
@@ -159,14 +166,20 @@ export function checkUsageSnippets(manifest) {
 
   // First as written; one that does not parse (sibling JSX roots) is tried again inside a fragment.
   for (const component of withSnippet)
-    virtual.set(fileOf(component.name), prepare(component.docs.usage.code, { fragment: false }));
+    virtual.set(
+      fileOf(component.name),
+      prepare(component.docs.usage.code, { fragment: false, packageNames }),
+    );
   let program = ts.createProgram([...virtual.keys()], options, host);
   const retry = withSnippet.filter((component) =>
     hasSyntaxError(program, program.getSourceFile(fileOf(component.name))),
   );
   if (retry.length > 0) {
     for (const component of retry)
-      virtual.set(fileOf(component.name), prepare(component.docs.usage.code, { fragment: true }));
+      virtual.set(
+        fileOf(component.name),
+        prepare(component.docs.usage.code, { fragment: true, packageNames }),
+      );
     program = ts.createProgram([...virtual.keys()], options, host);
   }
 

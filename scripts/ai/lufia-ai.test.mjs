@@ -119,6 +119,15 @@ describe("lufia-ai CLI", () => {
     expect(change.text).toMatch(/^`Modal` phone bottom sheets/);
     expect(cli("changes", "v0.81.1").stdout).toContain("## 0.82.0");
     expect(cli("changes", "99.0.0").stdout).toContain("No changes after 99.0.0");
+    // The hand-written first release has bullets under no "###" heading: they are kept.
+    const first = JSON.parse(cli("changes", "0.0.9", "--json").stdout).entries.at(-1);
+    expect(first.version).toBe("0.1.0");
+    expect(first.sections[0].type).toBe("Changes");
+    expect(first.sections[0].changes.length).toBeGreaterThan(1);
+    // A prerelease sorts before its release.
+    const pre = JSON.parse(cli("changes", "0.82.0-beta.1", "--json").stdout);
+    expect(pre.entries.map((e) => e.version)).toEqual(["0.82.0"]);
+    expect(JSON.parse(cli("changes", "0.82.0", "--json").stdout).entries).toEqual([]);
     expect(cli("changes", "banana").stderr).toContain("Invalid version: banana");
     expect(cli("changes").status).toBe(1);
   });

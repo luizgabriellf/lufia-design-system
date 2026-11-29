@@ -40,6 +40,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { ChangeHighlight } from "@lufia/design-system/motion";
+import { Badge } from "@lufia/design-system/components/Badge";
 
 <ChangeHighlight value={order.status}>
   <Badge>{order.statusLabel}</Badge>

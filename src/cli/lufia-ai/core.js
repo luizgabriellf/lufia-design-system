@@ -284,8 +284,13 @@ export function parseChangelog(markdown) {
       flush();
       section = { type: type[1], changes: [] };
       entry.sections.push(section);
-    } else if (/^- /.test(line) && section) {
+    } else if (/^- /.test(line) && entry) {
       flush();
+      // A hand-written entry (the first release) has bullets under no "###" heading.
+      if (!section) {
+        section = { type: "Changes", changes: [] };
+        entry.sections.push(section);
+      }
       change = [line.slice(2)];
     } else if (change) {
       change.push(line.replace(/^ {2}/, ""));
@@ -307,18 +312,33 @@ function finishChange(lines) {
   return { text, pr: pr ? `#${pr}` : null };
 }
 
-const versionParts = (version) => String(version).replace(/^v/, "").split("-")[0].split(".").map(Number);
+/** `x.y.z[-pre]` as numbers plus the prerelease identifiers (empty for a release). */
+const parseVersion = (version) => {
+  const [base, pre = ""] = String(version).replace(/^v/, "").split(/-(.*)/s);
+  return { numbers: base.split(".").map(Number), pre: pre ? pre.split(".") : [] };
+};
+/** Semver order: a prerelease sorts before its release, identifiers compare numerically when both are numbers. */
 const versionAfter = (a, b) => {
-  const [x, y] = [versionParts(a), versionParts(b)];
-  for (let i = 0; i < 3; i += 1) if (x[i] !== y[i]) return x[i] > y[i];
+  const [x, y] = [parseVersion(a), parseVersion(b)];
+  for (let i = 0; i < 3; i += 1) if (x.numbers[i] !== y.numbers[i]) return x.numbers[i] > y.numbers[i];
+  if (!x.pre.length || !y.pre.length) return !x.pre.length && y.pre.length > 0;
+  for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i += 1) {
+    const [p, q] = [x.pre[i], y.pre[i]];
+    if (p === q) continue;
+    if (p === undefined || q === undefined) return p !== undefined;
+    const numeric = /^\d+$/.test(p) && /^\d+$/.test(q);
+    return numeric ? Number(p) > Number(q) : p > q;
+  }
   return false;
 };
 
-/** The entries newer than `since` (an `x.y.z` version, a leading `v` allowed), newest first. Throws on a malformed version. */
+/** The entries newer than `since` (an `x.y.z` or `x.y.z-pre` version, a leading `v` allowed), newest first. Throws on a malformed version. */
 export function changesSince(entries, since) {
   const given = String(since ?? "").trim();
-  if (!/^v?\d+\.\d+\.\d+$/.test(given))
-    throw new Error(`Invalid version: ${given || "(missing)"}. Use x.y.z, for example 0.80.0.`);
+  if (!/^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(given))
+    throw new Error(
+      `Invalid version: ${given || "(missing)"}. Use x.y.z (a prerelease suffix is allowed), for example 0.80.0.`,
+    );
   const from = given.replace(/^v/, "");
   return {
     since: from,

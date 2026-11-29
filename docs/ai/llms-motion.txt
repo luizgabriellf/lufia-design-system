@@ -117,6 +117,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { ChangeHighlight } from "@lufia/design-system/motion";
+import { Badge } from "@lufia/design-system/components/Badge";
 
 <ChangeHighlight value={order.status}>
   <Badge>{order.statusLabel}</Badge>
@@ -352,6 +353,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { Reveal } from "@lufia/design-system/motion";
+import { Banner } from "@lufia/design-system/components/Banner";
 
 <Reveal show={saved} variant="rise">
   <Banner>Changes saved</Banner>
@@ -430,6 +432,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { RouteTransition } from "@lufia/design-system/motion";
+import { Banner } from "@lufia/design-system/components/Banner";
 
 // With any router: pass the current path as the key.
 <RouteTransition transitionKey={pathname}>
@@ -594,6 +597,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { Stagger } from "@lufia/design-system/motion";
+import { StatTile } from "@lufia/design-system/components/StatTile";
 
 <Stagger style={{ display: "grid", gap: "0.75rem" }}>
   <StatTile label="Open" value="12" />

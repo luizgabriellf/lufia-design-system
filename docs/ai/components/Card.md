@@ -69,6 +69,8 @@ No props of its own. Native element attributes pass through.
 
 ```tsx
 import { Card } from "@lufia/design-system/components/Card";
+import { Badge } from "@lufia/design-system/components/Badge";
+import { Button } from "@lufia/design-system/components/Button";
 
 <Card title="Quarterly report" headerAction={<Badge tone="info">New</Badge>} footer={<Button size="sm">Download</Button>}>
   Totals for the period.

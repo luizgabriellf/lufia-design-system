@@ -72,7 +72,13 @@ import { AttentionList } from "@lufia/design-system/components/AttentionList";
 
 ## Accessibility
 
-No keyboard interaction of its own.
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves to each row that is a link or a button, and to a per-row action. |
+| Enter | Follows a row link; activates a row button or an action. |
+| Space | Activates a row button or an action. |
 
 - It is a `ul`. Name it with `aria-label` or `aria-labelledby`.
 - With `groups`, each group is a nested list named by its label and count, so the urgency is announced in words. The status mark is decorative next to that label.

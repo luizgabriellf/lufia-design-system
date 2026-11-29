@@ -154,6 +154,11 @@ A theme can change them with the `--lufia-banner-*` component tokens. See [Themi
 The banner takes no focus unless `focusOnMount` is set (then only on mount, and it is not a tab stop). The dismiss button and any buttons or links in `action` are in the tab order, in reading order,
 and the dismiss button works with Enter and Space.
 
+| Key           | Action                                                                               |
+| ------------- | ------------------------------------------------------------------------------------ |
+| Tab           | Moves to the dismiss button and to any button or link in `action`, in reading order. |
+| Enter / Space | Activates the focused button; Enter follows a link.                                  |
+
 ### Accessibility
 
 - `info`, `success` and `neutral` are `role="status"` (a polite live region); `warning` and `danger` are `role="alert"`

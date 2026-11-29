@@ -32,6 +32,20 @@ describe("checkUsageSnippets", () => {
     expect(problems.join("\n")).toMatch(/NoExport usage snippet.*TS2305/);
   });
 
+  it("fails on a package export used without its import, but not on a name that belongs to the app", () => {
+    const { problems } = checkUsageSnippets({
+      components: [
+        {
+          name: "Button",
+          exports: [{ name: "Button" }],
+          docs: { usage: { code: "<Button onClick={save}>x</Button>;" } },
+        },
+      ],
+    });
+    expect(problems.join("\n")).toMatch(/TS2304 Cannot find name 'Button'/);
+    expect(problems.join("\n")).not.toMatch(/'save'/);
+  });
+
   it("ignores an import from the app's own modules", () => {
     expect(
       checkUsageSnippets(manifest(["App", 'import Link from "next/link";\n<Link href="/">x</Link>;']))

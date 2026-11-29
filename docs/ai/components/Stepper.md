@@ -49,7 +49,12 @@ import { Stepper } from "@lufia/design-system/components/Stepper";
 
 ## Accessibility
 
-No keyboard interaction of its own.
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves to each already-visited step shown as a button (only when `onStepClick` is given); upcoming and current steps are not tab stops. |
+| Enter / Space | Goes back to the focused step. |
 
 - A visually hidden `role="status"` live region announces "2 / 4: Review" when `current` changes, at every viewport.
 - The active step's list item has `aria-current="step"`; every step exposes the name "2. Review" (visually hidden text, or the button's `aria-label`).

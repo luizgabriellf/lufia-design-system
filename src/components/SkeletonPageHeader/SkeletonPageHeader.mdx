@@ -21,6 +21,7 @@ the same line boxes, the title grows at the same breakpoint (48rem) and the acti
 
 ```tsx
 import { SkeletonPageHeader } from "@lufia/design-system/components/SkeletonPageHeader";
+import { PageHeader } from "@lufia/design-system/components/PageHeader";
 
 {
   loading ? <SkeletonPageHeader eyebrow actions={1} /> : <PageHeader title={title} actions={actions} />;

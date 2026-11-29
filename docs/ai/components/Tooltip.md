@@ -47,6 +47,7 @@ focus, and goes away when either leaves.
 
 ```tsx
 import { Tooltip } from "@lufia/design-system/components/Tooltip";
+import { Button } from "@lufia/design-system/components/Button";
 
 <Tooltip content="Export the table as CSV">
   {(props) => (

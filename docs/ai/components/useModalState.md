@@ -76,6 +76,7 @@ Returned members:
 
 ```tsx
 import { useModalState } from "@lufia/design-system/components/useModalState";
+import { Modal } from "@lufia/design-system/components/Modal";
 
 const { modal, id, open, close } = useModalState();
 

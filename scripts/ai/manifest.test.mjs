@@ -1,7 +1,13 @@
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import path from "node:path";
-import { KEYBOARD_EXEMPT, ROOT, buildManifest, isClientComponent } from "./build-manifest.mjs";
+import {
+  KEYBOARD_EXEMPT,
+  ROOT,
+  buildManifest,
+  isClientComponent,
+  rendersFocusable,
+} from "./build-manifest.mjs";
 
 describe("component manifest", () => {
   let manifest;
@@ -111,13 +117,28 @@ describe("component manifest", () => {
       expect(spec).toContain("No keyboard interaction of its own.");
     });
 
-    it('is documented, or exempt with a reason, for every component with "use client"', () => {
-      const undocumented = manifest.components
-        .filter((c) => isClientComponent(c.source) && !(c.name in KEYBOARD_EXEMPT))
-        .filter((c) => c.a11y.keyboard === "none" || (!c.a11y.keyboard.length && !c.a11y.keyboardNotes))
-        .map((c) => c.name);
-      expect(undocumented).toEqual([]);
+    it("is a table for a component that renders focusable output, never an inferred none", () => {
+      for (const name of ["SortableTh", "Stepper", "AttentionList", "QueueSummary", "CitationList"]) {
+        const keyboard = component(name).a11y.keyboard;
+        expect(Array.isArray(keyboard) && keyboard.length > 0).toBe(true);
+      }
+      const marked = manifest.components.filter((c) => c.a11y.keyboard === "none").map((c) => c.name);
+      expect(marked.sort()).toEqual(Object.keys(KEYBOARD_EXEMPT).sort());
+    });
+
+    it("detects focusable output in a source, ignoring comments", () => {
+      expect(rendersFocusable("src/components/SortableTh")).toBe(true);
+      expect(rendersFocusable("src/components/SkeletonCard")).toBe(false);
+      expect(rendersFocusable("src/components/Badge")).toBe(false);
+    });
+
+    it("has a reason for every exemption and a table or an exemption for every client component", () => {
       for (const reason of Object.values(KEYBOARD_EXEMPT)) expect(reason.length).toBeGreaterThan(10);
+      const bare = manifest.components
+        .filter((c) => isClientComponent(c.source) || rendersFocusable(c.source))
+        .filter((c) => !(c.name in KEYBOARD_EXEMPT) && !(c.a11y.keyboard.length > 0))
+        .map((c) => c.name);
+      expect(bare).toEqual([]);
     });
   });
 

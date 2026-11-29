@@ -34,10 +34,12 @@ else a table whose first column is "Key" inside "Accessibility"), the story ids 
 component changes. `scripts/ai/render.mjs` turns the manifest into the specs and llms files.
 
 `a11y.keyboard` is the table (a list of key and action), or the string `"none"`: the component has no keyboard interaction
-of its own, and its spec says so ("No keyboard interaction of its own."). It is `"none"` for a component without
-`"use client"`, and for a client component listed in `KEYBOARD_EXEMPT` in `scripts/ai/build-manifest.mjs` (name and a
-reason: a motion wrapper, a hook that returns state). A client component with neither a table, prose notes nor an
-exemption fails `npm run verify:ai-docs`, so an interactive component cannot ship without its keys documented.
+of its own, and its spec says so ("No keyboard interaction of its own."). It is `"none"` only for a component listed in
+`KEYBOARD_EXEMPT` in `scripts/ai/build-manifest.mjs`, with a reason (a static display, a motion wrapper, a hook that
+returns state); a missing table is never read as "none". The generator also looks at the component's source
+(`rendersFocusable`: a native button, link, input, select or textarea, `href=`, `tabIndex`, `onKeyDown`, or the package's
+`Button`, `IconButton`, `Link` or `MoreActions`, comments ignored). A component with `"use client"` or focusable output
+and no table fails `npm run verify:ai-docs`, so an interactive component cannot ship without its keys documented.
 
 The Foundations pages (`src/docs/Foundations/*.mdx`) are read by `scripts/ai/foundations.mjs`: the JSX is dropped, a
 `DocTable` becomes a Markdown table and a `TokenTable` becomes a pointer to `lufia-ai tokens --category <name>`. They are
@@ -111,11 +113,13 @@ npm run verify:ai-docs    # the drift gate
 - a component exported from `src/index.ts` is missing from `components.json` or has no spec;
 - the export names of `src/index.ts` (read with the TypeScript checker) and the names `components.json` documents differ,
   either way (an export that is not documented, or a documented name that is no longer exported);
-- a component with `"use client"` has neither a keyboard table nor prose keyboard notes nor an entry (with a reason) in
-  `KEYBOARD_EXEMPT`, or an entry is stale (the component has a table, has no `"use client"`, or is gone);
+- a component with `"use client"` or focusable output has no keyboard table and no `KEYBOARD_EXEMPT` entry; a static
+  component has neither a table, prose notes nor an entry; `"none"` has no entry; or an entry is stale (the component
+  has a table, or is gone);
 - the `usage` snippet of a component does not type-check against `src/` (`scripts/ai/usage-check.mjs`: one TypeScript
-  program, virtual `.tsx` files, nothing written to disk; a snippet is a fragment, so the names it leaves to the app are
-  declared as `any` and a module outside the package is ignored; a component without a snippet, `ChartKit` today, is
+  program, virtual `.tsx` files, nothing written to disk; a snippet is a fragment, so a name it leaves to the app is
+  declared as `any`, but a name the package exports (`Button`, `PlusIcon`) never is: it must be imported in the snippet,
+  or the gate fails; a module outside the package is ignored; a component without a snippet, `ChartKit` today, is
   skipped and the gate names it);
 - a prop of an exported component has no JSDoc description in `components.json` (the failure lists each `Export.prop`);
 - `AGENTS.md`, this file, `CONSUMING.md` or the Copilot file reference a path or an `npm run` script that does not exist;

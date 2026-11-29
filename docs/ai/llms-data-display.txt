@@ -170,7 +170,13 @@ import { AttentionList } from "@lufia/design-system/components/AttentionList";
 
 ### Accessibility
 
-No keyboard interaction of its own.
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves to each row that is a link or a button, and to a per-row action. |
+| Enter | Follows a row link; activates a row button or an action. |
+| Space | Activates a row button or an action. |
 
 - It is a `ul`. Name it with `aria-label` or `aria-labelledby`.
 - With `groups`, each group is a nested list named by its label and count, so the urgency is announced in words. The status mark is decorative next to that label.
@@ -690,6 +696,8 @@ No props of its own. Native element attributes pass through.
 
 ```tsx
 import { Card } from "@lufia/design-system/components/Card";
+import { Badge } from "@lufia/design-system/components/Badge";
+import { Button } from "@lufia/design-system/components/Button";
 
 <Card title="Quarterly report" headerAction={<Badge tone="info">New</Badge>} footer={<Button size="sm">Download</Button>}>
   Totals for the period.
@@ -903,7 +911,12 @@ import { CitationList } from "@lufia/design-system/components/CitationList";
 
 ### Accessibility
 
-No keyboard interaction of its own.
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves to each linked reference, in reading order. An unlinked reference is not a tab stop. |
+| Enter | Follows the focused reference. |
 
 - A native `<ul>`. The title names it through `aria-labelledby`; without a title, `aria-label` or `aria-labelledby` on the component go to the list.
 - A linked reference renders through `Link`, so it uses the `linkComponent` set on `LufiaProvider`, has a visible focus ring and keeps a target of at least 24px (WCAG 2.5.8).
@@ -1290,6 +1303,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { DetailSectionCard } from "@lufia/design-system/components/DetailSectionCard";
+import { DetailList } from "@lufia/design-system/components/DetailList";
 
 <DetailSectionCard title="Contact details" action={<a href="/contacts/edit">Edit</a>}>
   <DetailList rows={rows} />
@@ -1694,7 +1708,19 @@ import { QueueSummary } from "@lufia/design-system/components/QueueSummary";
 
 ### Accessibility
 
-No keyboard interaction of its own.
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves to each queue row, and to the fold line that opens the rest. |
+| Enter | Follows a queue row that is a link; activates one that is a button. |
+| Space | Activates a queue row that is a button, and toggles the fold. |
+
+- Open queues are a list; each row is one link whose description carries the figure and the hint.
+- The fold is a native `details` and `summary`, so it needs no script and is operable by keyboard. Each queue behind it stays a link.
+- Rows and the fold line are at least `--lufia-target-touch` tall.
+- The tone is reinforced by position and never carried by colour alone: rows are ordered by it, and the label says what the queue is.
+- The chevron rotation and the row entrance stop under reduced motion.
 
 ### Motion
 
@@ -1769,7 +1795,12 @@ import { SortableTh } from "@lufia/design-system/components/SortableTh";
 
 Follows the WAI-ARIA Authoring Practices pattern: [Sortable table](https://www.w3.org/WAI/ARIA/apg/patterns/table/).
 
-No keyboard interaction of its own.
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves focus to the header button. |
+| Enter / Space | Toggles the sort: calls `onSort` for this column. |
 
 - Follows the WAI-ARIA Authoring Practices **sortable table** pattern: `aria-sort="ascending" | "descending" | "none"` is set on the column header, the control inside is a native button (Tab to focus, Enter or Space to activate).
 - The direction arrow is `aria-hidden`; `aria-sort` is what assistive technology announces, so the arrow does not pollute the button's name.

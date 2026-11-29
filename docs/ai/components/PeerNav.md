@@ -47,6 +47,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { PeerNav } from "@lufia/design-system/components/PeerNav";
+import { GridIcon, InboxIcon } from "@lufia/design-system/icons";
 
 <PeerNav
   label="Dashboard views"

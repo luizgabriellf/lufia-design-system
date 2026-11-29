@@ -37,12 +37,24 @@ function entry(token, layer, light, dark) {
 /** Builds the compact token data from the parsed `dist/tokens.json`. Pure and deterministic. */
 export function compactTokens(docs, packageName = "@lufia/design-system") {
   const themed = docs.themes[DEFAULT_THEME];
+  // A themed token can be defined for one mode only (a dark-only shadow over a shared one): each mode falls back
+  // to the shared token, then to the other mode's value.
   const semantic = new Map();
   for (const [key, token] of Object.entries(docs.shared))
     semantic.set(key, entry(token, "semantic", token.value, token.value));
-  for (const [key, token] of Object.entries(themed.light)) {
-    const dark = themed.dark[key]?.value ?? token.value;
-    semantic.set(key, entry(token, "semantic", token.value, dark));
+  for (const key of new Set([...Object.keys(themed.light), ...Object.keys(themed.dark)])) {
+    const light = themed.light[key];
+    const dark = themed.dark[key];
+    const base = light ?? docs.shared[key] ?? dark;
+    semantic.set(
+      key,
+      entry(
+        base,
+        "semantic",
+        (light ?? docs.shared[key] ?? dark).value,
+        (dark ?? docs.shared[key] ?? light).value,
+      ),
+    );
   }
   const primitives = Object.values(docs.primitives).map((token) =>
     entry(token, "primitive", token.value, token.value),

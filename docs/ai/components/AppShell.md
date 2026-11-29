@@ -424,6 +424,7 @@ Returned members:
 
 ```tsx
 import { AppShell } from "@lufia/design-system/components/AppShell";
+import { HomeIcon, InboxIcon, PlusIcon } from "@lufia/design-system/icons";
 
 <AppShell
   groups={[

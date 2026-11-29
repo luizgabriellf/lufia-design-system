@@ -44,6 +44,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { DetailSectionCard } from "@lufia/design-system/components/DetailSectionCard";
+import { DetailList } from "@lufia/design-system/components/DetailList";
 
 <DetailSectionCard title="Contact details" action={<a href="/contacts/edit">Edit</a>}>
   <DetailList rows={rows} />

@@ -45,6 +45,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { PageHeader } from "@lufia/design-system/components/PageHeader";
+import { Button } from "@lufia/design-system/components/Button";
 
 <PageHeader
   eyebrow="Reports"

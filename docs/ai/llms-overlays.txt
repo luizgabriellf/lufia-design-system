@@ -77,6 +77,7 @@ filterCommands(item: CommandItem, query: string): boolean
 
 ```tsx
 import { CommandPalette } from "@lufia/design-system/components/CommandPalette";
+import { PlusIcon } from "@lufia/design-system/icons";
 
 <CommandPalette
   open={open}
@@ -345,6 +346,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { Menu } from "@lufia/design-system/components/Menu";
+import { Button } from "@lufia/design-system/components/Button";
 
 <Menu
   label="Export"
@@ -885,6 +887,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { Popover } from "@lufia/design-system/components/Popover";
+import { Button } from "@lufia/design-system/components/Button";
 
 <Popover label="Filters" trigger={(props) => <Button {...props}>Filters</Button>}>
   <FilterForm />
@@ -989,6 +992,7 @@ focus, and goes away when either leaves.
 
 ```tsx
 import { Tooltip } from "@lufia/design-system/components/Tooltip";
+import { Button } from "@lufia/design-system/components/Button";
 
 <Tooltip content="Export the table as CSV">
   {(props) => (

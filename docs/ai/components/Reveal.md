@@ -46,6 +46,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { Reveal } from "@lufia/design-system/motion";
+import { Banner } from "@lufia/design-system/components/Banner";
 
 <Reveal show={saved} variant="rise">
   <Banner>Changes saved</Banner>

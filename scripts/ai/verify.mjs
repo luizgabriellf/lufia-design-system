@@ -4,14 +4,14 @@
  *  - a component exported from src/index.ts is missing from the committed manifest or has no spec;
  *  - an exported component has a prop with no JSDoc description in the committed manifest;
  *  - the export names of src/index.ts and the names in the manifest differ (either way);
- *  - a component with `"use client"` has neither a keyboard table nor an entry in KEYBOARD_EXEMPT, or an entry is stale;
+ *  - a component with `"use client"` or focusable output has no keyboard table and no KEYBOARD_EXEMPT entry (with a reason), or "none" lacks an entry, or an entry is stale;
  *  - a `usage` snippet of a component does not type-check against the package source;
  *  - the agent entry files reference a path or an npm script that does not exist.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
-import { KEYBOARD_EXEMPT, ROOT, isClientComponent } from "./build-manifest.mjs";
+import { KEYBOARD_EXEMPT, ROOT, isClientComponent, rendersFocusable } from "./build-manifest.mjs";
 import { OUT, generate } from "./render.mjs";
 import { checkUsageSnippets } from "./usage-check.mjs";
 
@@ -95,25 +95,25 @@ if (undescribed.length > 0)
     if (!exported.has(name)) fail(`${name} is in ${OUT}/components.json but not exported from src/index.ts`);
 }
 
-// 2d. A component with "use client" documents its keyboard behaviour, or is listed with a reason that it has none.
+// 2d. Keyboard: a component has a keyboard table, or is listed in KEYBOARD_EXEMPT with a reason. A client component, or
+// one whose source renders something focusable, needs a table (prose notes are enough only for a static one); a
+// static component's "none" is never inferred.
 for (const component of committedManifest?.components ?? []) {
   const { keyboard, keyboardNotes } = component.a11y;
+  const table = Array.isArray(keyboard) && keyboard.length > 0;
   const exempt = component.name in KEYBOARD_EXEMPT;
-  if (
-    isClientComponent(component.source) &&
-    !exempt &&
-    !keyboardNotes &&
-    !(keyboard.length > 0 && keyboard !== "none")
-  )
-    fail(
-      `${component.name} has "use client" but no keyboard table in its MDX ("Keyboard" or a Key table in "Accessibility"): add one, or list it in KEYBOARD_EXEMPT in scripts/ai/build-manifest.mjs with a reason`,
-    );
+  const heavy = isClientComponent(component.source) || rendersFocusable(component.source);
+  const fix = `add a "Keyboard" section (or a Key table in "Accessibility") to its MDX, or list it in KEYBOARD_EXEMPT in scripts/ai/build-manifest.mjs with a reason`;
+  if (!table && !exempt && heavy)
+    fail(`${component.name} has "use client" or renders focusable output but has no keyboard table: ${fix}`);
+  else if (!table && !exempt && !keyboardNotes)
+    fail(`${component.name} has no keyboard table and is not listed as having none: ${fix}`);
   if (exempt && !KEYBOARD_EXEMPT[component.name].trim())
     fail(`KEYBOARD_EXEMPT.${component.name} has no reason`);
-  if (exempt && (Array.isArray(keyboard) ? keyboard.length > 0 : false))
+  if (exempt && table)
     fail(`KEYBOARD_EXEMPT lists ${component.name}, which has a keyboard table: remove the entry`);
-  if (exempt && !isClientComponent(component.source))
-    fail(`KEYBOARD_EXEMPT lists ${component.name}, which has no "use client": remove the entry`);
+  if (keyboard === "none" && !exempt)
+    fail(`${component.name} is marked "none" without a KEYBOARD_EXEMPT entry`);
 }
 for (const name of Object.keys(KEYBOARD_EXEMPT))
   if (!committedManifest?.components.some((c) => c.name === name))
