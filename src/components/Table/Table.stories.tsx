@@ -356,7 +356,7 @@ export const FlushInPanel: Story = {
   ),
 };
 
-/** In card mode each card keeps its own border; the panel supplies the rest. */
+/** In card mode each card keeps its own border, inset from the panel by `--lufia-table-card-inset` so the outlines never touch. */
 export const FlushInPanelOnPhone: Story = {
   ...FlushInPanel,
   globals: { viewport: { value: "w390", isRotated: false } },
