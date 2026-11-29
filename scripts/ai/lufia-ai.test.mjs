@@ -124,10 +124,12 @@ describe("lufia-ai CLI", () => {
     expect(first.version).toBe("0.1.0");
     expect(first.sections[0].type).toBe("Changes");
     expect(first.sections[0].changes.length).toBeGreaterThan(1);
-    // A prerelease sorts before its release.
+    // A prerelease sorts before its release. These read the real CHANGELOG, which grows with every release, so they
+    // assert the oldest entries returned and the latest version rather than a fixed list.
     const pre = JSON.parse(cli("changes", "0.82.0-beta.1", "--json").stdout);
-    expect(pre.entries.map((e) => e.version)).toEqual(["0.82.0"]);
-    expect(JSON.parse(cli("changes", "0.82.0", "--json").stdout).entries).toEqual([]);
+    expect(pre.entries.at(-1).version).toBe("0.82.0");
+    expect(pre.entries.map((e) => e.version)).not.toContain("0.81.1");
+    expect(JSON.parse(cli("changes", result.latest, "--json").stdout).entries).toEqual([]);
     expect(cli("changes", "banana").stderr).toContain("Invalid version: banana");
     expect(cli("changes").status).toBe(1);
   });
@@ -237,7 +239,12 @@ describe("lufia-ai mcp", () => {
     ]);
     expect(badCategory.result.isError).toBe(true);
     expect(badCategory.result.structuredContent.error).toContain("Known categories: color, radius, space");
-    expect(changes.result.structuredContent.entries.map((e) => e.version)).toEqual(["0.82.0", "0.81.1"]);
+    // The CHANGELOG grows with every release: the oldest two entries after 0.81.0 are fixed, the newest is the latest.
+    expect(changes.result.structuredContent.entries.map((e) => e.version).slice(-2)).toEqual([
+      "0.82.0",
+      "0.81.1",
+    ]);
+    expect(changes.result.structuredContent.entries.map((e) => e.version)).not.toContain("0.81.0");
     expect(changes.result.structuredContent.since).toBe("0.81.0");
     expect(badVersion.result.isError).toBe(true);
     expect(badVersion.result.content[0].text).toContain("Invalid version: soon");
