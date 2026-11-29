@@ -122,7 +122,10 @@ export const RestrictedMoves: Story = {
   args: { moveTargets: (_item, from) => (from === "done" ? [] : targetsOf(from)) },
 };
 
-/** On a phone the board is the only thing that scrolls sideways; the next column peeks. Cards move through the menu. */
+/**
+ * On a phone the board is the only thing that scrolls sideways; the next column peeks. Press and hold a card for about half a
+ * second, then drag it: near the board's edge the board scrolls to the next column. The move menu works too.
+ */
 export const Phone320: Story = {
   render: (args) => <Playground {...args} />,
   globals: { viewport: { value: "w320", isRotated: false } },

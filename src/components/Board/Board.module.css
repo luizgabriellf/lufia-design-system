@@ -24,6 +24,11 @@
   border-radius: var(--lufia-radius-md);
 }
 
+/* A drag scrolls the board by script (edge scroll): mandatory snapping would pull it back every frame. It snaps again after. */
+.root[data-dragging] {
+  scroll-snap-type: none;
+}
+
 /* Wide: equal columns that share the width; with more columns than fit at the minimum, the board scrolls instead. */
 @media (width >= 60rem) {
   .root {
@@ -123,8 +128,34 @@
   cursor: grab;
 }
 
+/* A long press must not open the browser's callout, link preview or text selection on the card; a mouse keeps selection. */
+@media (hover: none), (pointer: coarse) {
+  .card[data-movable] {
+    -webkit-touch-callout: none;
+    /* stylelint-disable-next-line property-no-vendor-prefix -- Safari needs the prefix; there is no autoprefixer here */
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
 .card[data-movable]:active {
   cursor: grabbing;
+}
+
+/* The card a finger or pen has picked up stays in place, dimmed, and the ghost follows the finger. */
+.card[data-dragging] {
+  opacity: 0.5;
+}
+
+.card.ghost {
+  position: fixed;
+  z-index: calc(var(--lufia-z-modal) + 2);
+  margin: 0;
+  box-shadow: var(--lufia-shadow-lg);
+  cursor: grabbing;
+  opacity: 0.95;
+  pointer-events: none;
+  will-change: transform;
 }
 
 /* While a card is dragged: the columns that accept it are outlined, the hovered one is tinted. Others show nothing. */

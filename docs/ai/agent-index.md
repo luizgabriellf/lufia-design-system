@@ -68,7 +68,7 @@ Shared UI comes from `@lufia/design-system`. Use a component listed here before 
 - AttentionList: items groups barStyle
 - Badge: tone dot truncate wrap | also StatusBadge
 - BarList: title* rows* summary total reference titleVisibility valueWrap
-- Board (alpha): label* columns* headingLevel moveTargets moveToLabel onMove moveMenuLabel announcement
+- Board (alpha): label* columns* headingLevel moveTargets moveToLabel onMove moveMenuLabel announcement longPressDelay
 - BulletBar: value* target* label* headroom tone
 - Card: as title headingLevel titleId titleRef titleFocusable description headerAction footer +4 | also CardInset
 - Checklist: items* title statusLabels density
