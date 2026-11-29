@@ -1,5 +1,17 @@
 # @lufia/design-system
 
+## 0.83.0
+
+### Minor Changes
+
+- [#303](https://github.com/luizgabriellf/lufia-design-system/pull/303) [`bcbd623`](https://github.com/luizgabriellf/lufia-design-system/commit/bcbd623c99b20b1e61ee76de80f56b8af8c0106c) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - lufia-ai: tokens, resources, changes_since; Foundations in llms. The `lufia-ai` CLI and MCP server gain `tokens` / `list_tokens` (the `--lufia-*` tokens with light and dark values, primitives marked as not for direct use) and `changes` / `changes_since` (release notes newer than a version), serve the docs as MCP resources (`lufia://llms.txt`, `lufia://agent-index.md`, `lufia://component/<Name>`, `lufia://tokens`), return `structuredContent` and an `outputSchema` on every tool, and suggest the closest components for an unknown name. `llms.txt` links the Foundations pages, `llms-full.txt` carries their text, and each category has its own smaller `llms-<category>.txt`. In `components.json` (and the copy in `dist/ai`), `a11y.keyboard` is now `Array | "none"`: the key table, or the string `"none"` for a component documented as having no keyboard interaction of its own (consumers of the manifest must handle both). The generated component specs say "No keyboard interaction of its own." for a component without keyboard behaviour; `NavRow`, `Toast`, `TableToolbar` and `useDismiss` document their keys.
+
+- [#302](https://github.com/luizgabriellf/lufia-design-system/pull/302) [`043bdc3`](https://github.com/luizgabriellf/lufia-design-system/commit/043bdc32af961775a8a5349bcfab52d22153f566) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - Board: long-press drag for touch and pen. Pressing and holding a card for `longPressDelay` (450 ms by default) picks it up: a ghost follows the finger or pen, the columns that accept it are outlined, and lifting over one calls `onMove` like a mouse drop. Near the board's edge the board scrolls sideways so an off-screen column can be reached. A swipe still scrolls and a tap still opens the card's link; Escape, a second finger or `pointercancel` cancel the drag. The mouse keeps the native drag, and the move menu remains the keyboard and assistive-technology path. A pen on a desktop screen now uses the long-press path instead of an immediate native drag.
+
+### Patch Changes
+
+- [#301](https://github.com/luizgabriellf/lufia-design-system/pull/301) [`10c794b`](https://github.com/luizgabriellf/lufia-design-system/commit/10c794b9a894c72ffc6f212eed081cae0a95d85b) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - `Table`: in card mode inside a panel (`frame="flush"`), the cards are now inset by `--lufia-table-card-inset` (default `--lufia-space-3`) instead of touching the panel's border, which drew two outlines and two corner curves on top of each other.
+
 ## 0.82.0
 
 ### Minor Changes
