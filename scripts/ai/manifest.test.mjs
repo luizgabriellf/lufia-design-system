@@ -7,6 +7,7 @@ import {
   buildManifest,
   isClientComponent,
   rendersFocusable,
+  startsWithUseClient,
 } from "./build-manifest.mjs";
 
 describe("component manifest", () => {
@@ -144,5 +145,21 @@ describe("component manifest", () => {
 
   it("labels every component with a status", () => {
     expect(manifest.components.filter((c) => !c.status).map((c) => c.name)).toEqual([]);
+  });
+});
+
+describe("startsWithUseClient", () => {
+  it("finds the directive after leading comments and nowhere else", () => {
+    expect(startsWithUseClient('"use client";\nexport {}')).toBe(true);
+    expect(startsWithUseClient("/* header */\n// note\n'use client';")).toBe(true);
+    expect(startsWithUseClient("import x from 'y';\n'use client';")).toBe(false);
+    expect(startsWithUseClient("/* never closed 'use client'")).toBe(false);
+  });
+
+  it("stays linear on input that made the old pattern backtrack", () => {
+    const hostile = "/*" + "*//*".repeat(20_000);
+    const started = performance.now();
+    expect(startsWithUseClient(hostile)).toBe(false);
+    expect(performance.now() - started).toBeLessThan(1_000);
   });
 });

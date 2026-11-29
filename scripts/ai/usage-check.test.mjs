@@ -6,7 +6,8 @@ const manifest = (...snippets) => ({
 });
 const button = 'import { Button } from "@lufia/design-system/components/Button";\n';
 
-describe("checkUsageSnippets", () => {
+// Each case builds a TypeScript program over the package source: seconds, and slower under the coverage run in CI.
+describe("checkUsageSnippets", { timeout: 60_000 }, () => {
   it("accepts a fragment that leaves app code and sibling roots undeclared", () => {
     const { problems, checked, skipped } = checkUsageSnippets(
       manifest(

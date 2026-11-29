@@ -585,8 +585,28 @@ export function isClientComponent(dirRel) {
     (file) =>
       /\.tsx?$/.test(file) &&
       !/\.(test|stories)\./.test(file) &&
-      /^\s*(?:\/\*[\s\S]*?\*\/\s*|\/\/.*\n\s*)*["']use client["']/.test(read(`${dirRel}/${file}`)),
+      startsWithUseClient(read(`${dirRel}/${file}`)),
   );
+}
+
+/** True when the source, after any leading comments, opens with the `"use client"` directive. A loop rather than one
+ * regular expression: a pattern that repeats comment groups backtracks exponentially on inputs like `/*` + `*/ /*`... */
+export function startsWithUseClient(source) {
+  let rest = source;
+  for (;;) {
+    rest = rest.trimStart();
+    if (rest.startsWith("/*")) {
+      const end = rest.indexOf("*/", 2);
+      if (end < 0) return false;
+      rest = rest.slice(end + 2);
+    } else if (rest.startsWith("//")) {
+      const end = rest.indexOf("\n");
+      if (end < 0) return false;
+      rest = rest.slice(end + 1);
+    } else {
+      return /^["']use client["']/.test(rest);
+    }
+  }
 }
 
 /**
