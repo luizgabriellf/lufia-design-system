@@ -60,6 +60,8 @@ import { SkeletonRegion } from "@lufia/design-system/components/SkeletonRegion";
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - The whole table is decorative (`aria-hidden`), whatever props it gets. Name the loading state once for the region, for example with a `VisuallyHidden` status or a `Skeleton` that has a `label`, and mark the region `aria-busy="true"`.
 - The shimmer comes from `Skeleton`: `transform` only, stopped under `prefers-reduced-motion`, and `still` turns it off.
 - In `forced-colors` mode the bars become outlined boxes.

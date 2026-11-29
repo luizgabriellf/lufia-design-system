@@ -46,6 +46,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { Reveal } from "@lufia/design-system/motion";
+import { Banner } from "@lufia/design-system/components/Banner";
 
 <Reveal show={saved} variant="rise">
   <Banner>Changes saved</Banner>
@@ -53,6 +54,8 @@ import { Reveal } from "@lufia/design-system/motion";
 ```
 
 ## Accessibility
+
+No keyboard interaction of its own.
 
 - Under `prefers-reduced-motion` the content appears and disappears at once.
 - Nothing is conveyed by the motion alone: the content is in the DOM and the accessibility tree whenever it is shown.

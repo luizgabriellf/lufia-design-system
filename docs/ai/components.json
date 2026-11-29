@@ -245,7 +245,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "**Decorative by default**: `aria-hidden=\"true\"` and `focusable=\"false\"`, so assistive technology skips it.",
@@ -378,7 +378,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "It is an ordered list (`ol`): the order is the meaning. Name it with `aria-label` or `aria-labelledby`.",
@@ -500,7 +500,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "It is not a live region. If the change matters to someone using a screen reader, announce it yourself (for example \"Total updated to 1,280 euros\" in a polite live region), or pair it with [ChangeHighlight](?path=/docs/components-motion-changehighlight--docs).",
@@ -2216,7 +2216,7 @@
         "overview": "The frame of an application. On wide screens a sidebar with groups that open and close and that can shrink to a rail. On\nphones a sticky top bar, a floating bar within thumb reach, and a navigation sheet that rises from the bottom. The\nnavigation is data, so both layouts always agree.",
         "usage": {
           "language": "tsx",
-          "code": "import { AppShell } from \"@lufia/design-system/components/AppShell\";\n\n<AppShell\n  groups={[\n    {\n      key: \"workspace\",\n      label: \"Workspace\",\n      items: [\n        { key: \"home\", label: \"Overview\", href: \"/\", icon: <HomeIcon />, exact: true },\n        { key: \"inbox\", label: \"Inbox\", href: \"/inbox\", icon: <InboxIcon />, badge: 3 },\n      ],\n    },\n    {\n      key: \"insights\",\n      label: \"Insights\",\n      collapsible: true,\n      items: [{ key: \"reports\", label: \"Reports\", href: \"/insights/reports\" }],\n    },\n  ]}\n  currentPath={pathname}\n  labels={{\n    skipToContent: \"Skip to content\",\n    navigation: \"Main navigation\",\n    menu: \"Menu\",\n    openMenu: \"Open menu\",\n    closeMenu: \"Close menu\",\n    floatBar: \"Quick navigation\",\n    collapseSidebar: \"Collapse sidebar\",\n    expandSidebar: \"Expand sidebar\",\n  }}\n  brand={({ collapsed }) => <Logo compact={collapsed} />}\n  footer={<AccountLinks />}\n  search={{ label: \"Search…\", shortcut: \"Ctrl K\", onSelect: openPalette }}\n  primaryAction={{ label: \"New item\", icon: <PlusIcon />, onSelect: createItem }}\n>\n  <PageContent />\n</AppShell>;"
+          "code": "import { AppShell } from \"@lufia/design-system/components/AppShell\";\nimport { HomeIcon, InboxIcon, PlusIcon } from \"@lufia/design-system/icons\";\n\n<AppShell\n  groups={[\n    {\n      key: \"workspace\",\n      label: \"Workspace\",\n      items: [\n        { key: \"home\", label: \"Overview\", href: \"/\", icon: <HomeIcon />, exact: true },\n        { key: \"inbox\", label: \"Inbox\", href: \"/inbox\", icon: <InboxIcon />, badge: 3 },\n      ],\n    },\n    {\n      key: \"insights\",\n      label: \"Insights\",\n      collapsible: true,\n      items: [{ key: \"reports\", label: \"Reports\", href: \"/insights/reports\" }],\n    },\n  ]}\n  currentPath={pathname}\n  labels={{\n    skipToContent: \"Skip to content\",\n    navigation: \"Main navigation\",\n    menu: \"Menu\",\n    openMenu: \"Open menu\",\n    closeMenu: \"Close menu\",\n    floatBar: \"Quick navigation\",\n    collapseSidebar: \"Collapse sidebar\",\n    expandSidebar: \"Expand sidebar\",\n  }}\n  brand={({ collapsed }) => <Logo compact={collapsed} />}\n  footer={<AccountLinks />}\n  search={{ label: \"Search…\", shortcut: \"Ctrl K\", onSelect: openPalette }}\n  primaryAction={{ label: \"New item\", icon: <PlusIcon />, onSelect: createItem }}\n>\n  <PageContent />\n</AppShell>;"
         },
         "whenToUse": [
           "A signed-in application with a handful of top-level areas, on both phones and desktops."
@@ -2464,7 +2464,20 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves to each row that is a link or a button, and to a per-row action."
+          },
+          {
+            "keys": "Enter",
+            "action": "Follows a row link; activates a row button or an action."
+          },
+          {
+            "keys": "Space",
+            "action": "Activates a row button or an action."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "It is a `ul`. Name it with `aria-label` or `aria-labelledby`.",
@@ -2698,7 +2711,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": "A badge is not interactive and takes no focus. If it needs to act, use a `Button` or `Link`.",
         "notes": [
           "The text is always present and carries the meaning. The tone and the dot only reinforce it (WCAG 1.4.1), so never omit the text and never reuse one word for two tones.",
@@ -2997,8 +3010,17 @@
           "label": "Alert",
           "url": "https://www.w3.org/WAI/ARIA/apg/patterns/alert/"
         },
-        "keyboard": [],
-        "keyboardNotes": "The banner takes no focus unless `focusOnMount` is set (then only on mount, and it is not a tab stop). The dismiss button and any buttons or links in `action` are in the tab order, in reading order,\nand the dismiss button works with Enter and Space.",
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves to the dismiss button and to any button or link in `action`, in reading order."
+          },
+          {
+            "keys": "Enter / Space",
+            "action": "Activates the focused button; Enter follows a link."
+          }
+        ],
+        "keyboardNotes": null,
         "notes": [
           "`info`, `success` and `neutral` are `role=\"status\"` (a polite live region); `warning` and `danger` are `role=\"alert\"` (assertive). A live region only announces what is added after it exists, so a banner present at load is not read out unprompted; set `live=\"off\"` (`role=\"note\"`) for one that is part of the page and must not interrupt.",
           "Meaning never rests on colour (WCAG 1.4.1): each variant has its own icon shape, and the text states the message. If you hide the icon with `icon={null}`, say the kind of message in the title or text.",
@@ -3237,7 +3259,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "The text is the data. It is a `figure` named by its `title`, and every name and value is a list item a screen reader reads in order. The bars are `aria-hidden` shape on top, so no separate table is needed.",
@@ -3657,7 +3679,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "`label` is required: `role=\"img\"` named by a sentence with the value, the target and what they mean. Pass `null` to hide the bar only when those numbers are printed as text next to it.",
@@ -4032,7 +4054,7 @@
         "overview": "The control for an action. It renders a native `<button>`, or a link when `href` is given, and looks the same either way.",
         "usage": {
           "language": "tsx",
-          "code": "import { Button } from \"@lufia/design-system/components/Button\";\n\n<Button variant=\"primary\" iconStart={<PlusIcon />} onClick={create}>\n  New report\n</Button>\n<Button href=\"/reports\" iconEnd={<ArrowRightIcon />}>Open reports</Button>"
+          "code": "import { Button } from \"@lufia/design-system/components/Button\";\nimport { PlusIcon, ArrowRightIcon } from \"@lufia/design-system/icons\";\n\n<Button variant=\"primary\" iconStart={<PlusIcon />} onClick={create}>\n  New report\n</Button>\n<Button href=\"/reports\" iconEnd={<ArrowRightIcon />}>Open reports</Button>"
         },
         "whenToUse": [
           "Anything that does something on the page: submit, open a dialog, add, save.",
@@ -4379,7 +4401,7 @@
         "overview": "A surface that groups related content, with an optional title, header action, body and footer. With `href` the whole card\nis clickable through one link.",
         "usage": {
           "language": "tsx",
-          "code": "import { Card } from \"@lufia/design-system/components/Card\";\n\n<Card title=\"Quarterly report\" headerAction={<Badge tone=\"info\">New</Badge>} footer={<Button size=\"sm\">Download</Button>}>\n  Totals for the period.\n</Card>\n\n<Card title=\"Quarterly report\" href=\"/reports/q3\">Totals for the period.</Card>"
+          "code": "import { Card } from \"@lufia/design-system/components/Card\";\nimport { Badge } from \"@lufia/design-system/components/Badge\";\nimport { Button } from \"@lufia/design-system/components/Button\";\n\n<Card title=\"Quarterly report\" headerAction={<Badge tone=\"info\">New</Badge>} footer={<Button size=\"sm\">Download</Button>}>\n  Totals for the period.\n</Card>\n\n<Card title=\"Quarterly report\" href=\"/reports/q3\">Totals for the period.</Card>"
         },
         "whenToUse": [
           "A self-contained unit: a record, a report, a summary, a setting group.",
@@ -4509,7 +4531,7 @@
         "overview": "Flashes a soft background behind its children when `value` changes while they are on screen. Never on mount.",
         "usage": {
           "language": "tsx",
-          "code": "import { ChangeHighlight } from \"@lufia/design-system/motion\";\n\n<ChangeHighlight value={order.status}>\n  <Badge>{order.statusLabel}</Badge>\n</ChangeHighlight>;"
+          "code": "import { ChangeHighlight } from \"@lufia/design-system/motion\";\nimport { Badge } from \"@lufia/design-system/components/Badge\";\n\n<ChangeHighlight value={order.status}>\n  <Badge>{order.statusLabel}</Badge>\n</ChangeHighlight>;"
         },
         "whenToUse": [
           "A value that updates by itself (polling, live data, a result of another action) and the person should notice where."
@@ -4522,7 +4544,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Decoration only. It is not announced and carries no meaning by itself: if the change matters, make it readable in text, or announce it in a polite live region.",
@@ -4565,7 +4587,7 @@
       "docs": null,
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": []
       },
@@ -4737,7 +4759,20 @@
           "label": "Checkbox",
           "url": "https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/"
         },
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves focus to and from the checkbox."
+          },
+          {
+            "keys": "Space",
+            "action": "Toggles the checkbox. A mixed box becomes checked or unchecked."
+          },
+          {
+            "keys": "Click label",
+            "action": "Toggles the checkbox."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "The label is a real `<label for>`, so the accessible name is the label text. The row is at least 44px tall (32px with `size=\"sm\"`) and the box has a 24px target (WCAG 2.5.8).",
@@ -4907,7 +4942,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "A native `<ul>`. The title names it through `aria-labelledby`; without a title, `aria-label` or `aria-labelledby` on the component go to the list.",
@@ -5635,7 +5670,16 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves to each linked reference, in reading order. An unlinked reference is not a tab stop."
+          },
+          {
+            "keys": "Enter",
+            "action": "Follows the focused reference."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "A native `<ul>`. The title names it through `aria-labelledby`; without a title, `aria-label` or `aria-labelledby` on the component go to the list.",
@@ -5737,7 +5781,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "The trigger is yours. It must be a button with `aria-expanded` and `aria-controls` pointing at the `id` you pass.",
@@ -6400,7 +6444,44 @@
           "label": "Combobox",
           "url": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"
         },
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Typing",
+            "action": "Opens the list and narrows it by the text. The first enabled match is highlighted."
+          },
+          {
+            "keys": "Down arrow",
+            "action": "Closed: opens on the chosen option, or the first. Open: next enabled option, wrapping."
+          },
+          {
+            "keys": "Up arrow",
+            "action": "Closed: opens on the chosen option, or the last. Open: previous enabled option, wrapping."
+          },
+          {
+            "keys": "Enter",
+            "action": "Chooses the highlighted option, closes the list and does not submit the form. With none, native."
+          },
+          {
+            "keys": "Escape",
+            "action": "Open: closes the list and restores the chosen text. Closed and `clearable`: clears the choice."
+          },
+          {
+            "keys": "Tab",
+            "action": "Closes the list without choosing; focus moves on."
+          },
+          {
+            "keys": "Home / End",
+            "action": "Move the caret in the text, as in any text field."
+          },
+          {
+            "keys": "Click an option",
+            "action": "Chooses it. Focus stays in the input. A disabled option ignores the click."
+          },
+          {
+            "keys": "Click the box",
+            "action": "Opens the list and selects the text, so typing replaces it."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "Option ids come from their `value` and do not change between renders, so assistive technology keeps its place when the list updates.",
@@ -6712,7 +6793,7 @@
         "overview": "A search-and-run overlay opened with Ctrl+K or Cmd+K: type to filter navigation targets and actions, choose with the\narrow keys, run with Enter.",
         "usage": {
           "language": "tsx",
-          "code": "import { CommandPalette } from \"@lufia/design-system/components/CommandPalette\";\n\n<CommandPalette\n  open={open}\n  onOpenChange={setOpen}\n  items={[\n    { key: \"new\", label: \"New document\", group: \"Actions\", icon: <PlusIcon />, onSelect: createDocument },\n    {\n      key: \"settings\",\n      label: \"Settings\",\n      group: \"Go to\",\n      keywords: \"preferences\",\n      onSelect: () => router.push(\"/settings\"),\n    },\n  ]}\n  labels={{\n    title: \"Search or run a command\",\n    placeholder: \"Type a command or search…\",\n    empty: (query) => `No results for “${query}”`,\n    resultCount: (count) => `${count} results`,\n  }}\n  hint=\"Search by name, or choose an action.\"\n/>;"
+          "code": "import { CommandPalette } from \"@lufia/design-system/components/CommandPalette\";\nimport { PlusIcon } from \"@lufia/design-system/icons\";\n\n<CommandPalette\n  open={open}\n  onOpenChange={setOpen}\n  items={[\n    { key: \"new\", label: \"New document\", group: \"Actions\", icon: <PlusIcon />, onSelect: createDocument },\n    {\n      key: \"settings\",\n      label: \"Settings\",\n      group: \"Go to\",\n      keywords: \"preferences\",\n      onSelect: () => router.push(\"/settings\"),\n    },\n  ]}\n  labels={{\n    title: \"Search or run a command\",\n    placeholder: \"Type a command or search…\",\n    empty: (query) => `No results for “${query}”`,\n    resultCount: (count) => `${count} results`,\n  }}\n  hint=\"Search by name, or choose an action.\"\n/>;"
         },
         "whenToUse": [
           "Apps with many destinations and actions, where power users want the keyboard."
@@ -7041,7 +7122,24 @@
           "label": "Alert dialog",
           "url": "https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/"
         },
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Cycles between Cancel and Confirm only; the page behind is inert."
+          },
+          {
+            "keys": "Shift+Tab",
+            "action": "Cycles backwards."
+          },
+          {
+            "keys": "Escape",
+            "action": "Cancels (unless busy)."
+          },
+          {
+            "keys": "Enter",
+            "action": "Activates the focused button. With `destructive`, the focused button is Cancel at the start."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "`role=\"alertdialog\"`, named by the title and described by the message, so a screen reader reads both when it opens.",
@@ -7285,8 +7383,21 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
-        "keyboardNotes": "A native input, so the platform's behaviour applies: Tab moves in and out, the arrow keys change the focused segment and\ntyping fills it. The clear button is in the tab order after the input and works with Enter and Space.",
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves in and out of the input, then to the clear button."
+          },
+          {
+            "keys": "Arrow keys",
+            "action": "Change the focused date segment (browser dependent)."
+          },
+          {
+            "keys": "Enter / Space",
+            "action": "On the clear button, clears the value."
+          }
+        ],
+        "keyboardNotes": null,
         "notes": [
           "Always inside a `FormField`, or give `aria-label`.",
           "The calendar or clock icon is decorative and hidden from assistive technology. It appears only where the browser lets a script open its picker (`showPicker`) and the native indicator can be hidden; elsewhere the native indicator stays, so there is always exactly one. Clicking the icon is a pointer convenience: keyboard and screen-reader users use the native control.",
@@ -7574,8 +7685,17 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
-        "keyboardNotes": "Each end is a native input with the platform's keyboard behaviour; Tab goes from the start to the end, in reading order.",
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves from the start input to the end input, then on."
+          },
+          {
+            "keys": "Arrow keys",
+            "action": "Change the focused date segment of an input (browser dependent)."
+          }
+        ],
+        "keyboardNotes": null,
         "notes": [
           "A `<fieldset>` with a `<legend>` names the group; each end has its own visible label. The hint and the error are the description of the group.",
           "An error marks both ends `aria-invalid`, is announced when it appears, and is part of the description of the group and of each end.",
@@ -7736,7 +7856,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Renders a `<section>` with an `<h3>`. Make sure the page's heading hierarchy fits, or wrap it in a labelled region.",
@@ -7836,7 +7956,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Uses `<dl>`, `<dt>` and `<dd>`, which expose the label-value relationship to screen readers without extra ARIA.",
@@ -7950,7 +8070,7 @@
         "overview": "A section container for detail pages and modals with a consistent heading, optional description, icon, header action and\ncontent area.",
         "usage": {
           "language": "tsx",
-          "code": "import { DetailSectionCard } from \"@lufia/design-system/components/DetailSectionCard\";\n\n<DetailSectionCard title=\"Contact details\" action={<a href=\"/contacts/edit\">Edit</a>}>\n  <DetailList rows={rows} />\n</DetailSectionCard>;"
+          "code": "import { DetailSectionCard } from \"@lufia/design-system/components/DetailSectionCard\";\nimport { DetailList } from \"@lufia/design-system/components/DetailList\";\n\n<DetailSectionCard title=\"Contact details\" action={<a href=\"/contacts/edit\">Edit</a>}>\n  <DetailList rows={rows} />\n</DetailSectionCard>;"
         },
         "whenToUse": [
           "Group related read-only or editable details under one heading on a detail view."
@@ -7962,7 +8082,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "A `<section>` with an `<h3>` title. Mind the heading level in the host page; it is fixed at 3 today.",
@@ -8322,7 +8442,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "The root is `role=\"status\"`, a polite live region. When the empty state replaces a list after a filter changes, the new message is announced. If it is present on first render it is not announced, which is the right behaviour.",
@@ -8616,7 +8736,24 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves to the (visually hidden) file input, then through the remove buttons."
+          },
+          {
+            "keys": "Enter / Space",
+            "action": "On the input, opens the file picker. On a remove button, removes that file."
+          },
+          {
+            "keys": "Click the button",
+            "action": "Opens the file picker (the button is the input's label)."
+          },
+          {
+            "keys": "Drop files",
+            "action": "Adds them after the same checks as a pick. A mouse and touch convenience only."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "The real input is the control: it has the field's accessible name and description, `aria-invalid`, and `required`. The visible button is its label and is hidden from assistive technology, so the name is not read twice.",
@@ -9099,7 +9236,16 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Click label",
+            "action": "Moves focus to the control (native `for`/`id` association)."
+          },
+          {
+            "keys": "Tab",
+            "action": "The wrapper is not a tab stop; focus goes straight to the control."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "The label is a real `<label for>`, so the control's accessible name is the label text.",
@@ -10744,7 +10890,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "**Decorative by default**: `aria-hidden=\"true\"` and `focusable=\"false\"`, so assistive technology skips it.",
@@ -11112,7 +11258,7 @@
         "overview": "A `Button` that shows only an icon. The accessible name is required by the types, and a tooltip comes with it.",
         "usage": {
           "language": "tsx",
-          "code": "import { IconButton } from \"@lufia/design-system/components/IconButton\";\n\n<IconButton icon={<SettingsIcon />} aria-label=\"Open settings\" onClick={openSettings} />;"
+          "code": "import { IconButton } from \"@lufia/design-system/components/IconButton\";\nimport { SettingsIcon } from \"@lufia/design-system/icons\";\n\n<IconButton icon={<SettingsIcon />} aria-label=\"Open settings\" onClick={openSettings} />;"
         },
         "whenToUse": [
           "Compact, well-known actions where the icon is unambiguous: close, search, settings, overflow.",
@@ -11624,7 +11770,24 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves through the entries, their remove buttons, the add input and the add button."
+          },
+          {
+            "keys": "Enter in the add input",
+            "action": "Adds the text as an entry. It never submits the surrounding form."
+          },
+          {
+            "keys": "Enter in an entry",
+            "action": "Keeps the edit and moves focus to the add input. It never submits the form."
+          },
+          {
+            "keys": "Remove button",
+            "action": "Removes the entry and moves focus to the add input, so focus is never lost with the row."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "The field is a `group` named by its label. Each entry input is named by `labels.entry(index)`, each remove button by `labels.remove(index, text)`.",
@@ -11756,7 +11919,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "`ul > li` (or `ol > li`) stays valid: the item is the `li`, with the animated content inside it, so no element sits between the list and its items.",
@@ -11943,7 +12106,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "The defaults are neutral English so a missing provider never leaves a control without a name. In a localised app, always override them: a Portuguese page with an English \"Close\" button is an accessibility defect.",
@@ -12203,7 +12366,7 @@
         "overview": "A list of choices that hangs from a trigger: a workspace or scope switcher, an export menu, a set of section links. It owns\nthe keyboard model of a list (arrow keys, Home, End, type-ahead), which `Popover` deliberately does not have.",
         "usage": {
           "language": "tsx",
-          "code": "import { Menu } from \"@lufia/design-system/components/Menu\";\n\n<Menu\n  label=\"Export\"\n  trigger={(props) => <Button {...props}>Export</Button>}\n  items={[\n    { key: \"csv\", label: \"Export as CSV\", onSelect: exportCsv },\n    { key: \"pdf\", label: \"Export as PDF\", onSelect: exportPdf },\n  ]}\n/>;"
+          "code": "import { Menu } from \"@lufia/design-system/components/Menu\";\nimport { Button } from \"@lufia/design-system/components/Button\";\n\n<Menu\n  label=\"Export\"\n  trigger={(props) => <Button {...props}>Export</Button>}\n  items={[\n    { key: \"csv\", label: \"Export as CSV\", onSelect: exportCsv },\n    { key: \"pdf\", label: \"Export as PDF\", onSelect: exportPdf },\n  ]}\n/>;"
         },
         "whenToUse": [
           "A short list of actions, links or choices that hangs from one control.",
@@ -12403,7 +12566,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "It is decorative and always `aria-hidden`; it cannot take a `title` or an `aria-label`. The button that holds it carries the name and `aria-expanded`, and the name should say what the press will do.",
@@ -12821,7 +12984,36 @@
           "label": "Dialog (modal)",
           "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/"
         },
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves to the next tabbable element in the dialog; from the last one, wraps to the first."
+          },
+          {
+            "keys": "Shift+Tab",
+            "action": "Moves backwards; from the first (or the dialog itself), wraps to the last."
+          },
+          {
+            "keys": "Escape",
+            "action": "Calls `onClose` (when `closeOnEscape`). Only the topmost of stacked dialogs reacts."
+          },
+          {
+            "keys": "Click on the backdrop",
+            "action": "Calls `onClose` (when `closeOnOutsideClick`) if the press also began there."
+          },
+          {
+            "keys": "Drag the header down",
+            "action": "Phone bottom sheet only (`swipeToClose`): closes past a threshold, springs back otherwise. Not a keyboard route."
+          },
+          {
+            "keys": "Open",
+            "action": "Focus moves to the dialog (named by its title). `initialFocus=\"first\"` or a ref chooses otherwise."
+          },
+          {
+            "keys": "Close",
+            "action": "Focus returns to the element that opened it."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "`role=\"dialog\"` (or `alertdialog`), `aria-modal=\"true\"`, `aria-labelledby` the title and `aria-describedby` the description when there is one.",
@@ -13321,7 +13513,7 @@
         "overview": "A compact, clickable list row: an optional icon, a title with an optional badge, a description and a meta line, and a\ntrailing chevron. It is the row used to open a detail, a sub-page or a modal from a list of destinations.",
         "usage": {
           "language": "tsx",
-          "code": "import { NavRow } from \"@lufia/design-system/components/NavRow\";\n\n<ul>\n  <li>\n    <NavRow\n      title=\"Members\"\n      description=\"Invite people\"\n      meta=\"12 active\"\n      badge={12}\n      icon={<UsersIcon />}\n      href=\"/members\"\n    />\n  </li>\n  <li>\n    <NavRow title=\"Export\" onClick={openExport} />\n  </li>\n</ul>;"
+          "code": "import { NavRow } from \"@lufia/design-system/components/NavRow\";\nimport { UsersIcon } from \"@lufia/design-system/icons\";\n\n<ul>\n  <li>\n    <NavRow\n      title=\"Members\"\n      description=\"Invite people\"\n      meta=\"12 active\"\n      badge={12}\n      icon={<UsersIcon />}\n      href=\"/members\"\n    />\n  </li>\n  <li>\n    <NavRow title=\"Export\" onClick={openExport} />\n  </li>\n</ul>;"
         },
         "whenToUse": [
           "A list of destinations where each needs a title and a sentence of context."
@@ -13333,14 +13525,27 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves focus to the row (a disabled link leaves the tab order)."
+          },
+          {
+            "keys": "Enter",
+            "action": "Follows a link row; activates a button row."
+          },
+          {
+            "keys": "Space",
+            "action": "Activates a button row."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "A link row is announced as a link and a button row as a button. The accessible name is the visible text, in reading order (title, badge, description, meta), so there is no `aria-label` to drift from what people see. Pass your own `aria-label` only when it contains the visible text.",
           "`meta` is read as part of the accessible name, after the title and description, so it must carry its own context: \"3 items\" or \"Due 12 Nov\", not a bare \"3\" or a date with no word saying what it is. The same goes for a numeric `badge`.",
           "Icon and chevron are decorative. The chevron mirrors in right-to-left layouts.",
           "A disabled link has `aria-disabled`, leaves the tab order and ignores clicks; a disabled button is natively disabled. Disabled rows read at reduced contrast by design; keep the reason in the meta line.",
-          "Keyboard: Tab to reach it, Enter follows a link, Enter or Space activates a button. Focus shows a 2px ring. Minimum height is 3.5rem, well above the 24px target size.",
+          "Focus shows a 2px ring. Minimum height is 3.5rem, well above the 24px target size.",
           "Put rows in a `ul` so a screen reader announces the count."
         ]
       },
@@ -14403,7 +14608,7 @@
         "overview": "A full-width row that is one button: a leading slot, a title, an optional description, a trailing slot and a selected state.\nIt is for a list of choices the user picks from. `NavRow` is the sibling for a row that goes somewhere.",
         "usage": {
           "language": "tsx",
-          "code": "import { OptionRow } from \"@lufia/design-system/components/OptionRow\";\n\n<ul>\n  <li>\n    <OptionRow\n      title=\"Team plan\"\n      description=\"Up to ten people.\"\n      leading={<UsersIcon />}\n      selected={picked === \"team\"}\n      trailing={picked === \"team\" ? <CheckIcon /> : undefined}\n      onClick={() => setPicked(\"team\")}\n    />\n  </li>\n</ul>;"
+          "code": "import { OptionRow } from \"@lufia/design-system/components/OptionRow\";\nimport { UsersIcon, CheckIcon } from \"@lufia/design-system/icons\";\n\n<ul>\n  <li>\n    <OptionRow\n      title=\"Team plan\"\n      description=\"Up to ten people.\"\n      leading={<UsersIcon />}\n      selected={picked === \"team\"}\n      trailing={picked === \"team\" ? <CheckIcon /> : undefined}\n      onClick={() => setPicked(\"team\")}\n    />\n  </li>\n</ul>;"
         },
         "whenToUse": [
           "A short list of options, each with a name and a line of detail: a plan, a template, a delivery address."
@@ -14662,8 +14867,21 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
-        "keyboardNotes": "Buttons follow `Button`; the menu follows `MoreActions` (arrow keys, Home, End, typeahead, Escape). See both pages.",
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves to each action button, then to the overflow menu button."
+          },
+          {
+            "keys": "Enter / Space",
+            "action": "Activates the focused action or opens the menu."
+          },
+          {
+            "keys": "Arrow keys, Home, End, Escape",
+            "action": "Move through and close the open menu, as in `MoreActions`."
+          }
+        ],
+        "keyboardNotes": null,
         "notes": [
           "Every control is a native button or link, or the menu from `MoreActions`; the menu button is named by `moreLabel`.",
           "On narrow screens an action is reachable in the menu only, so keep labels meaningful out of context.",
@@ -14795,7 +15013,7 @@
         "overview": "The top of a page: an optional eyebrow, the title as a heading, a description, and the page's actions.",
         "usage": {
           "language": "tsx",
-          "code": "import { PageHeader } from \"@lufia/design-system/components/PageHeader\";\n\n<PageHeader\n  eyebrow=\"Reports\"\n  title=\"Quarterly overview\"\n  description=\"Totals for the period.\"\n  actions={<Button variant=\"primary\">New report</Button>}\n/>;"
+          "code": "import { PageHeader } from \"@lufia/design-system/components/PageHeader\";\nimport { Button } from \"@lufia/design-system/components/Button\";\n\n<PageHeader\n  eyebrow=\"Reports\"\n  title=\"Quarterly overview\"\n  description=\"Totals for the period.\"\n  actions={<Button variant=\"primary\">New report</Button>}\n/>;"
         },
         "whenToUse": [
           "The first element of the main content of a page.",
@@ -14809,7 +15027,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": "The header is not interactive. Its actions follow the keyboard behaviour of the controls you pass.",
         "notes": [
           "The title is a real heading. A page should have one level 1; use `headingLevel` for secondary headers so the outline stays in order.",
@@ -15287,7 +15505,7 @@
         "overview": "A horizontal set of sibling views of one page, such as an overview and a work queue. Each item has a label and, optionally,\na description and an icon. An indicator slides to the chosen one.",
         "usage": {
           "language": "tsx",
-          "code": "import { PeerNav } from \"@lufia/design-system/components/PeerNav\";\n\n<PeerNav\n  label=\"Dashboard views\"\n  value=\"overview\"\n  items={[\n    { key: \"overview\", label: \"Overview\", description: \"Totals\", icon: <GridIcon />, href: \"/dashboard\" },\n    {\n      key: \"work\",\n      label: \"Work\",\n      description: \"Needs attention\",\n      icon: <InboxIcon />,\n      href: \"/dashboard/work\",\n    },\n  ]}\n/>;"
+          "code": "import { PeerNav } from \"@lufia/design-system/components/PeerNav\";\nimport { GridIcon, InboxIcon } from \"@lufia/design-system/icons\";\n\n<PeerNav\n  label=\"Dashboard views\"\n  value=\"overview\"\n  items={[\n    { key: \"overview\", label: \"Overview\", description: \"Totals\", icon: <GridIcon />, href: \"/dashboard\" },\n    {\n      key: \"work\",\n      label: \"Work\",\n      description: \"Needs attention\",\n      icon: <InboxIcon />,\n      href: \"/dashboard/work\",\n    },\n  ]}\n/>;"
         },
         "whenToUse": [
           "Two to six peer views of one screen that share a heading and data."
@@ -15561,7 +15779,16 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Focuses the button. It stays in the tab order while pending."
+          },
+          {
+            "keys": "Enter / Space",
+            "action": "Submits when idle. While pending nothing happens."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "`aria-busy` and `aria-disabled` are set while pending (Button dims it, which is right while it waits). The button keeps its accessible name (the idle label).",
@@ -15755,7 +15982,7 @@
         "overview": "A non-modal panel anchored to a trigger. It holds content that needs more room than a menu, such as a small form, a filter\nset or an explanation, and it never blocks the page: no focus trap, no scroll lock, nothing made inert.",
         "usage": {
           "language": "tsx",
-          "code": "import { Popover } from \"@lufia/design-system/components/Popover\";\n\n<Popover label=\"Filters\" trigger={(props) => <Button {...props}>Filters</Button>}>\n  <FilterForm />\n</Popover>;"
+          "code": "import { Popover } from \"@lufia/design-system/components/Popover\";\nimport { Button } from \"@lufia/design-system/components/Button\";\n\n<Popover label=\"Filters\" trigger={(props) => <Button {...props}>Filters</Button>}>\n  <FilterForm />\n</Popover>;"
         },
         "whenToUse": [
           "Contextual content tied to one control: a few filters, a short form, a rich explanation.",
@@ -16030,7 +16257,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "`role=\"progressbar\"` with `aria-valuemin`, `aria-valuemax` and `aria-valuenow`. `label` is required: without a name a progress bar is announced as a bare number.",
@@ -16180,9 +16407,28 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves to each queue row, and to the fold line that opens the rest."
+          },
+          {
+            "keys": "Enter",
+            "action": "Follows a queue row that is a link; activates one that is a button."
+          },
+          {
+            "keys": "Space",
+            "action": "Activates a queue row that is a button, and toggles the fold."
+          }
+        ],
         "keyboardNotes": null,
-        "notes": []
+        "notes": [
+          "Open queues are a list; each row is one link whose description carries the figure and the hint.",
+          "The fold is a native `details` and `summary`, so it needs no script and is operable by keyboard. Each queue behind it stays a link.",
+          "Rows and the fold line are at least `--lufia-target-touch` tall.",
+          "The tone is reinforced by position and never carried by colour alone: rows are ordered by it, and the label says what the queue is.",
+          "The chevron rotation and the row entrance stop under reduced motion."
+        ]
       },
       "motion": {
         "respectsReducedMotion": true,
@@ -16537,7 +16783,24 @@
           "label": "Radio group",
           "url": "https://www.w3.org/WAI/ARIA/apg/patterns/radio/"
         },
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab / Shift+Tab",
+            "action": "Enters the group at the chosen option (the first enabled one if none); leaves it."
+          },
+          {
+            "keys": "Down / Right arrow",
+            "action": "Moves to the next option and chooses it. Wraps. Skips disabled options."
+          },
+          {
+            "keys": "Up / Left arrow",
+            "action": "Moves to the previous option and chooses it. Wraps."
+          },
+          {
+            "keys": "Space",
+            "action": "Chooses the focused option (a click)."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "In right-to-left layouts Left and Right swap.",
@@ -16692,7 +16955,7 @@
         "overview": "Mounts and unmounts content with an enter and an exit animation. Entrances use `--lufia-motion-duration-enter`, exits the\nshorter `--lufia-motion-duration-exit`.",
         "usage": {
           "language": "tsx",
-          "code": "import { Reveal } from \"@lufia/design-system/motion\";\n\n<Reveal show={saved} variant=\"rise\">\n  <Banner>Changes saved</Banner>\n</Reveal>;"
+          "code": "import { Reveal } from \"@lufia/design-system/motion\";\nimport { Banner } from \"@lufia/design-system/components/Banner\";\n\n<Reveal show={saved} variant=\"rise\">\n  <Banner>Changes saved</Banner>\n</Reveal>;"
         },
         "whenToUse": [
           "A notice, panel or row that appears or disappears because of something the person did."
@@ -16706,7 +16969,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Under `prefers-reduced-motion` the content appears and disappears at once.",
@@ -16792,7 +17055,7 @@
         "overview": "The content region of an app: when the page changes, the new content enters with a short fade and rise. It does not depend on any router.",
         "usage": {
           "language": "tsx",
-          "code": "import { RouteTransition } from \"@lufia/design-system/motion\";\n\n// With any router: pass the current path as the key.\n<RouteTransition transitionKey={pathname}>\n  <Banner data-route-static=\"\" />\n  {children}\n</RouteTransition>;"
+          "code": "import { RouteTransition } from \"@lufia/design-system/motion\";\nimport { Banner } from \"@lufia/design-system/components/Banner\";\n\n// With any router: pass the current path as the key.\n<RouteTransition transitionKey={pathname}>\n  <Banner data-route-static=\"\" />\n  {children}\n</RouteTransition>;"
         },
         "whenToUse": [
           "The main content region of an app, keyed by the pathname.",
@@ -16807,7 +17070,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Nothing is remounted: the region, its layouts and providers (toasts, filters, form state) keep their state. Only a marker attribute is set on the direct children, after React commits and before the browser paints, so the old page never animates.",
@@ -17063,7 +17326,24 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Focus moves to the input, then to the clear button when there is text."
+          },
+          {
+            "keys": "Enter",
+            "action": "Runs the search at once (and submits a surrounding form, as a native search box does)."
+          },
+          {
+            "keys": "Escape",
+            "action": "Clears the text and keeps focus. With nothing to clear it does nothing, so a dialog can close."
+          },
+          {
+            "keys": "Click clear",
+            "action": "Clears, searches for the empty text and returns focus to the input."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "Needs a name: put it in a `FormField`, pass `aria-label`, or the placeholder is used as a last resort.",
@@ -17204,7 +17484,7 @@
         "overview": "The title row of one section of a page: a heading, an optional description and the section's actions. `PageHeader` is for the top of a page, this is for the blocks inside it.",
         "usage": {
           "language": "tsx",
-          "code": "import { SectionHeader } from \"@lufia/design-system/components/SectionHeader\";\n\n<section aria-labelledby=\"recent-title\">\n  <SectionHeader\n    title=\"Recent activity\"\n    titleId=\"recent-title\"\n    description=\"The last five changes.\"\n    actions={<Link href=\"/activity\">View all</Link>}\n  />\n  {/* the section content */}\n</section>;"
+          "code": "import { SectionHeader } from \"@lufia/design-system/components/SectionHeader\";\nimport { Link } from \"@lufia/design-system/components/Link\";\n\n<section aria-labelledby=\"recent-title\">\n  <SectionHeader\n    title=\"Recent activity\"\n    titleId=\"recent-title\"\n    description=\"The last five changes.\"\n    actions={<Link href=\"/activity\">View all</Link>}\n  />\n  {/* the section content */}\n</section>;"
         },
         "whenToUse": [
           "Above a list, a chart or a table inside a page.",
@@ -17218,7 +17498,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "`title` is a heading, level 2 by default. Set `headingLevel` to keep the page outline in order (a section inside a card is usually a 3).",
@@ -17443,7 +17723,24 @@
           "label": "Radio group",
           "url": "https://www.w3.org/WAI/ARIA/apg/patterns/radio/"
         },
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab / Shift+Tab",
+            "action": "Enters the group at the chosen segment (the first enabled one when none is); leaves it."
+          },
+          {
+            "keys": "Right / Down arrow",
+            "action": "Moves to the next enabled segment and chooses it. Wraps. Reversed in RTL for Left/Right."
+          },
+          {
+            "keys": "Left / Up arrow",
+            "action": "Moves to the previous enabled segment and chooses it. Wraps."
+          },
+          {
+            "keys": "Space / click",
+            "action": "Chooses the focused segment; with `allowDeselect`, clears it when already chosen."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "`label` names the group and is required. Icons are decorative.",
@@ -17706,7 +18003,28 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves focus to and from the select."
+          },
+          {
+            "keys": "Space / Enter / Down",
+            "action": "Opens the list (browser dependent)."
+          },
+          {
+            "keys": "Up / Down arrow",
+            "action": "Changes the option, or moves in the open list."
+          },
+          {
+            "keys": "Typing",
+            "action": "Jumps to the next option that starts with the typed letters."
+          },
+          {
+            "keys": "Escape",
+            "action": "Closes the list."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "Always inside a `FormField`, or give `aria-label`, or a `<label htmlFor>` (it may wrap `VisuallyHidden`). A compact select in a toolbar has no visible label, so it needs one of the last two.",
@@ -17844,7 +18162,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Skeletons are `aria-hidden` by default. Set `label` on **one** skeleton per loading region: it renders a polite `role=\"status\"` message (\"Loading profile\"). The string is yours, so it can be translated.",
@@ -18011,7 +18329,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "The card is decorative (`aria-hidden`) and has no heading. Name the loading state once for the region, for example with a `Skeleton` that has a `label`, and mark the region `aria-busy=\"true\"`.",
@@ -18119,7 +18437,7 @@
         "overview": "The top of a page that is loading. It uses `PageHeader`'s own layout classes, so the eyebrow, title and description take\nthe same line boxes, the title grows at the same breakpoint (48rem) and the actions wrap under the text the same way.",
         "usage": {
           "language": "tsx",
-          "code": "import { SkeletonPageHeader } from \"@lufia/design-system/components/SkeletonPageHeader\";\n\n{\n  loading ? <SkeletonPageHeader eyebrow actions={1} /> : <PageHeader title={title} actions={actions} />;\n}"
+          "code": "import { SkeletonPageHeader } from \"@lufia/design-system/components/SkeletonPageHeader\";\nimport { PageHeader } from \"@lufia/design-system/components/PageHeader\";\n\n{\n  loading ? <SkeletonPageHeader eyebrow actions={1} /> : <PageHeader title={title} actions={actions} />;\n}"
         },
         "whenToUse": [
           "A page whose title comes from data that is still loading."
@@ -18131,7 +18449,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Decorative (`aria-hidden`), and a plain `div`: no heading and no landmark until the real `PageHeader` arrives. Name the loading state once for the page, and mark the region `aria-busy=\"true\"`.",
@@ -18226,7 +18544,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "The root carries `aria-busy=\"true\"` for as long as it is rendered. Unmount it when the content arrives; the component owns the attribute, so a passed `aria-busy` is ignored.",
@@ -18345,7 +18663,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "The whole table is decorative (`aria-hidden`), whatever props it gets. Name the loading state once for the region, for example with a `VisuallyHidden` status or a `Skeleton` that has a `label`, and mark the region `aria-busy=\"true\"`.",
@@ -18491,7 +18809,16 @@
           "label": "Sortable table",
           "url": "https://www.w3.org/WAI/ARIA/apg/patterns/table/"
         },
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves focus to the header button."
+          },
+          {
+            "keys": "Enter / Space",
+            "action": "Toggles the sort: calls `onSort` for this column."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "Follows the WAI-ARIA Authoring Practices **sortable table** pattern: `aria-sort=\"ascending\" | \"descending\" | \"none\"` is set on the column header, the control inside is a native button (Tab to focus, Enter or Space to activate).",
@@ -18642,7 +18969,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "`label` is required. With a string, the drawing is `role=\"img\"` named by that sentence, so put the numbers in it. With `null`, it is hidden from assistive technology: do that only when the numbers are printed as text next to it.",
@@ -18764,7 +19091,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "With a `label` the spinner is `role=\"status\"` and its text is read by assistive technology. Mount it when the work starts, or put the label on a region that already exists, so the announcement is reliable.",
@@ -18935,7 +19262,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "The root is a `role=\"group\"` named by `label` (required). The drawing is `aria-hidden`; the text alternative is a list with one item per segment: its label, its value and its share (\"Active 48 (62%)\").",
@@ -19056,7 +19383,7 @@
         "overview": "Children that enter in sequence on mount: each fades in and rises a few pixels, one step after the previous.",
         "usage": {
           "language": "tsx",
-          "code": "import { Stagger } from \"@lufia/design-system/motion\";\n\n<Stagger style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  <StatTile label=\"Open\" value=\"12\" />\n  <StatTile label=\"Overdue\" value=\"4\" />\n  <StatTile label=\"Done\" value=\"96%\" />\n</Stagger>;"
+          "code": "import { Stagger } from \"@lufia/design-system/motion\";\nimport { StatTile } from \"@lufia/design-system/components/StatTile\";\n\n<Stagger style={{ display: \"grid\", gap: \"0.75rem\" }}>\n  <StatTile label=\"Open\" value=\"12\" />\n  <StatTile label=\"Overdue\" value=\"4\" />\n  <StatTile label=\"Done\" value=\"96%\" />\n</Stagger>;"
         },
         "whenToUse": [
           "A grid of tiles or cards that appear together when a page opens.",
@@ -19071,7 +19398,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Only `opacity` and `transform` move. The layout is final from the first frame, so nothing shifts (no layout shift) and focus order is untouched.",
@@ -19647,7 +19974,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Decorative by default (`aria-hidden`): text next to it names the status.",
@@ -19788,7 +20115,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Each track is a `<section>` with an `<h3>`; each node list is an ordered list, so order and count are announced.",
@@ -19934,7 +20261,16 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves to each already-visited step shown as a button (only when `onStepClick` is given); upcoming and current steps are not tab stops."
+          },
+          {
+            "keys": "Enter / Space",
+            "action": "Goes back to the focused step."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "A visually hidden `role=\"status\"` live region announces \"2 / 4: Review\" when `current` changes, at every viewport.",
@@ -20049,7 +20385,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Decorative: `aria-hidden=\"true\"` and `focusable=\"false\"`. The adjacent text carries the meaning, so the check is never the only cue.",
@@ -20307,7 +20643,24 @@
           "label": "Switch",
           "url": "https://www.w3.org/WAI/ARIA/apg/patterns/switch/"
         },
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves focus to and from it."
+          },
+          {
+            "keys": "Space",
+            "action": "Toggles the switch."
+          },
+          {
+            "keys": "Enter",
+            "action": "Toggles the switch."
+          },
+          {
+            "keys": "Click label",
+            "action": "Toggles the switch."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "`SwitchInput` is a native checkbox with `role=\"switch\"`, so the checked state is exposed natively and Space toggles it (Enter does not, as on any checkbox); the label, hint and error wiring is the same.",
@@ -21567,7 +21920,16 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves through the filter chips, the search input and its clear button."
+          },
+          {
+            "keys": "Enter / Space",
+            "action": "On a chip, selects it (`aria-pressed`); on the clear button, clears the search."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "Chips are toggle buttons with `aria-pressed`; the group has `role=\"group\"` (add `aria-label` through props to name it).",
@@ -22028,7 +22390,16 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves focus into and out of the input (and to a button in the suffix)."
+          },
+          {
+            "keys": "Typing",
+            "action": "Native text entry. Nothing is intercepted."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "Always inside a `FormField`, or give `aria-label`. A placeholder is not a label.",
@@ -22240,7 +22611,20 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves focus in and out. Tab does not insert a tab character."
+          },
+          {
+            "keys": "Enter",
+            "action": "Inserts a new line. It never submits the form."
+          },
+          {
+            "keys": "Typing",
+            "action": "Native. The count is updated but not announced until close to the limit."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "The resize handle is vertical only, so the box cannot grow wider than its container at 320px.",
@@ -22550,13 +22934,21 @@
           "label": "Alert",
           "url": "https://www.w3.org/WAI/ARIA/apg/patterns/alert/"
         },
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves through the toasts in DOM order: each action (if any), then its dismiss button."
+          },
+          {
+            "keys": "Escape",
+            "action": "Dismisses the focused toast. While a toast has focus its timer is paused."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "Announcing is separate from showing. Visually hidden live regions (`role=\"alert\"` for errors, `role=\"status\"` for the rest) hold a text copy of each message. One pair lives in `document.body`; another is created inside each open modal `<dialog>` for as long as it is open, because the browser makes the body inert behind it. A message goes to the announcer of the topmost open dialog, or the body's, and each one exists before anything is added to it. The visible stack is a labelled `region` that moves into the topmost dialog and back. Errors interrupt, the rest wait.",
           "The announcer regions keep `role=\"alert\"` and `role=\"status\"` while empty, on purpose. A live region only announces content added after it exists, so both must be mounted first. `aria-live` alone is meant to be enough, but the explicit role is what the screen reader and browser pairs we know of announce most reliably (older VoiceOver and JAWS builds are the usual failures with a bare `aria-live`), and `role=\"alert\"` is what marks the assertive region as errors. An empty live region is not read out, so the node costs nothing to users. We kept the roles rather than risk a silent toast.",
           "In tests the copy means `getByText` can find the message twice. Assert what is announced with `getByRole(\"status\")` (`\"alert\"` for errors) and query the visible toast inside the `Notifications` region.",
-          "Keyboard: toasts are reached in DOM order with Tab; each has its action (if any) and a dismiss button. Escape on a focused toast dismisses it. While a toast has focus its timer is paused.",
           "The notification region stays live while a [Modal](?path=/docs/components-overlays-modal--docs) is open (the modal marks the rest of the page `inert`, except `data-lufia-inert-exempt`), though Tab cycles only inside the modal while it is open.",
           "Swipe: on touch screens a toast can be swiped sideways to dismiss; the close button remains the accessible path. It follows the finger, leaves in the direction of the swipe past 40% of its width or on a quick flick, and returns otherwise. Mouse input is not affected. Vertical page scrolling is untouched (`touch-action: pan-y`), and the timer is held while the toast is dragged.",
           "Targets: the dismiss button and action are at least 28 px tall (WCAG 2.5.8 asks for 24 px).",
@@ -22751,7 +23143,7 @@
         "overview": "A short text that names or explains one control. It appears when the pointer rests on the control or when it gets keyboard\nfocus, and goes away when either leaves.",
         "usage": {
           "language": "tsx",
-          "code": "import { Tooltip } from \"@lufia/design-system/components/Tooltip\";\n\n<Tooltip content=\"Export the table as CSV\">\n  {(props) => (\n    <Button variant=\"secondary\" {...props}>\n      Export\n    </Button>\n  )}\n</Tooltip>;"
+          "code": "import { Tooltip } from \"@lufia/design-system/components/Tooltip\";\nimport { Button } from \"@lufia/design-system/components/Button\";\n\n<Tooltip content=\"Export the table as CSV\">\n  {(props) => (\n    <Button variant=\"secondary\" {...props}>\n      Export\n    </Button>\n  )}\n</Tooltip>;"
         },
         "whenToUse": [
           "Naming an icon-only control, or adding a few words of context to a control whose label is short.",
@@ -23307,7 +23699,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "It uses the clip pattern (not `display: none`), so the text stays in the accessibility tree.",
@@ -23395,7 +23787,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Locking scroll does not move focus or trap it. Pair it with a focus trap and `aria-modal` on the dialog.",
@@ -23488,7 +23880,12 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Escape",
+            "action": "Closes the topmost popup and returns focus to the control that opened it."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "Escape closes and returns focus to the control that opened the popup (WAI-ARIA APG menu button pattern). The key is ignored when another handler already used it (`defaultPrevented`), so a nested control can claim it first.",
@@ -23623,7 +24020,24 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Next tabbable element; from the last one, wraps to the first."
+          },
+          {
+            "keys": "Shift+Tab",
+            "action": "Previous tabbable element; from the first (or the container), wraps to the last."
+          },
+          {
+            "keys": "Tab with focus lost",
+            "action": "If focus escaped (a click on the backdrop), Tab brings it back to the first element."
+          },
+          {
+            "keys": "Escape",
+            "action": "`onEscape`, for the topmost trap only, so stacked overlays close one at a time."
+          }
+        ],
         "keyboardNotes": null,
         "notes": [
           "The default `initialFocus` is the container, which needs a name (`aria-label` or `aria-labelledby`) and `tabIndex={-1}`. It avoids opening a mobile keyboard and never picks an action for the person. For a destructive confirmation, point `initialFocus` at the safe button.",
@@ -23716,7 +24130,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "The server cannot know the query, so it renders `defaultValue` (default `false`). On the client React re-reads the real value during hydration, which can cause one extra render but never a hydration mismatch. Pick the default that is safest without JavaScript.",
@@ -23864,7 +24278,7 @@
         "overview": "Keeps \"which modal is open\" in the URL, so a refresh or a shared link reopens it and the browser's back button closes it.\nRouter-agnostic: it talks to the URL through a small adapter.",
         "usage": {
           "language": "tsx",
-          "code": "import { useModalState } from \"@lufia/design-system/components/useModalState\";\n\nconst { modal, id, open, close } = useModalState();\n\n<Modal open={modal === \"detail\"} onClose={close} title=\"Detail\">\n  ...\n</Modal>;"
+          "code": "import { useModalState } from \"@lufia/design-system/components/useModalState\";\nimport { Modal } from \"@lufia/design-system/components/Modal\";\n\nconst { modal, id, open, close } = useModalState();\n\n<Modal open={modal === \"detail\"} onClose={close} title=\"Detail\">\n  ...\n</Modal>;"
         },
         "whenToUse": [
           "Modals people link to, refresh on, or expect the back button to close: record details, edit forms."
@@ -23877,7 +24291,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "A refresh reopens the modal, and there is no opener to return focus to. Focus then goes back to the page body when it closes. If that matters, manage focus in the consumer.",
@@ -24034,7 +24448,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Render the controls in a `nav` with a label, disable (not hide) Previous/Next at the ends, and announce the position with a polite live region (\"Page 2 of 3\").",
@@ -24096,7 +24510,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "Reduced motion means _less_ motion, not none of the information: render the final state, do not hide the change.",
@@ -24199,7 +24613,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "The indicator is decorative: give it `aria-hidden=\"true\"`. State stays on the items (`aria-current`, `aria-pressed`).",
@@ -24283,7 +24697,7 @@
       },
       "a11y": {
         "pattern": null,
-        "keyboard": [],
+        "keyboard": "none",
         "keyboardNotes": null,
         "notes": [
           "The hook only returns a value; it moves nothing. Keep the keyframes `from`-only and driven by `--lufia-motion-*` tokens so they collapse under `prefers-reduced-motion` (see Motion).",

@@ -43,6 +43,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { NavRow } from "@lufia/design-system/components/NavRow";
+import { UsersIcon } from "@lufia/design-system/icons";
 
 <ul>
   <li>
@@ -63,11 +64,19 @@ import { NavRow } from "@lufia/design-system/components/NavRow";
 
 ## Accessibility
 
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves focus to the row (a disabled link leaves the tab order). |
+| Enter | Follows a link row; activates a button row. |
+| Space | Activates a button row. |
+
 - A link row is announced as a link and a button row as a button. The accessible name is the visible text, in reading order (title, badge, description, meta), so there is no `aria-label` to drift from what people see. Pass your own `aria-label` only when it contains the visible text.
 - `meta` is read as part of the accessible name, after the title and description, so it must carry its own context: "3 items" or "Due 12 Nov", not a bare "3" or a date with no word saying what it is. The same goes for a numeric `badge`.
 - Icon and chevron are decorative. The chevron mirrors in right-to-left layouts.
 - A disabled link has `aria-disabled`, leaves the tab order and ignores clicks; a disabled button is natively disabled. Disabled rows read at reduced contrast by design; keep the reason in the meta line.
-- Keyboard: Tab to reach it, Enter follows a link, Enter or Space activates a button. Focus shows a 2px ring. Minimum height is 3.5rem, well above the 24px target size.
+- Focus shows a 2px ring. Minimum height is 3.5rem, well above the 24px target size.
 - Put rows in a `ul` so a screen reader announces the count.
 
 ## Motion

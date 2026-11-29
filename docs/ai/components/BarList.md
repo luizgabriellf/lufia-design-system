@@ -63,6 +63,8 @@ import { BarList } from "@lufia/design-system/components/BarList";
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - The text is the data. It is a `figure` named by its `title`, and every name and value is a list item a screen reader reads in order. The bars are `aria-hidden` shape on top, so no separate table is needed.
 - Format `value` yourself (it is what people read); the bar is drawn from `amount`.
 - `reference` draws a dashed tick on every track, on the same scale as the bars (it counts towards the scale). The tick is shape only: its `label` is printed as a legend under the list and is the figure's accessible description, so write what it means and its value ("Target: 800").

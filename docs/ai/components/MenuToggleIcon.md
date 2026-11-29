@@ -54,6 +54,8 @@ import { MenuToggleIcon } from "@lufia/design-system/components/MenuToggleIcon";
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - It is decorative and always `aria-hidden`; it cannot take a `title` or an `aria-label`. The button that holds it carries the name and `aria-expanded`, and the name should say what the press will do.
 - The bars move with `transform` and `opacity` only, using the fast motion duration and the in-out easing. Under `prefers-reduced-motion` the icon swaps between the two shapes with no movement.
 

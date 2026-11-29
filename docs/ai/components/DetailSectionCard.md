@@ -44,6 +44,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { DetailSectionCard } from "@lufia/design-system/components/DetailSectionCard";
+import { DetailList } from "@lufia/design-system/components/DetailList";
 
 <DetailSectionCard title="Contact details" action={<a href="/contacts/edit">Edit</a>}>
   <DetailList rows={rows} />
@@ -51,6 +52,8 @@ import { DetailSectionCard } from "@lufia/design-system/components/DetailSection
 ```
 
 ## Accessibility
+
+No keyboard interaction of its own.
 
 - A `<section>` with an `<h3>` title. Mind the heading level in the host page; it is fixed at 3 today.
 - The icon is decorative and hidden from assistive technology; the title carries the meaning.

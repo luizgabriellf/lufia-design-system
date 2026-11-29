@@ -5,7 +5,7 @@
  * summary and WAI-ARIA pattern of a component have exactly one source. The output is deterministic: no timestamps and no
  * package version, so the committed copy only changes when a component changes.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
@@ -15,6 +15,73 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 export const PACKAGE_NAME = "@lufia/design-system";
 
 const read = (file) => readFileSync(path.join(ROOT, file), "utf8");
+
+const STATIC_REASON = "Static display: renders no focusable element and handles no key.";
+/** Components without `"use client"` that only display; the generator checks their source for focusable output. */
+const STATIC_DISPLAY = [
+  "ActionIcons",
+  "ActivityList",
+  "Badge",
+  "BarList",
+  "BulletBar",
+  "ChartKit",
+  "Checklist",
+  "Collapse",
+  "DetailAttentionCard",
+  "DetailList",
+  "DetailSectionCard",
+  "EmptyState",
+  "Icon",
+  "MenuToggleIcon",
+  "PageHeader",
+  "ProgressBar",
+  "SectionHeader",
+  "Skeleton",
+  "SkeletonCard",
+  "SkeletonPageHeader",
+  "SkeletonRegion",
+  "SkeletonTable",
+  "Sparkline",
+  "Spinner",
+  "StackedBar",
+  "StatusIcon",
+  "StatusTimeline",
+  "SuccessCheck",
+  "VisuallyHidden",
+];
+
+/**
+ * Components documented as having no keyboard interaction of their own, each with the reason. `a11y.keyboard` is
+ * `"none"` only for a component listed here: a missing table is never read as "no keyboard". `npm run verify:ai-docs`
+ * fails on a component that has neither a keyboard table (a "Keyboard" section, or a Key table in "Accessibility")
+ * nor an entry here, when it has `"use client"` or renders something focusable (see `rendersFocusable`), and on a
+ * stale entry (the component has a table, or is gone). An entry overrides the focusable-output check, so the reason has
+ * to say why a focusable-looking source does not take focus.
+ */
+export const KEYBOARD_EXEMPT = {
+  ...Object.fromEntries(STATIC_DISPLAY.map((name) => [name, STATIC_REASON])),
+  AnimatedNumber:
+    "Wrapper that animates what you pass it; it renders no focusable element and handles no key.",
+  ChangeHighlight:
+    "Wrapper that animates what you pass it; it renders no focusable element and handles no key.",
+  ListTransition:
+    "Wrapper that animates what you pass it; it renders no focusable element and handles no key.",
+  Reveal: "Wrapper that animates what you pass it; it renders no focusable element and handles no key.",
+  RouteTransition:
+    "Wrapper that animates what you pass it; it renders no focusable element and handles no key.",
+  Stagger: "Wrapper that animates what you pass it; it renders no focusable element and handles no key.",
+  LufiaProvider:
+    "Context provider (theme, labels, link adapter); it renders no focusable element and handles no key.",
+  useBodyScrollLock: "Locks page scroll; no key handling and no focus.",
+  useMediaQuery: "Hook that returns state or a value; it binds no key handler and renders nothing focusable.",
+  useModalState: "Hook that returns state or a value; it binds no key handler and renders nothing focusable.",
+  usePagination: "Hook that returns state or a value; it binds no key handler and renders nothing focusable.",
+  usePrefersReducedMotion:
+    "Hook that returns state or a value; it binds no key handler and renders nothing focusable.",
+  useSlidingIndicator: "Measures an indicator's position; it binds no key handler.",
+  useStepDirection:
+    "Hook that returns state or a value; it binds no key handler and renders nothing focusable.",
+};
 
 /** Directory names exported by `export * from "./<dir>/<Name>"` lines of src/index.ts, in file order. */
 function indexExports() {
@@ -470,6 +537,18 @@ function tableRows(text) {
     .map((cells) => ({ keys: cells[0], action: cells.slice(1).join(" | ") }));
 }
 
+/** The first table of `text` whose first header cell starts with "Key" (a keyboard table written inside another section). */
+function keyboardTable(text) {
+  if (!text) return null;
+  const lines = text.split("\n");
+  for (let i = 0; i < lines.length - 1; i += 1) {
+    if (!/^\s*\|\s*keys?\b[^|]*\|/i.test(lines[i]) || !/^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) continue;
+    const end = lines.findIndex((line, at) => at > i && !/^\s*\|/.test(line));
+    return lines.slice(i, end < 0 ? undefined : end).join("\n");
+  }
+  return null;
+}
+
 function firstCodeFence(text) {
   const match = text ? /```(\w+)?\n([\s\S]*?)```/.exec(text) : null;
   return match ? { language: match[1] ?? "tsx", code: match[2].trimEnd() } : null;
@@ -497,6 +576,58 @@ function storyExports(file) {
       if (ts.isIdentifier(d.name)) names.push(d.name.text);
   }
   return names;
+}
+
+/** True when a non-test, non-story source file of the directory starts with the `"use client"` directive. */
+export function isClientComponent(dirRel) {
+  const dir = path.join(ROOT, dirRel);
+  return readdirSync(dir).some(
+    (file) =>
+      /\.tsx?$/.test(file) &&
+      !/\.(test|stories)\./.test(file) &&
+      startsWithUseClient(read(`${dirRel}/${file}`)),
+  );
+}
+
+/** True when the source, after any leading comments, opens with the `"use client"` directive. A loop rather than one
+ * regular expression: a pattern that repeats comment groups backtracks exponentially on inputs like `/*` + `*/ /*`... */
+export function startsWithUseClient(source) {
+  let rest = source;
+  for (;;) {
+    rest = rest.trimStart();
+    if (rest.startsWith("/*")) {
+      const end = rest.indexOf("*/", 2);
+      if (end < 0) return false;
+      rest = rest.slice(end + 2);
+    } else if (rest.startsWith("//")) {
+      const end = rest.indexOf("\n");
+      if (end < 0) return false;
+      rest = rest.slice(end + 1);
+    } else {
+      return /^["']use client["']/.test(rest);
+    }
+  }
+}
+
+/**
+ * True when a non-test, non-story source file of the directory renders something a keyboard can reach: a native
+ * `<button>`, `<a>`, `<input>`, `<select>` or `<textarea>`, an `href=` attribute, a `tabIndex`, an `onKeyDown`, or a
+ * link or button component of the package. Comments are ignored.
+ */
+export function rendersFocusable(dirRel) {
+  const dir = path.join(ROOT, dirRel);
+  const focusable =
+    /<button\b|<a[\s>]|<input\b|<select\b|<textarea\b|<LufiaLink\b|<(?:Button|IconButton|Link|MoreActions)\b|\btabIndex\b|\bonKeyDown\b|\bhref=/;
+  return readdirSync(dir).some(
+    (file) =>
+      /\.tsx?$/.test(file) &&
+      !/\.(test|stories)\./.test(file) &&
+      focusable.test(
+        read(`${dirRel}/${file}`)
+          .replace(/\/\*[\s\S]*?\*\//g, "")
+          .replace(/^\s*\/\/.*$/gm, ""),
+      ),
+  );
 }
 
 function tokensUsed(dir, name) {
@@ -556,7 +687,16 @@ export function buildManifest() {
     const docsId = entry ? docsIdFor(name) : null;
     const stories = storyExports(path.join(ROOT, dirRel, `${name}.stories.tsx`));
     const importPath = dir === "motion" ? `${PACKAGE_NAME}/motion` : `${PACKAGE_NAME}/components/${name}`;
-    const keyboardText = mdx?.body("Keyboard") ?? mdx?.body("Keyboard and accessibility") ?? null;
+    // The "Keyboard" section, or else a key table written inside "Accessibility".
+    const keyboardText =
+      mdx?.body("Keyboard") ??
+      mdx?.body("Keyboard and accessibility") ??
+      keyboardTable(mdx?.body("Accessibility")) ??
+      null;
+    const keyboardRows = tableRows(keyboardText);
+    // "none" only for a listed exemption (with its reason). A component with neither a table nor an exemption keeps
+    // an empty list, which verify:ai-docs rejects when it is a client component or renders something focusable.
+    const noKeyboard = keyboardRows.length === 0 && name in KEYBOARD_EXEMPT;
     const motionHeading = mdx?.headings.find((h) => /^(Motion|Reduced motion|Timing)$/i.test(h));
 
     components.push({
@@ -588,8 +728,8 @@ export function buildManifest() {
         : null,
       a11y: {
         pattern: entry?.apg ? { label: entry.apg.label, url: entry.apg.path } : null,
-        keyboard: tableRows(keyboardText),
-        keyboardNotes: keyboardText && tableRows(keyboardText).length === 0 ? keyboardText : null,
+        keyboard: noKeyboard ? "none" : keyboardRows,
+        keyboardNotes: keyboardText && keyboardRows.length === 0 ? keyboardText : null,
         notes: bullets(mdx?.body("Accessibility") ?? null),
       },
       motion: {

@@ -59,6 +59,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { Menu } from "@lufia/design-system/components/Menu";
+import { Button } from "@lufia/design-system/components/Button";
 
 <Menu
   label="Export"

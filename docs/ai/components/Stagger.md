@@ -44,6 +44,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { Stagger } from "@lufia/design-system/motion";
+import { StatTile } from "@lufia/design-system/components/StatTile";
 
 <Stagger style={{ display: "grid", gap: "0.75rem" }}>
   <StatTile label="Open" value="12" />
@@ -53,6 +54,8 @@ import { Stagger } from "@lufia/design-system/motion";
 ```
 
 ## Accessibility
+
+No keyboard interaction of its own.
 
 - Only `opacity` and `transform` move. The layout is final from the first frame, so nothing shifts (no layout shift) and focus order is untouched.
 - Each step is a quarter of the instant duration token (about 30 ms), and children past `limit` enter together with the last step, so a long list never makes people wait: the default total is about 120 ms of delay plus the 240 ms enter.

@@ -43,6 +43,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { SkeletonPageHeader } from "@lufia/design-system/components/SkeletonPageHeader";
+import { PageHeader } from "@lufia/design-system/components/PageHeader";
 
 {
   loading ? <SkeletonPageHeader eyebrow actions={1} /> : <PageHeader title={title} actions={actions} />;
@@ -50,6 +51,8 @@ import { SkeletonPageHeader } from "@lufia/design-system/components/SkeletonPage
 ```
 
 ## Accessibility
+
+No keyboard interaction of its own.
 
 - Decorative (`aria-hidden`), and a plain `div`: no heading and no landmark until the real `PageHeader` arrives. Name the loading state once for the page, and mark the region `aria-busy="true"`.
 - The shimmer comes from `Skeleton`: `transform` only, stopped under `prefers-reduced-motion`, and `still` turns it off.

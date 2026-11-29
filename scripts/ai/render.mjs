@@ -1,6 +1,6 @@
 /**
  * Renders the committed AI-layer outputs from the manifest: one Markdown spec per component, `llms.txt`,
- * `llms-full.txt`, `components.json` and the compressed agent index (`agent-index.mjs`). Pure: it returns a map of repo-relative path to file content.
+ * `llms-full.txt`, one `llms-<category>.txt` per category, `components.json` and the compressed agent index (`agent-index.mjs`). Pure: it returns a map of repo-relative path to file content.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -8,6 +8,7 @@ import { REPO_BLOB, REPO_URL } from "../../src/docs/blocks/links.ts";
 import { AGENT_INDEX_FILE, renderAgentIndex } from "./agent-index.mjs";
 import { PACKAGE_NAME, ROOT, buildManifest } from "./build-manifest.mjs";
 import { groupByCategory } from "./categories.mjs";
+import { readFoundations } from "./foundations.mjs";
 
 export const SITE = "https://luizgabriellf.github.io/lufia-design-system/";
 export const OUT = "docs/ai";
@@ -199,7 +200,10 @@ export function renderSpec(component) {
       `Follows the WAI-ARIA Authoring Practices pattern: [${c.a11y.pattern.label}](${c.a11y.pattern.url}).`,
       "",
     );
-  if (c.a11y.keyboard.length) {
+  if (c.a11y.keyboard === "none") {
+    lines.push("No keyboard interaction of its own.", "");
+    if (c.a11y.keyboardNotes) lines.push(c.a11y.keyboardNotes, "");
+  } else if (c.a11y.keyboard.length) {
     lines.push(
       "Keyboard:",
       "",
@@ -213,7 +217,7 @@ export function renderSpec(component) {
     lines.push("Keyboard:", "", c.a11y.keyboardNotes, "");
   }
   if (c.a11y.notes.length) lines.push(...c.a11y.notes.map((n) => `- ${n}`), "");
-  else if (!c.a11y.pattern && !c.a11y.keyboard.length)
+  else if (!c.a11y.pattern && c.a11y.keyboard !== "none" && !c.a11y.keyboard.length)
     lines.push("No accessibility notes are written for this export yet; see the Storybook page.", "");
 
   lines.push("## Motion", "");
@@ -281,7 +285,16 @@ const KEY_DOCS = [
   ["Changelog", "CHANGELOG.md", "Released changes; read before upgrading."],
 ];
 
-export function renderLlmsTxt(manifest) {
+/** File name of the per-category llms file, e.g. `llms-data-display.txt`. */
+export const categoryFile = (category) =>
+  `llms-${category
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")}.txt`;
+
+const foundationUrl = (page) => `${SITE}?path=/docs/${page.docsId}`;
+
+export function renderLlmsTxt(manifest, foundations) {
   const lines = [
     "# Lufia Design System",
     "",
@@ -292,7 +305,7 @@ export function renderLlmsTxt(manifest) {
     "## Start here",
     "",
     `- [Consuming the package](${SITE}ai/CONSUMING.md): install, theme setup, provider, RSC rules, conventions.`,
-    `- [llms-full.txt](${SITE}llms-full.txt): this index with the consuming guide, motion rules and every component spec inlined.`,
+    `- [llms-full.txt](${SITE}llms-full.txt): this index with the consuming guide, motion rules, the Foundations pages and every component spec inlined. It is large: the per-category files below carry the same specs in smaller pieces.`,
     `- [components.json](${SITE}components.json): machine-readable manifest generated from the TypeScript types (props, types, defaults, status, a11y, story ids).`,
     `- [agent-index.md](${SITE}${AGENT_INDEX_FILE}): every component with its import path, status and key props in under 8 KB, to paste into a consuming app's AGENTS.md.`,
     '- Version-matched lookup: the installed package ships these docs; run `npx --no-install lufia-ai search "task"` or `npx --no-install lufia-ai mcp` (see the consuming guide).',
@@ -305,10 +318,25 @@ export function renderLlmsTxt(manifest) {
       lines.push(`- [${c.name}](${specUrl(c.name)}): ${c.summary}${c.status ? ` (${c.status})` : ""}`);
     lines.push("");
   }
+  lines.push("## Smaller files", "");
+  lines.push(
+    ...[
+      ...groupByCategory(manifest.components).map(([category, list]) => [
+        category,
+        `the ${list.length} ${category} specs`,
+      ]),
+      [
+        "Foundations",
+        "the Foundations pages (colour, spacing, type, radius, elevation, motion, icons, theming)",
+      ],
+    ].map(([category, what]) => `- [${category}](${SITE}${categoryFile(category)}): ${what}, inline.`),
+    "",
+  );
   lines.push(
     "## Docs",
     "",
     ...KEY_DOCS.slice(0, 2).map(([title, file, note]) => `- [${title}](${REPO_BLOB}/${file}): ${note}`),
+    ...foundations.map((page) => `- [Foundations: ${page.title}](${foundationUrl(page)}): ${page.summary}`),
     "",
   );
   lines.push(
@@ -321,7 +349,12 @@ export function renderLlmsTxt(manifest) {
   return `${lines.join("\n")}`;
 }
 
-export function renderLlmsFull(manifest, specs) {
+/** One Foundations page as a standalone Markdown document. */
+function renderFoundation(page) {
+  return `# ${page.title}\n\n> ${page.summary}\n\n${page.markdown.replaceAll("](?path=", `](${SITE}?path=`)}\n`;
+}
+
+export function renderLlmsFull(manifest, specs, foundations) {
   const out = [
     "# Lufia Design System (full)",
     "",
@@ -331,11 +364,26 @@ export function renderLlmsFull(manifest, specs) {
     "",
     demote(read("docs/MOTION.md")),
     "",
-    "# Component specs",
+    "# Foundations",
     "",
   ];
+  for (const page of foundations) out.push(demote(renderFoundation(page).trimEnd()), "");
+  out.push("# Component specs", "");
   for (const c of manifest.components) out.push(demote(specs.get(c.name).trimEnd()), "");
   return `${out.join("\n").trimEnd()}\n`;
+}
+
+/** The specs of one category (or, for "Foundations", the Foundations pages) in one file, for a smaller context. */
+function renderLlmsCategory(category, documents) {
+  return `${[
+    `# Lufia Design System: ${category}`,
+    "",
+    `> One slice of llms-full.txt: ${category === "Foundations" ? "the Foundations pages" : `the ${category} component specs`}. The index of everything is in llms.txt.`,
+    "",
+    ...documents.flatMap((document) => [demote(document.trimEnd()), ""]),
+  ]
+    .join("\n")
+    .trimEnd()}\n`;
 }
 
 /** Returns Map<repo-relative path, content> of every generated file. */
@@ -349,8 +397,21 @@ export function generate() {
     files.set(`${OUT}/components/${component.name}.md`, spec);
   }
   files.set(`${OUT}/components.json`, `${JSON.stringify(manifest, null, 2)}\n`);
-  files.set(`${OUT}/llms.txt`, renderLlmsTxt(manifest));
-  files.set(`${OUT}/llms-full.txt`, renderLlmsFull(manifest, specs));
+  const foundations = readFoundations(table);
+  files.set(`${OUT}/llms.txt`, renderLlmsTxt(manifest, foundations));
+  files.set(`${OUT}/llms-full.txt`, renderLlmsFull(manifest, specs, foundations));
+  for (const [category, list] of groupByCategory(manifest.components))
+    files.set(
+      `${OUT}/${categoryFile(category)}`,
+      renderLlmsCategory(
+        category,
+        list.map((c) => specs.get(c.name)),
+      ),
+    );
+  files.set(
+    `${OUT}/${categoryFile("Foundations")}`,
+    renderLlmsCategory("Foundations", foundations.map(renderFoundation)),
+  );
   files.set(`${OUT}/${AGENT_INDEX_FILE}`, renderAgentIndex(manifest));
   return files;
 }

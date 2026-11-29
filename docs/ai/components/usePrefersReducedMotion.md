@@ -43,6 +43,8 @@ if (reduced) showFinalState();
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - Reduced motion means _less_ motion, not none of the information: render the final state, do not hide the change.
 - On the server the hook returns `false` (full motion), because the preference is unknown. React re-reads the real value on hydration, and CSS has already collapsed durations through the tokens.
 - Without `matchMedia` (old environments, some test runners) it returns `false`.

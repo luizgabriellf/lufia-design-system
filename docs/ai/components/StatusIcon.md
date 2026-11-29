@@ -61,6 +61,8 @@ import { StatusIcon } from "@lufia/design-system/icons";
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - Decorative by default (`aria-hidden`): text next to it names the status.
 - `label` makes it an image with that name (`role="img"`), for a marker that stands alone.
 - The tone never relies on colour alone (WCAG 1.4.1): each tone has its own shape.

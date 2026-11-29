@@ -1,0 +1,640 @@
+# Lufia Design System: Foundations
+
+> One slice of llms-full.txt: the Foundations pages. The index of everything is in llms.txt.
+
+## Colors
+
+> Three layers of colour, resolved per theme and mode, with the contrast of every pair checked.
+
+Colours are defined in three layers (see ADR 0001):
+
+1. **Primitive** (`core.color.*`): the raw palette. Components never read these.
+2. **Semantic** (`color.bg.*`, `color.text.*`, `color.border.*`, `color.accent.*`, `color.status.*`, `color.focus.*`):
+   what components read, as `--lufia-color-*` custom properties.
+3. **Component**: only where a component needs its own override.
+
+Each theme ships a light and a dark set, plus a `forced-colors` mapping to system colours.
+
+### Contrast
+
+CI fails when any listed pair drops below WCAG 2.2 AA: **4.5:1** for text, **3:1** for non-text UI such as the focus
+ring. Translucent tokens are composited over the canvas before measuring. Borders are decorative separators and are not
+in this list; do not rely on them alone to identify a control.
+
+### Explore the palette
+
+Choose a theme and mode. Each swatch shows the token, its resolved value, the primitive it aliases, and the contrast
+ratio against the colour it is used with. The swatch background is the real composite, so translucent tokens look the
+way they do on the page.
+
+Token values: `npx --no-install lufia-ai tokens --category color` (the `list_tokens` MCP tool takes the same category).
+
+### Example brand theme
+
+The `example-brand` theme exists to demonstrate the theming API. See **Creating a theme** for how an app ships its own.
+
+## Spacing
+
+> A 4px base scale for every gap, padding and margin.
+
+A 4px base scale. Pick the nearest step instead of inventing an in-between value.
+
+Token values: `npx --no-install lufia-ai tokens --category space` (the `list_tokens` MCP tool takes the same category).
+
+### Test widths
+
+Components are checked at **320**, **390**, **768** and **1440** px. The media queries components use today are mirrored
+as breakpoint tokens (custom properties cannot drive `@media`, so these are for JS and documentation):
+
+Token values: `npx --no-install lufia-ai tokens --category breakpoint` (the `list_tokens` MCP tool takes the same category).
+
+### Target size
+
+Interactive targets are at least 24x24 CSS px (WCAG 2.5.8) and 44px on coarse pointers where the layout allows.
+
+## Typography
+
+> Family, scale, weight and line-height tokens; each app brings its own fonts.
+
+> **Fonts.** This documentation site (not the package) is set in [Geist](https://github.com/vercel/geist-font) and Geist Mono,
+> © The Geist Project Authors, under the SIL Open Font License 1.1 ([Geist licence](https://github.com/luizgabriellf/lufia-design-system/blob/main/.storybook/public/fonts/OFL-Geist.txt),
+> [Geist Mono licence](https://github.com/luizgabriellf/lufia-design-system/blob/main/.storybook/public/fonts/OFL-Geist-Mono.txt)),
+> self-hosted and applied to the docs only. The package's font tokens below stay system stacks on purpose.
+
+Each app loads its own fonts with `next/font` and exposes them as `--font-space-grotesk`, `--font-ibm-plex-sans` and
+`--font-ibm-plex-mono`. The family tokens read those variables and fall back to named system stacks, so Storybook and
+unconfigured apps still render legibly.
+
+### Families
+
+### Type scale
+
+Token values: `npx --no-install lufia-ai tokens --category font` (the `list_tokens` MCP tool takes the same category).
+
+### Weights
+
+### Line height
+
+Body copy uses `normal` (1.5) or `relaxed` (1.6); headings use `tight`. Text must stay readable at 200% zoom and reflow
+at 320px without horizontal scrolling (WCAG 1.4.4 and 1.4.10), so prefer `rem` over `px` for type.
+
+## Radius and borders
+
+> Corner radius and border width scales, stepped by the size of the surface.
+
+Corners step up with the size of the surface: small for chips and badges, `control` for inputs and buttons, `card` and
+`panel` for containers, `full` for pills and avatars.
+
+### Border width
+
+The thick width (2px) is used for focus rings. Focus indicators are never removed; a Stylelint rule forbids
+`outline: none` without a replacement.
+
+## Elevation
+
+> Hairlines carry structure; shadows are for what floats above the page.
+
+Structure is carried mostly by hairline borders; shadows are reserved for surfaces that float above the page.
+
+The shadows are mode aware. Light modes use the shared values below. Dark modes (`default` and `example-brand`) redefine
+them in their theme files: a black shadow at light-mode strength barely shows on a dark canvas, so the alpha is stronger and
+`md` and `lg` add a 1px inset top highlight that separates a floating surface from the page. Switch the colour mode to see
+the difference.
+
+### Layers
+
+Stacking order lives in tokens so overlays never fight with magic numbers. `--lufia-z-tour` sits above the modal, sheet,
+menu and popover layers (a guided tour is the top-most guidance while it runs) and below toasts and tooltips. An app that
+has a fixed element above it raises the tour with `--lufia-tour-z` on `:root`.
+
+Token values: `npx --no-install lufia-ai tokens --category z` (the `list_tokens` MCP tool takes the same category).
+
+### Opacity
+
+Token values: `npx --no-install lufia-ai tokens --category opacity` (the `list_tokens` MCP tool takes the same category).
+
+## Motion
+
+> Duration, easing and distance tokens that collapse under reduced motion.
+
+Motion keeps people oriented: where something came from, where it went, what just changed. If it does not do that, leave
+it out. Everything on this page is a token, and every token respects `prefers-reduced-motion` by itself.
+
+The full rules live in [`docs/MOTION.md`](https://github.com/luizgabriellf/lufia-design-system/blob/main/docs/MOTION.md).
+The primitives (Reveal, Collapse, Skeleton, AnimatedNumber, ChangeHighlight, `usePrefersReducedMotion`) are under
+**Motion** in the sidebar, and the `lufia-verify-motion` command checks your own source against these rules.
+
+### Durations
+
+Exits are always shorter than entrances. Nothing in application UI should exceed 300 ms; `medium` and `slow` are for
+marketing-style reveals and large surfaces.
+
+Token values: `npx --no-install lufia-ai tokens --category motion` (the `list_tokens` MCP tool takes the same category).
+
+### Easing
+
+Easing tokens:
+
+| Token | Use |
+| --- | --- |
+| `--lufia-motion-easing-out` | Entrances: fast start, soft landing |
+| `--lufia-motion-easing-in` | Exits: slow start, accelerates away |
+| `--lufia-motion-easing-in-out` | Moving between two resting places |
+| `--lufia-motion-easing-drawer` | Large travel (sheets): a soft start and a long settle |
+| `--lufia-motion-easing-spring` | Small elements travelling under about 2 rem: one gentle overshoot, then rest |
+
+### Spring
+
+`--lufia-motion-easing-spring` is a gently under-damped spring: about 5% overshoot, once, then it settles. It is a
+`cubic-bezier()` everywhere and a sampled `linear()` curve in browsers that support it. Use it only for **small elements
+travelling less than about 2 rem**: a toggle thumb, a sliding indicator, a check mark landing. Never put it on dialogs,
+sheets, popovers, menus or toasts: an overshoot on a large surface reads as a wobble.
+
+### Press
+
+Small controls compress while they are held, so a press feels physical. The scale is a token, and it is `1` under reduced
+motion, so nothing moves.
+
+- `--lufia-motion-scale-press` (0.97): buttons, icon buttons, switch thumbs, checkbox boxes and radio circles.
+- `--lufia-motion-scale-press-subtle` (0.985): rows, cards, tabs, filter chips, pagination buttons and segments.
+- `--lufia-motion-scale-enter` (0.96): menus, popovers and other anchored panels as they arrive.
+- `--lufia-motion-scale-enter-subtle` (0.98): dialogs and command palettes as they arrive; a large surface moves less.
+- `--lufia-motion-scale-exit` (0.98): any surface as it leaves, a smaller move than its arrival.
+- Apply it on `:active`, with `--lufia-motion-duration-instant`, never on a disabled or `aria-disabled` control.
+
+### Distance
+
+How far something travels while entering or leaving. Distances are in `rem`, so they scale with the user's text size.
+
+### Reduced motion
+
+Under `prefers-reduced-motion: reduce`, `tokens.css` collapses every `--lufia-motion-duration-*` to `0.01ms` and every
+`--lufia-motion-distance-*` to `0rem`, and both `--lufia-motion-scale-*` press tokens to `1`. Durations stay just above zero, not zero, on purpose: `transitionend` and
+`animationend` still fire, so code that waits for them keeps working, and the end state is reached on the next frame.
+
+- Anything built from the tokens needs no extra work.
+- Endless loops (spinners, shimmer) are **stopped**, not shortened: a 0.01 ms loop is a strobe. Add a
+  `@media (prefers-reduced-motion: reduce)` rule for them.
+- JavaScript-driven motion reads `usePrefersReducedMotion()` and renders the final state.
+- Reduced motion means _less_ motion, not less information.
+
+### Rules in short
+
+1. Animate `transform`, `opacity` and similar compositor properties. Never `width`, `height`, `top`, `left` or margins.
+   [Collapse](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-motion-collapse--docs) is the approved way to animate height.
+2. Durations and easings come from tokens, never literals.
+3. Only real state changes animate, never first paint or every re-render.
+4. Motion never carries meaning alone and never blocks input.
+
+### Using the tokens
+
+```css
+.panel {
+  transition:
+    transform var(--lufia-motion-duration-enter) var(--lufia-motion-easing-out),
+    opacity var(--lufia-motion-duration-enter) var(--lufia-motion-easing-out);
+}
+.panel[data-closed] {
+  opacity: 0;
+  transform: translateY(var(--lufia-motion-distance-rise));
+}
+```
+
+## Icons
+
+> One grid, one stroke and three sizes for every icon, with a status family whose shapes read without colour.
+
+The package owns a curated icon set. It has no runtime dependency: the geometry of the icons is adapted from
+[Lucide](https://lucide.dev) (ISC License) and only the icons the package and its consuming apps need are vendored.
+
+### The grid
+
+- One `24 x 24` viewBox for every icon. Keep shapes inside a 2-unit padding (2 to 22) and centre them on (12, 12).
+- Strokes only: `fill="none"`, `stroke="currentColor"`, round caps and joins. The colour comes from the text the icon sits
+  in.
+- No stroke width on a shape: the `svg` sets it for the whole icon.
+
+### Stroke
+
+The stroke width is a token, in viewBox units:
+
+| Token                    | Default | Used at                                    |
+| ------------------------ | ------- | ------------------------------------------ |
+| `--lufia-icon-stroke`    | `1.75`  | `md`, `lg`                                 |
+| `--lufia-icon-stroke-sm` | `2`     | `sm`, and any numeric size of 18px or less |
+
+A stroke drawn in viewBox units gets thinner as the icon shrinks: `1.75` is 1.17px at 16px but 1.46px at 20px. The small
+size therefore takes a heavier stroke (2, so 1.33px at 16px), and icons of different sizes in the same view keep a similar
+visual weight. A theme may change either token.
+
+### Sizes
+
+| Size     | Token                  | Default  | Typical place                                   |
+| -------- | ---------------------- | -------- | ----------------------------------------------- |
+| `sm`     | `--lufia-icon-size-sm` | 16px     | Inside fields and small controls, clear buttons |
+| `md`     | `--lufia-icon-size-md` | 20px     | Buttons, menus, navigation (the default)        |
+| `lg`     | `--lufia-icon-size-lg` | 24px     | Headers, empty states                           |
+| `1em`    | none                   | the text | Inline in running text                          |
+| a number | none                   | px       | A fixed box a layout needs                      |
+
+### Accessibility
+
+- An icon is **decorative by default**: `aria-hidden="true"` and `focusable="false"`.
+- `title` or `aria-label` makes it **meaningful**: `role="img"` with that name. Prefer to name the control around the icon.
+- An icon-only button needs an accessible name on the button (`IconButton` requires one).
+- A status is never told by colour alone: use `StatusIcon`, whose tones each have a distinct shape.
+
+### Status icons
+
+| Tone         | Glyph                         | Used for                                 |
+| ------------ | ----------------------------- | ---------------------------------------- |
+| `success`    | Circle with a check           | Done, saved, approved                    |
+| `warning`    | Triangle with an exclamation  | Needs attention soon                     |
+| `danger`     | Octagon with an exclamation   | Error, failed, overdue                   |
+| `info`       | Circle with an "i"            | Something worth knowing                  |
+| `pending`    | Clock                         | Waiting, in progress, due later          |
+| `neutral`    | Circle with a dash            | Not applicable, no judgement             |
+| `needsInput` | Dashed circle with three dots | Missing data that someone has to fill in |
+
+`Toast`, the field error of `FormField`, `DetailAttentionCard`, `StatusTimeline` and the done steps of `Stepper` all use
+these glyphs. A `ring` puts the inner mark on a tinted disc; a `mark` is the inner mark alone, for a host with its own
+container.
+
+### Icons of your own
+
+A consuming app draws its domain icons with `createIcon`, so they inherit the grid, the stroke tokens, the sizes and the
+accessibility rules:
+
+```tsx
+import { createIcon } from "@lufia/design-system/icons";
+
+export const RouteIcon = createIcon("route", [
+  "M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
+  "M18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
+  "M8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7",
+]);
+
+<RouteIcon size="sm" />;
+```
+
+- Pass SVG children (`path`, `circle`, `rect`, `line`) or path `d` strings, drawn on the 24 grid.
+- Leave out `fill`, `stroke` and `stroke-width`. A brand mark that must be filled is not an icon: keep it as an image.
+- Start from a Lucide icon when one fits, and keep its licence notice next to the geometry.
+- Use the set's icon when the concept exists (close, search, settings, sign out...), so one concept has one drawing.
+
+### Replacing hand-drawn icons
+
+| Concept                   | Export                                               |
+| ------------------------- | ---------------------------------------------------- |
+| Close, dismiss, clear     | `CloseIcon`                                          |
+| Check, selected           | `CheckIcon` (`CheckCheckIcon` for "all")             |
+| Open a list               | `ChevronDownIcon`                                    |
+| Next, previous            | `ChevronRightIcon`, `ChevronLeftIcon`                |
+| Back, forward             | `ArrowLeftIcon`, `ArrowRightIcon`                    |
+| Sort                      | `SortIcon`, `ArrowUpIcon`, `ArrowDownIcon`           |
+| Search, filter            | `SearchIcon`, `FilterIcon`                           |
+| More actions              | `MoreIcon`, `MoreVerticalIcon`                       |
+| Add, remove               | `PlusIcon`, `MinusIcon`                              |
+| Edit, copy, delete        | `EditIcon`, `CopyIcon`, `TrashIcon`                  |
+| Upload, download, export  | `UploadIcon`, `DownloadIcon`                         |
+| Opens elsewhere           | `ExternalLinkIcon`                                   |
+| Settings, help            | `SettingsIcon`, `HelpIcon`                           |
+| Sign out                  | `SignOutIcon`                                        |
+| Light and dark mode       | `SunIcon`, `MoonIcon`                                |
+| Navigation menu, sidebar  | `MenuIcon`, `SidebarIcon`                            |
+| Home, overview, reports   | `HomeIcon`, `GridIcon`, `ChartIcon`                  |
+| People                    | `UserIcon`, `UsersIcon`                              |
+| Documents                 | `FileIcon`, `FileTextIcon`                           |
+| Date, time, notifications | `CalendarIcon`, `ClockIcon`, `BellIcon`, `InboxIcon` |
+| Show and hide             | `EyeIcon`, `EyeOffIcon`                              |
+| AI-generated content      | `SparkleIcon`                                        |
+| A status                  | `StatusIcon` with a `tone`                           |
+
+Text glyphs (a multiplication sign, check marks, arrows, warning emoji) and CSS `content` or data-URI icons should be
+replaced too: a glyph depends on the font, does not follow the stroke token and is read aloud by screen readers.
+
+## Creating a theme
+
+> A theme is a file of values for the semantic colour tokens; no component changes.
+
+A theme is a set of values for the semantic `--lufia-color-*` custom properties. Components read only those, so an app can
+brand the whole system without touching a component.
+
+### In your app (recommended)
+
+Define the properties in your own stylesheet, scoped to a name of your choosing:
+
+```css
+[data-lufia-theme="acme"] {
+  color-scheme: light;
+  --lufia-color-bg-canvas: #fafafa;
+  --lufia-color-text-default: #111111;
+  --lufia-color-accent-default: #0a5cff;
+  --lufia-color-text-on-accent: #ffffff;
+  /* ...every token in the list below */
+  --lufia-font-family-body: var(--my-body-font), system-ui, sans-serif;
+}
+
+[data-lufia-theme="acme"][data-lufia-mode="dark"] {
+  color-scheme: dark;
+  /* dark values */
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-lufia-theme="acme"]:not([data-lufia-mode]) {
+    color-scheme: dark;
+    /* dark values again */
+  }
+}
+```
+
+Then set `data-lufia-theme="acme"` on `<html>`. Typography tokens (`--lufia-font-family-*`) and any other shared token can be
+overridden the same way.
+
+### In this repository
+
+To add a theme to the package itself, copy `tokens/themes/example-brand.light.tokens.json` and `.dark.tokens.json`, rename
+them, and add the name to `THEMES` in `scripts/build-tokens.mjs`. Values are DTCG tokens that alias into the palette in
+`tokens/primitive/color.tokens.json`. `npm run contrast` then checks every text and UI pair against WCAG 2.2 AA.
+
+### Tokens to define
+
+Every theme must define: `bg.canvas`, `bg.surface`, `bg.surface-raised`, `bg.surface-solid`, `bg.field`, `text.default`,
+`text.muted`, `text.subtle`, `text.on-accent`, `text.accent`, `border.subtle`, `border.strong`, `accent.default`,
+`accent.hover`, `accent.subtle`, `accent.border`, `focus.ring`, and the `status.{success,warning,danger,ai}` groups
+(`fg`, `bg`, `border`), `status.danger.solid`, `status.danger.on-solid` and `status.neutral.{fg,bg}`.
+
+Optional: `bg.field-autofill`, the fill behind text the browser autofilled; it covers the whole field box, prefix and suffix included. It defaults to `bg.field`; define it when your
+field colour is translucent or the autofilled state needs its own tint.
+
+Optional: `skeleton.bg` and `skeleton.shine` (`--lufia-skeleton-bg`, `--lufia-skeleton-shine`), the fill of a loading
+placeholder and the band that sweeps across it. Without them a skeleton uses `border.subtle` and a 60% mix of
+`bg.surface-solid`. Keep the shine lighter than the fill in both modes. Skeletons are decorative, so no contrast minimum
+applies.
+
+Recommended for a dark mode: `shadow.sm`, `shadow.md` and `shadow.lg` (`--lufia-shadow-*`). The shared values are tuned
+for light canvases, where a soft black shadow is enough; on a dark canvas it disappears and floating surfaces (the phone
+floating bar and sheet, modals, menus, the command palette, toasts) lose their lift. The package's dark modes use a
+stronger shadow and, on `md` and `lg`, a 1px inset top highlight, the edge that catches the light. Copy them from
+`tokens/themes/default.dark.tokens.json` or set your own.
+
+### Checklist
+
+- Text on every surface: 4.5:1 or better. Focus ring and accent against canvas: 3:1 or better.
+- Provide both light and dark, or document that one is unsupported.
+- Under `forced-colors: active` the package maps tokens to system colours for you; do not fight it.
+
+## Theming components
+
+> Component tokens: restyle a component from your own stylesheet, without forking it.
+
+The semantic tokens (`--lufia-color-*`, `--lufia-font-*`) restyle the whole system. When a product needs more than a new
+palette, such as a wider eyebrow tracking or a heavier card shadow, the components named below expose a **component
+token**: a custom property that overrides one decision in one component.
+
+### How it works
+
+- A component reads `var(--lufia-<component>-<part>, <default>)`. The default is the value the component always had, so
+  nothing changes until you set the property.
+- The tokens are **not** declared by the package. Set them on `:root`, on your theme selector, or on any ancestor of the
+  component, so the cascade does what you expect (a section of the page can differ from the rest).
+- Prefer pointing them at semantic tokens (`var(--lufia-color-text-accent)`) so they follow light, dark and brand
+  themes. A literal value is fine for sizes and tracking.
+- Sizes and spacing are in `rem`, tracking in `em`.
+
+### PageHeader
+
+PageHeader tokens:
+
+| Token | Default | What it changes |
+| --- | --- | --- |
+| `--lufia-page-header-eyebrow-color` | `--lufia-color-text-subtle` | Eyebrow colour |
+| `--lufia-page-header-eyebrow-tracking` | `0.08em` | Eyebrow letter-spacing |
+| `--lufia-page-header-eyebrow-dash-size` | `0` (no dash) | Length of a rule before the eyebrow. Any non-zero length turns it on |
+| `--lufia-page-header-eyebrow-dash-gap` | `0` | Space between the dash and the eyebrow text |
+| `--lufia-page-header-eyebrow-dash-thickness` | `--lufia-border-width-thin` | Thickness of the eyebrow dash |
+| `--lufia-page-header-eyebrow-weight` | `--lufia-font-weight-semibold` | Eyebrow font weight |
+| `--lufia-page-header-title-size` | `2xl`, `3xl` from 48rem | Title font size at every width |
+| `--lufia-page-header-title-tracking` | `normal` | Title letter-spacing |
+
+### StatTile
+
+StatTile tokens:
+
+| Token | Default | What it changes |
+| --- | --- | --- |
+| `--lufia-stat-tile-label-color` | `--lufia-color-text-muted` | Label colour |
+| `--lufia-stat-tile-label-font` | `--lufia-font-family-mono` | Label font family, for example the sans stack instead of mono |
+| `--lufia-stat-tile-label-size` | `--lufia-font-size-2xs` | Label font size |
+| `--lufia-stat-tile-label-tracking` | `0.09em` | Label letter-spacing |
+| `--lufia-stat-tile-value-size` | `--lufia-font-size-3xl` | Figure font size |
+| `--lufia-stat-tile-value-size-narrow` | `--lufia-font-size-2xl` | Figure font size when the tile is under 12rem wide |
+
+### Card
+
+`divider` is a prop (it switches the header rule on); the rest are tokens. For the body padding, use the shorthand or the axis tokens: the shorthand wins when it is set.
+
+Card tokens:
+
+| Token | Default | What it changes |
+| --- | --- | --- |
+| `--lufia-card-header-padding` | the `padding` prop | Header padding (shorthand) |
+| `--lufia-card-heading-min-inline-size` | `0` | Narrowest the title side may get before the header action wraps under it |
+| `--lufia-card-body-padding` | the `padding` prop | Body padding (shorthand) |
+| `--lufia-card-body-padding-block` | the `padding` prop | Body block padding. Ignored when the shorthand is set. Also the space under a `divider` rule |
+| `--lufia-card-body-padding-inline` | the `padding` prop | Body inline padding. Ignored when the shorthand is set |
+| `--lufia-card-radius` | `--lufia-radius-card` | Corner radius |
+| `--lufia-card-overflow` | `visible` | Set to `clip` so a flush body (a table, rows with their own background) follows the corners |
+| `--lufia-card-body-color` | `--lufia-color-text-muted` | Text colour of the body |
+| `--lufia-card-body-font-size` | `--lufia-font-size-sm` | Text size of the body |
+| `--lufia-card-body-line-height` | `--lufia-font-line-height-normal` | Line height of the body |
+| `--lufia-card-shadow` | `--lufia-shadow-sm` | Resting shadow |
+| `--lufia-card-shadow-hover` | `--lufia-shadow-md` | Shadow of an interactive card on hover |
+| `--lufia-card-divider-color` | `--lufia-color-border-subtle` | Colour of the header rule drawn by `divider` |
+
+### AttentionList
+
+`barStyle="edge" | "inset"` is a prop; the rest are tokens.
+
+AttentionList tokens:
+
+| Token | Default | What it changes |
+| --- | --- | --- |
+| `--lufia-attention-list-bar-width` | `0.25rem` | Width of the tone bar, in both styles |
+| `--lufia-attention-list-bar-inset` | `0.5rem` | Distance of the inset bar from the row edges, both axes (`inset` only) |
+| `--lufia-attention-list-bar-inset-inline` | `--lufia-attention-list-bar-inset` | Inline-start distance of the inset bar. Overrides the shorthand on this axis |
+| `--lufia-attention-list-bar-inset-block` | `--lufia-attention-list-bar-inset` | Block-start and block-end distance of the inset bar. Overrides the shorthand on this axis |
+
+### An example theme
+
+```css
+:root {
+  /* Eyebrows: accent colour, wide tracking, a leading dash */
+  --lufia-page-header-eyebrow-color: var(--lufia-color-text-accent);
+  --lufia-page-header-eyebrow-tracking: 0.16em;
+  --lufia-page-header-eyebrow-dash-size: 1.5rem;
+  --lufia-page-header-eyebrow-dash-gap: 0.5rem;
+  --lufia-page-header-title-tracking: -0.02em;
+
+  /* Stat tiles: quieter label, bigger figure */
+  --lufia-stat-tile-label-tracking: 0.14em;
+  --lufia-stat-tile-value-size: 2.5rem;
+
+  /* Cards: roomier, ruled header, deeper shadow */
+  --lufia-card-header-padding: 1rem 1.5rem;
+  --lufia-card-body-padding: 1.5rem;
+  --lufia-card-shadow: var(--lufia-shadow-lg);
+
+  /* Attention lists: slightly thicker bar */
+  --lufia-attention-list-bar-width: 0.3125rem;
+}
+```
+
+```tsx
+<Card title="Needs attention" divider flush>
+  <AttentionList barStyle="inset" items={items} aria-label="Needs attention" />
+</Card>
+```
+
+### Rules for adding a component token
+
+1. Name it `--lufia-<component>-<part>-<property>`, in kebab case. Document it here and in the component's page.
+2. The fallback is the value the component used before, so adding a token is never a visual change.
+3. Point colour tokens at semantic tokens by default; never at primitives.
+4. A new token is a minor release. Renaming or removing one is breaking.
+
+### Toast
+
+The notification stack is portaled to the document body, so set these on `:root` or your theme selector. The width tokens
+apply above a phone; on a phone the stack spans the screen. `ToastProvider` also takes `viewportClassName`.
+
+Toast tokens:
+
+| Token | Default | What it changes |
+| --- | --- | --- |
+| `--lufia-toast-width` | `24rem` | Width of the stack |
+| `--lufia-toast-min-width` | `auto` | Minimum width of the stack |
+| `--lufia-toast-max-width` | `calc(100% - 2 * var(--lufia-space-4))` | Maximum width of the stack |
+| `--lufia-toast-gap` | `--lufia-space-3` | Space between toasts |
+| `--lufia-toast-padding-block` | `--lufia-space-3` | Toast padding, top and bottom |
+| `--lufia-toast-padding-inline` | `--lufia-space-4` at the start, `--lufia-space-3` at the end | Toast padding on both sides. `--lufia-toast-padding-inline-start` and `-end` set one side and win over it |
+| `--lufia-toast-align-items` | `flex-start` | Cross-axis alignment of icon, message and buttons |
+| `--lufia-toast-line-height` | `--lufia-font-line-height-normal` | Line height of the toast text |
+
+### Banner
+
+The banner is in the flow, so set these on the banner, a wrapper or your theme selector. Each variant reads its colours from the
+status tokens; to change one, set `--banner-bg`, `--banner-border` or `--banner-fg` on the banner.
+
+Banner tokens:
+
+| Token | Default | What it changes |
+| --- | --- | --- |
+| `--lufia-banner-radius` | `--lufia-radius-card` | Corner radius |
+| `--lufia-banner-border-width` | `--lufia-border-width-thin` | Border width |
+| `--lufia-banner-padding-block` | `--lufia-space-3` (`--lufia-space-2` compact) | Padding, top and bottom |
+| `--lufia-banner-padding-inline` | `--lufia-space-4` at the start, `--lufia-space-3` at the end (one step less compact) | Padding on both sides. `--lufia-banner-padding-inline-start` and `-end` set one side and win over it |
+| `--lufia-banner-gap` | `--lufia-space-3` | Space between the icon and the text |
+| `--lufia-banner-body-gap` | `--lufia-space-2 --lufia-space-4` | Space between the text and the actions |
+| `--lufia-banner-icon-size` | `1.25rem` (`1rem` compact) | Size of the leading icon |
+
+### Chip
+
+Chip tokens:
+
+| Token | Default | What it changes |
+| --- | --- | --- |
+| `--lufia-chip-bg` | `--lufia-color-bg-surface` | Fill of a chip at rest |
+| `--lufia-chip-fg` | `--lufia-color-text-default` | Label colour. Keep 4.5:1 against the fill |
+| `--lufia-chip-border` | `--lufia-color-border-strong` | Border colour |
+| `--lufia-chip-bg-hover` | `--lufia-color-bg-surface-raised` | Fill of a hovered chip and of a hovered remove button |
+| `--lufia-chip-selected-bg` | `--lufia-color-accent-subtle` | Fill of a selected toggle chip |
+| `--lufia-chip-selected-fg` | `--lufia-color-text-accent` | Label colour of a selected chip. Keep 4.5:1 against the selected fill |
+| `--lufia-chip-selected-border` | `--lufia-color-accent-border` | Border colour of a selected chip |
+| `--lufia-chip-radius` | `--lufia-radius-full` | Corner radius, for example `0.25rem` for a squarer chip |
+
+### Badge
+
+Badge tokens:
+
+| Token | Default | What it changes |
+| --- | --- | --- |
+| `--lufia-badge-radius` | `--lufia-radius-full` | Corner radius, for example `0.25rem` for a squarer badge. `StatusBadge` follows it |
+| `--lufia-badge-max-inline-size` | `100%` | Longest a badge can be. Set a length to cap it where `100%` has nothing to resolve against, such as an auto-layout table |
+| `--lufia-button-primary-bg` | `--lufia-color-accent-default` | Fill of a `primary` Button, apart from the accent that steppers, links and selected marks share. Any `background` value, a gradient included |
+| `--lufia-button-primary-bg-hover` | `--lufia-color-accent-hover` | Fill of a hovered `primary` Button |
+| `--lufia-button-primary-border` | `transparent` | Border of a `primary` Button. The fill is painted under the border, so leave it unset for a border that matches the fill, plain colour or gradient. Set it for a visible ring |
+| `--lufia-button-primary-border-hover` | `--lufia-button-primary-border` | Border of a hovered `primary` Button |
+| `--lufia-button-primary-fg` | `--lufia-color-text-on-accent` | Label of a `primary` Button. Keep at least 4.5:1 against the fill and the hover fill |
+| `--lufia-button-primary-shadow` | `none` | `box-shadow` of a `primary` Button, for elevation. A disabled button never shows it |
+| `--lufia-button-primary-shadow-hover` | `--lufia-button-primary-shadow` | `box-shadow` of a hovered `primary` Button |
+| `--lufia-button-secondary-bg` | `--lufia-color-bg-field` | Fill of a `secondary` Button, apart from the fill of form fields |
+| `--lufia-button-secondary-bg-hover` | `--lufia-color-bg-surface-raised` | Fill of a hovered `secondary` Button |
+| `--lufia-button-secondary-border` | `--lufia-color-border-strong` | Border of a `secondary` Button. Keep at least 3:1 against the surface behind it |
+| `--lufia-button-secondary-border-hover` | `--lufia-button-secondary-border` | Border of a hovered `secondary` Button |
+| `--lufia-button-secondary-fg` | `--lufia-color-text-default` | Label of a `secondary` Button. Keep at least 4.5:1 against the fill and the hover fill |
+| `--lufia-button-secondary-shadow` | `none` | `box-shadow` of a `secondary` Button |
+| `--lufia-button-secondary-shadow-hover` | `--lufia-button-secondary-shadow` | `box-shadow` of a hovered `secondary` Button |
+| `--lufia-button-ghost-shadow` | `none` | `box-shadow` of a `ghost` Button |
+| `--lufia-button-ghost-shadow-hover` | `--lufia-button-ghost-shadow` | `box-shadow` of a hovered `ghost` Button |
+| `--lufia-button-danger-bg` | `--lufia-color-status-danger-solid` | Fill of a `danger` Button, apart from danger marks in charts and lists, which keep the status token |
+| `--lufia-button-danger-border` | `transparent` | Border of a `danger` Button; same rule as `primary` |
+| `--lufia-button-danger-fg` | `--lufia-color-status-danger-on-solid` | Label of a `danger` Button. Keep at least 4.5:1 against the fill |
+| `--lufia-button-danger-shadow` | `none` | `box-shadow` of a `danger` Button |
+| `--lufia-button-danger-shadow-hover` | `--lufia-button-danger-shadow` | `box-shadow` of a hovered `danger` Button |
+| `--lufia-button-hover-lift` | `0` | Length a hovered Button of any variant rises by, for example `2px`. Only where a pointer can hover, not while disabled or loading, never under `prefers-reduced-motion`; the press scale takes over while the button is held |
+
+### OptionRow
+
+OptionRow tokens:
+
+| Token | Default | What it changes |
+| --- | --- | --- |
+| `--lufia-option-row-min-block-size` | `3.5rem` (`3.625rem` under 40rem; `2.5rem` compact) | Minimum height of the row. On a coarse pointer it never goes under `--lufia-target-touch` |
+| `--lufia-option-row-padding-block` | `0.75rem` (`0.375rem` compact) | Block padding of the row |
+| `--lufia-option-row-padding-inline` | `0.85rem` (`0.625rem` compact) | Inline padding of the row |
+| `--lufia-option-row-title-size` | `inherit` | Font size of the title |
+| `--lufia-option-row-description-size` | `--lufia-font-size-sm` | Font size of the description |
+
+### IconButton
+
+IconButton tokens:
+
+| Token | Default | What it changes |
+| --- | --- | --- |
+| `--lufia-icon-button-size` | `2rem` sm, `2.5rem` md, `3rem` lg, `4rem` xl | Width and minimum height of an icon-only button, every size. On a coarse pointer the `sm` and `md` boxes never go under `--lufia-target-touch` |
+| `--lufia-icon-button-icon-size` | `1.75rem` | Size of the icon at `size="xl"`. Smaller sizes keep the size the icon was given |
+
+### ColumnChart
+
+ColumnChart tokens:
+
+| Token | Default | What it changes |
+| --- | --- | --- |
+| `--lufia-column-chart-plot-height` | `7rem` | Height of the drawing, labels excluded. Set it on the chart or on an ancestor |
+
+### Modal
+
+The modal's input tokens (`--lufia-modal-radius`, the padding tokens and the others) are listed on its
+[own page](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-overlays-modal--docs). One token goes the other way: the panel **publishes** it, and your
+content reads it.
+
+Modal output token:
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--lufia-modal-header-block-size` | The height the sticky header covers, in px, kept current with a `ResizeObserver`. `0px` with `scrollShadow` | `inset-block-start: var(--lufia-modal-header-block-size, 0px)` on sticky content in the body. Read it, do not set it |
+
+### AppShell floating bar and sheet
+
+Floating bar and sheet tokens:
+
+| Token | Default | What it changes |
+| --- | --- | --- |
+| `--lufia-float-bar-scrim-block-size` | `6rem` (plus the safe area) | Height of the fade behind the phone floating bar (`MobileFloatBar` `scrim`) |
+| `--lufia-float-bar-scrim-color` | `--lufia-color-bg-canvas` | The colour the page fades into behind the bar |
+| `--lufia-float-bar-scrim-stop` | `65%` | Where the fade reaches that colour, from its top |
+| `--lufia-shell-label-weight` | `--lufia-font-weight-medium` | Weight of the navigation and footer labels. The current page stays at medium |
+| `--lufia-app-shell-float-clearance` | `6.5rem` (plus the safe area) | Space at the end of the phone page, so it scrolls clear of the bar and its fade |
+| `--lufia-app-shell-inset-block-start` | `0px` | Height of a banner the app fixes above the shell. The page, the sidebar and the top bar start below it |
+| `--lufia-nav-sheet-dock-clearance` | `4.75rem` (plus the safe area) | Space at the end of the phone sheet, clear of the bar kept on top of it (`NavSheet` `dock`) |

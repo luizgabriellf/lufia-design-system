@@ -86,8 +86,10 @@ Follows the WAI-ARIA Authoring Practices pattern: [Alert](https://www.w3.org/WAI
 
 Keyboard:
 
-The banner takes no focus unless `focusOnMount` is set (then only on mount, and it is not a tab stop). The dismiss button and any buttons or links in `action` are in the tab order, in reading order,
-and the dismiss button works with Enter and Space.
+| Key | Action |
+| --- | --- |
+| Tab | Moves to the dismiss button and to any button or link in `action`, in reading order. |
+| Enter / Space | Activates the focused button; Enter follows a link. |
 
 - `info`, `success` and `neutral` are `role="status"` (a polite live region); `warning` and `danger` are `role="alert"` (assertive). A live region only announces what is added after it exists, so a banner present at load is not read out unprompted; set `live="off"` (`role="note"`) for one that is part of the page and must not interrupt.
 - Meaning never rests on colour (WCAG 1.4.1): each variant has its own icon shape, and the text states the message. If you hide the icon with `icon={null}`, say the kind of message in the title or text.

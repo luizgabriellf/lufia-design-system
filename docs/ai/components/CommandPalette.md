@@ -73,6 +73,7 @@ filterCommands(item: CommandItem, query: string): boolean
 
 ```tsx
 import { CommandPalette } from "@lufia/design-system/components/CommandPalette";
+import { PlusIcon } from "@lufia/design-system/icons";
 
 <CommandPalette
   open={open}

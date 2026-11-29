@@ -66,8 +66,11 @@ import { FormField } from "@lufia/design-system/components/FormField";
 
 Keyboard:
 
-A native input, so the platform's behaviour applies: Tab moves in and out, the arrow keys change the focused segment and
-typing fills it. The clear button is in the tab order after the input and works with Enter and Space.
+| Key | Action |
+| --- | --- |
+| Tab | Moves in and out of the input, then to the clear button. |
+| Arrow keys | Change the focused date segment (browser dependent). |
+| Enter / Space | On the clear button, clears the value. |
 
 - Always inside a `FormField`, or give `aria-label`.
 - The calendar or clock icon is decorative and hidden from assistive technology. It appears only where the browser lets a script open its picker (`showPicker`) and the native indicator can be hidden; elsewhere the native indicator stays, so there is always exactly one. Clicking the icon is a pointer convenience: keyboard and screen-reader users use the native control.

@@ -67,11 +67,20 @@ the published site, which always documents the latest version.
 npx --no-install lufia-ai search "searchable async select"   # ranked components for a task (--json, --limit 8)
 npx --no-install lufia-ai show Combobox                      # import path, props, example, accessibility (--json)
 npx --no-install lufia-ai list                               # every component
+npx --no-install lufia-ai tokens "focus ring"                # design tokens with light and dark values (--category color, --json)
+npx --no-install lufia-ai changes 0.80.0                     # release notes newer than the version you upgrade from (--json)
 npx --no-install lufia-ai version                            # the installed version
 ```
 
-`lufia-ai mcp` starts a local stdio [MCP](https://modelcontextprotocol.io) server with three read-only tools:
-`search_components` (`query`, optional `limit`), `get_component` (`name`) and `list_components`. Each returns JSON text.
+`tokens` lists `--lufia-*` custom properties. Read **semantic** tokens only; a token marked "do not use directly" is a
+primitive (the raw palette and scales), so use the semantic token that aliases it. Values are those of the default theme.
+
+`lufia-ai mcp` starts a local stdio [MCP](https://modelcontextprotocol.io) server with five read-only tools:
+`search_components` (`query`, optional `limit`), `get_component` (`name`), `list_components`, `list_tokens` (optional
+`query`, `category` and `limit`) and `changes_since` (`version`, for example `0.80.0`). Each returns JSON text and the same data as
+`structuredContent` (a list is wrapped as `{ "results": [...] }`); an unknown component name is an error that lists the closest
+matches. It also serves resources: `lufia://llms.txt`, `lufia://agent-index.md`, `lufia://tokens` and
+`lufia://component/<Name>` (the Markdown spec of one component).
 Register it in your agent. The package must be installed in the project: always pass `--no-install`, because a bare `npx lufia-ai` that finds no local copy downloads and runs whatever package of that name exists on npm (and without a terminal it does not ask first).
 
 Claude Code, `.mcp.json` at the project root (or `claude mcp add --transport stdio --scope project lufia -- npx --no-install lufia-ai mcp`):
@@ -115,7 +124,7 @@ For coding agents, use **progressive disclosure** rather than loading the entire
 4. Compare the **when to use** and **when not to use** sections of nearby alternatives before choosing. Keep text translation and brand themes in the consuming app.
 5. Compile/typecheck and test the resulting UI. The static AI docs are guidance, not proof that generated JSX is correct.
 
-The same lookup is available through `lufia-ai` above. Contributors with the repository checked out can run `npm run ai:search -- "task"` and `npm run ai:show -- Button` to retrieve only the relevant manifest data. The JSON flag (`--json`) is intended for agent tooling.
+The same lookup is available through `lufia-ai` above. Contributors with the repository checked out can run `npm run ai:search -- "task"`, `npm run ai:show -- Button` and `npm run ai:tokens -- "focus"` to retrieve only the relevant data. The JSON flag (`--json`) is intended for agent tooling.
 
 ## Rules when you use components
 
@@ -137,12 +146,16 @@ The same lookup is available through `lufia-ai` above. Contributors with the rep
 
 ## Where things are
 
-| Need                         | Read                                                      |
-| ---------------------------- | --------------------------------------------------------- |
-| Index of everything          | `llms.txt` on the documentation site                      |
-| Index to paste in AGENTS.md  | `agent-index.md` on the documentation site                |
-| Everything in one file       | `llms-full.txt` on the documentation site                 |
-| Typed API of every component | `components.json` (props, types, defaults, status)        |
-| One component                | `docs/ai/components/<Name>.md`                            |
-| Motion rules                 | `docs/MOTION.md`                                          |
-| Live examples                | The Storybook site (the link is in the repository README) |
+| Need                           | Read                                                                       |
+| ------------------------------ | -------------------------------------------------------------------------- |
+| Index of everything            | `llms.txt` on the documentation site                                       |
+| Index to paste in AGENTS.md    | `agent-index.md` on the documentation site                                 |
+| Everything in one file         | `llms-full.txt` on the documentation site                                  |
+| One category, smaller          | `llms-<category>.txt` (for example `llms-forms.txt`), listed in `llms.txt` |
+| Colour, spacing, type, theming | The Docs section of `llms.txt`; their text is in `llms-full.txt`           |
+| Token values                   | `npx --no-install lufia-ai tokens`, or `dist/ai/tokens.json`               |
+| What changed since a version   | `npx --no-install lufia-ai changes <version>`                              |
+| Typed API of every component   | `components.json` (props, types, defaults, status)                         |
+| One component                  | `docs/ai/components/<Name>.md`                                             |
+| Motion rules                   | `docs/MOTION.md`                                                           |
+| Live examples                  | The Storybook site (the link is in the repository README)                  |

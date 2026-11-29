@@ -90,6 +90,12 @@ Strings in the snippet are plain literals. In your app they arrive through props
 
 ### Accessibility
 
+| Key   | Action                                                                 |
+| ----- | ---------------------------------------------------------------------- |
+| Tab   | Moves to each row that is a link or a button, and to a per-row action. |
+| Enter | Follows a row link; activates a row button or an action.               |
+| Space | Activates a row button or an action.                                   |
+
 - It is a `ul`. Name it with `aria-label` or `aria-labelledby`.
 - With `groups`, each group is a nested list named by its label and count, so the urgency is announced in words. The status mark is decorative next to that label.
 - A row with `href` or `onSelect` is one link or button holding the title, meta and count, at least 44px tall, with a visible focus ring. A per-row `action` is dropped on such a row, so targets never nest. The chevron's hover movement is removed under reduced motion.

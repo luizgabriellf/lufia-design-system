@@ -63,6 +63,8 @@ import { Checklist } from "@lufia/design-system/components/Checklist";
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - A native `<ul>`. The title names it through `aria-labelledby`; without a title, `aria-label` or `aria-labelledby` on the component go to the list.
 - The status is never colour alone: each status has its own icon shape (`StatusIcon`), and `statusLabels` adds the status in words, visually hidden, before the item text.
 - Nothing is interactive: no checkbox, no tab stop. Screen readers read it as a plain list.

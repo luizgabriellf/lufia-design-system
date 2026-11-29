@@ -1,0 +1,467 @@
+# Lufia Design System: Utilities
+
+> One slice of llms-full.txt: the Utilities component specs. The index of everything is in llms.txt.
+
+## ChartKit
+
+> Colour of a chart mark. The tone only reinforces: the value is always printed as text next to the drawing, so a tone is never the only carrier of meaning (WCAG 1.4.1).
+
+- Status: beta
+- Category: Utilities
+- Import: `import type { ChartTone } from "@lufia/design-system/components/ChartKit"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/ChartKit](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/ChartKit)
+
+### Purpose
+
+Colour of a chart mark. The tone only reinforces: the value is always printed as text next to the drawing, so a tone is never the only carrier of meaning (WCAG 1.4.1).
+
+### When to use
+
+- See the Storybook page.
+
+### When not to use
+
+- See the Storybook page.
+
+### API
+
+No runtime exports with props or parameters.
+
+### Types
+
+- `ChartTone`: `"accent" | "success" | "warning" | "danger" | "neutral"`
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Its stylesheet reads no `--lufia-*` tokens directly (no CSS module, or it composes other components).
+
+## Icon
+
+> The icon set: named stroke icons on one 24-unit grid, the Icon primitive and createIcon for an app's own glyphs.
+
+- Status: beta
+- Category: Utilities
+- Import: `import { ArrowDownIcon, ArrowLeftIcon, ArrowRightIcon, ArrowUpIcon, BellIcon, CalendarIcon, ChartIcon, CheckCheckIcon, CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ChevronUpIcon, ClockIcon, CloseIcon, CopyIcon, DownloadIcon, EditIcon, EnterIcon, ErrorIcon, ExternalLinkIcon, EyeIcon, EyeOffIcon, FileIcon, FileTextIcon, FilterIcon, GridIcon, HelpIcon, HomeIcon, ICONS, Icon, InboxIcon, InfoIcon, MenuIcon, MinusIcon, MoonIcon, MoreIcon, MoreVerticalIcon, PlusIcon, RotateCcwIcon, SearchIcon, SettingsIcon, SidebarIcon, SignOutIcon, SortIcon, SparkleIcon, SuccessIcon, SunIcon, TrashIcon, UploadIcon, UserIcon, UsersIcon, WarningIcon, createIcon } from "@lufia/design-system/components/Icon"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Icon](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Icon)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-utilities-icon--docs)
+
+### Purpose
+
+The icon set of the package: named icons such as `CloseIcon`, `CheckIcon` or `SearchIcon`, the `Icon` primitive they are
+built on, and `createIcon` for an app's own glyphs. Every icon shares one 24-unit grid, a `currentColor` stroke with round
+caps and joins, a stroke width from `--lufia-icon-stroke`, and sizes from `--lufia-icon-size-*`. The full guide, with the
+status icons and the rules, is the [Icons foundation](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/foundations-icons--docs).
+
+### When to use
+
+- Beside a visible label in buttons, menus and navigation (decorative).
+- As the only content of an icon button, with an accessible name on the button.
+
+### When not to use
+
+- For a status: use `StatusIcon`, whose tones each have their own shape.
+- As the only carrier of meaning without a name.
+- Do not draw an inline `svg` in a component, and do not use a text glyph (a multiplication sign, a check mark, an arrow) as an icon. Use a named icon, or `createIcon` for a glyph the set does not have.
+
+### Exports
+
+| Name | Kind |
+| --- | --- |
+| `ArrowDownIcon` | component |
+| `ArrowLeftIcon` | component |
+| `ArrowRightIcon` | component |
+| `ArrowUpIcon` | component |
+| `BellIcon` | component |
+| `CalendarIcon` | component |
+| `ChartIcon` | component |
+| `CheckCheckIcon` | component |
+| `CheckIcon` | component |
+| `ChevronDownIcon` | component |
+| `ChevronLeftIcon` | component |
+| `ChevronRightIcon` | component |
+| `ChevronUpIcon` | component |
+| `ClockIcon` | component |
+| `CloseIcon` | component |
+| `CopyIcon` | component |
+| `DownloadIcon` | component |
+| `EditIcon` | component |
+| `EnterIcon` | component |
+| `ErrorIcon` | component |
+| `ExternalLinkIcon` | component |
+| `EyeIcon` | component |
+| `EyeOffIcon` | component |
+| `FileIcon` | component |
+| `FileTextIcon` | component |
+| `FilterIcon` | component |
+| `GridIcon` | component |
+| `HelpIcon` | component |
+| `HomeIcon` | component |
+| `ICONS` | constant |
+| `Icon` | component |
+| `InboxIcon` | component |
+| `InfoIcon` | component |
+| `MenuIcon` | component |
+| `MinusIcon` | component |
+| `MoonIcon` | component |
+| `MoreIcon` | component |
+| `MoreVerticalIcon` | component |
+| `PlusIcon` | component |
+| `RotateCcwIcon` | component |
+| `SearchIcon` | component |
+| `SettingsIcon` | component |
+| `SidebarIcon` | component |
+| `SignOutIcon` | component |
+| `SortIcon` | component |
+| `SparkleIcon` | component |
+| `SuccessIcon` | component |
+| `SunIcon` | component |
+| `TrashIcon` | component |
+| `UploadIcon` | component |
+| `UserIcon` | component |
+| `UsersIcon` | component |
+| `WarningIcon` | component |
+| `createIcon` | function |
+
+### API
+
+#### `ArrowDownIcon`, `ArrowLeftIcon`, `ArrowRightIcon`, `ArrowUpIcon`, `BellIcon`, `CalendarIcon`, `ChartIcon`, `CheckCheckIcon`, `CheckIcon`, `ChevronDownIcon`, `ChevronLeftIcon`, `ChevronRightIcon`, `ChevronUpIcon`, `ClockIcon`, `CloseIcon`, `CopyIcon`, `DownloadIcon`, `EditIcon`, `EnterIcon`, `ErrorIcon`, `ExternalLinkIcon`, `EyeIcon`, `EyeOffIcon`, `FileIcon`, `FileTextIcon`, `FilterIcon`, `GridIcon`, `HelpIcon`, `HomeIcon`, `InboxIcon`, `InfoIcon`, `MenuIcon`, `MinusIcon`, `MoonIcon`, `MoreIcon`, `MoreVerticalIcon`, `PlusIcon`, `RotateCcwIcon`, `SearchIcon`, `SettingsIcon`, `SidebarIcon`, `SignOutIcon`, `SortIcon`, `SparkleIcon`, `SuccessIcon`, `SunIcon`, `TrashIcon`, `UploadIcon`, `UserIcon`, `UsersIcon`, `WarningIcon`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `size` | `IconSize` | no |  | Rendered size: `sm`, `md` or `lg` read `--lufia-icon-size-*` (16, 20 and 24px by default), `1em` follows the font size of the text around it, and a number is a size in px. Default `md`. |
+| `title` | `string` | no |  | Makes the icon meaningful: rendered as an SVG `<title>`, with `role="img"`. Without `title` or `aria-label` the icon is decorative and hidden from assistive technology. Prefer naming the button or link that holds the icon instead. |
+| `ref` | `Ref<SVGSVGElement>` | no |  | Ref to the `<svg>` element. |
+
+Other native element attributes pass through to the root element.
+
+#### `Icon`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `size` | `IconSize` | no | `"md"` | Rendered size: `sm`, `md` or `lg` read `--lufia-icon-size-*` (16, 20 and 24px by default), `1em` follows the font size of the text around it, and a number is a size in px. Default `md`. |
+| `title` | `string` | no |  | Makes the icon meaningful: rendered as an SVG `<title>`, with `role="img"`. Without `title` or `aria-label` the icon is decorative and hidden from assistive technology. Prefer naming the button or link that holds the icon instead. |
+| `ref` | `Ref<SVGSVGElement>` | no |  | Ref to the `<svg>` element. |
+| `children` | `ReactNode` | no |  | The drawing: SVG elements (`<path>`, `<circle>`, `<rect>`...) on the 24-unit grid. |
+
+Other native element attributes pass through to the root element.
+
+#### `createIcon`
+
+Makes a named icon component that inherits the grid, stroke, sizes and accessibility rules of `Icon`. Draw on a 24x24 grid with strokes only (no fills, no stroke widths of your own) so the icon matches the rest of the set. ```tsx const RouteIcon = createIcon("route", ["M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z", "M18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"]); ```
+
+```ts
+createIcon(name: string, geometry: IconGeometry): IconComponent
+```
+
+### Types
+
+- `IconComponent`: `((props: IconProps) => ReactNode) & { displayName?: string | undefined; iconName: string; }`
+- `IconGeometry`: `ReactNode | readonly string[]`
+- `IconProps`: `Omit<SVGProps<SVGSVGElement>, "width" | "height" | "viewBox" | "children" | "ref"> & { size?: IconSize | undefined; title?: string | undefined; ref?: Ref<SVGSVGElement> | undefined; }`
+- `IconSize`: `number | "sm" | "md" | "lg" | "1em"`
+
+### Example
+
+```tsx
+import { CloseIcon, SearchIcon, createIcon } from "@lufia/design-system/icons";
+
+<button type="button" aria-label="Close">
+  <CloseIcon />
+</button>;
+
+<SearchIcon size="sm" />;
+
+// An app's own glyph, on the same grid and stroke.
+const RouteIcon = createIcon("route", [
+  "M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
+  "M8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7",
+]);
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- **Decorative by default**: `aria-hidden="true"` and `focusable="false"`, so assistive technology skips it.
+- **Meaningful on request**: `title` (rendered as an SVG `title`) or `aria-label` adds `role="img"` with that name. Prefer naming the button or link around the icon, so the name is announced once.
+- Icons inherit `currentColor`: their contrast is that of the text colour they sit in (3:1 for non-text content).
+- Under `forced-colors` the stroke follows the system text colour.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-icon-size-lg`, `--lufia-icon-size-md`, `--lufia-icon-size-sm`, `--lufia-icon-stroke`, `--lufia-icon-stroke-sm`.
+
+### Stories
+
+- `components-utilities-icon--default`
+- `components-utilities-icon--gallery`
+- `components-utilities-icon--sizes`
+- `components-utilities-icon--inline-with-text`
+- `components-utilities-icon--meaningful`
+- `components-utilities-icon--app-icon`
+- `components-utilities-icon--all-themes`
+
+## LufiaProvider
+
+> Sets the link adapter and the aria-only labels once, at the root of an app.
+
+- Status: beta
+- Category: Utilities
+- Import: `import { DEFAULT_LABELS, LufiaLink, LufiaProvider, useLufia } from "@lufia/design-system/components/LufiaProvider"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/LufiaProvider](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/LufiaProvider)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-utilities-lufiaprovider--docs)
+
+### Purpose
+
+One place to adapt the package to an app: the **link component** that navigates, and the **aria-only labels** that
+components fall back on. The package imports no router and no i18n library; this provider is the seam.
+
+### When to use
+
+- Once, at the root of every app that uses the package.
+- Nested, to change the language or the router of one subtree.
+
+### When not to use
+
+- For visible copy (titles, messages, button text). Those are props on each component, so the app's own i18n layer owns them. `labels` is only text that assistive technology reads.
+
+### Exports
+
+| Name | Kind |
+| --- | --- |
+| `DEFAULT_LABELS` | constant |
+| `LufiaLink` | component |
+| `LufiaProvider` | component |
+| `useLufia` | hook |
+
+### API
+
+#### `LufiaLink`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `href` | `string` | yes |  | Where the link goes. |
+| `ref` | `Ref<HTMLAnchorElement>` | no |  | React 19 passes `ref` as a prop; a link component should forward it to the anchor. |
+
+Other native element attributes pass through to the root element.
+
+#### `LufiaProvider`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `linkComponent` | `LinkComponent` | no |  | Renders every navigating element of the package. Defaults to a plain `<a>`. |
+| `labels` | `Partial<LufiaLabels>` | no |  | Aria-only text, merged over the defaults (and over an outer provider). |
+| `children` | `ReactNode` | yes |  | The app. Every component below it reads the link component and labels. |
+
+#### `useLufia`
+
+The link component and labels in effect. Safe outside a provider: it returns the defaults.
+
+```ts
+useLufia(): LufiaContextValue
+```
+
+Returned members:
+
+| Member | Type | Required | Description |
+| --- | --- | --- | --- |
+| `linkComponent` | `LinkComponent` | yes |  |
+| `labels` | `LufiaLabels` | yes |  |
+
+### Types
+
+- `LinkComponent`: `ComponentClass<LinkComponentProps, any> | FunctionComponent<LinkComponentProps>`
+- `LinkComponentProps`: `AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; ref?: Ref<HTMLAnchorElement> | undefined; }`
+- `LufiaContextValue`: `{ linkComponent: LinkComponent; labels: LufiaLabels; }`
+- `LufiaLabels`: `{ clear: string; clearSearch: string; close: string; dismiss: string; notifications: string; moveItem: string; required: string; showOptions: string; }`
+- `LufiaProviderProps`: `{ linkComponent?: LinkComponent | undefined; labels?: Partial<LufiaLabels> | undefined; children: ReactNode; }`
+
+### Example
+
+```tsx
+import { LufiaProvider } from "@lufia/design-system/components/LufiaProvider";
+import NextLink from "next/link";
+
+<LufiaProvider linkComponent={NextLink} labels={{ close: "Fechar", dismiss: "Dispensar" }}>
+  {children}
+</LufiaProvider>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- The defaults are neutral English so a missing provider never leaves a control without a name. In a localised app, always override them: a Portuguese page with an English "Close" button is an accessibility defect.
+- A custom `linkComponent` must render a real anchor (`<a href>`) so links keep link semantics, middle-click and "open in new tab".
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Its stylesheet reads no `--lufia-*` tokens directly (no CSS module, or it composes other components).
+
+### Stories
+
+- `components-utilities-lufiaprovider--default`
+- `components-utilities-lufiaprovider--translated-labels`
+- `components-utilities-lufiaprovider--all-themes`
+
+## MenuToggleIcon
+
+> Three bars that morph into a cross, for the button that opens and closes a menu or a navigation sheet.
+
+- Status: beta
+- Category: Utilities
+- Import: `import { MenuToggleIcon } from "@lufia/design-system/components/MenuToggleIcon"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/MenuToggleIcon](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/MenuToggleIcon)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-utilities-menutoggleicon--docs)
+
+### Purpose
+
+Three bars that turn into a cross. It is the icon of the button that opens and closes a menu or a navigation sheet.
+
+### When to use
+
+- The trigger of a menu, drawer or navigation sheet, so the same control shows that it is open.
+
+### When not to use
+
+- A disclosure or an accordion: those turn a chevron, as `Disclosure` does.
+- A control whose icon must say something else when open: use two named icons.
+
+### API
+
+#### `MenuToggleIcon`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `ref` | `Ref<SVGSVGElement>` | no |  | Ref to the `<svg>` element. |
+| `size` | `IconSize` | no |  | Rendered size: `sm`, `md` or `lg` read `--lufia-icon-size-*` (16, 20 and 24px by default), `1em` follows the font size of the text around it, and a number is a size in px. Default `md`. |
+| `open` | `boolean` | yes |  | `true` draws the cross, `false` the three bars. The bars morph between the two when the value changes. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `MenuToggleIconProps`: `Omit<IconProps, "children" | "aria-hidden" | "aria-label" | "aria-labelledby" | "title"> & { open: boolean; }`
+
+### Example
+
+```tsx
+import { IconButton } from "@lufia/design-system/components/IconButton";
+import { MenuToggleIcon } from "@lufia/design-system/components/MenuToggleIcon";
+
+<IconButton
+  aria-label={open ? "Close menu" : "Open menu"}
+  aria-expanded={open}
+  onClick={() => setOpen(!open)}
+  icon={<MenuToggleIcon open={open} />}
+/>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- It is decorative and always `aria-hidden`; it cannot take a `title` or an `aria-label`. The button that holds it carries the name and `aria-expanded`, and the name should say what the press will do.
+- The bars move with `transform` and `opacity` only, using the fast motion duration and the in-out easing. Under `prefers-reduced-motion` the icon swaps between the two shapes with no movement.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-motion-duration-fast`, `--lufia-motion-easing-in-out`.
+
+### Stories
+
+- `components-utilities-menutoggleicon--closed`
+- `components-utilities-menutoggleicon--open`
+- `components-utilities-menutoggleicon--in-icon-button`
+- `components-utilities-menutoggleicon--sizes`
+- `components-utilities-menutoggleicon--all-themes`
+
+## VisuallyHidden
+
+> Hides text visually and keeps it for assistive technology.
+
+- Status: beta
+- Category: Utilities
+- Import: `import { VisuallyHidden } from "@lufia/design-system/components/VisuallyHidden"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/VisuallyHidden](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/VisuallyHidden)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-utilities-visuallyhidden--docs)
+
+### Purpose
+
+Text for assistive technology that is not drawn on screen.
+
+### When to use
+
+- A longer or more specific name than the visible text (which row does "Delete" act on?).
+- Status text announced from a live region without a visible counterpart.
+
+### When not to use
+
+- Instead of `aria-label` on an element that has no text of its own: the attribute is simpler.
+- To hide content that should be visible. Never put focusable elements inside it: they would be reachable but invisible.
+
+### API
+
+#### `VisuallyHidden`
+
+No props of its own. Native element attributes pass through.
+
+### Types
+
+- `VisuallyHiddenProps`: `HTMLAttributes<HTMLSpanElement>`
+
+### Example
+
+```tsx
+import { VisuallyHidden } from "@lufia/design-system/components/VisuallyHidden";
+
+<button type="button">
+  <span aria-hidden="true">Delete</span>
+  <VisuallyHidden>Delete invoice 2041</VisuallyHidden>
+</button>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- It uses the clip pattern (not `display: none`), so the text stays in the accessibility tree.
+- WCAG 2.5.3 (Label in Name): when the visible label differs from the accessible name, the accessible name must contain the visible text.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Its stylesheet reads no `--lufia-*` tokens directly (no CSS module, or it composes other components).
+
+### Stories
+
+- `components-utilities-visuallyhidden--default`
+- `components-utilities-visuallyhidden--all-themes`

@@ -45,6 +45,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { SectionHeader } from "@lufia/design-system/components/SectionHeader";
+import { Link } from "@lufia/design-system/components/Link";
 
 <section aria-labelledby="recent-title">
   <SectionHeader
@@ -58,6 +59,8 @@ import { SectionHeader } from "@lufia/design-system/components/SectionHeader";
 ```
 
 ## Accessibility
+
+No keyboard interaction of its own.
 
 - `title` is a heading, level 2 by default. Set `headingLevel` to keep the page outline in order (a section inside a card is usually a 3).
 - Give the heading an id with `titleId` and point the section at it with `aria-labelledby`, so the section is a named region.

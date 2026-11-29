@@ -40,6 +40,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { ChangeHighlight } from "@lufia/design-system/motion";
+import { Badge } from "@lufia/design-system/components/Badge";
 
 <ChangeHighlight value={order.status}>
   <Badge>{order.statusLabel}</Badge>
@@ -47,6 +48,8 @@ import { ChangeHighlight } from "@lufia/design-system/motion";
 ```
 
 ## Accessibility
+
+No keyboard interaction of its own.
 
 - Decoration only. It is not announced and carries no meaning by itself: if the change matters, make it readable in text, or announce it in a polite live region.
 - It does not play under `prefers-reduced-motion`, and is removed in `forced-colors` mode.

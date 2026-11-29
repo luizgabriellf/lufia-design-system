@@ -1,0 +1,2703 @@
+# Lufia Design System: Data display
+
+> One slice of llms-full.txt: the Data display component specs. The index of everything is in llms.txt.
+
+## ActivityList
+
+> A feed of what happened with its time, optionally on a timeline rail.
+
+- Status: beta
+- Category: Data display
+- Import: `import { ActivityList } from "@lufia/design-system/components/ActivityList"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/ActivityList](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/ActivityList)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-activitylist--docs)
+
+### Purpose
+
+A feed of what happened, newest first: a title, a line of context, the time and an optional action per entry, with an optional timeline rail.
+
+### When to use
+
+- Recent changes to a workspace, a record or an account.
+- A feed where each entry is one event with a time.
+
+### When not to use
+
+- Things that need a decision: use `AttentionList`.
+- The states of one obligation, with deadlines and inputs: use `StatusTimeline`.
+- Long histories: link to a full page or a table.
+
+### API
+
+#### `ActivityList`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly ActivityItem[]` | yes |  | The entries, newest first. The list renders nothing when it is empty. |
+| `timeline` | `boolean` | no | `false` | Draws a rail with a marker per entry, for a feed read as a sequence. Plain rows by default. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `ActivityItem`: `{ id: string; title: ReactNode; meta?: ReactNode; time: ReactNode; dateTime?: string | undefined; tone?: ActivityTone | undefined; toneLabel?: string | undefined; action?: ReactNode; }`
+- `ActivityListProps`: `Omit<HTMLAttributes<HTMLOListElement>, "children"> & { items: readonly ActivityItem[]; timeline?: boolean | undefined; }`
+- `ActivityTone`: `"neutral" | "success" | "warning" | "danger" | "info"`
+
+### Example
+
+```tsx
+import { ActivityList } from "@lufia/design-system/components/ActivityList";
+
+<ActivityList
+  aria-label="Recent activity"
+  timeline
+  items={[
+    {
+      id: "1",
+      title: "Report published",
+      meta: "By Ana",
+      time: "2 h ago",
+      dateTime: "2026-03-12T10:00:00Z",
+      tone: "success",
+    },
+    { id: "2", title: "Export failed", time: "Yesterday", tone: "danger", toneLabel: "Failed" },
+  ]}
+/>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- It is an ordered list (`ol`): the order is the meaning. Name it with `aria-label` or `aria-labelledby`.
+- Pass `dateTime` (ISO 8601) and the time renders as a `<time>` element. `time` itself is already formatted, in your language.
+- The rail and markers are decorative (`aria-hidden`); the tone is reinforcement. Set `toneLabel` so a state such as "Failed" is read before the title.
+- The rail uses logical properties, so it flips in right-to-left layouts.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-default`, `--lufia-color-bg-surface`, `--lufia-color-border-strong`, `--lufia-color-border-subtle`, `--lufia-color-status-danger-solid`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-fg`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-subtle`, `--lufia-font-family-mono`, `--lufia-font-line-height-normal`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-radius-full`.
+
+### Stories
+
+- `components-data-display-activitylist--default`
+- `components-data-display-activitylist--timeline`
+- `components-data-display-activitylist--single-entry`
+- `components-data-display-activitylist--long-text`
+- `components-data-display-activitylist--empty`
+- `components-data-display-activitylist--inside-card`
+- `components-data-display-activitylist--phone-320`
+- `components-data-display-activitylist--right-to-left`
+- `components-data-display-activitylist--all-themes`
+
+## AttentionList
+
+> A short list of items that need a decision, with a tone bar and an action.
+
+- Status: beta
+- Category: Data display
+- Import: `import { AttentionList } from "@lufia/design-system/components/AttentionList"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/AttentionList](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/AttentionList)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-attentionlist--docs)
+
+### Purpose
+
+A short list of things that need a decision. With `groups`, rows sit under urgency headers on a neutral surface and each row is one link. With flat `items`, each row has a tone bar, a title, a line of context and one action.
+
+### When to use
+
+- The few items that need action first, at the top of a dashboard.
+- Rows where each item has one clear next step.
+- Use `groups` when items fall into urgency levels; flat `items` when each row needs its own labelled action.
+
+### When not to use
+
+- A log of what happened: use `ActivityList`.
+- Long lists to browse or filter: use a table.
+- An empty list: it renders nothing, so use an `EmptyState` or leave the section out.
+
+### API
+
+#### `AttentionList`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly AttentionItem[]` | no | `[]` | The rows of a flat list, each with its own tone bar and tint. Ignored when `groups` is set. |
+| `groups` | `readonly AttentionGroup[]` | no |  | Rows grouped by urgency, on a neutral surface: each group has a mark, a label and a count. Empty groups are skipped. |
+| `barStyle` | `"edge" \| "inset"` | no | `"edge"` | `edge` (default) draws the tone bar as the row's own start border, flush with the card edge. `inset` draws a rounded bar set in from the edge. The bar width is `--lufia-attention-list-bar-width`. Applies to flat `items` only. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `AttentionBarStyle`: `"edge" | "inset"`
+- `AttentionGroup`: `{ id: string; tone?: AttentionTone | undefined; label: ReactNode; count?: ReactNode; items: readonly AttentionItem[]; }`
+- `AttentionItem`: `{ id: string; tone?: AttentionTone | undefined; toneLabel?: string | undefined; title: ReactNode; meta?: ReactNode; action?: ReactNode; href?: string | undefined; onSelect?: MouseEventHandler<HTMLElement> | undefined; count?: ReactNode; }`
+- `AttentionListProps`: `Omit<HTMLAttributes<HTMLUListElement>, "children"> & { items?: readonly AttentionItem[] | undefined; groups?: readonly AttentionGroup[] | undefined; barStyle?: AttentionBarStyle | undefined; }`
+- `AttentionTone`: `"danger" | "warning" | "info" | "neutral"`
+
+### Example
+
+```tsx
+import { AttentionList } from "@lufia/design-system/components/AttentionList";
+
+<AttentionList
+  aria-label="Needs attention"
+  groups={[
+    {
+      id: "overdue",
+      tone: "danger",
+      label: "Overdue",
+      items: [
+        {
+          id: "contract",
+          title: "Renew the supplier contract",
+          meta: "Deadline · 12 days ago",
+          href: "/contracts/renew",
+        },
+      ],
+    },
+  ]}
+/>;
+```
+
+### Accessibility
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves to each row that is a link or a button, and to a per-row action. |
+| Enter | Follows a row link; activates a row button or an action. |
+| Space | Activates a row button or an action. |
+
+- It is a `ul`. Name it with `aria-label` or `aria-labelledby`.
+- With `groups`, each group is a nested list named by its label and count, so the urgency is announced in words. The status mark is decorative next to that label.
+- A row with `href` or `onSelect` is one link or button holding the title, meta and count, at least 44px tall, with a visible focus ring. A per-row `action` is dropped on such a row, so targets never nest. The chevron's hover movement is removed under reduced motion.
+- The tone bar and tint are reinforcement. Set `toneLabel` ("Overdue") and it is read before the title, so the urgency never rests on colour.
+- The action is your own link or button, so it keeps its own name and focus ring. Name it so it makes sense out of context, or include the subject.
+- In `forced-colors` mode the tone bar is a border and stays visible.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-attention-list-bar-inset`, `--lufia-attention-list-bar-inset-block`, `--lufia-attention-list-bar-inset-inline`, `--lufia-attention-list-bar-width`, `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-default`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-strong`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-bg`, `--lufia-color-status-danger-solid`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-fg`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-line-height-normal`, `--lufia-font-numeric-tabular`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-semibold`, `--lufia-icon-size-sm`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-opacity-decorative`, `--lufia-radius-full`, `--lufia-target-touch`.
+
+### Stories
+
+- `components-data-display-attentionlist--default`
+- `components-data-display-attentionlist--single-item`
+- `components-data-display-attentionlist--no-actions`
+- `components-data-display-attentionlist--long-text`
+- `components-data-display-attentionlist--inset-bar`
+- `components-data-display-attentionlist--inset-per-axis`
+- `components-data-display-attentionlist--thick-bar`
+- `components-data-display-attentionlist--groups`
+- `components-data-display-attentionlist--groups-phone-320`
+- `components-data-display-attentionlist--groups-right-to-left`
+- `components-data-display-attentionlist--groups-inside-card`
+- `components-data-display-attentionlist--groups-all-themes`
+- `components-data-display-attentionlist--empty`
+- `components-data-display-attentionlist--inside-card`
+- `components-data-display-attentionlist--phone-320`
+- `components-data-display-attentionlist--right-to-left`
+- `components-data-display-attentionlist--all-themes`
+
+## Badge
+
+> A short status or count label in a semantic tone.
+
+- Status: beta
+- Category: Data display
+- Import: `import { Badge, StatusBadge } from "@lufia/design-system/components/Badge"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Badge](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Badge)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-badge--docs)
+
+### Purpose
+
+A short, non-interactive label for a category, a count or the state of a record. `StatusBadge` is the same component with a
+dot on by default.
+
+### When to use
+
+- A status in a table row, a card header or a detail page.
+- A count or category next to a heading.
+
+### When not to use
+
+- A message that needs to be read now: use a toast or an alert.
+- Anything clickable.
+- Long sentences. Past two or three words, write text instead.
+
+### Exports
+
+| Name | Kind |
+| --- | --- |
+| `Badge` | component |
+| `StatusBadge` | component |
+
+### API
+
+#### `Badge`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `children` | `ReactNode` | yes |  | The text. Always required: the tone never carries the meaning on its own (WCAG 1.4.1). |
+| `tone` | `"neutral" \| "info" \| "success" \| "warning" \| "danger" \| "ai"` | no | `"neutral"` | Colour family of the badge. Default `neutral`. It only reinforces: the text carries the meaning. |
+| `dot` | `boolean` | no | `false` | A small dot before the text, for statuses that read as a state rather than a label. Decorative. |
+| `truncate` | `boolean` | no | `false` | Keeps the badge on one line and ends long text with an ellipsis instead of wrapping into a tall oval. The full text stays in the DOM for assistive technology and, when the children are a string, becomes the native tooltip. For other children, pass `title` yourself. |
+| `wrap` | `boolean` | no | `false` | Lets a long label wrap onto several lines and shrink inside a flex row or table cell. By default a badge keeps its text on one line and does not shrink. Ignored with `truncate`. |
+
+Other native element attributes pass through to the root element.
+
+#### `StatusBadge`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `children` | `ReactNode` | yes |  | The text. Always required: the tone never carries the meaning on its own (WCAG 1.4.1). |
+| `tone` | `"neutral" \| "info" \| "success" \| "warning" \| "danger" \| "ai"` | no |  | Colour family of the badge. Default `neutral`. It only reinforces: the text carries the meaning. |
+| `dot` | `boolean` | no | `true` | A small dot before the text, for statuses that read as a state rather than a label. Decorative. |
+| `truncate` | `boolean` | no |  | Keeps the badge on one line and ends long text with an ellipsis instead of wrapping into a tall oval. The full text stays in the DOM for assistive technology and, when the children are a string, becomes the native tooltip. For other children, pass `title` yourself. |
+| `wrap` | `boolean` | no |  | Lets a long label wrap onto several lines and shrink inside a flex row or table cell. By default a badge keeps its text on one line and does not shrink. Ignored with `truncate`. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `BadgeProps`: `Omit<HTMLAttributes<HTMLSpanElement>, "children"> & { children: ReactNode; tone?: BadgeTone | undefined; dot?: boolean | undefined; truncate?: boolean | undefined; wrap?: boolean | undefined; }`
+- `BadgeTone`: `"neutral" | "info" | "success" | "warning" | "danger" | "ai"`
+
+### Example
+
+```tsx
+import { Badge, StatusBadge } from "@lufia/design-system/components/Badge";
+
+<Badge tone="info">In review</Badge>
+<StatusBadge tone="danger">Overdue</StatusBadge>
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+A badge is not interactive and takes no focus. If it needs to act, use a `Button` or `Link`.
+
+- The text is always present and carries the meaning. The tone and the dot only reinforce it (WCAG 1.4.1), so never omit the text and never reuse one word for two tones.
+- The dot is decorative and hidden from assistive technology.
+- Every tone's text meets 4.5:1 on its own background in light and dark; the contrast check enforces the status pairs.
+- In forced-colors mode the border and dot use system colours, so the shape remains.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-badge-max-inline-size`, `--lufia-badge-radius`, `--lufia-badge-white-space`, `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-accent-subtle`, `--lufia-color-border-subtle`, `--lufia-color-status-ai-bg`, `--lufia-color-status-ai-border`, `--lufia-color-status-ai-fg`, `--lufia-color-status-danger-bg`, `--lufia-color-status-danger-border`, `--lufia-color-status-danger-fg`, `--lufia-color-status-neutral-bg`, `--lufia-color-status-neutral-fg`, `--lufia-color-status-success-bg`, `--lufia-color-status-success-border`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-border`, `--lufia-color-status-warning-fg`, `--lufia-color-text-accent`, `--lufia-font-family-body`, `--lufia-font-line-height-normal`, `--lufia-font-size-xs`, `--lufia-font-weight-semibold`, `--lufia-radius-full`.
+
+### Content guidelines
+
+One to three words, sentence case ("In review", not "IN REVIEW"). Say the state, not the colour. Long text wraps instead of
+truncating.
+
+### Stories
+
+- `components-data-display-badge--default`
+- `components-data-display-badge--with-dot`
+- `components-data-display-badge--status`
+- `components-data-display-badge--long-text`
+- `components-data-display-badge--truncated`
+- `components-data-display-badge--in-narrow-flex-row`
+- `components-data-display-badge--in-narrow-table-cell`
+- `components-data-display-badge--all-tones`
+- `components-data-display-badge--all-tones-with-dot`
+- `components-data-display-badge--square-by-token`
+- `components-data-display-badge--phone-320`
+- `components-data-display-badge--all-themes`
+
+## BarList
+
+> Horizontal bars with the name and the value as text, on one shared scale.
+
+- Status: beta
+- Category: Data display
+- Import: `import { BarList } from "@lufia/design-system/components/BarList"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/BarList](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/BarList)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-barlist--docs)
+
+### Purpose
+
+Horizontal bars with the name and the value as text above each track. One scale per list: the largest row fills the track.
+
+### When to use
+
+- Comparing a handful of categories by one measure.
+- A breakdown that fits a card.
+
+### When not to use
+
+- More than about ten rows: use a table.
+- Two measures per row: use a table, or two lists.
+- Time series: use `Sparkline`.
+- Nothing to show: it renders nothing, so use an `EmptyState`.
+
+### API
+
+#### `BarList`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `ReactNode` | yes |  | Caption of the figure, and its accessible name. |
+| `summary` | `ReactNode` | no |  | A written summary of what the bars show. Shown above them. |
+| `rows` | `readonly BarListRow[]` | yes |  | The bars, in order. Each row is drawn against the largest `amount`, counting the `reference` when there is one. |
+| `total` | `{ label: ReactNode; value: ReactNode; }` | no |  | Closes the list with a total line. |
+| `reference` | `{ amount: number; label: ReactNode; }` | no |  | A shared reference ("Target 500"), drawn as a dashed tick on every track, on the same scale as the bars. The `label` is printed as a legend under the list and describes the figure, so it should say what the tick means and its value. The reference counts towards the scale, so a reference above every bar still fits. Off by default. |
+| `titleVisibility` | `"hidden" \| "visible"` | no | `"visible"` | `"hidden"` keeps the title as the figure's accessible name but removes it from the visual layout (screen readers only), for a list that sits under a heading of its own. Defaults to `"visible"`. |
+| `valueWrap` | `boolean` | no | `false` | Lets `value` wrap onto several lines (and break inside a long word) instead of staying on one line, for a value that is text rather than a number ("12 of 40 sites checked", a range of dates). The value column then takes at most half the row and the name keeps the rest. Off by default, so numbers stay on one line. A very long note belongs in `detail`, which always wraps. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `BarListRow`: `{ key: string; name: ReactNode; note?: ReactNode; value: ReactNode; detail?: ReactNode; amount: number; tone?: ChartTone | undefined; }`
+
+### Example
+
+```tsx
+import { BarList } from "@lufia/design-system/components/BarList";
+
+<BarList
+  title="Items by region"
+  summary="North has the most items."
+  rows={[
+    { key: "north", name: "North", note: "12 sites", value: "1,240", amount: 1240 },
+    { key: "south", name: "South", value: "860", amount: 860, tone: "warning" },
+  ]}
+  total={{ label: "Total", value: "2,100" }}
+/>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- The text is the data. It is a `figure` named by its `title`, and every name and value is a list item a screen reader reads in order. The bars are `aria-hidden` shape on top, so no separate table is needed.
+- Format `value` yourself (it is what people read); the bar is drawn from `amount`.
+- `reference` draws a dashed tick on every track, on the same scale as the bars (it counts towards the scale). The tick is shape only: its `label` is printed as a legend under the list and is the figure's accessible description, so write what it means and its value ("Target: 800").
+- `titleVisibility="hidden"` keeps the `title` as the figure's accessible name for screen readers only.
+- A written `summary` says what the bars show.
+- The draw-in is `transform` only and plays once, on mount; it is removed under `prefers-reduced-motion`.
+- In `forced-colors` mode tracks get a border and fills use `CanvasText`.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thin`, `--lufia-color-accent-default`, `--lufia-color-border-subtle`, `--lufia-color-status-danger-solid`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-fg`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-subtle`, `--lufia-font-family-display`, `--lufia-font-line-height-normal`, `--lufia-font-line-height-tight`, `--lufia-font-numeric-tabular`, `--lufia-font-size-md`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-regular`, `--lufia-font-weight-semibold`, `--lufia-motion-duration-medium`, `--lufia-motion-easing-out`, `--lufia-radius-full`.
+
+### Stories
+
+- `components-data-display-barlist--default`
+- `components-data-display-barlist--with-total`
+- `components-data-display-barlist--tones`
+- `components-data-display-barlist--long-names`
+- `components-data-display-barlist--long-values`
+- `components-data-display-barlist--long-values-phone-320`
+- `components-data-display-barlist--with-reference`
+- `components-data-display-barlist--reference-above-every-bar`
+- `components-data-display-barlist--reference-long-text`
+- `components-data-display-barlist--hidden-title`
+- `components-data-display-barlist--all-zero`
+- `components-data-display-barlist--empty`
+- `components-data-display-barlist--phone-320`
+- `components-data-display-barlist--right-to-left`
+- `components-data-display-barlist--all-themes`
+
+## Board
+
+> Columns of cards that can be moved from one column to another, by drag and drop or from a menu.
+
+- Status: alpha
+- Category: Data display
+- Import: `import { Board } from "@lufia/design-system/components/Board"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Board](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Board)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-board--docs)
+
+### Purpose
+
+Columns of cards, where a card can move from one column to another. A card moves by dragging it onto a column with a
+mouse, by a long press and drag with a finger or pen, or through the move menu on the card, which is the path for keyboard
+and assistive technology.
+
+### When to use
+
+- Work that passes through a few named stages, where each item is in exactly one stage.
+- Items that move by a person's decision, one at a time.
+
+### When not to use
+
+- A table with a status column the person only filters: use `Table`.
+- Ordering items inside a list: the board does not reorder. It moves a card between columns only.
+- More than about six columns, or columns with hundreds of cards: the board does not virtualise.
+
+### API
+
+#### `Board`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | yes |  | Accessible name of the board region. |
+| `columns` | `readonly BoardColumn[]` | yes |  | The columns, in order. |
+| `ref` | `Ref<HTMLDivElement>` | no |  | Ref to the board region element. |
+| `headingLevel` | `2 \| 3 \| 4 \| 5` | no | `3` | Heading level of the column titles (2 to 5); the card titles use the next level. Pick the one that fits the page outline. Defaults to 3. |
+| `moveTargets` | `(item: BoardItem, fromColumn: string) => readonly BoardMoveTarget[]` | no |  | The columns an item may move to from its column. An empty list, or leaving the prop out, means the item cannot move: its card is not draggable and has no move menu. |
+| `moveToLabel` | `string` | no |  | Text placed before each destination in the move menu, such as "Move to". The menu item reads `${moveToLabel} ${target.label}`. |
+| `onMove` | `(item: BoardItem, toColumn: string) => void` | no |  | Called when a card is dropped on an allowed column or a destination is chosen in its move menu. The app performs the move (often asynchronously, or by navigating) and re-renders with new `columns`: the board never reorders items itself. Without it the board is read only: no drag and no menu. |
+| `moveMenuLabel` | `(item: BoardItem) => string` | no |  | Accessible name of an item's move menu button, such as "Move" followed by the item label. Without it the name is the `moveItem` label of `LufiaProvider` (English "Move") followed by the item's `label`; set one of the two for the app's language. |
+| `announcement` | `(item: BoardItem, toColumn: BoardColumn) => string` | no |  | Text announced to assistive technology (a polite status) once a move has landed: the item has appeared in another column after `onMove`, whether by menu or by drag. Without it nothing is announced. After a move from the menu, focus also goes to the card in its new column when focus is on the page body or inside the board: its move button, else its link, else the card itself. The board waits up to 10 seconds for the move to show up in `columns`. |
+| `longPressDelay` | `number` | no | `DEFAULT_LONG_PRESS_MS` | How long, in milliseconds, a finger or pen must stay on a card before it starts to drag. Moving more than a few pixels first is a scroll, and lifting first is a tap: neither starts a drag. Defaults to 450. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `BoardColumn`: `{ key: string; title: string; items: readonly BoardItem[]; count?: number | undefined; emptyLabel: string; footer?: ReactNode; }`
+- `BoardItem`: `{ id: string; label: string; title?: ReactNode; href?: string | undefined; meta?: ReactNode; badges?: ReactNode; }`
+- `BoardMoveTarget`: `{ key: string; label: string; }`
+
+### Example
+
+```tsx
+import { Board } from "@lufia/design-system/components/Board";
+
+<Board
+  label="Tasks"
+  columns={[
+    { key: "todo", title: "To do", emptyLabel: "Nothing here", items: [{ id: "1", label: "Draft brief" }] },
+    { key: "doing", title: "In progress", emptyLabel: "Nothing here", items: [] },
+    { key: "done", title: "Done", emptyLabel: "Nothing here", items: [] },
+  ]}
+  moveTargets={(item, from) => allColumns.filter((column) => column.key !== from)}
+  moveMenuLabel={(item) => `Move ${item.label}`}
+  moveToLabel="Move to"
+  onMove={(item, toColumn) => save(item.id, toColumn)}
+/>;
+```
+
+### Accessibility
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab / Shift+Tab | Board \| Moves through the board, each card's link and each card's move menu |
+| Arrow keys | Focused board \| Scrolls the board sideways when the columns do not fit |
+| Enter | Card link \| Follows the link of a card that has `href` |
+| Enter / Space / Down arrow | Move menu button \| Opens the move menu and focuses the first destination |
+| Up arrow | Move menu button \| Opens the menu and focuses the last destination |
+| Down / Up arrow | Move menu \| Next / previous destination, wrapping |
+| Home / End | Move menu \| First / last destination |
+| Enter / Space | Destination \| Calls `onMove`; focus follows the card to its new column |
+| Escape | Move menu \| Closes the menu and returns focus to its button |
+
+- The board is a named `region`; it takes a tab stop only while its columns overflow sideways, so the arrow keys can scroll it. Each column is a `group` named by its heading, with a list of cards; the count is a badge inside the heading, so heading navigation reads "To do 3". Card titles are headings one level below the column titles (`headingLevel`).
+- The move button is named by `moveMenuLabel`, so each one says which card it moves. Without it the name is the `moveItem` label of `LufiaProvider` (English "Move") followed by the item's `label`.
+- After a move from the menu, once the card appears in its new column, focus goes to the card there: to its move button if it has one, else to its link, else to the card itself (which then shows a focus ring). Focus is only moved when it is on the page body or inside the board, never taken from somewhere else. The board waits up to 10 seconds for the item to show up in another column (an app may save first and re-render meanwhile); a move the app refuses simply expires, and focus stays where it was.
+- `announcement` returns the text of a polite status read after a move has landed, by menu or by drag.
+- An empty column says so in text (`emptyLabel`). Nothing is conveyed by colour alone: the drop outline is a shape (dashed or solid), and in forced-colors mode it uses `Highlight`.
+- Transitions use the motion tokens and are removed under `prefers-reduced-motion`.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-accent-default`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-muted`, `--lufia-font-family-display`, `--lufia-font-line-height-tight`, `--lufia-font-size-md`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-semibold`, `--lufia-motion-duration-fast`, `--lufia-motion-easing-out`, `--lufia-radius-card`, `--lufia-radius-md`, `--lufia-shadow-lg`, `--lufia-z-modal`.
+
+### Content guidelines
+
+Column titles are one or two words naming a stage. A card title says what the item is; put who and when in `meta`, and a
+status in `badges`. Move menu labels start with a verb ("Move Draft brief").
+
+### Stories
+
+- `components-data-display-board--default`
+- `components-data-display-board--empty-column`
+- `components-data-display-board--many-items`
+- `components-data-display-board--count-and-footer`
+- `components-data-display-board--linked-cards`
+- `components-data-display-board--read-only`
+- `components-data-display-board--restricted-moves`
+- `components-data-display-board--phone-320`
+- `components-data-display-board--right-to-left`
+- `components-data-display-board--all-themes`
+
+## BulletBar
+
+> A value as a bar against a target tick, comparable across rows.
+
+- Status: beta
+- Category: Data display
+- Import: `import { BulletBar } from "@lufia/design-system/components/BulletBar"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/BulletBar](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/BulletBar)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-bulletbar--docs)
+
+### Purpose
+
+A value as a bar against a target tick. The scale is the target, so the tick sits in the same place on every row and rows compare at a glance.
+
+### When to use
+
+- Progress against a target, repeated on several rows.
+- A value that can pass its target.
+
+### When not to use
+
+- A single completion fraction with no target tick: use `ProgressBar`.
+- Anything that needs exact values: print them.
+
+### API
+
+#### `BulletBar`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `number` | yes |  | The measured amount, drawn as the fill. Clamped to the scale; zero or less draws no fill. |
+| `target` | `number` | yes |  | Where the tick sits. The scale is the target, so bars of different rows share one "percent of target" axis. |
+| `headroom` | `number` | no | `1.25` | Room past the target, as a multiple of it. Defaults to 1.25. |
+| `tone` | `"accent" \| "success" \| "warning" \| "danger" \| "neutral"` | no | `"accent"` | Colour of the fill. Default `accent`. It only reinforces: print the numbers as text too. |
+| `label` | `string \| null` | yes |  | Accessible name stating the value, the target and what they mean ("Delivered 80 of 100"). Pass `null` to hide the drawing from assistive technology, only when the numbers are printed as text next to it. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `BulletBarProps`: `Omit<HTMLAttributes<HTMLSpanElement>, "children" | "role" | "aria-label"> & { value: number; target: number; headroom?: number | undefined; tone?: ChartTone | undefined; label: string | null; }`
+
+### Example
+
+```tsx
+import { BulletBar } from "@lufia/design-system/components/BulletBar";
+
+<BulletBar value={80} target={100} label="Delivered 80 of 100" />;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- `label` is required: `role="img"` named by a sentence with the value, the target and what they mean. Pass `null` to hide the bar only when those numbers are printed as text next to it.
+- The tick is a dark mark, not a colour: it reads without colour vision.
+- The draw-in is `transform` only and plays once, on mount; it is removed under `prefers-reduced-motion`.
+- In `forced-colors` mode the fill is `Highlight` and the tick `CanvasText`.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thin`, `--lufia-color-accent-default`, `--lufia-color-border-subtle`, `--lufia-color-status-danger-solid`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-fg`, `--lufia-color-text-default`, `--lufia-color-text-subtle`, `--lufia-motion-duration-medium`, `--lufia-motion-easing-out`, `--lufia-radius-full`, `--lufia-radius-xs`.
+
+### Stories
+
+- `components-data-display-bulletbar--default`
+- `components-data-display-bulletbar--over-target`
+- `components-data-display-bulletbar--far-over-target`
+- `components-data-display-bulletbar--empty`
+- `components-data-display-bulletbar--no-target`
+- `components-data-display-bulletbar--rows`
+- `components-data-display-bulletbar--right-to-left`
+- `components-data-display-bulletbar--all-themes`
+
+## Card
+
+> A bordered surface that groups related content, optionally interactive.
+
+- Status: beta
+- Category: Data display
+- Import: `import { Card, CardInset } from "@lufia/design-system/components/Card"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Card](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Card)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-card--docs)
+
+### Purpose
+
+A surface that groups related content, with an optional title, header action, body and footer. With `href` the whole card
+is clickable through one link.
+
+### When to use
+
+- A self-contained unit: a record, a report, a summary, a setting group.
+- An interactive card for a list of destinations where each item has a title and a bit of context.
+
+### When not to use
+
+- Content people need to select or copy: use a plain `Card`.
+- Page layout or grouping that has no visual boundary: use spacing.
+- A card with several equal destinations inside: link them separately, and leave the card plain.
+- A card whose only content is a button: use `Button`.
+
+### Exports
+
+| Name | Kind |
+| --- | --- |
+| `Card` | component |
+| `CardInset` | component |
+
+### API
+
+#### `Card`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `as` | `"div" \| "section" \| "article" \| "li"` | no | `"div"` | Element of the card. `section` with `aria-labelledby` (see `titleId`) or `aria-label` makes it a named region; `article` suits a self-contained item of a feed. `li` makes the card an item of a list: its parent must be a `ul` or `ol` that the app renders, and it gets no region semantics of its own. Defaults to `div`. |
+| `title` | `ReactNode` | no |  | Heading of the card. With `href` it is also the text of the card's single link. |
+| `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | no | `3` | Heading level of `title` (2 to 6). Pick the one that fits the page outline. |
+| `titleId` | `string` | no |  | `id` of the heading, so `aria-labelledby` on the card (or anywhere else) can point at the `title`. |
+| `titleRef` | `Ref<HTMLHeadingElement>` | no |  | Ref to the heading element, for code that scrolls to it or moves focus to it. |
+| `titleFocusable` | `boolean` | no | `false` | Lets code move focus to the heading (`tabIndex={-1}`): after a view change, a deletion or an in-page jump, focus lands on the title of the card that now matters. The heading stays out of the tab order. Ignored with `href`, where the title link is already the focus target. |
+| `description` | `ReactNode` | no |  | One short line under the `title` (or on its own, when there is no title). |
+| `headerAction` | `ReactNode` | no |  | Control or badge at the end of the header row. Not available together with `href` unless it is non-interactive. |
+| `footer` | `ReactNode` | no |  | Pinned to the bottom of the card, separated from the body. |
+| `href` | `string` | no |  | Makes the whole card clickable through one link: the `title` renders as a link whose hit area is stretched over the card. Needs a `title`, which is the link's accessible name. |
+| `padding` | `"none" \| "sm" \| "md" \| "lg"` | no | `"md"` | Inner spacing of every slot. Defaults to `md`. |
+| `flush` | `boolean` | no | `false` | Lets the body span the full width of the card while the header and footer keep their padding. For lists and tables that draw their own row padding and dividers. |
+| `divider` | `boolean` | no | `false` | Draws a rule under the header, between it and the body. Its colour is `--lufia-card-divider-color`. |
+
+Other native element attributes pass through to the root element.
+
+#### `CardInset`
+
+No props of its own. Native element attributes pass through.
+
+### Types
+
+- `CardElement`: `"div" | "section" | "article" | "li"`
+- `CardInsetProps`: `ClassAttributes<HTMLDivElement> & HTMLAttributes<HTMLDivElement>`
+- `CardPadding`: `"none" | "sm" | "md" | "lg"`
+
+### Example
+
+```tsx
+import { Card } from "@lufia/design-system/components/Card";
+import { Badge } from "@lufia/design-system/components/Badge";
+import { Button } from "@lufia/design-system/components/Button";
+
+<Card title="Quarterly report" headerAction={<Badge tone="info">New</Badge>} footer={<Button size="sm">Download</Button>}>
+  Totals for the period.
+</Card>
+
+<Card title="Quarterly report" href="/reports/q3">Totals for the period.</Card>
+```
+
+### Accessibility
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Interactive card: focuses the link. Then any control in footer |
+| Enter | Follows the link |
+
+- `title` renders as a heading (`headingLevel`, default 3). Choose the level that keeps the page outline in order.
+- In the interactive variant, put nothing interactive in `headerAction` and `footer` that duplicates the link's destination.
+- Contrast of text on the surface is checked in every theme. The border and focus ring use semantic tokens; in forced-colors mode the border is `CanvasText` and the ring `Highlight`.
+- Hover only adds an accent border and shadow; nothing is revealed on hover alone.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-card-body-color`, `--lufia-card-body-font-size`, `--lufia-card-body-line-height`, `--lufia-card-body-padding`, `--lufia-card-body-padding-block`, `--lufia-card-body-padding-inline`, `--lufia-card-divider-color`, `--lufia-card-header-padding`, `--lufia-card-heading-min-inline-size`, `--lufia-card-overflow`, `--lufia-card-radius`, `--lufia-card-shadow`, `--lufia-card-shadow-hover`, `--lufia-color-accent-border`, `--lufia-color-bg-surface`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-family-display`, `--lufia-font-line-height-normal`, `--lufia-font-line-height-tight`, `--lufia-font-size-md`, `--lufia-font-size-sm`, `--lufia-font-weight-semibold`, `--lufia-motion-duration-fast`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press-subtle`, `--lufia-radius-card`, `--lufia-radius-control`, `--lufia-shadow-md`, `--lufia-shadow-sm`.
+
+### Content guidelines
+
+A title says what the card is ("Quarterly report"). The body is one to three short lines. Do not repeat the title in the
+body.
+
+### Stories
+
+- `components-data-display-card--default`
+- `components-data-display-card--with-header-action`
+- `components-data-display-card--with-footer`
+- `components-data-display-card--with-description`
+- `components-data-display-card--flush`
+- `components-data-display-card--flush-with-inset`
+- `components-data-display-card--divider`
+- `components-data-display-card--themed-by-tokens`
+- `components-data-display-card--named-region`
+- `components-data-display-card--list-item`
+- `components-data-display-card--wrapping-header-action`
+- `components-data-display-card--body-only`
+- `components-data-display-card--interactive`
+- `components-data-display-card--interactive-with-footer-button`
+- `components-data-display-card--interactive-with-body-controls`
+- `components-data-display-card--padding-none`
+- `components-data-display-card--padding-small`
+- `components-data-display-card--padding-large`
+- `components-data-display-card--long-text`
+- `components-data-display-card--phone-320`
+- `components-data-display-card--right-to-left`
+- `components-data-display-card--all-themes`
+
+## Checklist
+
+> A read-only list of items with a status icon and text.
+
+- Status: beta
+- Category: Data display
+- Import: `import { Checklist } from "@lufia/design-system/components/Checklist"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Checklist](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Checklist)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-checklist--docs)
+
+### Purpose
+
+A read-only list of items, each with a status icon and text. It reports where things stand; it is not a form control.
+
+### When to use
+
+- Showing progress through a fixed set of steps or requirements the user cannot tick here.
+
+### When not to use
+
+- Items the user ticks (use `Checkbox`), steps in a flow (use `Stepper`), or events over time (use `StatusTimeline`).
+
+### API
+
+#### `Checklist`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly ChecklistItem[]` | yes |  | The entries, in order. Each has a `text` and a `status`. Renders nothing when empty. |
+| `title` | `ReactNode` | no |  | A visible title above the list. It also names the list for screen readers. |
+| `statusLabels` | `Partial<Record<ChecklistStatus, string>>` | no |  | The status in words, read before the item text ("Done", "Needs attention"). Strings come from the app. A status without a label is conveyed by its icon alone, so give one for every status the list uses. |
+| `density` | `"sm" \| "md"` | no | `"md"` | `md` (default) or `sm`, a tighter row for dense panels. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `ChecklistItem`: `{ key: string; text: ReactNode; status?: ChecklistStatus | undefined; hint?: ReactNode; }`
+- `ChecklistProps`: `Omit<HTMLAttributes<HTMLDivElement>, "title"> & { items: readonly ChecklistItem[]; title?: ReactNode; statusLabels?: Partial<Record<ChecklistStatus, string>> | undefined; density?: "sm" | "md" | undefined; }`
+- `ChecklistStatus`: `"todo" | "done" | "attention"`
+
+### Example
+
+```tsx
+import { Checklist } from "@lufia/design-system/components/Checklist";
+
+<Checklist
+  title="Site inspection"
+  statusLabels={{ todo: "To do", done: "Done", attention: "Needs attention" }}
+  items={[
+    { key: "date", text: "Check the fire extinguisher inspection date", status: "done" },
+    {
+      key: "route",
+      text: "Clear the emergency exit route",
+      status: "attention",
+      hint: "Blocked on the last visit",
+    },
+    { key: "signs", text: "Replace the faded safety signs" },
+  ]}
+/>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- A native `<ul>`. The title names it through `aria-labelledby`; without a title, `aria-label` or `aria-labelledby` on the component go to the list.
+- The status is never colour alone: each status has its own icon shape (`StatusIcon`), and `statusLabels` adds the status in words, visually hidden, before the item text.
+- Nothing is interactive: no checkbox, no tab stop. Screen readers read it as a plain list.
+- Long text wraps and never pushes the icon away, so the layout reflows at 320px.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-semibold`, `--lufia-space-1`, `--lufia-space-2`, `--lufia-space-3`.
+
+### Content guidelines
+
+Write each item as a short sentence. Give `statusLabels` for every status the list uses and translate them in the app. Use
+`hint` for the reason or the date, not for a second action.
+
+### Stories
+
+- `components-data-display-checklist--default`
+- `components-data-display-checklist--without-title`
+- `components-data-display-checklist--compact`
+- `components-data-display-checklist--all-done`
+- `components-data-display-checklist--long-text`
+- `components-data-display-checklist--inside-card`
+- `components-data-display-checklist--empty`
+- `components-data-display-checklist--phone-320`
+- `components-data-display-checklist--right-to-left`
+- `components-data-display-checklist--all-themes`
+
+## CitationList
+
+> A compact, wrapping list of references or sources, linked when they have a URL.
+
+- Status: beta
+- Category: Data display
+- Import: `import { CitationList } from "@lufia/design-system/components/CitationList"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/CitationList](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/CitationList)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-citationlist--docs)
+
+### Purpose
+
+A compact list of references or sources, drawn as chips that wrap. A reference with `href` is a link.
+
+### When to use
+
+- Pointing to the sources behind a statement, a result or a record.
+
+### When not to use
+
+- Navigation (use a menu or tabs), or a long bibliography with details per entry (use a table or a list with its own layout).
+
+### API
+
+#### `CitationList`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly CitationItem[]` | yes |  | The references, in order. Renders nothing when empty. |
+| `title` | `ReactNode` | no |  | A visible title above the list ("Sources"). It also names the list for screen readers. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `CitationItem`: `{ key: string; reference: ReactNode; label?: ReactNode; href?: string | undefined; }`
+- `CitationListProps`: `Omit<HTMLAttributes<HTMLDivElement>, "title"> & { items: readonly CitationItem[]; title?: ReactNode; }`
+
+### Example
+
+```tsx
+import { CitationList } from "@lufia/design-system/components/CitationList";
+
+<CitationList
+  title="Sources"
+  items={[
+    { key: "std", label: "Standard", reference: "Standard 123, clause 4", href: "/standards/123" },
+    { key: "reg", reference: "Regulation 45, article 7" },
+  ]}
+/>;
+```
+
+### Accessibility
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves to each linked reference, in reading order. An unlinked reference is not a tab stop. |
+| Enter | Follows the focused reference. |
+
+- A native `<ul>`. The title names it through `aria-labelledby`; without a title, `aria-label` or `aria-labelledby` on the component go to the list.
+- A linked reference renders through `Link`, so it uses the `linkComponent` set on `LufiaProvider`, has a visible focus ring and keeps a target of at least 24px (WCAG 2.5.8).
+- Long references wrap inside their chip; chips wrap onto new lines, so nothing overflows at 320px.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thin`, `--lufia-color-bg-surface`, `--lufia-color-border-subtle`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-semibold`, `--lufia-radius-control`, `--lufia-space-1`, `--lufia-space-2`, `--lufia-space-3`.
+
+### Content guidelines
+
+Keep each reference short enough to scan: the document and the part, not the title in full. Use `label` for the kind of
+source, and localise both in the app.
+
+### Stories
+
+- `components-data-display-citationlist--default`
+- `components-data-display-citationlist--without-title`
+- `components-data-display-citationlist--single-item`
+- `components-data-display-citationlist--many-items`
+- `components-data-display-citationlist--long-reference`
+- `components-data-display-citationlist--inside-card`
+- `components-data-display-citationlist--empty`
+- `components-data-display-citationlist--phone-320`
+- `components-data-display-citationlist--right-to-left`
+- `components-data-display-citationlist--all-themes`
+
+## ColumnChart
+
+> Columns on one baseline, single or stacked, with the numbers in a hidden data table.
+
+- Status: beta
+- Category: Data display
+- Import: `import { ColumnChart } from "@lufia/design-system/components/ColumnChart"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/ColumnChart](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/ColumnChart)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-columnchart--docs)
+
+### Purpose
+
+Columns on one zero baseline, for a weekly strip or a stack of measures per period. One scale for the whole chart, so columns compare.
+
+### When to use
+
+- Hovering or tapping a column should explain it (a holiday, an outlier): `interactive` with `detail`.
+- A short run of periods (a week, up to about twelve months) compared on one measure, or split into a few parts.
+
+### When not to use
+
+- Categories with long names or exact values: use `BarList`.
+- A trend inside a sentence or a tile: use `Sparkline`.
+- Many periods, negative values or several axes: use a chart library or a table.
+- Nothing to show: it renders nothing, so use an `EmptyState`.
+
+### API
+
+#### `ColumnChart`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `ReactNode` | yes |  | Caption of the figure, and its accessible name. |
+| `titleVisibility` | `"hidden" \| "visible"` | no | `"visible"` | `"hidden"` keeps the title as the accessible name for screen readers only. Defaults to `"visible"`. |
+| `summary` | `ReactNode` | no |  | A written summary of what the columns show. Shown above them. |
+| `series` | `readonly ColumnChartSeries[]` | yes |  | The measures. One series draws plain columns; several stack in this order, the first at the bottom. |
+| `columns` | `readonly ColumnChartColumn[]` | yes |  | One column per entry, left to right (right to left in an RTL page). |
+| `formatValue` | `(value: number) => string` | no | `String` | How a number is written in the data table ("12 h", "1,240"). Defaults to `String`. Format with your locale here. |
+| `legend` | `"hidden" \| "auto"` | no | `"auto"` | The legend of a stacked chart. `"auto"` (default) shows it when there is more than one series. |
+| `interactive` | `boolean` | no | `false` | Makes every column a focusable element named "<column label>: <values> · <detail>" that shows a tooltip on hover, focus and tap. Escape dismisses the tooltip. Off by default: the chart is then static and needs no client code. |
+| `printValues` | `boolean \| "auto"` | no | `false` | Prints the formatted total above each column. `"auto"` prints it when there are 6 columns or fewer, so a long strip does not crowd; `true` always and `false` (default) never. The numbers repeat the data table, so they are hidden from assistive technology. |
+| `bandLabel` | `string` | no | `"Range"` | Names the range row of the data table and the range in the tooltip, when a column has a `band`. Aria and tooltip text, so it has an English default. Defaults to `"Range"`. |
+| `columnLabel` | `string` | no | `"column"` | What a screen reader calls each column when `interactive` is set (`aria-roledescription`), so it is announced as a "column", not as an image, which tells people the arrow keys move between columns. Aria-only text, so it has an English default. Defaults to `"column"`. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `ColumnChartColumn`: `{ key: string; label: ReactNode; values: readonly number[]; detail?: string | undefined; band?: { low: number; high: number; } | undefined; }`
+- `ColumnChartSeries`: `{ key: string; label: string; tone?: ChartTone | undefined; pattern?: "hatch" | undefined; }`
+
+### Example
+
+```tsx
+import { ColumnChart } from "@lufia/design-system/components/ColumnChart";
+
+// A weekly strip: one series
+<ColumnChart
+  title="Deliveries this week"
+  series={[{ key: "done", label: "Deliveries" }]}
+  columns={[
+    { key: "mon", label: "Mon", values: [4] },
+    { key: "tue", label: "Tue", values: [8] },
+  ]}
+/>
+
+// Stacked columns: one number per series, the first series at the bottom
+<ColumnChart
+  title="Orders by delivery state"
+  series={[
+    { key: "ok", label: "On time", tone: "success" },
+    { key: "late", label: "Late", tone: "danger" },
+  ]}
+  columns={[{ key: "w1", label: "Week 1", values: [6, 2] }]}
+  formatValue={(value) => value.toLocaleString("en")}
+/>;
+```
+
+### Accessibility
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| `Tab` | Enters the columns at the last one focused (the first at first), and leaves them on the next press |
+| `Arrow Right` / `Arrow Left` | Next or previous column and shows its tooltip (swapped in right-to-left) |
+| `Home` / `End` | First or last column |
+| `Escape` | Dismisses the tooltip; focus stays on the column |
+
+- The data is a table. A visually hidden `table`, named by the `title`, lists every series as a row and every column label as a heading, so a screen reader reads the numbers; the drawing is `aria-hidden` shape on top of it, except when `interactive` is set, where the columns are exposed as named images. Write the numbers with `formatValue`.
+- The `figure` is named by its `title`; `titleVisibility="hidden"` keeps that name for screen readers only. A written `summary` says what the columns show.
+- Series are named in a visible legend (shown when there are several) and in the table, so colour never carries the meaning alone. Stacked segments are also separated by a hairline.
+- The draw-in is `transform` only, plays once on mount and is removed under `prefers-reduced-motion`.
+- Columns shrink to fit and their labels wrap, down to 320px. In `forced-colors` mode, where tones collapse to one colour, each series gets its own fill pattern (solid, diagonal stripes, dots, vertical stripes, horizontal stripes, repeating after five) in the columns and in the legend, so the legend stays matchable.
+- Negative and non-finite numbers are drawn as 0, but the table shows them as given (through `formatValue`), so bad data is visible rather than hidden.
+- Print the figures people need as text beside the chart: the drawing has no value labels, unless you set `printValues`.
+- `interactive`: each column is a focusable `role="img"` named `<column label>: <values> · <detail>` and announced as a "column" (`aria-roledescription`, set with `columnLabel`, so people know the arrow keys move between columns) (a series is named when there are several; a `band` adds "`bandLabel` low – high"). The tooltip repeats that text visually, so it is hidden from assistive technology and there is no `aria-describedby`; the detail would be read twice. It follows the WCAG 1.4.13 conditions: Escape dismisses it (and stops there, so a dialog around the chart stays open), the pointer can move onto it, and it stays until the pointer or focus leaves. It is at most two thirds of the plot wide and anchored to the plot edge on the outer thirds, so it does not overflow, down to 320px. It fades in on `opacity`, and not at all under `prefers-reduced-motion`. A column label that is not text names the column from the label element and its values.
+- `printValues`: the printed totals repeat the data table, so they are hidden from assistive technology.
+- `band`: counted in the scale maximum and listed in the data table, under `bandLabel` (an English default, as it is aria text; set it in your language). It is drawn as a stem with two caps; in `forced-colors` mode it uses `CanvasText`.
+- `pattern="hatch"`: diagonal stripes in the card colour over the series colour, in the columns and in the legend. In `forced-colors` mode every series already has its own fill pattern, which replaces the hatch.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-default`, `--lufia-color-bg-surface`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-solid`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-fg`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-subtle`, `--lufia-column-chart-plot-height`, `--lufia-font-family-display`, `--lufia-font-line-height-normal`, `--lufia-font-line-height-tight`, `--lufia-font-numeric-tabular`, `--lufia-font-size-2xs`, `--lufia-font-size-md`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-semibold`, `--lufia-motion-duration-instant`, `--lufia-motion-duration-medium`, `--lufia-motion-easing-out`, `--lufia-radius-md`, `--lufia-radius-sm`, `--lufia-shadow-md`, `--lufia-z-dropdown`.
+
+### Stories
+
+- `components-data-display-columnchart--weekly-strip`
+- `components-data-display-columnchart--stacked`
+- `components-data-display-columnchart--formatted-values`
+- `components-data-display-columnchart--hidden-legend`
+- `components-data-display-columnchart--hidden-title`
+- `components-data-display-columnchart--tones`
+- `components-data-display-columnchart--zero-columns`
+- `components-data-display-columnchart--single-column`
+- `components-data-display-columnchart--twelve-columns`
+- `components-data-display-columnchart--long-portuguese-text`
+- `components-data-display-columnchart--interactive`
+- `components-data-display-columnchart--interactive-stacked`
+- `components-data-display-columnchart--interactive-long-portuguese-text`
+- `components-data-display-columnchart--interactive-phone-320`
+- `components-data-display-columnchart--interactive-right-to-left`
+- `components-data-display-columnchart--printed-values`
+- `components-data-display-columnchart--printed-values-auto`
+- `components-data-display-columnchart--printed-values-stacked`
+- `components-data-display-columnchart--with-band`
+- `components-data-display-columnchart--hatched-series`
+- `components-data-display-columnchart--everything-on`
+- `components-data-display-columnchart--phone-320`
+- `components-data-display-columnchart--lower-plot`
+- `components-data-display-columnchart--right-to-left`
+- `components-data-display-columnchart--all-themes`
+
+## DetailAttentionCard
+
+> A high-signal card for deadlines and risk, with a tone mark and an optional action.
+
+- Status: beta
+- Category: Data display
+- Import: `import { DetailAttentionCard } from "@lufia/design-system/components/DetailAttentionCard"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/DetailAttentionCard](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/DetailAttentionCard)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-detailattentioncard--docs)
+
+### Purpose
+
+A high-signal card for deadlines, risk and missing-data states. A tone mark, a title, optional description
+and meta line, and an optional call to action.
+
+### When to use
+
+- A single item needs the user's attention and you can state what to do next.
+
+### When not to use
+
+- Routine confirmations (use a toast) or long lists of problems (use a table with status cells).
+- Do not stack more than two or three on a screen; if everything is urgent, nothing is.
+
+### API
+
+#### `DetailAttentionCard`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `tone` | `"ok" \| "warn" \| "danger" \| "critical" \| "neutral"` | yes |  | The severity of the state: sets the colour and the status glyph. `critical` draws like `danger`. Pass `toneLabel` too when the tone carries meaning. |
+| `title` | `string` | yes |  | The card heading, an `<h3>`. |
+| `description` | `string` | no |  | A sentence under the title that says what the state means. |
+| `meta` | `string` | no |  | A quieter line under the description, for a date or other detail. |
+| `action` | `ReactNode` | no |  | Call-to-action rendered under the copy (a button or link). |
+| `toneLabel` | `string` | no |  | Text that names the tone for assistive technology (for example "Overdue"). The tone is otherwise conveyed by colour and a glyph only, so pass it whenever the tone carries meaning. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `DetailAttentionCardProps`: `Omit<HTMLAttributes<HTMLElement>, "title"> & { tone: DetailAttentionTone; title: string; description?: string | undefined; meta?: string | undefined; action?: ReactNode; toneLabel?: string | undefined; }`
+- `DetailAttentionTone`: `"ok" | "warn" | "danger" | "critical" | "neutral"`
+
+### Example
+
+```tsx
+import { DetailAttentionCard } from "@lufia/design-system/components/DetailAttentionCard";
+
+<DetailAttentionCard
+  tone="danger"
+  toneLabel="Overdue"
+  title="Subscription expired"
+  action={<a href="/billing">Renew</a>}
+/>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- Renders a `<section>` with an `<h3>`. Make sure the page's heading hierarchy fits, or wrap it in a labelled region.
+- The tone is shown by colour and a glyph (`✓`, `!`, `·`) that are hidden from assistive technology. **Pass `toneLabel`** (for example "Overdue") whenever the tone carries meaning; it is prepended to the heading as visually hidden text.
+- Foreground and background pairs in every tone pass AA in all theme and mode combinations (see Foundations / Colors).
+- The action is a plain slot; its keyboard behaviour is the control you pass in. On narrow screens buttons and links in the slot stretch to full width.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Its stylesheet reads no `--lufia-*` tokens directly (no CSS module, or it composes other components).
+
+### Content guidelines
+
+All copy comes in through props, already localised. Keep titles under about 60 characters; long strings wrap. Prefer a plain imperative verb for the action label ("Renew", not "Renew now!!").
+
+### Stories
+
+- `components-data-display-detailattentioncard--warn`
+- `components-data-display-detailattentioncard--ok`
+- `components-data-display-detailattentioncard--danger`
+- `components-data-display-detailattentioncard--critical`
+- `components-data-display-detailattentioncard--neutral`
+- `components-data-display-detailattentioncard--title-only`
+- `components-data-display-detailattentioncard--long-content`
+- `components-data-display-detailattentioncard--all-tones`
+- `components-data-display-detailattentioncard--all-themes`
+
+## DetailList
+
+> Label and value pairs for the details of one record.
+
+- Status: beta
+- Category: Data display
+- Import: `import { DetailList } from "@lufia/design-system/components/DetailList"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/DetailList](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/DetailList)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-detaillist--docs)
+
+### Purpose
+
+Key-value rows for detail panels and modals, rendered as a native description list.
+
+### When to use
+
+- Several short label/value facts about one record.
+
+### When not to use
+
+- Tabular data with many records (use a table) or editable fields (use a form).
+
+### API
+
+#### `DetailList`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `rows` | `DetailListRow[]` | yes |  | The label and value pairs, in order. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `DetailListProps`: `HTMLAttributes<HTMLDListElement> & { rows: DetailListRow[]; }`
+- `DetailListRow`: `{ label: string; value: ReactNode; mono?: boolean | undefined; }`
+
+### Example
+
+```tsx
+import { DetailList } from "@lufia/design-system/components/DetailList";
+
+<DetailList
+  rows={[
+    { label: "Name", value: "Ada Example" },
+    { label: "Identifier", value: "A-1042", mono: true },
+  ]}
+/>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- Uses `<dl>`, `<dt>` and `<dd>`, which expose the label-value relationship to screen readers without extra ARIA.
+- The label column is capped at 40% and wraps. A long label never pushes values out of their container, so the layout reflows at 320px.
+- Values may be any React node; links and buttons inside keep their own focus behaviour.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-family-mono`, `--lufia-space-2`, `--lufia-space-4`.
+
+### Content guidelines
+
+Labels are short nouns without trailing colons (the grid provides the separation). Use `mono` for dates, counts and
+identifiers so digits align. Localise and format values (dates, numbers) in the app: locales differ in both.
+
+### Stories
+
+- `components-data-display-detaillist--default`
+- `components-data-display-detaillist--rich-values`
+- `components-data-display-detaillist--long-label`
+- `components-data-display-detaillist--empty`
+- `components-data-display-detaillist--all-themes`
+
+## DetailSectionCard
+
+> A titled card that holds one section of a detail page.
+
+- Status: beta
+- Category: Data display
+- Import: `import { DetailSectionCard } from "@lufia/design-system/components/DetailSectionCard"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/DetailSectionCard](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/DetailSectionCard)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-detailsectioncard--docs)
+
+### Purpose
+
+A section container for detail pages and modals with a consistent heading, optional description, icon, header action and
+content area.
+
+### When to use
+
+- Group related read-only or editable details under one heading on a detail view.
+
+### When not to use
+
+- Page-level layout (it is not a page shell) or a single value (use `DetailList`).
+
+### API
+
+#### `DetailSectionCard`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `children` | `ReactNode` | yes |  | The section's content, under the header. |
+| `title` | `string` | yes |  | The section heading, an `<h3>`. |
+| `description` | `string` | no |  | A sentence under the title that says what the section holds. |
+| `icon` | `ReactNode` | no |  | Decorative icon shown before the title (hidden from assistive technology). |
+| `action` | `ReactNode` | no |  | Control aligned to the end of the header, such as an "Edit" button. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `DetailSectionCardProps`: `Omit<HTMLAttributes<HTMLElement>, "title"> & { title: string; description?: string | undefined; icon?: ReactNode; action?: ReactNode; children: ReactNode; }`
+
+### Example
+
+```tsx
+import { DetailSectionCard } from "@lufia/design-system/components/DetailSectionCard";
+import { DetailList } from "@lufia/design-system/components/DetailList";
+
+<DetailSectionCard title="Contact details" action={<a href="/contacts/edit">Edit</a>}>
+  <DetailList rows={rows} />
+</DetailSectionCard>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- A `<section>` with an `<h3>` title. Mind the heading level in the host page; it is fixed at 3 today.
+- The icon is decorative and hidden from assistive technology; the title carries the meaning.
+- The header action wraps below the title on narrow screens (`flex-wrap`) and stays reachable in tab order after the title.
+- Long titles and descriptions use `overflow-wrap: anywhere`, so content reflows at 320px with no horizontal scrolling.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Its stylesheet reads no `--lufia-*` tokens directly (no CSS module, or it composes other components).
+
+### Content guidelines
+
+Strings arrive localised through props. Titles are nouns ("Contacts"), not sentences.
+
+### Stories
+
+- `components-data-display-detailsectioncard--default`
+- `components-data-display-detailsectioncard--with-icon-and-action`
+- `components-data-display-detailsectioncard--title-only`
+- `components-data-display-detailsectioncard--long-content`
+- `components-data-display-detailsectioncard--all-themes`
+
+## Disclosure
+
+> A native details and summary with a turning chevron, for content that opens and closes without script.
+
+- Status: beta
+- Category: Data display
+- Import: `import { Disclosure, disclosureClasses } from "@lufia/design-system/components/Disclosure"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Disclosure](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Disclosure)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-disclosure--docs)
+
+### Purpose
+
+A section that opens and closes, built on the native `<details>` and `<summary>`. It is a real `<details>` element, so it
+works without JavaScript, in a Server Component and in server-rendered pages; the package adds the look, a chevron that
+turns and, where the browser supports it, a slide.
+
+### When to use
+
+- Secondary content most people do not need at once: answers, advanced options, the details of a row.
+- Pages that are rendered on the server and must work without script.
+
+### When not to use
+
+- Content that is needed to make a decision or finish a task: show it.
+- A set of views of one thing, where one is always shown (use tabs), or a menu of actions.
+- A message that must be seen (use `Banner`).
+
+### Exports
+
+| Name | Kind |
+| --- | --- |
+| `Disclosure` | component |
+| `disclosureClasses` | constant |
+
+### API
+
+#### `Disclosure`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `children` | `ReactNode` | yes |  | The content that opens and closes. |
+| `name` | `string` | no |  | Group name: details sharing a `name` open one at a time, natively. Browsers without support let several stay open, which is harmless. |
+| `summary` | `ReactNode` | yes |  | The always visible label, rendered inside the native `<summary>`. Text or inline content; it is the control's name. |
+| `defaultOpen` | `boolean` | no |  | Start open. The browser owns the state afterwards, so this works without JavaScript. |
+| `variant` | `"boxed" \| "plain"` | no | `"boxed"` | `boxed` (default) draws a bordered surface; `plain` keeps only the summary row and the content. |
+| `size` | `"default" \| "compact"` | no | `"default"` | `default` keeps the regular row height and padding; `compact` tightens the padding and the row, for dense lists and sidebars. |
+| `description` | `ReactNode` | no |  | A secondary line under the summary, in the small muted style. It is inside the `<summary>`, so it is part of the control's accessible name: keep it short. |
+| `meta` | `ReactNode` | no |  | Trailing content in the summary row before the indicator, such as a count or a status `Badge`. It is inside the `<summary>`, so it is read as part of the control's name: give a purely decorative one `aria-hidden` yourself. |
+| `panelClassName` | `string` | no |  | Class for the content wrapper. |
+| `summaryClassName` | `string` | no |  | Class for the `<summary>` row, for an app that styles its own header (type size, colour, spacing). |
+| `indicator` | `ReactNode` | no |  | What sits at the end of the summary row. Omit it for the built-in chevron, which turns with the state; `null` shows nothing; any other node (an icon, a count, text) replaces the chevron. A custom node does not turn: style it from the state the browser exposes, such as `details[open] .your-class`. It is decorative and hidden from assistive technology, so the summary text has to carry the meaning. |
+
+Other native element attributes pass through to the root element.
+
+### Example
+
+```tsx
+import { Disclosure } from "@lufia/design-system/components/Disclosure";
+
+<Disclosure summary="What is included in the plan?">Unlimited projects and email support.</Disclosure>;
+
+{/* Opens one at a time: the same `name` makes a native group. */}
+<Disclosure summary="Question one" name="help" defaultOpen>Answer one.</Disclosure>
+<Disclosure summary="Question two" name="help">Answer two.</Disclosure>
+```
+
+### Accessibility
+
+Follows the WAI-ARIA Authoring Practices pattern: [Disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/).
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab / Shift+Tab | Moves to the summary |
+| Enter or Space | Opens or closes the section |
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-bg-surface`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-disclosure-bg`, `--lufia-disclosure-border`, `--lufia-disclosure-panel-padding-block`, `--lufia-disclosure-panel-padding-inline`, `--lufia-disclosure-summary-min-block-size`, `--lufia-disclosure-summary-padding-block`, `--lufia-disclosure-summary-padding-inline`, `--lufia-font-size-sm`, `--lufia-font-weight-medium`, `--lufia-font-weight-regular`, `--lufia-motion-duration-enter`, `--lufia-motion-duration-fast`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-in-out`, `--lufia-motion-easing-out`, `--lufia-radius-card`, `--lufia-space-1`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-target-touch`.
+
+### Content guidelines
+
+Write the `summary` so it makes sense on its own and says what is inside: "Shipping and returns", not "More". Keep it to
+one line where you can; it wraps and the chevron stays at the end.
+
+### Stories
+
+- `components-data-display-disclosure--default`
+- `components-data-display-disclosure--open-by-default`
+- `components-data-display-disclosure--plain`
+- `components-data-display-disclosure--plain-with-consumer-padding`
+- `components-data-display-disclosure--compact`
+- `components-data-display-disclosure--compact-plain`
+- `components-data-display-disclosure--summary-class-name`
+- `components-data-display-disclosure--custom-indicator`
+- `components-data-display-disclosure--description-and-meta`
+- `components-data-display-disclosure--no-indicator`
+- `components-data-display-disclosure--exclusive-group`
+- `components-data-display-disclosure--long-content`
+- `components-data-display-disclosure--on-phone`
+- `components-data-display-disclosure--classes-on-native-details`
+- `components-data-display-disclosure--all-themes`
+
+## OneWayDisclosure
+
+> A button that reveals a region and hides itself once it has, moving focus into the content.
+
+- Status: beta
+- Category: Data display
+- Import: `import { OneWayDisclosure } from "@lufia/design-system/components/OneWayDisclosure"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/OneWayDisclosure](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/OneWayDisclosure)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-onewaydisclosure--docs)
+
+### Purpose
+
+A button that reveals a region and leaves once it has. It is a disclosure whose trigger is spent: an invitation such as
+"Fill in now" that opens a form in place, where a button that stayed behind to fold the content away would be noise.
+
+### When to use
+
+- An invitation to start a task in place (fill in a form, add details) that is not needed again once started.
+
+### When not to use
+
+- Content that people open and close repeatedly: `Disclosure`.
+- Views of one page: `Tabs`.
+- Content people need to make a decision: show it.
+
+### API
+
+#### `OneWayDisclosure`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `trigger` | `ReactNode` | yes |  | The label of the button that reveals the content ("Fill in now"). It is the control's name. |
+| `children` | `ReactNode` | yes |  | The content that is revealed. |
+| `open` | `boolean` | no |  | Controlled state. Pair it with `onOpenChange`. |
+| `defaultOpen` | `boolean` | no | `false` | Initial state when `open` is not given. Start open to render the content with no button. |
+| `onOpenChange` | `(open: boolean) => void` | no |  | Called with `true` when the person activates the button. The component never closes itself. |
+| `variant` | `"primary" \| "secondary" \| "ghost" \| "danger" \| "link"` | no | `"secondary"` | Look of the button. Defaults to `"secondary"`. |
+| `label` | `string` | no |  | Accessible name of the revealed content. When given, the content is exposed as a `region` landmark with this name, which is also what a screen reader announces when focus moves into it. Leave it out for content that is not a landmark. |
+| `panelClassName` | `string` | no |  | Class for the revealed content wrapper. |
+
+Other native element attributes pass through to the root element.
+
+### Example
+
+```tsx
+import { OneWayDisclosure } from "@lufia/design-system/components/OneWayDisclosure";
+
+<OneWayDisclosure trigger="Fill in now" label="Your details" variant="primary">
+  <ProfileForm />
+</OneWayDisclosure>;
+```
+
+### Accessibility
+
+Follows the WAI-ARIA Authoring Practices pattern: [Disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/).
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab / Shift+Tab | Moves to the button |
+| Enter or Space | Shows the content, hides the button, focus enters the content |
+
+- The button has `aria-expanded` and `aria-controls` pointing at the content, which stays in the DOM while hidden.
+- Activating moves focus to the content wrapper (`tabindex="-1"`, not a tab stop) before the button is hidden, so focus is never left on a control that disappeared. Tab then continues from inside the content. Focus is not moved on first render or when the app opens it without the person pressing the button.
+- Give `label` when the content is a self-contained section: it becomes a `region` with that name, announced as focus enters.
+- The button is the package `Button`: visible focus ring and 44px touch target under a coarse pointer.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-color-focus-ring`.
+
+### Content guidelines
+
+Write the trigger as the action, in sentence case: "Fill in now", not "More".
+
+### Stories
+
+- `components-data-display-onewaydisclosure--default`
+- `components-data-display-onewaydisclosure--open-by-default`
+- `components-data-display-onewaydisclosure--secondary`
+- `components-data-display-onewaydisclosure--controlled`
+- `components-data-display-onewaydisclosure--phone-320`
+- `components-data-display-onewaydisclosure--all-themes`
+
+## ProgressBar
+
+> A determinate progress bar with a native progressbar role.
+
+- Status: beta
+- Category: Data display
+- Import: `import { ProgressBar } from "@lufia/design-system/components/ProgressBar"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/ProgressBar](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/ProgressBar)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-progressbar--docs)
+
+### Purpose
+
+A determinate progress bar: a native `progressbar` role with its value, drawn as a track and a fill.
+
+### When to use
+
+- A known fraction of a whole: storage used, steps done, a quota.
+- With `indeterminate`: a wait of a few seconds inside a panel or a step whose length is not known yet, where a bar fits the layout better than a ring.
+
+### When not to use
+
+- A wait inside a button or beside a line of text: use `Spinner`. Content that is about to appear in a known shape: use a `Skeleton`.
+- A value against a target tick: use `BulletBar`.
+
+### API
+
+#### `ProgressBar`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `number` | no |  | Current value, from 0 to `max`. Values outside the range are clamped. Left out only with `indeterminate`. |
+| `indeterminate` | `false \| true` | no | `false` | The work has started and its length is not known: a short fill travels along the track and the bar states no value (`aria-valuenow` is absent, which is how assistive technology reads "busy"). Use it for a wait of a few seconds inside a panel; switch to `value` as soon as a fraction is known. Under reduced motion the fill stays in place and fades gently instead of travelling. |
+| `max` | `number` | no | `100` | The value that means done. Defaults to 100. |
+| `label` | `string` | yes |  | Accessible name of the bar ("Storage used"). Required: a progress bar without a name is announced as a bare number. |
+| `valueText` | `string` | no |  | Spoken instead of the percentage when the number alone is not enough ("12 of 40 steps"). |
+| `tone` | `"accent" \| "success" \| "warning" \| "danger" \| "neutral"` | no | `"accent"` | Colour of the fill. Default `accent`. It only reinforces: the label and the percentage carry the meaning. |
+| `size` | `"sm" \| "md"` | no | `"md"` | Thickness of the track: `md` (default, 10px) or the thinner `sm` (6px). |
+| `animateChanges` | `boolean` | no | `false` | Animate later changes of `value` with a `transform: scaleX` transition. Off by default: `value` then applies at once. The fill keeps its full width and is scaled, so no layout property animates. A non-zero value never draws thinner than 2% of the track. The end cap is scaled with the fill, so it flattens slightly for small values. Removed under reduced motion. |
+
+Other native element attributes pass through to the root element.
+
+##### Variants
+
+The props are a union of forms; `indeterminate` selects the form. Only the props that differ between forms are listed: a prop with the same type and requirement in every form is not repeated.
+
+###### `indeterminate: false`
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `indeterminate` | `false` | no |  |
+| `value` | `number` | yes | Current value, from 0 to `max`. Values outside the range are clamped. Left out only with `indeterminate`. |
+
+###### `indeterminate: true`
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `indeterminate` | `true` | yes | The work has started and its length is not known: a short fill travels along the track and the bar states no value (`aria-valuenow` is absent, which is how assistive technology reads "busy"). Use it for a wait of a few seconds inside a panel; switch to `value` as soon as a fraction is known. Under reduced motion the fill stays in place and fades gently instead of travelling. |
+| `value` | `undefined` | no |  |
+
+### Types
+
+- `ProgressBarProps`: `Omit<HTMLAttributes<HTMLDivElement>, "children" | "role"> & (ProgressBarValue & { max?: number | undefined; label: string; valueText?: string | undefined; tone?: ChartTone | undefined; size?: "sm" | "md" | undefined; animateChanges?: boolean | undefined; })`
+
+### Example
+
+```tsx
+import { ProgressBar } from "@lufia/design-system/components/ProgressBar";
+
+<ProgressBar value={45} label="Storage used" />
+<ProgressBar value={12} max={40} label="Steps done" valueText="12 of 40 steps" />
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- `role="progressbar"` with `aria-valuemin`, `aria-valuemax` and `aria-valuenow`. `label` is required: without a name a progress bar is announced as a bare number.
+- Use `valueText` when the percentage alone says too little ("12 of 40 steps").
+- It states a fraction, so print the figure beside it as text; colour alone must not carry a warning.
+- The fill draws in once on mount and is removed under `prefers-reduced-motion`. Later changes of `value` apply at once by default. With `animateChanges` the fill keeps its full width and is scaled with a `transform` transition (`--lufia-motion-duration-enter`), never width; reduced motion applies the new value at once.
+- With `indeterminate` the bar has no `aria-valuenow`, which assistive technology reads as busy with no known value; the name still says what is loading. A short fill travels along the track with a `transform` animation and mirrors in right-to-left. Under `prefers-reduced-motion` nothing travels: the fill covers the track and fades gently, so it still reads as work under way and not as done.
+- In `forced-colors` mode the track gets a border and the fill is `Highlight`.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thin`, `--lufia-color-accent-default`, `--lufia-color-border-subtle`, `--lufia-color-status-danger-solid`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-fg`, `--lufia-color-text-subtle`, `--lufia-motion-duration-enter`, `--lufia-motion-duration-medium`, `--lufia-motion-easing-in-out`, `--lufia-motion-easing-out`, `--lufia-radius-full`.
+
+### Stories
+
+- `components-data-display-progressbar--default`
+- `components-data-display-progressbar--small`
+- `components-data-display-progressbar--empty`
+- `components-data-display-progressbar--complete`
+- `components-data-display-progressbar--warning`
+- `components-data-display-progressbar--danger`
+- `components-data-display-progressbar--custom-range`
+- `components-data-display-progressbar--with-visible-figure`
+- `components-data-display-progressbar--animated-changes`
+- `components-data-display-progressbar--animated-at-rest`
+- `components-data-display-progressbar--indeterminate`
+- `components-data-display-progressbar--indeterminate-small`
+- `components-data-display-progressbar--right-to-left`
+- `components-data-display-progressbar--all-themes`
+
+## QueueSummary
+
+> Work queues by urgency: open ones as rows, empty ones folded into one line, an all-clear when none are open.
+
+- Status: beta
+- Category: Data display
+- Import: `import { QueueSummary } from "@lufia/design-system/components/QueueSummary"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/QueueSummary](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/QueueSummary)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-queuesummary--docs)
+
+### Purpose
+
+The overview of many work queues on one screen. Queues with something in them lead as `StatTile` rows, ordered by tone and then by the order you give. Queues at zero fold into one quiet line that still opens to every destination. When every count is zero, a short all-clear replaces the rows.
+
+### When to use
+
+- See the Storybook page.
+
+### When not to use
+
+- See the Storybook page.
+
+### API
+
+#### `QueueSummary`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly QueueSummaryItem[]` | yes |  | The queues. A queue with a `count` of `0` folds into the `clearLabel` line. The rest are rows: counted queues first, sorted by tone, then the ones with an unknown (`null`) count. Renders nothing when empty. |
+| `clearLabel` | `(count: number) => ReactNode` | yes |  | The line that folds the empty queues ("6 queues are clear"). |
+| `allClearTitle` | `ReactNode` | yes |  | Heading of the all-clear state, shown only when every count is exactly `0`. |
+| `allClearBody` | `ReactNode` | no |  | A short line under the all-clear heading. |
+| `unknownValue` | `ReactNode` | no | `"—"` | The figure of a queue whose count is unknown. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `QueueSummaryItem`: `{ [dataAttribute: 'data-${string}']: string | undefined; id: string; label: ReactNode; count: number | null; value?: ReactNode; tone?: QueueSummaryTone | undefined; hint?: ReactNode; sparkline?: ReactNode; href?: string | undefined; onClick?: MouseEventHandler<HTMLElement> | undefined; }`
+- `QueueSummaryProps`: `Omit<HTMLAttributes<HTMLDivElement>, "children"> & { items: readonly QueueSummaryItem[]; clearLabel: (count: number) => ReactNode; allClearTitle: ReactNode; allClearBody?: ReactNode; unknownValue?: ReactNode; }`
+- `QueueSummaryTone`: `"neutral" | "warning" | "danger"`
+
+### Example
+
+```tsx
+import { QueueSummary } from "@lufia/design-system/components/QueueSummary";
+
+<QueueSummary
+  items={[
+    { id: "overdue", label: "Overdue renewals", count: 7, tone: "danger", href: "/overdue" },
+    { id: "review", label: "Awaiting review", count: 0, href: "/review" },
+  ]}
+  clearLabel={(count) => `${count} queues clear`}
+  allClearTitle="All caught up"
+  allClearBody="Nothing is waiting for you."
+/>;
+```
+
+### Accessibility
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves to each queue row, and to the fold line that opens the rest. |
+| Enter | Follows a queue row that is a link; activates one that is a button. |
+| Space | Activates a queue row that is a button, and toggles the fold. |
+
+- Open queues are a list; each row is one link whose description carries the figure and the hint.
+- The fold is a native `details` and `summary`, so it needs no script and is operable by keyboard. Each queue behind it stays a link.
+- Rows and the fold line are at least `--lufia-target-touch` tall.
+- The tone is reinforced by position and never carried by colour alone: rows are ordered by it, and the label says what the queue is.
+- The chevron rotation and the row entrance stop under reduced motion.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-bg-subtle`, `--lufia-color-bg-surface`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-line-height-normal`, `--lufia-font-numeric-tabular`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-semibold`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-radius-md`, `--lufia-radius-sm`, `--lufia-target-touch`.
+
+### Stories
+
+- `components-data-display-queuesummary--mixed`
+- `components-data-display-queuesummary--all-clear`
+- `components-data-display-queuesummary--many-open`
+- `components-data-display-queuesummary--unknown-count`
+- `components-data-display-queuesummary--phone`
+- `components-data-display-queuesummary--themes`
+
+## SortableTh
+
+> A table header cell that sorts a column and announces the order.
+
+- Status: beta
+- Category: Data display
+- Import: `import { SortableTh } from "@lufia/design-system/components/SortableTh"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/SortableTh](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/SortableTh)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-sortableth--docs)
+
+### Purpose
+
+A sortable table column header. It renders a `<th>` containing a real `<button>`, so the column can be sorted from the
+keyboard, and keeps `aria-sort` on the `<th>`.
+
+### When to use
+
+- Table columns the user can reorder by.
+
+### When not to use
+
+- Columns that are not sortable (use a plain `<th scope="col">`) or card layouts without a header row.
+
+### API
+
+#### `SortableTh`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `dir` | `"asc" \| "desc"` | yes |  | Sort direction, `asc` or `desc`. Drawn as an arrow and set as `aria-sort` only while `active` is true. |
+| `abbr` | `string` | no |  | A short visible text for a long `label`, as `Th abbr` does inside a `Table`. The full `label` stays the button's accessible name, and the short text carries it as a `title` tooltip. Also set natively on the `<th>`. |
+| `label` | `string` | yes |  | Column name: the text of the sort button, and its accessible name. |
+| `active` | `boolean` | yes |  | Whether the table is currently sorted by this column. |
+| `onSort` | `() => void` | yes |  | Called when the user activates the header button. Change the sort in it; the header keeps no state. |
+| `wrap` | `boolean` | no |  | Lets the label wrap onto a second line (balanced, bottom-aligned in the header row), as `Th wrap` does inside a `Table`. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `SortDirection`: `"asc" | "desc"`
+- `SortableThProps`: `Omit<ThHTMLAttributes<HTMLTableCellElement>, "children" | "onClick"> & { label: string; active: boolean; dir: SortDirection; onSort: () => void; wrap?: boolean | undefined; abbr?: string | undefined; }`
+
+### Example
+
+```tsx
+import { SortableTh } from "@lufia/design-system/components/SortableTh";
+
+<SortableTh label="Name" active={sort.key === "name"} dir={sort.dir} onSort={() => toggle("name")} />;
+```
+
+### Accessibility
+
+Follows the WAI-ARIA Authoring Practices pattern: [Sortable table](https://www.w3.org/WAI/ARIA/apg/patterns/table/).
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves focus to the header button. |
+| Enter / Space | Toggles the sort: calls `onSort` for this column. |
+
+- Follows the WAI-ARIA Authoring Practices **sortable table** pattern: `aria-sort="ascending" | "descending" | "none"` is set on the column header, the control inside is a native button (Tab to focus, Enter or Space to activate).
+- The direction arrow is `aria-hidden`; `aria-sort` is what assistive technology announces, so the arrow does not pollute the button's name.
+- A visible focus ring (2px, `--lufia-color-focus-ring`) is always present and the target is at least 24px tall.
+- The button inherits header typography, so it looks like plain text until focused.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-color-focus-ring`, `--lufia-radius-xs`.
+
+### Content guidelines
+
+`label` is the localised column name. Keep it to one or two words; the header does not wrap by default.
+
+### Stories
+
+- `components-data-display-sortableth--ascending`
+- `components-data-display-sortableth--descending`
+- `components-data-display-sortableth--inactive`
+- `components-data-display-sortableth--interactive-sort`
+- `components-data-display-sortableth--all-themes`
+
+## Sparkline
+
+> A word-sized trend chart with no axes, drawn in SVG.
+
+- Status: beta
+- Category: Data display
+- Import: `import { Sparkline } from "@lufia/design-system/components/Sparkline"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Sparkline](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Sparkline)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-sparkline--docs)
+
+### Purpose
+
+A word-sized chart with no axes: the trend that sits next to a figure. Drawn in SVG, with no chart library.
+
+### When to use
+
+- The trend next to a figure, in a `StatTile` or a table row.
+- A comparison of a few short series at a glance.
+
+### When not to use
+
+- Reading exact values or axes: print a table or use `BarList`.
+- Long series that need a scale, gridlines or tooltips.
+
+### API
+
+#### `Sparkline`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `values` | `readonly number[]` | yes |  | The series, oldest first. Non-finite numbers count as 0. |
+| `variant` | `"columns" \| "line"` | no | `"columns"` | `columns` draws one bar per value from a zero baseline, `line` a trend line scaled to the range. |
+| `tone` | `"accent" \| "success" \| "warning" \| "danger" \| "neutral"` | no | `"accent"` | Colour of the drawing. Default `accent`. It only reinforces: print the numbers as text too. |
+| `label` | `string \| null` | yes |  | Accessible name: a sentence that carries the numbers ("Deliveries per week: 3, 5, 4, 8"). Pass `null` to hide the drawing from assistive technology, only when the numbers are printed as text next to it. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `SparklineProps`: `Omit<SVGAttributes<SVGSVGElement>, "children" | "role" | "values" | "aria-label"> & { values: readonly number[]; variant?: SparklineVariant | undefined; tone?: ChartTone | undefined; label: string | null; }`
+- `SparklineVariant`: `"columns" | "line"`
+
+### Example
+
+```tsx
+import { Sparkline } from "@lufia/design-system/components/Sparkline";
+
+<Sparkline values={[3, 5, 4, 8, 6, 9, 12]} label="Deliveries per week: 3, 5, 4, 8, 6, 9, 12" />;
+
+{
+  /* The numbers are already printed as text beside it. */
+}
+<Sparkline values={[3, 5, 4, 8]} variant="line" label={null} />;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- `label` is required. With a string, the drawing is `role="img"` named by that sentence, so put the numbers in it. With `null`, it is hidden from assistive technology: do that only when the numbers are printed as text next to it.
+- The tone only reinforces. Never use a tone as the only way to tell good from bad.
+- The draw-in is `transform` and stroke only and plays once, on mount. Under `prefers-reduced-motion` it is removed and the finished drawing is there at once.
+- In `forced-colors` mode the marks use `CanvasText`.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-color-accent-default`, `--lufia-color-border-strong`, `--lufia-color-status-danger-solid`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-fg`, `--lufia-color-text-subtle`, `--lufia-motion-duration-instant`, `--lufia-motion-duration-medium`, `--lufia-motion-easing-out`.
+
+### Stories
+
+- `components-data-display-sparkline--columns`
+- `components-data-display-sparkline--line`
+- `components-data-display-sparkline--tones`
+- `components-data-display-sparkline--with-zeros`
+- `components-data-display-sparkline--single-value`
+- `components-data-display-sparkline--constant-line`
+- `components-data-display-sparkline--many-values`
+- `components-data-display-sparkline--empty`
+- `components-data-display-sparkline--decorative`
+- `components-data-display-sparkline--right-to-left`
+- `components-data-display-sparkline--all-themes`
+
+## StackedBar
+
+> One bar split into proportional segments, with a legend and a text alternative.
+
+- Status: beta
+- Category: Data display
+- Import: `import { StackedBar } from "@lufia/design-system/components/StackedBar"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/StackedBar](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/StackedBar)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-stackedbar--docs)
+
+### Purpose
+
+One bar split into proportional segments, with a legend. It shows how a whole divides into parts, such as a plan mix or
+accounts by status.
+
+### When to use
+
+- A part-of-whole breakdown of one total, with a handful of segments.
+- A compact composition next to a figure or inside a card.
+
+### When not to use
+
+- Several measures per period: use `ColumnChart`.
+- One value against a target: use `BulletBar`; one completion fraction: use `ProgressBar`.
+- Values that are compared across rows on a shared scale: use `BarList`.
+- Many segments (more than about five): the tones run out and the slices become unreadable. Use `BarList`.
+
+### API
+
+#### `StackedBar`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `segments` | `readonly StackedBarSegment[]` | yes |  | The parts of the whole, in drawing order. Segments with no value are not drawn but stay in the legend and the text. |
+| `label` | `string` | yes |  | Accessible name of the whole bar ("Plan mix"). Required: the bar is a group that a screen reader reads by its parts. |
+| `formatValue` | `(value: number) => string` | no | `String` | Formats each value for the legend and the text alternative ("1,240", "3 sites"). Defaults to `String(value)`. |
+| `formatPercent` | `(percent: number) => string` | no | `defaultPercent` | Formats each share, given as a number from 0 to 100, for the legend and the text alternative. Defaults to the rounded number and `%` ("38%"), and to "<1%" for a segment with a value whose share rounds to 0. Rounded shares may not add up to 100. Pass it to localise the number or the symbol. |
+| `legend` | `"hidden" \| "auto"` | no | `"auto"` | `"auto"` prints the legend under the bar: a swatch, the label and the value of every segment. `"hidden"` keeps the same list in the page for screen readers only, so the bar never loses its text alternative. Defaults to `"auto"`. |
+| `showPercent` | `boolean` | no | `false` | Prints each share next to its value in the legend. Off by default; the share is always read by assistive technology. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `StackedBarSegment`: `{ key: string; label: string; value: number; tone?: ChartTone | undefined; pattern?: "hatch" | undefined; }`
+
+### Example
+
+```tsx
+import { StackedBar } from "@lufia/design-system/components/StackedBar";
+
+<StackedBar
+  label="Accounts by status"
+  segments={[
+    { key: "active", label: "Active", value: 48, tone: "accent" },
+    { key: "trial", label: "Trial", value: 21, tone: "success" },
+    { key: "expired", label: "Expired", value: 9, tone: "warning" },
+  ]}
+  formatValue={(value) => value.toLocaleString("en")}
+/>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- The root is a `role="group"` named by `label` (required). The drawing is `aria-hidden`; the text alternative is a list with one item per segment: its label, its value and its share ("Active 48 (62%)").
+- `legend="hidden"` hides the legend visually and keeps that list for screen readers. `showPercent` only changes whether the share is printed.
+- Colour is never the only cue: every segment is named in the list, neighbours are separated by a gap, and a `pattern` adds stripes.
+- A zero total draws an empty track and every share reads 0%. Zero segments are not drawn but stay in the list.
+- A segment with a value whose share rounds to 0 reads `"<1%"` by default. Rounded shares may not add up to 100.
+- A negative or non-finite value is drawn as 0 and its share reads 0, but the list shows the number as given, so bad data stays visible to assistive technology.
+- The draw-in is `transform` only and plays once, on mount; it is removed under `prefers-reduced-motion`.
+- In `forced-colors` mode each segment, and its legend swatch, gets its own fill pattern in `CanvasText`.
+- Layout uses logical properties and the draw-in starts from the inline start, so right-to-left works.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thin`, `--lufia-color-accent-default`, `--lufia-color-bg-surface`, `--lufia-color-border-subtle`, `--lufia-color-status-danger-solid`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-fg`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-subtle`, `--lufia-font-numeric-tabular`, `--lufia-font-size-xs`, `--lufia-font-weight-semibold`, `--lufia-motion-duration-medium`, `--lufia-motion-easing-out`, `--lufia-radius-full`.
+
+### Stories
+
+- `components-data-display-stackedbar--default`
+- `components-data-display-stackedbar--with-percent`
+- `components-data-display-stackedbar--formatted-values`
+- `components-data-display-stackedbar--legend-hidden`
+- `components-data-display-stackedbar--zero-segment`
+- `components-data-display-stackedbar--zero-total`
+- `components-data-display-stackedbar--single-segment`
+- `components-data-display-stackedbar--hatched`
+- `components-data-display-stackedbar--many-segments`
+- `components-data-display-stackedbar--right-to-left`
+- `components-data-display-stackedbar--all-themes`
+
+## StatTile
+
+> A key figure with its label, change and hint, optionally a link to its detail.
+
+- Status: beta
+- Category: Data display
+- Import: `import { StatTile, computeStatDelta } from "@lufia/design-system/components/StatTile"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/StatTile](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/StatTile)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-stattile--docs)
+
+### Purpose
+
+A key figure with its label, an optional change and hint, and a slot for a small chart: the tile of a dashboard. With `href` or `onClick` the whole tile is one link or button.
+
+### When to use
+
+- A figure people scan first on a dashboard: a count, a rate, an amount.
+- A shortcut to the filtered list behind the figure.
+
+### When not to use
+
+- A figure inside a sentence or a table cell: format it as text.
+- Several figures in one tile: use one tile per figure.
+- A tile whose destination is unrelated to the figure: use a `Card`.
+
+### Exports
+
+| Name | Kind |
+| --- | --- |
+| `StatTile` | component |
+| `computeStatDelta` | function |
+
+### API
+
+#### `StatTile`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `ReactNode` | yes |  | What the figure measures. With `href` or `onClick` it is also the text of the tile's single link or button. |
+| `value` | `ReactNode` | yes |  | The figure, already formatted. Pass an `AnimatedNumber` to count it up. |
+| `tone` | `"neutral" \| "success" \| "warning" \| "danger"` | no | `"neutral"` | `warning` and `danger` tint the whole tile for a figure that needs attention. The label always says why. In the `row` layout only the start edge and the figure take the tone, so a column of rows does not turn into a block of colour. |
+| `toneSurface` | `"fill" \| "none"` | no | `"fill"` | Where a `warning` or `danger` tone shows. `fill` (default) tints the whole tile. `none` keeps the plain card and puts the tone only on the accent dash and the figure, for a calm grid where a filled card would shout. |
+| `layout` | `"tile" \| "row"` | no | `"tile"` | `tile` (default) stacks label, figure and hint. `row` puts the label and hint at the start and the figure at the end, one line high, for a dense list of figures on a phone; a link or button row also shows a trailing chevron. |
+| `labelLines` | `number` | no |  | Lines of label height to hold, so the figures of a row of tiles sit on one line when their labels wrap differently. Set it to the most lines a label takes in the row. The same can be set per breakpoint with the `--lufia-stat-tile-label-lines` custom property on the grid. Ignored by the `row` layout. |
+| `quiet` | `boolean` | no | `false` | Steps the figure back, for a value with nothing to act on (usually zero): it takes the muted text colour, which keeps at least 4.5:1 on the surface, and the tone no longer colours it. Pair it with the `neutral` tone. |
+| `delta` | `ReactNode` | no |  | The change, already formatted ("+12% vs last week"). |
+| `trend` | `"up" \| "down" \| "flat"` | no |  | Direction arrow shown before `delta`. The arrow is decorative: say the direction in `trendLabel` or in `delta`. |
+| `trendLabel` | `string` | no |  | Direction in words for screen readers ("Up"). Read before `delta`. |
+| `deltaTone` | `"neutral" \| "success" \| "warning" \| "danger"` | no | `"neutral"` | Colour of `delta`. A rise is not always good news, so it is independent of `trend`. |
+| `hint` | `ReactNode` | no |  | A line of context under the figure. |
+| `sparkline` | `ReactNode` | no |  | A chart beside the figure, usually a `Sparkline`. Give it `label={null}` or a label of its own. |
+| `href` | `string` | no |  | Makes the whole tile a link: the label becomes the link and its hit area is stretched over the tile. |
+| `onClick` | `MouseEventHandler<HTMLElement>` | no |  | Called on press. Alone, it makes the whole tile a button. Together with `href` it runs before navigation. |
+| `pressed` | `boolean` | no |  | Turns a button tile into a toggle, for a row of tiles that filters a list: the button exposes `aria-pressed` and the tile shows a selected state (accent border and background, a thicker inset border and a check mark, so it is not colour alone). Ignored unless the tile is a button, so a link tile, a plain tile and a `loading` tile never get it. |
+| `loading` | `boolean` | no | `false` | Shows skeletons in place of the figure, the change, the hint and the chart, and disables the link or button. Each skeleton has the line box of the content it stands for, so the loaded tile has exactly the same height. Pass the same `delta`, `hint` and `sparkline` you will pass once loaded (placeholders are fine): they decide which lines are held. |
+| `loadingLabel` | `string` | no |  | Accessible name of the loading state ("Loading pending items"). Without it the skeleton is silent. |
+
+Other native element attributes pass through to the root element.
+
+#### `computeStatDelta`
+
+Computes the props of `StatTile` that describe a change against a previous period: `delta`, `trend`, `trendLabel` and `deltaTone`. Spread the result into the tile. Returns `null` when there is no previous value, so the tile shows no change until there is history. It is pure and locale-aware, so it is safe on the server. The default format is a percentage with one decimal under 10% and none above. On a zero or small base (`|previous|` below `minBase`) it switches to the absolute change, so a tile never says "+Infinity%" or "+400%" for going from 1 to 5. It also returns `null` when the change overflows.
+
+```ts
+computeStatDelta(input: StatDeltaInput): StatDelta | null
+```
+
+### Types
+
+- `StatDelta`: `{ delta: string; trend: StatTileTrend; trendLabel: string; deltaTone: StatTileTone; }`
+- `StatDeltaGoodDirection`: `"up" | "down" | "neutral"`
+- `StatDeltaLabels`: `{ up: string; down: string; flat: string; comparison: string | ((change: string) => string); }`
+- `StatTileLayout`: `"tile" | "row"`
+- `StatTileTone`: `"neutral" | "success" | "warning" | "danger"`
+- `StatTileToneSurface`: `"fill" | "none"`
+- `StatTileTrend`: `"up" | "down" | "flat"`
+
+### Example
+
+```tsx
+import { StatTile } from "@lufia/design-system/components/StatTile";
+import { AnimatedNumber } from "@lufia/design-system/motion";
+import { Sparkline } from "@lufia/design-system/components/Sparkline";
+
+<StatTile
+  label="Open items"
+  value={<AnimatedNumber value={128} />}
+  delta="12% vs last week"
+  trend="up"
+  trendLabel="Up"
+  hint="Across all teams"
+  sparkline={<Sparkline values={[3, 5, 4, 8, 6, 9, 12]} label={null} />}
+  href="/items"
+/>
+
+<StatTile label="Open items" value="--" loading loadingLabel="Loading open items" />
+```
+
+### Accessibility
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Interactive tile: focuses the link or button |
+| Enter | Follows the link, or presses the button |
+| Space | Presses the button |
+
+- The accessible name of an interactive tile is its `label`. The figure, change and hint are its description.
+- `trend` draws a decorative arrow. Say the direction in words with `trendLabel` ("Up") or inside `delta`, so the direction never rests on the arrow or the colour.
+- `tone="warning"` and `"danger"` tint the tile (or, with `toneSurface="none"`, only the dash and the figure). The label and hint must say why it needs attention.
+- `quiet` uses the muted text colour (at least 4.5:1 on the surface). Keep a quiet tile `neutral`: muted text on a tinted surface is not checked.
+- While `loading`, the tile is `aria-busy`, the link or button is removed and each skeleton takes the line box of what it replaces (the figure, the change, the hint, the chart), so the loaded tile has exactly the same height. Pass the same `delta`, `hint` and `sparkline` while loading as you will once loaded: they decide which lines are held. Set `loadingLabel` to announce it once.
+- On coarse pointers and phone widths the button label is given a 24 by 24 px box (WCAG 2.5.8) with padding and an equal negative margin, so the tile does not change size or move. On a desktop pointer it keeps its density.
+- With `pressed`, the button is a toggle: screen readers announce "Open items, toggle button, pressed". Name the filter in the `label`, not in the state.
+- In `forced-colors` mode the border is `CanvasText` (`Highlight` when pressed, with the check mark) and the focus ring `Highlight`.
+
+### Motion
+
+Its stylesheet has a `prefers-reduced-motion` branch.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-accent-default`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-bg`, `--lufia-color-status-danger-border`, `--lufia-color-status-danger-fg`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-border`, `--lufia-color-status-warning-fg`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-family-display`, `--lufia-font-family-mono`, `--lufia-font-line-height-normal`, `--lufia-font-numeric-tabular`, `--lufia-font-size-2xl`, `--lufia-font-size-2xs`, `--lufia-font-size-3xl`, `--lufia-font-size-sm`, `--lufia-font-size-xl`, `--lufia-font-size-xs`, `--lufia-font-weight-bold`, `--lufia-font-weight-semibold`, `--lufia-letter-spacing-tight`, `--lufia-letter-spacing-wide`, `--lufia-motion-distance-nudge`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press-subtle`, `--lufia-radius-md`, `--lufia-shadow-md`, `--lufia-shadow-sm`, `--lufia-stat-tile-label-color`, `--lufia-stat-tile-label-font`, `--lufia-stat-tile-label-lines`, `--lufia-stat-tile-label-size`, `--lufia-stat-tile-label-tracking`, `--lufia-stat-tile-link-hover-decoration`, `--lufia-stat-tile-row-value-size`, `--lufia-stat-tile-value-size`, `--lufia-stat-tile-value-size-narrow`, `--lufia-target-touch`.
+
+### Stories
+
+- `components-data-display-stattile--default`
+- `components-data-display-stattile--themed-by-tokens`
+- `components-data-display-stattile--with-delta`
+- `components-data-display-stattile--falling-is-good`
+- `components-data-display-stattile--computed-percent`
+- `components-data-display-stattile--computed-small-base`
+- `components-data-display-stattile--computed-flat`
+- `components-data-display-stattile--computed-falling-is-good`
+- `components-data-display-stattile--computed-no-history`
+- `components-data-display-stattile--flat`
+- `components-data-display-stattile--with-sparkline`
+- `components-data-display-stattile--warning`
+- `components-data-display-stattile--danger`
+- `components-data-display-stattile--success`
+- `components-data-display-stattile--as-link`
+- `components-data-display-stattile--as-button`
+- `components-data-display-stattile--as-filters`
+- `components-data-display-stattile--loading`
+- `components-data-display-stattile--loading-keeps-height`
+- `components-data-display-stattile--long-label`
+- `components-data-display-stattile--with-animated-number`
+- `components-data-display-stattile--in-flex-row`
+- `components-data-display-stattile--grid`
+- `components-data-display-stattile--calm-grid`
+- `components-data-display-stattile--narrow-labels-phone-320`
+- `components-data-display-stattile--long-figure-phone-320`
+- `components-data-display-stattile--phone-320`
+- `components-data-display-stattile--right-to-left`
+- `components-data-display-stattile--all-themes`
+
+## StatusTimeline
+
+> A vertical timeline of states with their dates.
+
+- Status: beta
+- Category: Data display
+- Import: `import { StatusTimeline } from "@lufia/design-system/components/StatusTimeline"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/StatusTimeline](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/StatusTimeline)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-statustimeline--docs)
+
+### Purpose
+
+A vertical, connected timeline of obligations or steps grouped into tracks. Each node has a marker, a state
+`StatusBadge`, an optional timestamp or deadline, a hint, and an optional inline action.
+
+### When to use
+
+- Tracking dated obligations or a multi-party process where order and status both matter.
+
+### When not to use
+
+- A simple progress indicator (use `Stepper`) or an activity feed.
+
+### API
+
+#### `StatusTimeline`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `tracks` | `StatusTimelineTrack[]` | yes |  | The tracks, in order. Each lists its nodes; a track with no nodes is left out. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `StatusTimelineNode`: `{ id: string; label: string; state: StatusTimelineNodeState; stateLabel: string; timestampLabel?: string | undefined; deadlineLabel?: string | undefined; hint?: string | undefined; action?: ReactNode; }`
+- `StatusTimelineNodeState`: `"needsTimestamp" | "pending" | "overdue" | "done" | "notApplicable"`
+- `StatusTimelineProps`: `HTMLAttributes<HTMLDivElement> & { tracks: StatusTimelineTrack[]; }`
+- `StatusTimelineTrack`: `{ id: string; title: string; nodes: StatusTimelineNode[]; }`
+
+### Example
+
+```tsx
+import { StatusTimeline } from "@lufia/design-system/components/StatusTimeline";
+
+<StatusTimeline
+  tracks={[
+    {
+      id: "review",
+      title: "Review",
+      nodes: [
+        {
+          id: "n1",
+          label: "Notify the team",
+          state: "done",
+          stateLabel: "Done",
+          timestampLabel: formatted,
+        },
+      ],
+    },
+  ]}
+/>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+- Each track is a `<section>` with an `<h3>`; each node list is an ordered list, so order and count are announced.
+- **State is named in words** through `stateLabel` in the `StatusBadge`; colour and marker are reinforcement only. Always pass a meaningful `stateLabel`.
+- Markers are one family (same ring, stroke and centring) and each state has its own glyph shape: a check (done), clock hands (pending), an exclamation mark (overdue), three dots (needs a timestamp) and a dash (not applicable), so states differ without colour.
+- Layout stays vertical at every width: no horizontal scrolling or truncated text at 320px.
+- Actions are slots; keep them keyboard operable and labelled. The content column and the action slot can shrink (`min-inline-size: 0`), so a wide action wraps or shrinks inside the card instead of widening it past its container.
+- In forced-colors mode the badge keeps a visible border (the `Badge` rule).
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-color-border-subtle`, `--lufia-color-text-muted`, `--lufia-color-text-subtle`, `--lufia-font-family-display`, `--lufia-font-numeric-tabular`, `--lufia-space-1`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-space-5`, `--lufia-status-icon-ring-border-width`, `--lufia-status-icon-size`.
+
+### Content guidelines
+
+All text arrives formatted and localised (dates in the user's locale: `5 Nov 2026` vs `05/11/2026`). Avoid colour words
+("red") in labels.
+
+### Stories
+
+- `components-data-display-statustimeline--default`
+- `components-data-display-statustimeline--single-track`
+- `components-data-display-statustimeline--empty-track-omitted`
+- `components-data-display-statustimeline--long-content`
+- `components-data-display-statustimeline--wide-action`
+- `components-data-display-statustimeline--all-themes`
+
+## Table
+
+> A data table that scrolls sideways with edge shadows and turns into cards on narrow widths, with clickable rows and an empty state.
+
+- Status: beta
+- Category: Data display
+- Import: `import { Table, TableBody, TableEmpty, TableFoot, TableHead, TableRow, Td, Th } from "@lufia/design-system/components/Table"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Table](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Table)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-table--docs)
+
+### Purpose
+
+A data table built from native table elements, styled with CSS only. It scrolls sideways with a shadow on each edge that
+has more to see, sets its headers in small monospace capitals and, when its own width is under 40rem, becomes a list
+of cards. It holds no state: sorting, filtering and paging stay with the app, which hands in the rows.
+
+### When to use
+
+- Records with several attributes that people compare, scan or open.
+
+### When not to use
+
+- A layout (use CSS grid) or a short list of one value per line (use `DetailList` or a list).
+- Data that needs cell editing, selection, a virtual window of many thousand rows or a column model. This is the presentation of a table, not a data grid.
+
+### Exports
+
+| Name | Kind |
+| --- | --- |
+| `Table` | component |
+| `TableBody` | component |
+| `TableEmpty` | component |
+| `TableFoot` | component |
+| `TableHead` | component |
+| `TableRow` | component |
+| `Td` | component |
+| `Th` | component |
+
+### API
+
+#### `Table`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `caption` | `string` | no |  | The table's accessible name ("Projects"), and the name of the scrollable region around it. It is a real `<caption>`, visually hidden unless `showCaption` is set. |
+| `showCaption` | `boolean` | no | `false` | Show the caption above the table instead of hiding it visually. |
+| `captionTone` | `"default" \| "muted"` | no | `"default"` | With `showCaption`: `muted` sets the visible caption in the muted text colour, for a table that sits under prose and should not compete with its heading. Default `default`. `--lufia-table-caption-color` overrides either. |
+| `aria-label` | `string` | no |  | Names the table and its scroll region without a `<caption>`. |
+| `aria-labelledby` | `string` | no |  | Names the table and its scroll region by the id of an element the page already shows (a heading). |
+| `children` | `ReactNode` | yes |  | `TableHead`, `TableBody` and, for a total row, `TableFoot`. |
+| `responsive` | `"scroll" \| "cards"` | no | `"cards"` | What the table does when its own width is under 40rem. `cards` (default) turns every row into a card: the header row is hidden visually, the `primary` cell becomes the title (first, wherever its column is) and each other cell shows its `label`. `scroll` keeps the table and scrolls it sideways, with a shadow on each edge that has more to see. |
+| `frame` | `"flush" \| "framed"` | no | `"framed"` | `framed` (default) draws the table's own border, radius and background. `flush` drops them so the table sits edge to edge inside a container that already has a frame (a card or panel); the header rule and row separators stay. In card mode each card keeps its own border either way. |
+| `cardLayout` | `"grid" \| "stack"` | no | `"stack"` | How a card lays out its labelled cells under 40rem. `stack` (default) is one cell per line. `grid` sets labelled cells in two columns of label-over-value pairs, which makes a many-column row far shorter; it falls back to one column when the table is under 20rem wide. The title, the actions and unlabelled cells always take the full width, and a wide value can ask for it with `Td cardSpan="full"`. No effect in `responsive="scroll"` or above 40rem. |
+| `cardColumns` | `2 \| 3 \| 4` | no | `2` | With `cardLayout="grid"`: how many labelled cells share a line of the card, 2 (default), 3 or 4, for a comparison row (one title and a value per option). A pair never gets narrower than its own content: when the cells do not fit they wrap onto the next line, so a narrow card does not overflow. With 2 a container under 20rem is one column; with 3 or 4 it keeps the columns and relies on that wrapping. `Td cardSpan="full"` still takes the whole line. |
+| `density` | `"compact" \| "comfortable"` | no | `"comfortable"` | Row padding. Default `comfortable`. |
+| `footer` | `ReactNode` | no |  | Hosts a `Pagination` (or any footer) under the rows. It is not part of the scrolling area. |
+| `tableClassName` | `string` | no |  | Class for the `<table>` element; `className` goes to the outer wrapper. |
+
+Other native element attributes pass through to the root element.
+
+##### Variants
+
+The props are a union of forms; `aria-label` selects the form. Only the props that differ between forms are listed: a prop with the same type and requirement in every form is not repeated.
+
+###### `aria-label: undefined`
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `aria-label` | `undefined` | no |  |
+| `aria-labelledby` | `undefined` | no |  |
+| `caption` | `string` | yes | The table's accessible name ("Projects"), and the name of the scrollable region around it. It is a real `<caption>`, visually hidden unless `showCaption` is set. |
+| `captionTone` | `"default" \| "muted"` | no | With `showCaption`: `muted` sets the visible caption in the muted text colour, for a table that sits under prose and should not compete with its heading. Default `default`. `--lufia-table-caption-color` overrides either. In every form; only its type differs. |
+| `showCaption` | `boolean` | no | Show the caption above the table instead of hiding it visually. In every form; only its type differs. |
+
+###### `aria-label: string`
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `aria-label` | `string` | yes | Names the table and its scroll region without a `<caption>`. |
+| `aria-labelledby` | `undefined` | no |  |
+| `caption` | `undefined` | no |  |
+| `captionTone` | `undefined` | no | In every form; only its type differs. |
+| `showCaption` | `undefined` | no | In every form; only its type differs. |
+
+###### `aria-label: undefined`
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `aria-label` | `undefined` | no |  |
+| `aria-labelledby` | `string` | yes | Names the table and its scroll region by the id of an element the page already shows (a heading). |
+| `caption` | `undefined` | no |  |
+| `captionTone` | `undefined` | no | In every form; only its type differs. |
+| `showCaption` | `undefined` | no | In every form; only its type differs. |
+
+#### `TableBody`, `TableFoot`, `TableHead`
+
+No props of its own. Native element attributes pass through.
+
+#### `TableEmpty`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `icon` | `ReactNode` | no |  | Decorative illustration or icon (hidden from assistive technology). |
+| `body` | `string` | no |  | A sentence under the title that explains why, or what to do next. |
+| `action` | `ReactNode` | no |  | Next step, usually a button or link. |
+| `colSpan` | `number` | yes |  | The number of columns, so the message spans the whole row. |
+| `title` | `string` | no |  | Headline of the titled empty state. Leave it out to render `children` as one muted, centred line instead (`icon`, `body` and `action` are then ignored). |
+
+Other native element attributes pass through to the root element.
+
+#### `TableRow`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `selected` | `boolean` | no |  | Marks the row as selected: sets `aria-selected` and a selected background. The app owns the selection. |
+| `current` | `boolean` | no |  | Marks the row as the current one (the item shown in a detail pane, say): sets `aria-current="true"` and an accent on its start edge. |
+| `group` | `boolean` | no |  | Marks a group header row: a row inside `TableBody` whose single `Th scope="colgroup"` has a `colSpan` over every column and names the rows that follow, up to the next group header. In card mode it is a full-width heading above its cards, not a card. Several `TableBody`s in one `Table` work too; put the group header first in each. |
+
+Other native element attributes pass through to the root element.
+
+#### `Td`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | no |  | The column's name, shown before the value in card mode ("Status"). Use the same text as the column header. Without it the value takes the whole line. Not shown for a `primary` or `actions` cell. |
+| `numeric` | `boolean` | no |  | Right-aligned digits in tabular figures. |
+| `primary` | `boolean` | no |  | The row's identity: bolder, and the title of the card. Usually the first cell. |
+| `rowHeader` | `boolean` | no |  | Renders the cell as the row's header (`<th scope="row">`, `role="rowheader"`) instead of a `<td>`, so assistive technology announces it as the name of every other cell in the row. It keeps the look of a body cell (not the column-header capitals) and every other prop works as on a plain `Td`; with `primary` it is the card's title. Use it on the cell that identifies the row, usually the first. |
+| `actions` | `boolean` | no |  | The row's buttons and links, laid out in a wrapping row. Never activates the row. |
+| `wrap` | `boolean` | no |  | With `actions`: in table layout, lets the controls wrap onto a second line (end-aligned, with a gap) instead of keeping one line that can force a sideways scroll at mid widths. With room the controls still share one line; they wrap only when the table would overflow. Default off: the cell shrinks to its buttons. Use it for up to two or three short actions; for more than two text actions prefer one overflow menu in the cell. Card mode already wraps. |
+| `stretch` | `boolean` | no |  | Card mode only: lets block content take the whole width of the value slot (a progress bar, a `flex: 1` child). By default the value is start-aligned and as wide as its content, which keeps a `Badge` or short text at its natural size but shrinks a block child that relies on stretching to its minimum width. Set it on cells whose content is block-level; leave it off for badges and text. Needs a `label`. |
+| `cardSpan` | `"full"` | no |  | Card mode only, with `cardLayout="grid"`: `full` makes the cell span every column, for a wide value. Without the grid layout every cell already has the full width. |
+| `cardSlot` | `"corner"` | no |  | Card mode only: `corner` takes the cell out of the card's flow and pins it to the card's top end corner (a drag handle or an overflow menu). It leaves no line of its own, the title reserves room beside it so text never runs under it, and it follows the text direction. Its `label` is not shown. Keep the cell small (an icon button); a `primary` cell in the same row is the one that reserves the room. |
+| `cardOrder` | `number` | no |  | Card mode only: the cell's position among the card's cells, as CSS `order` (lower first, default 0). The `primary` cell defaults to a position before every other cell, so the title is first whatever the column order; give an `actions` cell a negative number to put it right after the title, or a positive one to keep it last. Visual order only: reading order and Tab order keep following the markup, so keep the markup order sensible and use this for small moves. |
+| `hideInCards` | `boolean` | no |  | Card mode only: hides the cell visually, for a column whose value already appears elsewhere in the card (a company column repeated in the title). The cell stays in the accessibility tree, so the row keeps one cell per column header and assistive technology can still read it; hide it from assistive technology yourself only if the value is truly redundant. Pair it with `Th hideInCards`. |
+| `emphasis` | `boolean` | no |  | Marks this column as the one to look at (a recommended plan in a comparison): a tinted background, in table and card mode, set with `--lufia-table-emphasis-bg`, `-color` and `-font-weight`. Set it on the `Th` and on every `Td` of the column. A tint alone is not an accessible cue, so when the emphasis carries meaning also pass `emphasisLabel`. |
+| `emphasisLabel` | `string` | no |  | With `emphasis`: visually hidden text read after the content, so assistive technology gets what the tint says ("Recommended"). A string from the app, since the package has no copy of its own. Without it the emphasis is visual only. |
+| `href` | `string` | no |  | Makes the row a link. The cell's content becomes a real link (through the `linkComponent` of `LufiaProvider`) whose click area is stretched over the whole row, so it can be opened in a new tab and is announced as a link. Interactive children of other cells (buttons, links) stay on top and do their own thing. One per row. |
+| `onActivate` | `(event: MouseEvent<HTMLElement, MouseEvent>) => void` | no |  | Called when the row is activated. With `href` it is the link's click handler (call `event.preventDefault()` to handle the navigation yourself). Without `href` the cell's content becomes a real `<button>` stretched over the row, which Enter and Space both activate. One per row. Needs a Client Component, since it passes a function. |
+| `activateLabel` | `string` | no |  | The accessible name of the generated link or button (`aria-label`), for a cell with `href` or `onActivate`: "Open details of Harbour redesign". Keep the cell's visible text inside it (WCAG 2.5.3). Without it the control is named by the whole cell content, `description` included. |
+| `activateDescribedBy` | `string` | no |  | `aria-describedby` of the generated link or button: ids of elements that describe the row control. |
+| `activateDisabled` | `boolean` | no |  | Turns the row control off while keeping it in the page: for a row that cannot be opened right now. The button stays focusable (`aria-disabled="true"`, like `Button` and `Pagination`, so focus is not lost and a reader can still find it) and activation is ignored; the link is rendered without `href`, so it cannot be followed. The cell reads muted. Needs `href` or `onActivate`. |
+| `description` | `ReactNode` | no |  | A muted, regular-weight line under the cell's content: a description or an identifier under a `primary` name. In a cell with `href` or `onActivate` it is inside the control, so the whole block stays clickable and, without `activateLabel`, is part of the control's name. In card mode it stays under the value. |
+| `after` | `ReactNode` | no |  | Content rendered in the same cell but outside the generated control, lifted above the row's stretched click area: a second link or a mailto next to the name. Interactive content here is valid HTML (never nested in the row's link or button), reachable in DOM order after the control and clickable. It sits on its own line under the content. |
+
+Other native element attributes pass through to the root element.
+
+#### `Th`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `abbr` | `string` | no |  | A short visible text for a long header ("Qty" for "Quantity ordered"). `children` stays the full name: it is what assistive technology reads (the short text is hidden from it and carries the full name as a `title` tooltip when the children are a string), what the revealed header row shows in card mode, and the attribute is also set natively on the `<th>`. Default: the children are shown as they are. |
+| `numeric` | `boolean` | no |  | Right-aligned digits in tabular figures: use it on the header of a numeric column, with `numeric` on its cells. |
+| `hideInCards` | `boolean` | no |  | Card mode only: drops this header's visible label when the matching `Td hideInCards` is dropped. The header row is already hidden visually in card mode; this also keeps the header out of the revealed row that shows while a sortable header has keyboard focus. It stays in the accessibility tree. |
+| `wrap` | `boolean` | no |  | Lets the header text wrap onto a second line (balanced, aligned to the bottom of the header row) instead of staying on one line, so a long header such as a two-word label takes less width and a wide table scrolls sideways less. Default off: headers keep one line. Has no effect in card mode, where the header row is hidden. |
+| `emphasis` | `boolean` | no |  | Marks this column as the one to look at (a recommended plan in a comparison): a tinted background, in table and card mode, set with `--lufia-table-emphasis-bg`, `-color` and `-font-weight`. Set it on the `Th` and on every `Td` of the column. A tint alone is not an accessible cue, so when the emphasis carries meaning also pass `emphasisLabel`. |
+| `emphasisLabel` | `string` | no |  | With `emphasis`: visually hidden text read after the content, so assistive technology gets what the tint says ("Recommended"). A string from the app, since the package has no copy of its own. Without it the emphasis is visual only. |
+| `actions` | `false \| true` | no |  | Header of the column of `Td actions` cells. Its text is visually hidden, so `label` is required. |
+| `label` | `string` | no |  | The column's name for assistive technology ("Actions"), visually hidden. |
+
+Other native element attributes pass through to the root element.
+
+##### Variants
+
+The props are a union of forms; `abbr` selects the form. Only the props that differ between forms are listed: a prop with the same type and requirement in every form is not repeated.
+
+###### `abbr: string`
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `abbr` | `string` | no | A short visible text for a long header ("Qty" for "Quantity ordered"). `children` stays the full name: it is what assistive technology reads (the short text is hidden from it and carries the full name as a `title` tooltip when the children are a string), what the revealed header row shows in card mode, and the attribute is also set natively on the `<th>`. Default: the children are shown as they are. In every form; only its type differs. |
+| `actions` | `false` | no |  |
+| `aria-label` | `string` | no | Native attribute in this form. |
+| `aria-labelledby` | `string` | no | Native attribute in this form. |
+| `children` | `ReactNode` | no | Native attribute in this form. |
+| `emphasisLabel` | `string` | no | With `emphasis`: visually hidden text read after the content, so assistive technology gets what the tint says ("Recommended"). A string from the app, since the package has no copy of its own. Without it the emphasis is visual only. In every form; only its type differs. |
+| `label` | `undefined` | no |  |
+| `wrap` | `boolean` | no | Lets the header text wrap onto a second line (balanced, aligned to the bottom of the header row) instead of staying on one line, so a long header such as a two-word label takes less width and a wide table scrolls sideways less. Default off: headers keep one line. Has no effect in card mode, where the header row is hidden. In every form; only its type differs. |
+
+###### `abbr: undefined`
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `abbr` | `undefined` | no | In every form; only its type differs. |
+| `actions` | `true` | yes | Header of the column of `Td actions` cells. Its text is visually hidden, so `label` is required. |
+| `emphasisLabel` | `undefined` | no | In every form; only its type differs. |
+| `label` | `string` | yes | The column's name for assistive technology ("Actions"), visually hidden. |
+| `wrap` | `undefined` | no | In every form; only its type differs. |
+
+### Types
+
+- `TableEmptyProps`: `Omit<EmptyStateProps, "title"> & { colSpan: number; title?: string | undefined; }`
+- `TableRowProps`: `Omit<DetailedHTMLProps<HTMLAttributes<HTMLTableRowElement>, HTMLTableRowElement>, "role"> & { selected?: boolean | undefined; current?: boolean | undefined; group?: boolean | undefined; }`
+
+### Example
+
+```tsx
+import {
+  Table,
+  TableHead,
+  TableBody,
+  TableFoot,
+  TableRow,
+  Th,
+  Td,
+} from "@lufia/design-system/components/Table";
+
+<Table caption="Projects">
+  <TableHead>
+    <TableRow>
+      <Th>Project</Th>
+      <Th>Status</Th>
+      <Th numeric>Budget</Th>
+    </TableRow>
+  </TableHead>
+  <TableBody>
+    <TableRow>
+      <Td primary label="Project" href="/projects/1">
+        Harbour redesign
+      </Td>
+      <Td label="Status">Active</Td>
+      <Td label="Budget" numeric>
+        12,400
+      </Td>
+    </TableRow>
+  </TableBody>
+</Table>;
+```
+
+### Accessibility
+
+Follows the WAI-ARIA Authoring Practices pattern: [Table](https://www.w3.org/WAI/ARIA/apg/patterns/table/).
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab / Shift+Tab | Moves through the scroll region, each row's link or button, and the controls in its cells |
+| Enter | Follows a row's link, or presses its button |
+| Space | Presses a row's button (a link answers to Enter only) |
+| Arrow keys (on the region) | Scroll the table sideways when it is focused |
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-badge-white-space`, `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-default`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-strong`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-family-mono`, `--lufia-font-line-height-normal`, `--lufia-font-numeric-tabular`, `--lufia-font-size-2xs`, `--lufia-font-size-md`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-bold`, `--lufia-font-weight-medium`, `--lufia-font-weight-regular`, `--lufia-font-weight-semibold`, `--lufia-letter-spacing-caps`, `--lufia-radius-card`, `--lufia-radius-sm`, `--lufia-space-1`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-space-6`, `--lufia-space-8`, `--lufia-table-bg`, `--lufia-table-border`, `--lufia-table-caption-color`, `--lufia-table-caption-font-size`, `--lufia-table-caption-font-weight`, `--lufia-table-card-inset`, `--lufia-table-cell-color`, `--lufia-table-cell-vertical-align`, `--lufia-table-cover-bg`, `--lufia-table-emphasis-bg`, `--lufia-table-emphasis-color`, `--lufia-table-emphasis-font-weight`, `--lufia-table-header-font-family`, `--lufia-table-header-font-size`, `--lufia-table-header-font-weight`, `--lufia-table-header-letter-spacing`, `--lufia-table-header-text-transform`, `--lufia-table-primary-color`, `--lufia-table-row-hover`, `--lufia-table-row-scroll-margin`, `--lufia-table-scroll-shadow`.
+
+### Content guidelines
+
+`caption` says what the rows are: "Projects", "Invoices for March". Keep a `label` identical to its column header. Put the
+row's identity in the `primary` cell and make it the one with `href` or `onActivate`; keep the actions to a few short
+buttons that wrap well.
+
+### Stories
+
+- `components-data-display-table--default`
+- `components-data-display-table--compact`
+- `components-data-display-table--visible-caption`
+- `components-data-display-table--phone-cards`
+- `components-data-display-table--smallest-phone`
+- `components-data-display-table--scroll-on-phone`
+- `components-data-display-table--sortable-headers`
+- `components-data-display-table--sortable-on-phone`
+- `components-data-display-table--clickable-rows-as-links`
+- `components-data-display-table--clickable-rows-as-buttons`
+- `components-data-display-table--clickable-rows-on-phone`
+- `components-data-display-table--empty`
+- `components-data-display-table--empty-on-phone`
+- `components-data-display-table--footer-with-pagination`
+- `components-data-display-table--footer-on-phone`
+- `components-data-display-table--long-content`
+- `components-data-display-table--long-content-on-phone`
+- `components-data-display-table--narrow-container`
+- `components-data-display-table--all-themes`
+- `components-data-display-table--flush-in-panel`
+- `components-data-display-table--flush-in-panel-on-phone`
+- `components-data-display-table--framed`
+- `components-data-display-table--named-row-control`
+- `components-data-display-table--named-row-control-on-phone`
+- `components-data-display-table--description-line`
+- `components-data-display-table--row-header`
+- `components-data-display-table--row-header-on-phone`
+- `components-data-display-table--total-row`
+- `components-data-display-table--total-row-on-phone`
+- `components-data-display-table--highlighted-row-and-inline-bar`
+- `components-data-display-table--row-state`
+- `components-data-display-table--row-state-on-phone`
+- `components-data-display-table--plain-empty`
+- `components-data-display-table--scroll-margin`
+- `components-data-display-table--scroll-margin-on-phone`
+- `components-data-display-table--card-long-labels-and-badges`
+- `components-data-display-table--few-columns-actions`
+- `components-data-display-table--flush-translucent-surface`
+- `components-data-display-table--numeric-and-wrapping-actions`
+- `components-data-display-table--wrapping-actions-with-room`
+- `components-data-display-table--tight-numeric-columns`
+- `components-data-display-table--row-with-ref-and-style`
+- `components-data-display-table--disabled-row-control`
+- `components-data-display-table--disabled-row-control-on-phone`
+- `components-data-display-table--grouped-bodies`
+- `components-data-display-table--grouped-bodies-on-phone`
+- `components-data-display-table--grouped-bodies-scroll`
+- `components-data-display-table--card-controls`
+- `components-data-display-table--card-controls-grid`
+- `components-data-display-table--card-controls-grid-smallest-phone`
+- `components-data-display-table--actions-alignment`
+- `components-data-display-table--wide-headers-plain`
+- `components-data-display-table--wide-headers-wrap`
+- `components-data-display-table--wide-headers-abbr`
+- `components-data-display-table--wide-headers-abbr-on-phone`
+- `components-data-display-table--corner-with-inline-width`
+- `components-data-display-table--grid-with-long-pills`
+- `components-data-display-table--comparison-table`
+- `components-data-display-table--comparison-cards`
+- `components-data-display-table--comparison-cards-smallest-phone`
+- `components-data-display-table--named-without-caption`
+- `components-data-display-table--header-typography-hooks`
+- `components-data-display-table--header-typography-hooks-on-phone`
+- `components-data-display-table--caption-tone`
+- `components-data-display-table--top-aligned-cells`
+- `components-data-display-table--dimmer-cells`
+- `components-data-display-table--dimmer-cells-on-phone`
+- `components-data-display-table--flush-translucent-idle`
+
+## TableToolbar
+
+> The search, filter and action row above a table.
+
+- Status: beta
+- Category: Data display
+- Import: `import { TableToolbar } from "@lufia/design-system/components/TableToolbar"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/TableToolbar](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/TableToolbar)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-tabletoolbar--docs)
+
+### Purpose
+
+Filter chips plus an optional search box for the top of a table or list. Extra controls (for example a dropdown for an
+open-ended filter) go in as children.
+
+### When to use
+
+- Narrowing a list by a handful of mutually exclusive statuses, and free-text search.
+
+### When not to use
+
+- Many-valued filters (use a dropdown in `children`) or multi-select faceting (a different pattern).
+
+### API
+
+#### `TableToolbar`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `filters` | `FilterOption[]` | no |  | The filter chips, in order. Each is a toggle button; the one whose `key` equals `activeFilter` is pressed. |
+| `activeFilter` | `string` | no |  | `key` of the pressed filter chip. Controlled: the toolbar keeps no state, so update it from `onFilterChange`. |
+| `onFilterChange` | `(key: string) => void` | no |  | Called with the `key` of the chip the user clicks. |
+| `search` | `string` | no |  | Current text of the search field. Controlled: update it from `onSearchChange`. Default `""`. |
+| `onSearchChange` | `(value: string) => void` | no |  | The search field renders only when this handler is provided. |
+| `searchPlaceholder` | `string` | no |  | Placeholder of the search field. Default none. |
+| `clearSearchLabel` | `string` | no |  | Accessible name of the search field's clear button. Defaults to the provider's `labels.clearSearch`. |
+| `variant` | `"inline" \| "standalone"` | no | `"inline"` | Layout variant: "inline" sits inside a surface (bottom border); "standalone" has outer spacing. |
+| `children` | `ReactNode` | no |  | Extra controls, such as dropdowns for open-ended lists, rendered before the search box. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `FilterOption`: `{ key: string; label: string; }`
+
+### Example
+
+```tsx
+import { TableToolbar } from "@lufia/design-system/components/TableToolbar";
+
+<TableToolbar
+  filters={[
+    { key: "all", label: "All" },
+    { key: "open", label: "Open" },
+  ]}
+  activeFilter={filter}
+  onFilterChange={setFilter}
+  search={query}
+  onSearchChange={setQuery}
+  searchPlaceholder="Search items"
+  clearSearchLabel="Clear search"
+/>;
+```
+
+### Accessibility
+
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves through the filter chips, the search input and its clear button. |
+| Enter / Space | On a chip, selects it (`aria-pressed`); on the clear button, clears the search. |
+
+- Chips are toggle buttons with `aria-pressed`; the group has `role="group"` (add `aria-label` through props to name it).
+- The search input is `type="search"` and named by its placeholder text. **Always pass `searchPlaceholder`** (localised); it doubles as the accessible name. The clear button takes `clearSearchLabel`, which defaults to the provider's `labels.clearSearch` (English without a provider).
+- The search wrapper shows the focus ring through `:focus-within`, so the native outline is replaced, never removed.
+- Chips are at least 44px tall on coarse pointers and narrow screens; the row wraps instead of scrolling at 320px.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-border-strong`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-subtle`, `--lufia-font-family-mono`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press`, `--lufia-motion-scale-press-subtle`, `--lufia-radius-md`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-target-touch`.
+
+### Content guidelines
+
+Chip labels are one or two words. Do not put counts in colour alone; include them in the label text if useful.
+
+### Stories
+
+- `components-data-display-tabletoolbar--default`
+- `components-data-display-tabletoolbar--with-search-value`
+- `components-data-display-tabletoolbar--filters-only`
+- `components-data-display-tabletoolbar--search-only`
+- `components-data-display-tabletoolbar--standalone`
+- `components-data-display-tabletoolbar--with-extra-controls`
+- `components-data-display-tabletoolbar--many-filters`
+- `components-data-display-tabletoolbar--interactive`
+- `components-data-display-tabletoolbar--all-themes`

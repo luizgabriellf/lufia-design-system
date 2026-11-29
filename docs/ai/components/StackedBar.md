@@ -63,6 +63,8 @@ import { StackedBar } from "@lufia/design-system/components/StackedBar";
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - The root is a `role="group"` named by `label` (required). The drawing is `aria-hidden`; the text alternative is a list with one item per segment: its label, its value and its share ("Active 48 (62%)").
 - `legend="hidden"` hides the legend visually and keeps that list for screen readers. `showPercent` only changes whether the share is printed.
 - Colour is never the only cue: every segment is named in the list, neighbours are separated by a gap, and a `pattern` adds stripes.

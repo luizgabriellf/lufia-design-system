@@ -52,6 +52,7 @@ Other native element attributes pass through to the root element.
 
 ```tsx
 import { OptionRow } from "@lufia/design-system/components/OptionRow";
+import { UsersIcon, CheckIcon } from "@lufia/design-system/icons";
 
 <ul>
   <li>

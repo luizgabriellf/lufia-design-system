@@ -53,6 +53,8 @@ import { EmptyState } from "@lufia/design-system/components/EmptyState";
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - The root is `role="status"`, a polite live region. When the empty state replaces a list after a filter changes, the new message is announced. If it is present on first render it is not announced, which is the right behaviour.
 - The icon is decorative (`aria-hidden`). Never put essential information only in the icon.
 - Title and body use the text and muted-text tokens, which pass AA on every surface.

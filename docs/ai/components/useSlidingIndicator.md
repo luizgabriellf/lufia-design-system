@@ -58,6 +58,8 @@ const indicator = useSlidingIndicator(nav, `[data-key="${active}"]`, active);
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - The indicator is decorative: give it `aria-hidden="true"`. State stays on the items (`aria-current`, `aria-pressed`).
 - It starts `hidden`, so with no script or before the first measure the active item keeps its own styling.
 - The slide is switched on one frame after the first position, so it never glides in from the corner. A resize jumps instead of sliding. Under `prefers-reduced-motion` the duration tokens collapse and the indicator simply appears in place.

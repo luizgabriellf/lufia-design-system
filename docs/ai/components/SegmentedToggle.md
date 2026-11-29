@@ -70,6 +70,15 @@ import { SegmentedToggle } from "@lufia/design-system/components/SegmentedToggle
 
 Follows the WAI-ARIA Authoring Practices pattern: [Radio group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/).
 
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab / Shift+Tab | Enters the group at the chosen segment (the first enabled one when none is); leaves it. |
+| Right / Down arrow | Moves to the next enabled segment and chooses it. Wraps. Reversed in RTL for Left/Right. |
+| Left / Up arrow | Moves to the previous enabled segment and chooses it. Wraps. |
+| Space / click | Chooses the focused segment; with `allowDeselect`, clears it when already chosen. |
+
 - `label` names the group and is required. Icons are decorative.
 - The indicator animates `transform` only, jumps on resize, and does not animate under `prefers-reduced-motion`.
 - Before scripts run the chosen segment paints its own border and fill, so the choice is visible without the indicator.

@@ -65,6 +65,8 @@ import { ActivityList } from "@lufia/design-system/components/ActivityList";
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - It is an ordered list (`ol`): the order is the meaning. Name it with `aria-label` or `aria-labelledby`.
 - Pass `dateTime` (ISO 8601) and the time renders as a `<time>` element. `time` itself is already formatted, in your language.
 - The rail and markers are decorative (`aria-hidden`); the tone is reinforcement. Set `toneLabel` so a state such as "Failed" is read before the title.

@@ -1,5 +1,14 @@
+import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
-import { buildManifest } from "./build-manifest.mjs";
+import path from "node:path";
+import {
+  KEYBOARD_EXEMPT,
+  ROOT,
+  buildManifest,
+  isClientComponent,
+  rendersFocusable,
+  startsWithUseClient,
+} from "./build-manifest.mjs";
 
 describe("component manifest", () => {
   let manifest;
@@ -91,7 +100,66 @@ describe("component manifest", () => {
     expect(component("Combobox").summary).toMatch(/dropdown/);
   });
 
+  describe("keyboard", () => {
+    it("is a table for an interactive component and found in Accessibility when there is no Keyboard section", () => {
+      expect(component("Button").a11y.keyboard.length).toBeGreaterThan(0);
+      // Checkbox keeps its key table inside "Accessibility".
+      expect(component("Checkbox").a11y.keyboard.map((row) => row.keys)).toContain("Space");
+    });
+
+    it('is the explicit marker "none" for a static component and for a listed exemption', () => {
+      expect(component("Badge").a11y.keyboard).toBe("none");
+      expect(component("Reveal").a11y.keyboard).toBe("none");
+      expect(Object.keys(KEYBOARD_EXEMPT)).toContain("Reveal");
+    });
+
+    it('renders "none" as a line in the spec, not as an empty section', () => {
+      const spec = readFileSync(path.join(ROOT, "docs/ai/components/Badge.md"), "utf8");
+      expect(spec).toContain("No keyboard interaction of its own.");
+    });
+
+    it("is a table for a component that renders focusable output, never an inferred none", () => {
+      for (const name of ["SortableTh", "Stepper", "AttentionList", "QueueSummary", "CitationList"]) {
+        const keyboard = component(name).a11y.keyboard;
+        expect(Array.isArray(keyboard) && keyboard.length > 0).toBe(true);
+      }
+      const marked = manifest.components.filter((c) => c.a11y.keyboard === "none").map((c) => c.name);
+      expect(marked.sort()).toEqual(Object.keys(KEYBOARD_EXEMPT).sort());
+    });
+
+    it("detects focusable output in a source, ignoring comments", () => {
+      expect(rendersFocusable("src/components/SortableTh")).toBe(true);
+      expect(rendersFocusable("src/components/SkeletonCard")).toBe(false);
+      expect(rendersFocusable("src/components/Badge")).toBe(false);
+    });
+
+    it("has a reason for every exemption and a table or an exemption for every client component", () => {
+      for (const reason of Object.values(KEYBOARD_EXEMPT)) expect(reason.length).toBeGreaterThan(10);
+      const bare = manifest.components
+        .filter((c) => isClientComponent(c.source) || rendersFocusable(c.source))
+        .filter((c) => !(c.name in KEYBOARD_EXEMPT) && !(c.a11y.keyboard.length > 0))
+        .map((c) => c.name);
+      expect(bare).toEqual([]);
+    });
+  });
+
   it("labels every component with a status", () => {
     expect(manifest.components.filter((c) => !c.status).map((c) => c.name)).toEqual([]);
+  });
+});
+
+describe("startsWithUseClient", () => {
+  it("finds the directive after leading comments and nowhere else", () => {
+    expect(startsWithUseClient('"use client";\nexport {}')).toBe(true);
+    expect(startsWithUseClient("/* header */\n// note\n'use client';")).toBe(true);
+    expect(startsWithUseClient("import x from 'y';\n'use client';")).toBe(false);
+    expect(startsWithUseClient("/* never closed 'use client'")).toBe(false);
+  });
+
+  it("stays linear on input that made the old pattern backtrack", () => {
+    const hostile = "/*" + "*//*".repeat(20_000);
+    const started = performance.now();
+    expect(startsWithUseClient(hostile)).toBe(false);
+    expect(performance.now() - started).toBeLessThan(1_000);
   });
 });

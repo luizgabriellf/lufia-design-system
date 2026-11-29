@@ -86,6 +86,7 @@ The props are a union of forms; `href` selects the form. Only the props that dif
 
 ```tsx
 import { IconButton } from "@lufia/design-system/components/IconButton";
+import { SettingsIcon } from "@lufia/design-system/icons";
 
 <IconButton icon={<SettingsIcon />} aria-label="Open settings" onClick={openSettings} />;
 ```

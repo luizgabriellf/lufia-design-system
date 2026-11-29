@@ -148,12 +148,227 @@ export function inspectComponent(manifest, name) {
   };
 }
 
+/** Up to `count` component names for a name that matched nothing: the top search matches, then the closest spellings. */
+export function suggestComponents(manifest, name, count = 3) {
+  const picked = searchComponents(manifest, name, count).map((entry) => entry.name);
+  if (picked.length < count) {
+    const wanted = normalize(name);
+    const close = manifest.components
+      .map((component) => ({
+        name: component.name,
+        distance: editDistance(wanted, normalize(component.name)),
+      }))
+      .filter((entry) => entry.distance <= Math.max(2, Math.floor(wanted.length / 3)))
+      .sort((a, b) => a.distance - b.distance || a.name.localeCompare(b.name, "en"));
+    for (const entry of close)
+      if (picked.length < count && !picked.includes(entry.name)) picked.push(entry.name);
+  }
+  return picked;
+}
+
+function editDistance(a, b) {
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= a.length; i += 1) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j += 1)
+      row[j] = Math.min(previous[j] + 1, row[j - 1] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    previous = row;
+  }
+  return previous[b.length];
+}
+
+/** The message for a component name the manifest does not know, with the closest matches when there are any. */
+export function unknownComponentMessage(manifest, name) {
+  const suggestions = suggestComponents(manifest, name);
+  return {
+    text: `Unknown component: ${name}${suggestions.length ? `. Did you mean: ${suggestions.join(", ")}?` : ""}`,
+    suggestions,
+  };
+}
+
+/** Reads the compact token data (`dist/ai/tokens.json`). */
+export function loadTokens(tokensPath) {
+  const data = JSON.parse(readFileSync(tokensPath, "utf8"));
+  if (!Array.isArray(data.tokens)) throw new Error("Invalid Lufia token data");
+  return data;
+}
+
+const DEFAULT_TOKEN_LIMIT = 50;
+
+/**
+ * Searches the design tokens. `query` terms are OR-ed over the name, category, group and description (a match at the
+ * start of a word counts for more); `category` is the first path segment (`color`, `space`, `motion`...). Semantic
+ * tokens come before primitives, which are marked `usable: false`: do not use those directly.
+ */
+export function listTokens(data, { query, category, limit = DEFAULT_TOKEN_LIMIT } = {}) {
+  const categories = [...new Set(data.tokens.map((token) => token.category))].sort();
+  let pool = data.tokens;
+  if (category) {
+    const wanted = normalize(category);
+    if (!categories.includes(wanted)) {
+      throw new Error(`Unknown token category: ${category}. Known categories: ${categories.join(", ")}`);
+    }
+    pool = pool.filter((token) => token.category === wanted);
+  }
+  const terms = [...new Set(termsOf(query))];
+  let matches = pool;
+  if (terms.length) {
+    matches = [];
+    for (const token of pool) {
+      const name = normalize(token.name.replace(/^--lufia-/, "")).replace(/-/g, " ");
+      const meta = normalize(`${token.category} ${token.group ?? ""}`).replace(/[-.]/g, " ");
+      const description = normalize(token.description);
+      let score = 0;
+      for (const term of terms) {
+        if (startsWord(name, term)) score += 40;
+        else if (name.includes(term)) score += 25;
+        else if (startsWord(meta, term)) score += 15;
+        else if (startsWord(description, term)) score += 10;
+        else if (description.includes(term)) score += 6;
+      }
+      if (score) matches.push({ token, score });
+    }
+    matches = matches
+      .sort(
+        (a, b) =>
+          Number(b.token.usable) - Number(a.token.usable) ||
+          b.score - a.score ||
+          a.token.name.localeCompare(b.token.name, "en"),
+      )
+      .map((match) => match.token);
+  }
+  return { total: matches.length, tokens: matches.slice(0, limit) };
+}
+
+/** Plain-text rendering of a `tokens` result. */
+export function formatTokens(result) {
+  if (!result.tokens.length) return "No matching tokens. Try a different phrase or a category.";
+  const lines = result.tokens.map((token) => {
+    const where = [token.category, token.group].filter(Boolean).join("/");
+    const values = token.modeDependent
+      ? `light: ${token.light}  dark: ${token.dark}`
+      : `value: ${token.light}`;
+    return [
+      `${token.name} (${token.layer}, ${where})${token.usable ? "" : " do not use directly"}`,
+      `  ${values}${token.description ? `\n  ${token.description}` : ""}`,
+    ].join("\n");
+  });
+  if (result.total > result.tokens.length)
+    lines.push(`\n${result.total - result.tokens.length} more: narrow the query or pass a category.`);
+  return lines.join("\n");
+}
+
+/**
+ * Parses the Changesets `CHANGELOG.md` into entries, newest first: `{ version, sections: [{ type, changes }] }`, where
+ * `type` is the heading ("Minor Changes") and each change is `{ text, pr }`; the pull request link, commit link and
+ * "Thanks" credit that Changesets prefixes are dropped from `text`.
+ */
+export function parseChangelog(markdown) {
+  const entries = [];
+  let entry = null;
+  let section = null;
+  let change = null;
+  const flush = () => {
+    if (change && section) section.changes.push(finishChange(change));
+    change = null;
+  };
+  for (const line of markdown.split("\n")) {
+    const version = /^## (\d+\.\d+\.\d+\S*)\s*$/.exec(line);
+    const type = /^### (.+?)\s*$/.exec(line);
+    if (version) {
+      flush();
+      entry = { version: version[1], sections: [] };
+      section = null;
+      entries.push(entry);
+    } else if (type && entry) {
+      flush();
+      section = { type: type[1], changes: [] };
+      entry.sections.push(section);
+    } else if (/^- /.test(line) && entry) {
+      flush();
+      // A hand-written entry (the first release) has bullets under no "###" heading.
+      if (!section) {
+        section = { type: "Changes", changes: [] };
+        entry.sections.push(section);
+      }
+      change = [line.slice(2)];
+    } else if (change) {
+      change.push(line.replace(/^ {2}/, ""));
+    }
+  }
+  flush();
+  return entries;
+}
+
+function finishChange(lines) {
+  const raw = lines.join("\n").trim();
+  const pr = /^\[#(\d+)\]/.exec(raw)?.[1];
+  const text = raw
+    .replace(
+      /^(?:\[#\d+\]\([^)]*\)\s*)?(?:\[`[0-9a-f]+`\]\([^)]*\)\s*)?(?:Thanks \[@[^\]]+\]\([^)]*\)!\s*)?-?\s*/,
+      "",
+    )
+    .trim();
+  return { text, pr: pr ? `#${pr}` : null };
+}
+
+/** `x.y.z[-pre]` as numbers plus the prerelease identifiers (empty for a release). */
+const parseVersion = (version) => {
+  const [base, pre = ""] = String(version).replace(/^v/, "").split(/-(.*)/s);
+  return { numbers: base.split(".").map(Number), pre: pre ? pre.split(".") : [] };
+};
+/** Semver order: a prerelease sorts before its release, identifiers compare numerically when both are numbers. */
+const versionAfter = (a, b) => {
+  const [x, y] = [parseVersion(a), parseVersion(b)];
+  for (let i = 0; i < 3; i += 1) if (x.numbers[i] !== y.numbers[i]) return x.numbers[i] > y.numbers[i];
+  if (!x.pre.length || !y.pre.length) return !x.pre.length && y.pre.length > 0;
+  for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i += 1) {
+    const [p, q] = [x.pre[i], y.pre[i]];
+    if (p === q) continue;
+    if (p === undefined || q === undefined) return p !== undefined;
+    const numeric = /^\d+$/.test(p) && /^\d+$/.test(q);
+    return numeric ? Number(p) > Number(q) : p > q;
+  }
+  return false;
+};
+
+/** The entries newer than `since` (an `x.y.z` or `x.y.z-pre` version, a leading `v` allowed), newest first. Throws on a malformed version. */
+export function changesSince(entries, since) {
+  const given = String(since ?? "").trim();
+  if (!/^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(given))
+    throw new Error(
+      `Invalid version: ${given || "(missing)"}. Use x.y.z (a prerelease suffix is allowed), for example 0.80.0.`,
+    );
+  const from = given.replace(/^v/, "");
+  return {
+    since: from,
+    latest: entries[0]?.version ?? null,
+    entries: entries.filter((entry) => versionAfter(entry.version, from)),
+  };
+}
+
+/** Plain-text rendering of a `changes` result. */
+export function formatChanges(result) {
+  if (!result.entries.length)
+    return `No changes after ${result.since}${result.latest ? ` (latest release in this install: ${result.latest})` : ""}.`;
+  const lines = [];
+  for (const entry of result.entries) {
+    lines.push(`## ${entry.version}`);
+    for (const section of entry.sections) {
+      lines.push(`### ${section.type}`);
+      for (const change of section.changes) lines.push(`- ${change.pr ? `${change.pr} ` : ""}${change.text}`);
+    }
+    lines.push("");
+  }
+  return lines.join("\n").trimEnd();
+}
+
 /** Validates a `--limit` / `limit` value; returns the integer or throws. */
-export function parseLimit(value, fallback = 8) {
+export function parseLimit(value, fallback = 8, max = 20) {
   if (value === undefined || value === null) return fallback;
   const count = Number(value);
-  if (!Number.isInteger(count) || count < 1 || count > 20) {
-    throw new Error("limit must be an integer between 1 and 20");
+  if (!Number.isInteger(count) || count < 1 || count > max) {
+    throw new Error(`limit must be an integer between 1 and ${max}`);
   }
   return count;
 }
@@ -193,30 +408,52 @@ export function formatComponent(result) {
   return lines.join("\n");
 }
 
+/** Value of `--name <value>` in `args`, or undefined. */
+const flagValue = (args, name) => {
+  const at = args.indexOf(`--${name}`);
+  return at >= 0 ? args[at + 1] : undefined;
+};
+
 /**
  * Runs one lookup command and returns the text to print. Throws on bad input (the caller prints the message).
- * `manifestPath` is resolved by the caller: the repo script points at `docs/ai`, the shipped CLI at `dist/ai`.
+ * The files are resolved by the caller: the repo script points at `docs/ai`, the shipped CLI at `dist/ai`.
+ * `manifestPath` is required; `loadTokens` (a function returning the compact token data) and `changelogPath` are needed
+ * only by `tokens` and `changes`.
  */
-export function execute(argv, { manifestPath, usage }) {
+export function execute(argv, { manifestPath, usage, loadTokens: tokensLoader, changelogPath }) {
   const [command, ...args] = argv;
   if (!command || ["--help", "-h", "help"].includes(command)) return usage;
   const json = args.includes("--json");
-  const positional = args.filter((arg, index) => !arg.startsWith("--") && args[index - 1] !== "--limit");
+  const valued = ["--limit", "--category"];
+  const positional = args.filter((arg, index) => !arg.startsWith("--") && !valued.includes(args[index - 1]));
   const manifest = loadManifest(manifestPath);
   let result;
   if (command === "list") {
     result = listComponents(manifest);
   } else if (command === "search") {
-    const at = args.indexOf("--limit");
-    const limit = parseLimit(at >= 0 ? args[at + 1] : undefined);
+    const limit = parseLimit(flagValue(args, "limit"));
     if (!positional.length) throw new Error(`Missing search query.\n\n${usage}`);
     result = searchComponents(manifest, positional.join(" "), limit);
   } else if (command === "show") {
     result = inspectComponent(manifest, positional[0]);
-    if (!result) throw new Error(`Unknown component: ${positional[0] ?? "(missing)"}`);
+    if (!result) throw new Error(unknownComponentMessage(manifest, positional[0] ?? "(missing)").text);
+  } else if (command === "tokens") {
+    if (!tokensLoader) throw new Error("Token data is not available in this install.");
+    const limit = flagValue(args, "limit");
+    result = listTokens(tokensLoader(), {
+      query: positional.join(" "),
+      category: flagValue(args, "category"),
+      limit: limit === undefined ? undefined : parseLimit(limit, DEFAULT_TOKEN_LIMIT, 200),
+    });
+  } else if (command === "changes") {
+    if (!changelogPath) throw new Error("The changelog is not available in this install.");
+    result = changesSince(parseChangelog(readFileSync(changelogPath, "utf8")), positional[0]);
   } else {
     throw new Error(`Unknown command: ${command}. Run with --help.`);
   }
   if (json) return JSON.stringify(result, null, 2);
-  return command === "show" ? formatComponent(result) : formatList(result);
+  if (command === "show") return formatComponent(result);
+  if (command === "tokens") return formatTokens(result);
+  if (command === "changes") return formatChanges(result);
+  return formatList(result);
 }

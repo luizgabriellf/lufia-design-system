@@ -75,6 +75,15 @@ import { Switch } from "@lufia/design-system/components/Switch";
 
 Follows the WAI-ARIA Authoring Practices pattern: [Switch](https://www.w3.org/WAI/ARIA/apg/patterns/switch/).
 
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves focus to and from it. |
+| Space | Toggles the switch. |
+| Enter | Toggles the switch. |
+| Click label | Toggles the switch. |
+
 - `SwitchInput` is a native checkbox with `role="switch"`, so the checked state is exposed natively and Space toggles it (Enter does not, as on any checkbox); the label, hint and error wiring is the same.
 - `role="switch"` with `aria-checked`, on a `<button>`. The label is a real `<label for>`; the track is 44 by 28px.
 - If saving can fail, do the optimistic update, and on failure set the state back and pass `error`.

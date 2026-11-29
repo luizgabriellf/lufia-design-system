@@ -105,6 +105,13 @@ import { TextInput } from "@lufia/design-system/components/TextInput";
 
 ## Accessibility
 
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Click label | Moves focus to the control (native `for`/`id` association). |
+| Tab | The wrapper is not a tab stop; focus goes straight to the control. |
+
 - The label is a real `<label for>`, so the control's accessible name is the label text.
 - The control's accessible description is the hint followed by the error.
 - `aria-invalid="true"` is present only while there is an error, so a pristine field is not announced as invalid.

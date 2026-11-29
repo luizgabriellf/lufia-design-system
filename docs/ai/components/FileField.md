@@ -104,6 +104,15 @@ import { FileField } from "@lufia/design-system/components/FileField";
 
 ## Accessibility
 
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves to the (visually hidden) file input, then through the remove buttons. |
+| Enter / Space | On the input, opens the file picker. On a remove button, removes that file. |
+| Click the button | Opens the file picker (the button is the input's label). |
+| Drop files | Adds them after the same checks as a pick. A mouse and touch convenience only. |
+
 - The real input is the control: it has the field's accessible name and description, `aria-invalid`, and `required`. The visible button is its label and is hidden from assistive technology, so the name is not read twice.
 - Focus on the input draws the focus ring on the button.
 - Refusals use `role="alert"` and are part of the input's description. Several are shown as a list.

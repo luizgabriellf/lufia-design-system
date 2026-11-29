@@ -116,10 +116,16 @@ toast.info("Invoice moved to the trash.", { action: { label: "Undo", onAction: r
 
 Follows the WAI-ARIA Authoring Practices pattern: [Alert](https://www.w3.org/WAI/ARIA/apg/patterns/alert/).
 
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves through the toasts in DOM order: each action (if any), then its dismiss button. |
+| Escape | Dismisses the focused toast. While a toast has focus its timer is paused. |
+
 - Announcing is separate from showing. Visually hidden live regions (`role="alert"` for errors, `role="status"` for the rest) hold a text copy of each message. One pair lives in `document.body`; another is created inside each open modal `<dialog>` for as long as it is open, because the browser makes the body inert behind it. A message goes to the announcer of the topmost open dialog, or the body's, and each one exists before anything is added to it. The visible stack is a labelled `region` that moves into the topmost dialog and back. Errors interrupt, the rest wait.
 - The announcer regions keep `role="alert"` and `role="status"` while empty, on purpose. A live region only announces content added after it exists, so both must be mounted first. `aria-live` alone is meant to be enough, but the explicit role is what the screen reader and browser pairs we know of announce most reliably (older VoiceOver and JAWS builds are the usual failures with a bare `aria-live`), and `role="alert"` is what marks the assertive region as errors. An empty live region is not read out, so the node costs nothing to users. We kept the roles rather than risk a silent toast.
 - In tests the copy means `getByText` can find the message twice. Assert what is announced with `getByRole("status")` (`"alert"` for errors) and query the visible toast inside the `Notifications` region.
-- Keyboard: toasts are reached in DOM order with Tab; each has its action (if any) and a dismiss button. Escape on a focused toast dismisses it. While a toast has focus its timer is paused.
 - The notification region stays live while a [Modal](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-overlays-modal--docs) is open (the modal marks the rest of the page `inert`, except `data-lufia-inert-exempt`), though Tab cycles only inside the modal while it is open.
 - Swipe: on touch screens a toast can be swiped sideways to dismiss; the close button remains the accessible path. It follows the finger, leaves in the direction of the swipe past 40% of its width or on a quick flick, and returns otherwise. Mouse input is not affected. Vertical page scrolling is untouched (`touch-action: pan-y`), and the timer is held while the toast is dragged.
 - Targets: the dismiss button and action are at least 28 px tall (WCAG 2.5.8 asks for 24 px).

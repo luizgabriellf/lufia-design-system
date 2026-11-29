@@ -76,6 +76,7 @@ Returned members:
 
 ```tsx
 import { useModalState } from "@lufia/design-system/components/useModalState";
+import { Modal } from "@lufia/design-system/components/Modal";
 
 const { modal, id, open, close } = useModalState();
 
@@ -85,6 +86,8 @@ const { modal, id, open, close } = useModalState();
 ```
 
 ## Accessibility
+
+No keyboard interaction of its own.
 
 - A refresh reopens the modal, and there is no opener to return focus to. Focus then goes back to the page body when it closes. If that matters, manage focus in the consumer.
 - `open` pushes a history entry and `close` replaces it, so Back closes the modal and does not stack closed states.

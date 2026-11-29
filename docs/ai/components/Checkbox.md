@@ -57,6 +57,14 @@ import { Checkbox } from "@lufia/design-system/components/Checkbox";
 
 Follows the WAI-ARIA Authoring Practices pattern: [Checkbox](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/).
 
+Keyboard:
+
+| Key | Action |
+| --- | --- |
+| Tab | Moves focus to and from the checkbox. |
+| Space | Toggles the checkbox. A mixed box becomes checked or unchecked. |
+| Click label | Toggles the checkbox. |
+
 - The label is a real `<label for>`, so the accessible name is the label text. The row is at least 44px tall (32px with `size="sm"`) and the box has a 24px target (WCAG 2.5.8).
 - A mixed box exposes `aria-checked="mixed"` through the native `indeterminate` property.
 - Hint and error are in the accessible description; the error has `role="alert"` and the input `aria-invalid`.

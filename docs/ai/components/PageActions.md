@@ -62,7 +62,11 @@ import { PageActions } from "@lufia/design-system/components/PageActions";
 
 Keyboard:
 
-Buttons follow `Button`; the menu follows `MoreActions` (arrow keys, Home, End, typeahead, Escape). See both pages.
+| Key | Action |
+| --- | --- |
+| Tab | Moves to each action button, then to the overflow menu button. |
+| Enter / Space | Activates the focused action or opens the menu. |
+| Arrow keys, Home, End, Escape | Move through and close the open menu, as in `MoreActions`. |
 
 - Every control is a native button or link, or the menu from `MoreActions`; the menu button is named by `moreLabel`.
 - On narrow screens an action is reachable in the menu only, so keep labels meaningful out of context.

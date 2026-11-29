@@ -87,7 +87,9 @@
     "test:browser:ui": "playwright test --ui",
     "ai:list": "node scripts/ai/query.mjs list",
     "ai:search": "node scripts/ai/query.mjs search",
-    "ai:show": "node scripts/ai/query.mjs show"
+    "ai:show": "node scripts/ai/query.mjs show",
+    "ai:tokens": "node scripts/ai/query.mjs tokens",
+    "ai:changes": "node scripts/ai/query.mjs changes"
   },
   "license": "MIT",
   "repository": {

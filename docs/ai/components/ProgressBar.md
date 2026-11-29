@@ -73,6 +73,8 @@ import { ProgressBar } from "@lufia/design-system/components/ProgressBar";
 
 ## Accessibility
 
+No keyboard interaction of its own.
+
 - `role="progressbar"` with `aria-valuemin`, `aria-valuemax` and `aria-valuenow`. `label` is required: without a name a progress bar is announced as a bare number.
 - Use `valueText` when the percentage alone says too little ("12 of 40 steps").
 - It states a fraction, so print the figure beside it as text; colour alone must not carry a warning.
