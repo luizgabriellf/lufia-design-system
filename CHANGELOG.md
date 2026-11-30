@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.84.0
+
+### Minor Changes
+
+- [#306](https://github.com/luizgabriellf/lufia-design-system/pull/306) [`45e9585`](https://github.com/luizgabriellf/lufia-design-system/commit/45e9585878e4cf610c58ae1f5326b8b4230e1f1b) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - Board: the columns stretch to the same height (the tallest column, or the new `--lufia-board-min-block-size`). Set that property to the space left on the screen and, on a phone, a swipe anywhere in it scrolls the board sideways, not only on the cards; an empty column becomes a full-height drop target. Columns used to be only as tall as their own content.
+
 ## 0.83.0
 
 ### Minor Changes
