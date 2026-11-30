@@ -3536,6 +3536,7 @@
         "notes": null
       },
       "tokens": [
+        "--lufia-board-min-block-size",
         "--lufia-border-width-thick",
         "--lufia-border-width-thin",
         "--lufia-color-accent-border",

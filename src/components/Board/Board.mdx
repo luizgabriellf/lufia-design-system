@@ -82,6 +82,16 @@ sideways. Below 60rem the columns are 85% of the board's width inside a scroller
 peeks and the page itself never scrolls sideways. The board takes a tab stop (`tabindex="0"`) only while it overflows
 sideways, so a keyboard user can scroll it with the arrow keys.
 
+The columns are all as tall as the tallest one. Set `--lufia-board-min-block-size` to give the board a minimum height,
+for example the space left down to the bottom of the screen: the columns stretch to it, so on a phone a swipe anywhere in
+that area scrolls the board, and an empty column is a full-height drop target.
+
+```css
+.ordersBoard {
+  --lufia-board-min-block-size: max(18rem, calc(100dvh - 24rem));
+}
+```
+
 <Canvas of={Stories.Phone320} />
 
 ### While dragging

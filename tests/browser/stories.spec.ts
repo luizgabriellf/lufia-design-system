@@ -4630,6 +4630,35 @@ test.describe("column chart", () => {
 test.describe("board, touch drag", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 320, height: 700 } });
 
+  test("the columns stretch to --lufia-board-min-block-size, so the area below the cards belongs to the board", async ({
+    page,
+  }) => {
+    await openStory(page, "components-data-display-board--phone-320");
+    const heights = await page
+      .locator("[data-lufia-part=board-column]")
+      .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)));
+    expect(new Set(heights).size).toBe(1);
+    // The story sets 70dvh: the columns fill it, less the scroller's bottom padding.
+    expect(heights[0]).toBeGreaterThan(700 * 0.7 - 16);
+
+    // Below the last card of a short column is still the board's scroller, so a swipe there scrolls it sideways.
+    const column = (await page.locator("[data-lufia-part=board-column]").first().boundingBox())!;
+    const lastCard = (await page
+      .locator("[data-lufia-part=board-column]")
+      .first()
+      .locator("li")
+      .last()
+      .boundingBox())!;
+    const x = Math.round(column.x + column.width / 2);
+    const y = Math.round((lastCard.y + lastCard.height + column.y + column.height) / 2);
+    expect(y).toBeGreaterThan(lastCard.y + lastCard.height + 40);
+    const hit = await page.evaluate(
+      ([px, py]) => !!document.elementFromPoint(px, py)?.closest("[data-lufia-part=board]"),
+      [x, y] as const,
+    );
+    expect(hit).toBe(true);
+  });
+
   test("a long press picks a card up, the edge hold scrolls the board past its snap points, and lifting moves the card", async ({
     page,
     browserName,
