@@ -1,3 +1,5 @@
+/* Custom properties: --lufia-board-min-block-size (the board's minimum height, default auto; the columns stretch to it,
+   so on a phone the whole area down to it scrolls sideways and takes drops). */
 .root {
   --board-gap: 1rem;
 
@@ -10,7 +12,10 @@
   /* Narrow: the board is the one thing that scrolls sideways, and the next column peeks past the edge. */
   grid-auto-columns: 85%;
   gap: var(--board-gap);
-  align-items: start;
+
+  /* Every column is as tall as the tallest one, or as the minimum height: an empty column is still a full-height target. */
+  align-items: stretch;
+  min-block-size: var(--lufia-board-min-block-size, auto);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;

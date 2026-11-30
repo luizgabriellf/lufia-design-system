@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { ThemeMatrix } from "../../docs/ThemeMatrix";
 import { Badge } from "../Badge";
 import { LufiaLink } from "../LufiaProvider";
@@ -124,10 +124,15 @@ export const RestrictedMoves: Story = {
 
 /**
  * On a phone the board is the only thing that scrolls sideways; the next column peeks. Press and hold a card for about half a
- * second, then drag it: near the board's edge the board scrolls to the next column. The move menu works too.
+ * second, then drag it: near the board's edge the board scrolls to the next column. The move menu works too. Here
+ * `--lufia-board-min-block-size` stretches the columns down the screen, so a swipe anywhere below the cards scrolls too.
  */
 export const Phone320: Story = {
-  render: (args) => <Playground {...args} />,
+  render: (args) => (
+    <div style={{ "--lufia-board-min-block-size": "70dvh" } as CSSProperties}>
+      <Playground {...args} />
+    </div>
+  ),
   globals: { viewport: { value: "w320", isRotated: false } },
 };
 
