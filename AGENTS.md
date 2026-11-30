@@ -78,6 +78,11 @@ Run in this order and stop at the first failure. `npm run check` runs 1 to 7 and
 12. `npm run test:consumer:next` (after `build`; the `consumer` CI job; packed package in a Next.js 16 App Router app that renders every manifest component: those without `"use client"` in a Server Component, the rest through a client boundary)
 13. `npm run test:browser` (Playwright in Chromium and WebKit; CI only, see `docs/PLAYWRIGHT.md`)
 
+The pre-commit hook runs only lint-staged, so Claude Code sessions also get a Stop hook (`.claude/settings.json`,
+`.claude/hooks/typecheck-on-stop.sh`): when a `.ts`/`.tsx`/`.mts` file differs from `HEAD` or is new, it runs rung 1 and
+hands the errors back instead of letting the session finish. A second stop in the same turn passes, so a failure that was
+already there cannot loop.
+
 ## CI
 
 `.github/workflows/ci.yml` builds the package and Storybook once, in `verify`. Every job installs with
