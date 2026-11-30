@@ -79,7 +79,7 @@ Run in this order and stop at the first failure. `npm run check` runs 1 to 7 and
 13. `npm run test:browser` (Playwright in Chromium and WebKit; CI only, see `docs/PLAYWRIGHT.md`)
 
 The pre-commit hook runs only lint-staged, so Claude Code sessions also get a Stop hook (`.claude/settings.json`,
-`.claude/hooks/typecheck-on-stop.sh`): when a `.ts`/`.tsx`/`.mts` file differs from `HEAD` or is new, it runs rung 1 and
+`.claude/hooks/typecheck-on-stop.sh`): when a `.ts`/`.tsx`/`.mts` file differs from the branch base (`git merge-base HEAD origin/main`) or is new, it runs rung 1 and
 hands the errors back instead of letting the session finish. A second stop in the same turn passes, so a failure that was
 already there cannot loop.
 
