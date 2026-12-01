@@ -1,0 +1,125 @@
+import { Meta, Canvas, Controls } from "@storybook/addon-docs/blocks";
+import { DocHeader, Section } from "../../docs/blocks/page";
+import * as Stories from "./SetupGuideDock.stories";
+
+<Meta of={Stories} />
+
+<DocHeader
+  name="SetupGuideDock"
+  status="beta"
+  sections={["overview", "examples", "props", "accessibility", "guidelines"]}
+/>
+
+<Section id="overview">
+
+A setup guide that stays out of the way. A small `SetupGuideLauncher` is fixed to the bottom inline-end corner of the
+viewport and shows the progress; activating it opens the `SetupGuide` in a floating panel above it.
+
+<Canvas of={Stories.Open} />
+
+### Usage
+
+```tsx
+import { SetupGuide } from "@lufia/design-system/components/SetupGuide";
+import { SetupGuideDock } from "@lufia/design-system/components/SetupGuideDock";
+
+<SetupGuideDock
+  label="Setup guide"
+  done={3}
+  total={7}
+  valueText="3 of 7 steps done"
+  panelLabel="Setup guide"
+  closeLabel="Minimise the guide"
+>
+  <SetupGuide
+    title="Set up your workspace"
+    steps={steps}
+    progressLabel="Setup progress"
+    formatProgress={(done, total) => `${done} of ${total} done`}
+    statusLabels={statusLabels}
+  />
+</SetupGuideDock>;
+```
+
+Strings in the snippet are plain literals. In your app they arrive through props from whatever copy or i18n layer you use; the package has none.
+
+A `SetupGuide` inside the dock needs no extra props. It drops its card chrome, because the panel is the surface; it shows
+the dock's close control (named `closeLabel`) where its minimise button would be; and it is never collapsed, so `collapsed`
+and the collapse labels are ignored. `onDismiss` works as before. Outside a dock the guide is unchanged.
+
+The panel's content is mounted only while the panel is open, so the guide starts from its default state each time. A step
+in `recentlyCompleted` plays its celebration when the panel opens.
+
+### Tokens
+
+| Token                                        | Default            | What it sets                                        |
+| -------------------------------------------- | ------------------ | --------------------------------------------------- |
+| `--lufia-setup-guide-dock-inset-inline-end`  | `--lufia-space-6`  | Offset from the inline-end edge, plus the safe area |
+| `--lufia-setup-guide-dock-inset-block-end`   | `--lufia-space-6`  | Offset from the bottom edge, plus the safe area     |
+| `--lufia-setup-guide-dock-z-index`           | `--lufia-z-sticky` | Stacking layer, below modals and toasts             |
+| `--lufia-setup-guide-dock-panel-inline-size` | `25rem`            | Width of the panel, capped to the viewport          |
+
+<Canvas of={Stories.RaisedBlockEndInset} />
+
+</Section>
+
+<Section id="examples">
+
+### States
+
+<Canvas of={Stories.Closed} />
+<Canvas of={Stories.OpenWithCelebration} />
+<Canvas of={Stories.Controlled} />
+
+### Right to left
+
+<Canvas of={Stories.Rtl} />
+
+### Narrow viewport
+
+<Canvas of={Stories.NarrowViewport} />
+
+</Section>
+
+<Section id="props">
+
+<Controls of={Stories.Closed} />
+
+</Section>
+
+<Section id="accessibility">
+
+### Keyboard
+
+| Key             | Action                                                                      |
+| --------------- | --------------------------------------------------------------------------- |
+| Tab / Shift+Tab | Moves between the launcher and the controls in the panel; nothing traps it  |
+| Enter / Space   | On the launcher, opens or closes the panel; on the close control, closes it |
+| Escape          | With focus inside the panel, closes it and returns focus to the launcher    |
+
+### Accessibility
+
+- The launcher is a button with `aria-expanded` and `aria-controls` pointing at the panel.
+- The panel is a non-modal dialog (`role="dialog"`, `aria-modal="false"`) named by `panelLabel`. There is no focus trap and no scroll lock, and a click outside does not close it: the page stays usable.
+- When a person opens the panel, focus moves to the panel itself. A panel that starts open, or is opened by the app, does not take focus.
+- Escape and the close control both return focus to the launcher.
+- The panel never grows past the viewport (`dvh`) and scrolls inside itself; it keeps a margin at 320px and in right-to-left text.
+- Under `prefers-reduced-motion` the panel fades in without movement. In `forced-colors` mode it gets a `CanvasText` border.
+
+</Section>
+
+<Section id="guidelines">
+
+### When to use
+
+- A setup guide that would be too large inline at the top of a home page, and that people can come back to at any time.
+- Progress that should stay visible while people use the rest of the product.
+
+### When not to use
+
+- A guide that is the main content of a page: use `SetupGuide` inline.
+- A reopen control inside a sidebar or header: use `SetupGuideLauncher` with `onClick`.
+- A task that needs the person's full attention: use `Modal`.
+- An app with a floating bar at the bottom: raise `--lufia-setup-guide-dock-inset-block-end` instead of letting them overlap.
+
+</Section>

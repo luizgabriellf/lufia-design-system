@@ -18266,7 +18266,7 @@
         {
           "name": "SetupGuide",
           "kind": "component",
-          "description": "A home-page card that walks a new person through setting up a product: a progress bar with a count, and a list of steps in which one is open at a time, with its description and call to action. Each step has a status (`todo`, `done`, `pending`, `unavailable`) that shows as an icon and as text. `unavailable` steps are left out of the count and `pending` steps count as not done. The guide can be minimised to its header and progress, dismissed (the app decides what that means and may offer `SetupGuideLauncher` to bring it back), and shows a `complete` message once every available step is done. It never moves focus by itself. Steps that just became done (`recentlyCompleted`) play a short celebration; reduced motion shows the result without it.",
+          "description": "A home-page card that walks a new person through setting up a product: a progress bar with a count, and a list of steps in which one is open at a time, with its description and call to action. Each step has a status (`todo`, `done`, `pending`, `unavailable`) that shows as an icon and as text. `unavailable` steps are left out of the count and `pending` steps count as not done. The guide can be minimised to its header and progress, dismissed (the app decides what that means and may offer `SetupGuideLauncher` to bring it back), and shows a `complete` message once every available step is done. It never moves focus by itself. Steps that just became done (`recentlyCompleted`) play a short celebration; reduced motion shows the result without it. Inside a `SetupGuideDock` the guide is the content of the dock's panel: it drops its card chrome, shows the dock's close control where the minimise button would be, and is never collapsed (`collapsed` and its labels are ignored).",
           "props": [
             {
               "name": "title",
@@ -18570,6 +18570,9 @@
         "--lufia-border-width-thick",
         "--lufia-border-width-thin",
         "--lufia-card-",
+        "--lufia-card-body-padding",
+        "--lufia-card-header-padding",
+        "--lufia-card-shadow",
         "--lufia-color-bg-surface-raised",
         "--lufia-color-border-subtle",
         "--lufia-color-focus-ring",
@@ -18595,6 +18598,224 @@
         "--lufia-space-2",
         "--lufia-space-3",
         "--lufia-space-4"
+      ]
+    },
+    {
+      "name": "SetupGuideDock",
+      "category": "Navigation",
+      "summary": "A floating setup progress launcher in the bottom corner that opens the setup guide in a non-modal panel.",
+      "status": "beta",
+      "source": "src/components/SetupGuideDock",
+      "entry": {
+        "subpath": "@lufia/design-system/components/SetupGuideDock",
+        "root": "@lufia/design-system"
+      },
+      "exports": [
+        {
+          "name": "SetupGuideDock",
+          "kind": "component",
+          "description": "A setup guide that stays out of the way: a small `SetupGuideLauncher` fixed to the bottom inline-end corner of the viewport shows the progress, and opens the guide in a floating panel above it. The panel is a non-modal dialog: the page behind stays usable, there is no focus trap and no scroll lock, and a click outside does not close it. A `SetupGuide` inside drops its card chrome (the panel is the surface), replaces its minimise button with the dock's close control and is never collapsed. The panel's content is mounted only while it is open. Raise the bottom offset with `--lufia-setup-guide-dock-inset-block-end` to clear a bar of the app.",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "The visible text and name of the launcher (\"Setup guide\")."
+            },
+            {
+              "name": "done",
+              "type": "number",
+              "required": true,
+              "default": null,
+              "description": "How many steps are done."
+            },
+            {
+              "name": "total",
+              "type": "number",
+              "required": true,
+              "default": null,
+              "description": "How many steps count: leave out the ones that are unavailable."
+            },
+            {
+              "name": "valueText",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Spoken instead of the \"done/total\" figure (\"3 of 7 steps done\"). Strongly recommended. Strings come from the app."
+            },
+            {
+              "name": "attention",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "Shows a small dot on the launcher: something new happened, such as a step that just became done."
+            },
+            {
+              "name": "attentionLabel",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Text for assistive technology that says what the dot means (\"New progress\")."
+            },
+            {
+              "name": "open",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "Whether the panel is open (controlled)."
+            },
+            {
+              "name": "defaultOpen",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "Start open (uncontrolled). Default `false`."
+            },
+            {
+              "name": "onOpenChange",
+              "type": "(open: boolean) => void",
+              "required": false,
+              "default": null,
+              "description": "Called with the new value when the person opens or closes the panel."
+            },
+            {
+              "name": "panelLabel",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "Accessible name of the panel (\"Setup guide\")."
+            },
+            {
+              "name": "closeLabel",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "Accessible name of the control that closes (minimises) the panel. A `SetupGuide` inside shows it in place of its minimise button."
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": true,
+              "default": null,
+              "description": "The content of the panel: normally one `SetupGuide`."
+            }
+          ],
+          "nativeProps": true
+        },
+        {
+          "name": "SetupGuideDockProps",
+          "kind": "type",
+          "description": "",
+          "definition": null
+        }
+      ],
+      "aliases": {},
+      "story": {
+        "docsId": "components-navigation-setupguidedock--docs",
+        "stories": [
+          {
+            "export": "Closed",
+            "id": "components-navigation-setupguidedock--closed"
+          },
+          {
+            "export": "Open",
+            "id": "components-navigation-setupguidedock--open"
+          },
+          {
+            "export": "OpenWithCelebration",
+            "id": "components-navigation-setupguidedock--open-with-celebration"
+          },
+          {
+            "export": "Rtl",
+            "id": "components-navigation-setupguidedock--rtl"
+          },
+          {
+            "export": "NarrowViewport",
+            "id": "components-navigation-setupguidedock--narrow-viewport"
+          },
+          {
+            "export": "RaisedBlockEndInset",
+            "id": "components-navigation-setupguidedock--raised-block-end-inset"
+          },
+          {
+            "export": "Controlled",
+            "id": "components-navigation-setupguidedock--controlled"
+          }
+        ]
+      },
+      "docs": {
+        "mdx": "src/components/SetupGuideDock/SetupGuideDock.mdx",
+        "overview": "A setup guide that stays out of the way. A small `SetupGuideLauncher` is fixed to the bottom inline-end corner of the\nviewport and shows the progress; activating it opens the `SetupGuide` in a floating panel above it.",
+        "usage": {
+          "language": "tsx",
+          "code": "import { SetupGuide } from \"@lufia/design-system/components/SetupGuide\";\nimport { SetupGuideDock } from \"@lufia/design-system/components/SetupGuideDock\";\n\n<SetupGuideDock\n  label=\"Setup guide\"\n  done={3}\n  total={7}\n  valueText=\"3 of 7 steps done\"\n  panelLabel=\"Setup guide\"\n  closeLabel=\"Minimise the guide\"\n>\n  <SetupGuide\n    title=\"Set up your workspace\"\n    steps={steps}\n    progressLabel=\"Setup progress\"\n    formatProgress={(done, total) => `${done} of ${total} done`}\n    statusLabels={statusLabels}\n  />\n</SetupGuideDock>;"
+        },
+        "whenToUse": [
+          "A setup guide that would be too large inline at the top of a home page, and that people can come back to at any time.",
+          "Progress that should stay visible while people use the rest of the product."
+        ],
+        "whenNotToUse": [
+          "A guide that is the main content of a page: use `SetupGuide` inline.",
+          "A reopen control inside a sidebar or header: use `SetupGuideLauncher` with `onClick`.",
+          "A task that needs the person's full attention: use `Modal`.",
+          "An app with a floating bar at the bottom: raise `--lufia-setup-guide-dock-inset-block-end` instead of letting them overlap."
+        ],
+        "contentGuidelines": null
+      },
+      "a11y": {
+        "pattern": {
+          "label": "Dialog (Modal)",
+          "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog/"
+        },
+        "keyboard": [
+          {
+            "keys": "Tab / Shift+Tab",
+            "action": "Moves between the launcher and the controls in the panel; nothing traps it"
+          },
+          {
+            "keys": "Enter / Space",
+            "action": "On the launcher, opens or closes the panel; on the close control, closes it"
+          },
+          {
+            "keys": "Escape",
+            "action": "With focus inside the panel, closes it and returns focus to the launcher"
+          }
+        ],
+        "keyboardNotes": null,
+        "notes": [
+          "The launcher is a button with `aria-expanded` and `aria-controls` pointing at the panel.",
+          "The panel is a non-modal dialog (`role=\"dialog\"`, `aria-modal=\"false\"`) named by `panelLabel`. There is no focus trap and no scroll lock, and a click outside does not close it: the page stays usable.",
+          "When a person opens the panel, focus moves to the panel itself. A panel that starts open, or is opened by the app, does not take focus.",
+          "Escape and the close control both return focus to the launcher.",
+          "The panel never grows past the viewport (`dvh`) and scrolls inside itself; it keeps a margin at 320px and in right-to-left text.",
+          "Under `prefers-reduced-motion` the panel fades in without movement. In `forced-colors` mode it gets a `CanvasText` border."
+        ]
+      },
+      "motion": {
+        "respectsReducedMotion": true,
+        "notes": null
+      },
+      "tokens": [
+        "--lufia-border-width-thick",
+        "--lufia-border-width-thin",
+        "--lufia-color-bg-surface-solid",
+        "--lufia-color-border-subtle",
+        "--lufia-color-text-default",
+        "--lufia-motion-duration-enter",
+        "--lufia-motion-easing-out",
+        "--lufia-motion-scale-enter",
+        "--lufia-radius-panel",
+        "--lufia-setup-guide-dock-inset-block-end",
+        "--lufia-setup-guide-dock-inset-inline-end",
+        "--lufia-setup-guide-dock-panel-inline-size",
+        "--lufia-setup-guide-dock-z-index",
+        "--lufia-shadow-lg",
+        "--lufia-space-2",
+        "--lufia-space-3",
+        "--lufia-space-4",
+        "--lufia-space-6",
+        "--lufia-z-sticky"
       ]
     },
     {

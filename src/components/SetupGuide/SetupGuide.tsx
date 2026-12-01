@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type HTMLAttributes, type ReactNode } from "react";
+import { useContext, useId, type HTMLAttributes, type ReactNode } from "react";
 import { Collapse } from "../../motion/Collapse";
 import { Card } from "../Card";
 import { ChevronDownIcon, CloseIcon } from "../Icon/icons";
@@ -10,6 +10,7 @@ import { StatusIcon, type StatusTone } from "../StatusIcon";
 import { SuccessCheck } from "../SuccessCheck";
 import { VisuallyHidden } from "../VisuallyHidden";
 import { useControllableState } from "../FormField/useControllableState";
+import { SetupGuideDockContext } from "../SetupGuideDock/SetupGuideDockContext";
 import styles from "./SetupGuide.module.css";
 
 export type SetupGuideStatus = "todo" | "done" | "pending" | "unavailable";
@@ -150,6 +151,9 @@ const present = (node: ReactNode) => node !== undefined && node !== null && node
  * `SetupGuideLauncher` to bring it back), and shows a `complete` message once every available step is done. It never moves
  * focus by itself. Steps that just became done (`recentlyCompleted`) play a short celebration; reduced motion shows the
  * result without it.
+ *
+ * Inside a `SetupGuideDock` the guide is the content of the dock's panel: it drops its card chrome, shows the dock's close
+ * control where the minimise button would be, and is never collapsed (`collapsed` and its labels are ignored).
  */
 export function SetupGuide({
   title,
@@ -195,22 +199,32 @@ export function SetupGuide({
         )?.key ?? null),
     onExpandedChange,
   );
-  const [collapsed, setCollapsed] = useControllableState<boolean>(
+  const dock = useContext(SetupGuideDockContext);
+  const [collapsedState, setCollapsed] = useControllableState<boolean>(
     collapsedProp,
     defaultCollapsed,
     onCollapsedChange,
   );
 
+  const collapsed = dock ? false : collapsedState;
   const celebrate = new Set(recentlyCompleted);
   const groupLevel = Math.min(6, headingLevel + 1) as 3 | 4 | 5 | 6;
   const GroupHeading = `h${groupLevel}` as const;
   const sections = sectionsOf(steps, groups);
-  const canCollapse = collapseLabel !== undefined && expandLabel !== undefined;
+  const canCollapse = !dock && collapseLabel !== undefined && expandLabel !== undefined;
   const canDismiss = onDismiss !== undefined && dismissLabel !== undefined;
 
   const action =
-    canCollapse || canDismiss ? (
+    dock || canCollapse || canDismiss ? (
       <div className={styles.actions}>
+        {dock ? (
+          <IconButton
+            size="sm"
+            aria-label={dock.closeLabel}
+            icon={<ChevronDownIcon size="sm" />}
+            onClick={dock.close}
+          />
+        ) : null}
         {canCollapse ? (
           <IconButton
             size="sm"
@@ -244,6 +258,7 @@ export function SetupGuide({
       headingLevel={headingLevel}
       description={description}
       headerAction={action}
+      data-docked={dock ? "" : undefined}
       data-collapsed={collapsed ? "" : undefined}
       data-complete={allDone ? "" : undefined}
     >

@@ -3,6 +3,17 @@
   min-inline-size: 0;
 }
 
+/* Inside a SetupGuideDock the panel is the surface: no border, shadow, background or outer padding of its own. */
+.root[data-docked] {
+  --lufia-card-header-padding: 0 0 var(--lufia-space-3);
+  --lufia-card-body-padding: 0;
+  --lufia-card-shadow: none;
+
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
 .actions {
   display: flex;
   align-items: center;

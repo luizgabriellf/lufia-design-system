@@ -256,6 +256,12 @@ export const ENTRIES: Entry[] = [
     apg("Accordion", "accordion"),
   ),
   c(
+    "SetupGuideDock",
+    "Navigation",
+    "A floating setup progress launcher in the bottom corner that opens the setup guide in a non-modal panel.",
+    apg("Dialog (Modal)", "dialog"),
+  ),
+  c(
     "SetupGuideLauncher",
     "Navigation",
     "A compact progress control that reopens a minimised or dismissed setup guide.",
