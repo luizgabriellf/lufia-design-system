@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.86.1
+
+### Patch Changes
+
+- [#314](https://github.com/luizgabriellf/lufia-design-system/pull/314) [`e00d590`](https://github.com/luizgabriellf/lufia-design-system/commit/e00d5902440131f540d699276ced9255e191ae5d) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - SetupGuideDock: the floating launcher now has an opaque surface and a shadow, so page content no longer shows through its text when the theme's surface token is translucent. The panel is capped at 70% of the viewport height by default (new `--lufia-setup-guide-dock-panel-max-block-size` hook), so the page stays visible above it on a phone.
+
 ## 0.86.0
 
 ### Minor Changes
