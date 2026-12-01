@@ -1258,7 +1258,7 @@ Its stylesheet has a `prefers-reduced-motion` branch.
 
 ### Tokens
 
-Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-bg-surface-solid`, `--lufia-color-border-subtle`, `--lufia-color-text-default`, `--lufia-motion-duration-enter`, `--lufia-motion-easing-out`, `--lufia-motion-scale-enter`, `--lufia-radius-panel`, `--lufia-setup-guide-dock-inset-block-end`, `--lufia-setup-guide-dock-inset-inline-end`, `--lufia-setup-guide-dock-panel-inline-size`, `--lufia-setup-guide-dock-z-index`, `--lufia-shadow-lg`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-space-6`, `--lufia-z-sticky`.
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-bg-surface`, `--lufia-color-bg-surface-raised`, `--lufia-color-bg-surface-solid`, `--lufia-color-border-subtle`, `--lufia-color-text-default`, `--lufia-motion-duration-enter`, `--lufia-motion-easing-out`, `--lufia-motion-scale-enter`, `--lufia-radius-panel`, `--lufia-setup-guide-dock-inset-block-end`, `--lufia-setup-guide-dock-inset-inline-end`, `--lufia-setup-guide-dock-panel-inline-size`, `--lufia-setup-guide-dock-panel-max-block-size`, `--lufia-setup-guide-dock-z-index`, `--lufia-shadow-lg`, `--lufia-shadow-md`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-space-6`, `--lufia-z-sticky`.
 
 ### Stories
 

@@ -252,6 +252,17 @@ describe("SetupGuideDock styles", () => {
     expect(css).toMatch(/overscroll-behavior:\s*contain/);
   });
 
+  it("caps the panel height so the page stays visible on a phone", () => {
+    expect(css).toMatch(
+      /max-block-size:\s*min\(\s*var\(--lufia-setup-guide-dock-panel-max-block-size, 70dvh\)/,
+    );
+  });
+
+  it("gives the floating launcher an opaque surface", () => {
+    expect(css).toMatch(/\.root \.launcher[^{]*{[^}]*var\(--lufia-color-bg-surface-solid\)/);
+    expect(css).toContain("box-shadow: var(--lufia-shadow-md)");
+  });
+
   it("drops the movement under reduced motion", () => {
     const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
     expect(reduced).toContain("animation-name: setup-guide-dock-fade");
