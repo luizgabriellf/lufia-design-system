@@ -4712,3 +4712,37 @@ test.describe("board, touch drag", () => {
     await cdp.detach();
   });
 });
+
+test.describe("setup guide dock", () => {
+  for (const dir of ["ltr", "rtl"] as const) {
+    test(`at 320px the panel sits above the launcher inside the viewport, with no sideways scroll (${dir})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await openStory(page, "components-navigation-setupguidedock--open", "default", "light", dir);
+      const panel = page.getByRole("dialog", { name: "Setup guide" });
+      await expect(panel).toBeVisible();
+      const launcher = page.getByRole("button", { name: /Setup guide/ });
+      const [box, launcherBox] = [await panel.boundingBox(), await launcher.boundingBox()];
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(320);
+      expect(box!.y).toBeGreaterThanOrEqual(0);
+      expect(box!.y + box!.height).toBeLessThanOrEqual(launcherBox!.y);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      ).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test("Escape inside the panel closes it and returns focus to the launcher", async ({ page }) => {
+    await openStory(page, "components-navigation-setupguidedock--closed");
+    const launcher = page.getByRole("button", { name: /Setup guide/ });
+    await launcher.click();
+    await expect(page.getByRole("dialog", { name: "Setup guide" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(launcher).toBeFocused();
+  });
+});

@@ -57,6 +57,7 @@ export * from "./components/SectionHeader";
 export * from "./components/SegmentedToggle";
 export * from "./components/Select";
 export * from "./components/SetupGuide";
+export * from "./components/SetupGuideDock";
 export * from "./components/SetupGuideLauncher";
 export * from "./components/SkeletonCard";
 export * from "./components/SkeletonPageHeader";

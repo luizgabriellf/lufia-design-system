@@ -1,0 +1,85 @@
+/*
+ * Theming hooks, all optional: --lufia-setup-guide-dock-inset-inline-end, --lufia-setup-guide-dock-inset-block-end,
+ * --lufia-setup-guide-dock-z-index and --lufia-setup-guide-dock-panel-inline-size.
+ * The `--_` properties are internal and may change.
+ */
+.root {
+  --_inset-inline-end: calc(
+    var(--lufia-setup-guide-dock-inset-inline-end, var(--lufia-space-6)) + env(safe-area-inset-right, 0px)
+  );
+  --_inset-block-end: calc(
+    var(--lufia-setup-guide-dock-inset-block-end, var(--lufia-space-6)) + env(safe-area-inset-bottom, 0px)
+  );
+  --_gap: var(--lufia-space-3);
+
+  position: fixed;
+  inset-inline-end: var(--_inset-inline-end);
+  inset-block-end: var(--_inset-block-end);
+  z-index: var(--lufia-setup-guide-dock-z-index, var(--lufia-z-sticky));
+  display: flex;
+  box-sizing: border-box;
+
+  /* The launcher is first in the DOM, so it is first in the tab order; it is drawn below the panel. */
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: var(--_gap);
+  max-inline-size: calc(100vw - 2 * var(--lufia-space-4));
+}
+
+.panel {
+  box-sizing: border-box;
+  inline-size: min(
+    var(--lufia-setup-guide-dock-panel-inline-size, 25rem),
+    calc(100vw - 2 * var(--lufia-space-4))
+  );
+
+  /* Never taller than what is left above the launcher (2.75rem) and the bottom offset, with a margin at the top. */
+  max-block-size: calc(100dvh - var(--_inset-block-end) - 2.75rem - var(--_gap) - var(--lufia-space-4));
+  padding: var(--lufia-space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: var(--lufia-border-width-thin) solid var(--lufia-color-border-subtle);
+  border-radius: var(--lufia-radius-panel);
+  background: var(--lufia-color-bg-surface-solid);
+  box-shadow: var(--lufia-shadow-lg);
+  color: var(--lufia-color-text-default);
+  transform-origin: bottom right;
+  animation: setup-guide-dock-in var(--lufia-motion-duration-enter) var(--lufia-motion-easing-out) backwards;
+}
+
+/* `transform-origin` has no logical form: the corner the launcher sits in flips in right-to-left text. */
+.panel:dir(rtl) {
+  transform-origin: bottom left;
+}
+
+/* Focus lands on the panel so a screen reader announces it; it is not a control, so only forced colours get an outline. */
+.panel:focus {
+  outline: var(--lufia-border-width-thick) solid transparent;
+}
+
+/* The keyframes animate `from` only, so the resting state is the open panel and a disabled animation leaves it visible. */
+@keyframes setup-guide-dock-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--lufia-space-2)) scale(var(--lufia-motion-scale-enter));
+  }
+}
+
+/* Reduced motion keeps the fade and drops the movement. */
+@keyframes setup-guide-dock-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation-name: setup-guide-dock-fade;
+  }
+}
+
+@media (forced-colors: active) {
+  .panel {
+    border-color: CanvasText;
+  }
+}
