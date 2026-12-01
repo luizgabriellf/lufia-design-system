@@ -22,7 +22,9 @@ import { Link as Link_Link } from "@lufia/design-system/components/Link";
 import { MenuToggleIcon as MenuToggleIcon_MenuToggleIcon } from "@lufia/design-system/components/MenuToggleIcon";
 import { PageHeader as PageHeader_PageHeader } from "@lufia/design-system/components/PageHeader";
 import { ProgressBar as ProgressBar_ProgressBar } from "@lufia/design-system/components/ProgressBar";
+import { ProgressRing as ProgressRing_ProgressRing } from "@lufia/design-system/components/ProgressRing";
 import { SectionHeader as SectionHeader_SectionHeader } from "@lufia/design-system/components/SectionHeader";
+import { SetupGuideLauncher as SetupGuideLauncher_SetupGuideLauncher } from "@lufia/design-system/components/SetupGuideLauncher";
 import { SkeletonCard as SkeletonCard_SkeletonCard } from "@lufia/design-system/components/SkeletonCard";
 import { SkeletonPageHeader as SkeletonPageHeader_SkeletonPageHeader } from "@lufia/design-system/components/SkeletonPageHeader";
 import { SkeletonRegion as SkeletonRegion_SkeletonRegion } from "@lufia/design-system/components/SkeletonRegion";
@@ -127,7 +129,9 @@ export default function SmokePage() {
       <section data-smoke="MenuToggleIcon"><MenuToggleIcon_MenuToggleIcon open={false} /></section>
       <section data-smoke="PageHeader"><PageHeader_PageHeader title={"x"} /></section>
       <section data-smoke="ProgressBar"><ProgressBar_ProgressBar value={1} label={"x"} /></section>
+      <section data-smoke="ProgressRing"><ProgressRing_ProgressRing value={1} label={"x"} /></section>
       <section data-smoke="SectionHeader"><SectionHeader_SectionHeader title={"x"} /></section>
+      <section data-smoke="SetupGuideLauncher"><SetupGuideLauncher_SetupGuideLauncher label={"x"} done={1} total={1} /></section>
       <section data-smoke="Skeleton"><Skeleton_Skeleton /></section>
       <section data-smoke="SkeletonCard"><SkeletonCard_SkeletonCard /></section>
       <section data-smoke="SkeletonPageHeader"><SkeletonPageHeader_SkeletonPageHeader /></section>

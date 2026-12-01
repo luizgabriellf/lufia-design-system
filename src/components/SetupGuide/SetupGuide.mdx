@@ -1,0 +1,135 @@
+import { Meta, Canvas, Controls } from "@storybook/addon-docs/blocks";
+import { DocHeader, Section } from "../../docs/blocks/page";
+import * as Stories from "./SetupGuide.stories";
+
+<Meta of={Stories} />
+
+<DocHeader
+  name="SetupGuide"
+  status="beta"
+  sections={["overview", "examples", "props", "accessibility", "guidelines"]}
+/>
+
+<Section id="overview">
+
+A home-page card that walks a new person through setup. It shows a progress bar with a count and a list of steps; one
+step is open at a time, with its description and call to action. Each step has a status shown as an icon and as text.
+
+<Canvas of={Stories.InProgress} />
+
+### Usage
+
+```tsx
+import { SetupGuide } from "@lufia/design-system/components/SetupGuide";
+
+<SetupGuide
+  title="Set up your workspace"
+  description="Five quick steps to get the most out of it."
+  steps={[
+    {
+      key: "email",
+      title: "Verify your email",
+      description: "Confirm your address.",
+      status: "done",
+    },
+    {
+      key: "team",
+      title: "Invite your teammates",
+      status: "todo",
+      meta: "2 min",
+      action: <a href="/team">Invite teammates</a>,
+    },
+  ]}
+  progressLabel="Setup progress"
+  formatProgress={(done, total) => `${done} of ${total} done`}
+  statusLabels={{ todo: "To do", done: "Done", pending: "Waiting", unavailable: "Not available" }}
+  collapseLabel="Minimise setup guide"
+  expandLabel="Show setup guide"
+  dismissLabel="Dismiss setup guide"
+  onDismiss={() => hideGuide()}
+/>;
+```
+
+The guide counts steps that are not `unavailable`; a `pending` step counts as not done. The first `todo` step opens by
+default and the guide never moves focus. Control the open step with `expandedKey` and `onExpandedChange`, and the
+minimised state with `collapsed` and `onCollapsedChange`.
+
+After a step becomes done, pass its key in `recentlyCompleted` for a moment: its check plays a short celebration and the
+bar moves. Pass `complete` for the message shown once every available step is done. Offer `SetupGuideLauncher` where the
+guide was, so a minimised or dismissed guide can be reopened.
+
+Strings in the snippet are plain literals. In your app they arrive through props from whatever copy or i18n layer you use; the package has none. The links and buttons in `action` are yours.
+
+</Section>
+
+<Section id="examples">
+
+### States
+
+<Canvas of={Stories.Fresh} />
+<Canvas of={Stories.WithGroups} />
+<Canvas of={Stories.PendingAndUnavailable} />
+<Canvas of={Stories.RecentlyCompleted} />
+<Canvas of={Stories.Complete} />
+<Canvas of={Stories.Collapsed} />
+<Canvas of={Stories.NoControls} />
+<Canvas of={Stories.Interactive} />
+<Canvas of={Stories.ReducedMotion} />
+<Canvas of={Stories.NarrowWidth} />
+<Canvas of={Stories.RightToLeft} />
+
+### All themes
+
+<Canvas of={Stories.AllThemes} />
+
+</Section>
+
+<Section id="props">
+
+<Controls of={Stories.Fresh} />
+
+</Section>
+
+<Section id="accessibility">
+
+### Keyboard
+
+| Key             | Action                                                                |
+| --------------- | --------------------------------------------------------------------- |
+| Tab / Shift+Tab | Moves between the minimise button, the dismiss button and the steps   |
+| Enter or Space  | Opens the focused step and closes the one that was open, or closes it |
+
+Only the open step's call to action is reachable: a closed panel is `inert`.
+
+### Accessibility
+
+- The card is a `section` named by its title. `headingLevel` sets the level (2 by default) and group headings take the next one, so the outline stays right wherever the card sits.
+- The steps are an ordered list. Each toggle is a button with `aria-expanded` and `aria-controls`, and follows the WAI-ARIA **accordion** pattern with one panel open at a time. A step with nothing to show is plain text, not a button.
+- Status is an icon with its own shape per status, plus text read before the title from `statusLabels`; colour never carries it alone.
+- The progress bar has the name from `progressLabel`; the visible fraction comes from `formatProgress`.
+- The minimise button has `aria-expanded` and `aria-controls`; its name changes with the state (`collapseLabel`, `expandLabel`). Neither it nor the dismiss button renders unless it has its label.
+- A visually hidden `status` region is mounted from the first render and receives `complete.title` when the last counted step is done, so the completion is announced; the visible complete message is not a live region.
+- Nothing moves focus on mount or when a step completes.
+- Dismissing removes the focused button. In `onDismiss`, move focus to where the guide can be reopened (for example a `SetupGuideLauncher`) or to the page heading, so focus does not fall back to the document.
+- The step opened by default is the first `todo` step that has a description, an action or a note.
+- Motion: panels use `Collapse` (the one approved layout exception), the bar scales with `transform`, the celebration is a short `transform` and `opacity` pop (`--lufia-motion-duration-enter`). Under `prefers-reduced-motion` panels open at once, the bar and the check show their final state, and no pop plays.
+- In `forced-colors` mode the open step and the complete message get a `CanvasText` border.
+- It reflows down to 320 px: the progress row wraps, titles wrap, and every row is at least 2.75rem tall.
+
+</Section>
+
+<Section id="guidelines">
+
+### When to use
+
+- A first-run or onboarding checklist on a home page, with a handful of steps that each lead somewhere else in the product and that can be done in any order.
+- When progress is motivating and the person may come back to it over several visits.
+
+### When not to use
+
+- A multi-page wizard that must be completed in sequence in one go: use `Stepper`.
+- A static, read-only list of items with statuses: use `Checklist`.
+- A guided walk over the interface itself: use `Tour`.
+- A single fraction without steps: use `ProgressBar` or `ProgressRing`.
+
+</Section>

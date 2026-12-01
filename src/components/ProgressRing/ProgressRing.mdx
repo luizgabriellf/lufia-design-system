@@ -1,0 +1,91 @@
+import { Meta, Canvas, Controls } from "@storybook/addon-docs/blocks";
+import { DocHeader, Section } from "../../docs/blocks/page";
+import * as Stories from "./ProgressRing.stories";
+
+<Meta of={Stories} />
+
+<DocHeader
+  name="ProgressRing"
+  status="beta"
+  sections={["overview", "examples", "props", "accessibility", "guidelines"]}
+/>
+
+<Section id="overview">
+
+A small circular progress indicator: a native `progressbar` role with its value, drawn as a track and an arc that runs
+clockwise from the top. It has the same API as `ProgressBar`, for places where a bar does not fit.
+
+<Canvas of={Stories.WithVisibleFigure} />
+
+### Usage
+
+```tsx
+import { ProgressRing } from "@lufia/design-system/components/ProgressRing";
+
+<ProgressRing value={45} label="Workspace setup" />
+<ProgressRing value={3} max={7} label="Steps done" valueText="3 of 7 steps" size="lg">3/7</ProgressRing>
+```
+
+Pass `animateChanges` to animate later changes of `value`. It is off by default.
+
+```tsx
+<ProgressRing value={uploaded} label="Upload" animateChanges />
+```
+
+Strings in the snippet are plain literals. In your app they arrive through props from whatever copy or i18n layer you use; the package has none.
+
+</Section>
+
+<Section id="examples">
+
+### States
+
+<Canvas of={Stories.Sizes} />
+<Canvas of={Stories.WithCentreContent} />
+<Canvas of={Stories.Empty} />
+<Canvas of={Stories.Complete} />
+<Canvas of={Stories.Warning} />
+<Canvas of={Stories.Danger} />
+<Canvas of={Stories.CustomRange} />
+<Canvas of={Stories.AnimatedChanges} />
+<Canvas of={Stories.ReducedMotion} />
+<Canvas of={Stories.RightToLeft} />
+
+### All themes
+
+<Canvas of={Stories.AllThemes} />
+
+</Section>
+
+<Section id="props">
+
+<Controls of={Stories.Default} />
+
+</Section>
+
+<Section id="accessibility">
+
+### Accessibility
+
+- `role="progressbar"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and, when given, `aria-valuetext`. `label` is required: without a name a ring is announced as a bare number.
+- Use `valueText` when the percentage alone says too little ("3 of 7 steps").
+- It states a fraction, so print the figure beside it as text; colour alone must not carry a warning. The drawn geometry is hidden from assistive technology.
+- The arc draws in once on mount and is removed under `prefers-reduced-motion`. With `animateChanges` a change of `value` moves the stroke offset with a transition (`--lufia-motion-duration-enter`); reduced motion applies the new value at once.
+- In `forced-colors` mode the track is `GrayText` and the arc is `Highlight`.
+- The ring is not interactive, so it has no keyboard behaviour and takes no focus.
+
+</Section>
+
+<Section id="guidelines">
+
+### When to use
+
+- A known fraction of a whole in a small space: a header or sidebar entry, a card corner, a list row.
+
+### When not to use
+
+- A fraction with room for a full width: use `ProgressBar`.
+- A wait of unknown length: use `Spinner`, or `ProgressBar` with `indeterminate`.
+- A value against a target tick: use `BulletBar`.
+
+</Section>

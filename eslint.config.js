@@ -41,6 +41,7 @@ export default tseslint.config(
       "src/components/Icon/**",
       "src/components/StatusIcon/**",
       "src/components/Sparkline/**",
+      "src/components/ProgressRing/**",
       "**/*.test.tsx",
       "**/*.stories.tsx",
     ],

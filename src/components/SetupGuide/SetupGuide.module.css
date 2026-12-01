@@ -1,0 +1,240 @@
+/* Theming hooks: the card's own tokens (--lufia-card-*) apply. The `--_` properties are internal and may change. */
+.root {
+  min-inline-size: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--lufia-space-1);
+}
+
+.collapseButton svg {
+  transition: transform var(--lufia-motion-duration-fast) var(--lufia-motion-easing-out);
+}
+
+.collapseButton[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+/* The progress row stays visible when the guide is minimised. */
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lufia-space-2) var(--lufia-space-3);
+}
+
+.bar {
+  flex: 1 1 8rem;
+  min-inline-size: 0;
+}
+
+.figure {
+  flex: none;
+  color: var(--lufia-color-text-muted);
+  font-size: var(--lufia-font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.content {
+  display: grid;
+  gap: var(--lufia-space-4);
+  padding-block-start: var(--lufia-space-4);
+}
+
+.section {
+  display: grid;
+  gap: var(--lufia-space-2);
+  min-inline-size: 0;
+}
+
+.groupTitle {
+  margin: 0;
+  color: var(--lufia-color-text-muted);
+  font-size: var(--lufia-font-size-sm);
+  font-weight: var(--lufia-font-weight-semibold);
+}
+
+.list {
+  display: grid;
+  gap: var(--lufia-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  min-inline-size: 0;
+  border: var(--lufia-border-width-thin) solid transparent;
+  border-radius: var(--lufia-radius-control);
+  color: var(--lufia-color-text-default);
+  transition:
+    background-color var(--lufia-motion-duration-instant) var(--lufia-motion-easing-out),
+    border-color var(--lufia-motion-duration-instant) var(--lufia-motion-easing-out);
+}
+
+.step[data-state="open"] {
+  border-color: var(--lufia-color-border-subtle);
+  background: var(--lufia-color-bg-surface-raised);
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--lufia-space-3);
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--lufia-space-2) var(--lufia-space-3);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--lufia-font-size-sm);
+  text-align: start;
+  touch-action: manipulation;
+}
+
+button.toggle {
+  cursor: pointer;
+}
+
+button.toggle:focus-visible {
+  outline: var(--lufia-border-width-thick) solid var(--lufia-color-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  button.toggle:hover {
+    background: var(--lufia-color-bg-surface-raised);
+  }
+}
+
+.icon {
+  flex: none;
+}
+
+.title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font-weight: var(--lufia-font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.step[data-status="done"] .title,
+.step[data-status="unavailable"] .title {
+  color: var(--lufia-color-text-muted);
+}
+
+.meta {
+  flex: none;
+  color: var(--lufia-color-text-muted);
+  font-size: var(--lufia-font-size-xs);
+  font-weight: var(--lufia-font-weight-regular);
+}
+
+.chevron {
+  flex: none;
+  color: var(--lufia-color-text-muted);
+  transition: transform var(--lufia-motion-duration-fast) var(--lufia-motion-easing-out);
+}
+
+.step[data-state="open"] .chevron {
+  transform: rotate(180deg);
+}
+
+.panel {
+  display: grid;
+  gap: var(--lufia-space-3);
+
+  /* Lines the text up with the title: the icon (1.25rem) plus its gap, inside the toggle's padding. */
+  padding-block: var(--lufia-space-1) var(--lufia-space-3);
+  padding-inline: calc(var(--lufia-space-3) + 1.25rem + var(--lufia-space-3)) var(--lufia-space-3);
+}
+
+.description,
+.extra {
+  margin: 0;
+  color: var(--lufia-color-text-muted);
+  font-size: var(--lufia-font-size-sm);
+  line-height: var(--lufia-font-line-height-normal);
+}
+
+.extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lufia-space-2);
+}
+
+.complete {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--lufia-space-3);
+  padding: var(--lufia-space-4);
+  border: var(--lufia-border-width-thin) solid var(--lufia-color-status-success-border);
+  border-radius: var(--lufia-radius-control);
+  background: var(--lufia-color-status-success-bg);
+  color: var(--lufia-color-status-success-fg);
+}
+
+.completeMark {
+  flex: none;
+}
+
+.completeText {
+  display: grid;
+  gap: var(--lufia-space-1);
+  min-inline-size: 0;
+}
+
+.completeTitle {
+  margin: 0;
+  font-size: var(--lufia-font-size-md);
+  font-weight: var(--lufia-font-weight-semibold);
+}
+
+.completeDescription {
+  margin: 0;
+  font-size: var(--lufia-font-size-sm);
+}
+
+.completeAction {
+  padding-block-start: var(--lufia-space-2);
+}
+
+/* A step that just became done: its mark pops in once. The keyframes animate `from` only, and the fill is `backwards`. */
+.step[data-celebrate] .icon {
+  animation: setup-guide-pop var(--lufia-motion-duration-enter) var(--lufia-motion-easing-spring) backwards;
+}
+
+@keyframes setup-guide-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step[data-celebrate] .icon {
+    animation: none;
+  }
+
+  .collapseButton svg,
+  .chevron {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .step[data-state="open"],
+  .complete {
+    border-color: CanvasText;
+  }
+
+  .complete {
+    color: CanvasText;
+  }
+}

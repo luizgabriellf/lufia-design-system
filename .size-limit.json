@@ -2,7 +2,7 @@
   {
     "name": "index barrel",
     "path": "dist/index.js",
-    "limit": "660 B",
+    "limit": "730 B",
     "gzip": true
   },
   {

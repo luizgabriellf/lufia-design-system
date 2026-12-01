@@ -36,6 +36,7 @@ import { RadioGroup as RadioGroup_RadioGroup } from "@lufia/design-system/compon
 import { SearchInput as SearchInput_SearchInput } from "@lufia/design-system/components/SearchInput";
 import { SegmentedToggle as SegmentedToggle_SegmentedToggle } from "@lufia/design-system/components/SegmentedToggle";
 import { Select as Select_Select } from "@lufia/design-system/components/Select";
+import { SetupGuide as SetupGuide_SetupGuide } from "@lufia/design-system/components/SetupGuide";
 import { SortableTh as SortableTh_SortableTh } from "@lufia/design-system/components/SortableTh";
 import { Switch as Switch_Switch } from "@lufia/design-system/components/Switch";
 import { TableToolbar as TableToolbar_TableToolbar } from "@lufia/design-system/components/TableToolbar";
@@ -114,6 +115,7 @@ export default function ClientSmoke() {
       <section data-smoke="SearchInput"><SearchInput_SearchInput /></section>
       <section data-smoke="SegmentedToggle"><SegmentedToggle_SegmentedToggle options={[{ value: "a", label: "A" }]} label={"x"} /></section>
       <section data-smoke="Select"><Select_Select /></section>
+      <section data-smoke="SetupGuide"><SetupGuide_SetupGuide steps={[{ key: "a", title: "Step", status: "todo" }]} formatProgress={(done, total) => done + " of " + total} statusLabels={{ todo: "To do", done: "Done", pending: "Waiting", unavailable: "Unavailable" }} title={"x"} progressLabel={"x"} /></section>
       <section data-smoke="SortableTh"><SortableTh_SortableTh dir={"asc"} label={"x"} active={false} onSort={() => {}} /></section>
       <section data-smoke="Stagger"><Stagger_Stagger /></section>
       <section data-smoke="Switch"><Switch_Switch label={"x"} /></section>

@@ -16289,6 +16289,206 @@
       ]
     },
     {
+      "name": "ProgressRing",
+      "category": "Data display",
+      "summary": "A small circular progress indicator with a native progressbar role.",
+      "status": "beta",
+      "source": "src/components/ProgressRing",
+      "entry": {
+        "subpath": "@lufia/design-system/components/ProgressRing",
+        "root": "@lufia/design-system"
+      },
+      "exports": [
+        {
+          "name": "ProgressRing",
+          "kind": "component",
+          "description": "A small circular progress indicator: a native `progressbar` role with its value, drawn as a track and an arc that starts at the top and runs clockwise. It mirrors `ProgressBar`: the same `value`, `max`, `label`, `valueText`, `tone` and `animateChanges`. It states a fraction, so print the figure beside it (or in `children`) as text. The arc draws in once on mount and later changes apply at once, unless `animateChanges` is set; both are removed under reduced motion.",
+          "props": [
+            {
+              "name": "value",
+              "type": "number",
+              "required": true,
+              "default": null,
+              "description": "Current value, from 0 to `max`. Values outside the range are clamped."
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "required": false,
+              "default": "100",
+              "description": "The value that means done. Defaults to 100."
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "Accessible name of the ring (\"Setup progress\"). Required: a progress ring without a name is announced as a bare number."
+            },
+            {
+              "name": "valueText",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Spoken instead of the percentage when the number alone is not enough (\"3 of 7 steps\")."
+            },
+            {
+              "name": "tone",
+              "type": "\"accent\" | \"success\" | \"warning\" | \"danger\" | \"neutral\"",
+              "required": false,
+              "default": "\"accent\"",
+              "description": "Colour of the arc. Default `accent`. It only reinforces: the label and any visible figure carry the meaning."
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\"",
+              "required": false,
+              "default": "\"md\"",
+              "description": "Diameter: `sm` (1.75rem), `md` (default, 2.5rem) or `lg` (4rem)."
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": false,
+              "default": null,
+              "description": "Content drawn in the centre, such as a figure or a short mark. It is read as part of the ring only through `valueText`, so keep it short and visible."
+            },
+            {
+              "name": "animateChanges",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "Animate later changes of `value` with a stroke transition. Off by default: `value` then applies at once. Removed under reduced motion."
+            }
+          ],
+          "nativeProps": true
+        },
+        {
+          "name": "ProgressRingProps",
+          "kind": "type",
+          "description": "",
+          "definition": "Omit<HTMLAttributes<HTMLDivElement>, \"children\" | \"role\"> & { value: number; max?: number | undefined; label: string; valueText?: string | undefined; tone?: ChartTone | undefined; size?: ProgressRingSize | undefined; children?: ReactNode; animateChanges?: boolean | undefined; }"
+        },
+        {
+          "name": "ProgressRingSize",
+          "kind": "type",
+          "description": "",
+          "definition": "\"sm\" | \"md\" | \"lg\""
+        }
+      ],
+      "aliases": {
+        "ProgressRingProps": "Omit<HTMLAttributes<HTMLDivElement>, \"children\" | \"role\"> & { value: number; max?: number | undefined; label: string; valueText?: string | undefined; tone?: ChartTone | undefined; size?: ProgressRingSize | undefined; children?: ReactNode; animateChanges?: boolean | undefined; }",
+        "ProgressRingSize": "\"sm\" | \"md\" | \"lg\""
+      },
+      "story": {
+        "docsId": "components-data-display-progressring--docs",
+        "stories": [
+          {
+            "export": "Default",
+            "id": "components-data-display-progressring--default"
+          },
+          {
+            "export": "Empty",
+            "id": "components-data-display-progressring--empty"
+          },
+          {
+            "export": "Complete",
+            "id": "components-data-display-progressring--complete"
+          },
+          {
+            "export": "Warning",
+            "id": "components-data-display-progressring--warning"
+          },
+          {
+            "export": "Danger",
+            "id": "components-data-display-progressring--danger"
+          },
+          {
+            "export": "CustomRange",
+            "id": "components-data-display-progressring--custom-range"
+          },
+          {
+            "export": "Sizes",
+            "id": "components-data-display-progressring--sizes"
+          },
+          {
+            "export": "WithCentreContent",
+            "id": "components-data-display-progressring--with-centre-content"
+          },
+          {
+            "export": "WithVisibleFigure",
+            "id": "components-data-display-progressring--with-visible-figure"
+          },
+          {
+            "export": "AnimatedChanges",
+            "id": "components-data-display-progressring--animated-changes"
+          },
+          {
+            "export": "ReducedMotion",
+            "id": "components-data-display-progressring--reduced-motion"
+          },
+          {
+            "export": "RightToLeft",
+            "id": "components-data-display-progressring--right-to-left"
+          },
+          {
+            "export": "AllThemes",
+            "id": "components-data-display-progressring--all-themes"
+          }
+        ]
+      },
+      "docs": {
+        "mdx": "src/components/ProgressRing/ProgressRing.mdx",
+        "overview": "A small circular progress indicator: a native `progressbar` role with its value, drawn as a track and an arc that runs\nclockwise from the top. It has the same API as `ProgressBar`, for places where a bar does not fit.",
+        "usage": {
+          "language": "tsx",
+          "code": "import { ProgressRing } from \"@lufia/design-system/components/ProgressRing\";\n\n<ProgressRing value={45} label=\"Workspace setup\" />\n<ProgressRing value={3} max={7} label=\"Steps done\" valueText=\"3 of 7 steps\" size=\"lg\">3/7</ProgressRing>"
+        },
+        "whenToUse": [
+          "A known fraction of a whole in a small space: a header or sidebar entry, a card corner, a list row."
+        ],
+        "whenNotToUse": [
+          "A fraction with room for a full width: use `ProgressBar`.",
+          "A wait of unknown length: use `Spinner`, or `ProgressBar` with `indeterminate`.",
+          "A value against a target tick: use `BulletBar`."
+        ],
+        "contentGuidelines": null
+      },
+      "a11y": {
+        "pattern": null,
+        "keyboard": "none",
+        "keyboardNotes": null,
+        "notes": [
+          "`role=\"progressbar\"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and, when given, `aria-valuetext`. `label` is required: without a name a ring is announced as a bare number.",
+          "Use `valueText` when the percentage alone says too little (\"3 of 7 steps\").",
+          "It states a fraction, so print the figure beside it as text; colour alone must not carry a warning. The drawn geometry is hidden from assistive technology.",
+          "The arc draws in once on mount and is removed under `prefers-reduced-motion`. With `animateChanges` a change of `value` moves the stroke offset with a transition (`--lufia-motion-duration-enter`); reduced motion applies the new value at once.",
+          "In `forced-colors` mode the track is `GrayText` and the arc is `Highlight`.",
+          "The ring is not interactive, so it has no keyboard behaviour and takes no focus."
+        ]
+      },
+      "motion": {
+        "respectsReducedMotion": true,
+        "notes": null
+      },
+      "tokens": [
+        "--lufia-color-accent-default",
+        "--lufia-color-border-subtle",
+        "--lufia-color-status-danger-solid",
+        "--lufia-color-status-success-fg",
+        "--lufia-color-status-warning-fg",
+        "--lufia-color-text-default",
+        "--lufia-color-text-subtle",
+        "--lufia-font-size-sm",
+        "--lufia-font-size-xs",
+        "--lufia-font-weight-semibold",
+        "--lufia-motion-duration-enter",
+        "--lufia-motion-duration-medium",
+        "--lufia-motion-easing-out",
+        "--lufia-progress-ring-size"
+      ]
+    },
+    {
       "name": "QueueSummary",
       "category": "Data display",
       "summary": "Work queues by urgency: open ones as rows, empty ones folded into one line, an all-clear when none are open.",
@@ -18050,6 +18250,547 @@
         "--lufia-space-3",
         "--lufia-space-4",
         "--lufia-target-touch"
+      ]
+    },
+    {
+      "name": "SetupGuide",
+      "category": "Data display",
+      "summary": "A card that walks a new person through setup: progress, grouped steps and a completion state.",
+      "status": "beta",
+      "source": "src/components/SetupGuide",
+      "entry": {
+        "subpath": "@lufia/design-system/components/SetupGuide",
+        "root": "@lufia/design-system"
+      },
+      "exports": [
+        {
+          "name": "SetupGuide",
+          "kind": "component",
+          "description": "A home-page card that walks a new person through setting up a product: a progress bar with a count, and a list of steps in which one is open at a time, with its description and call to action. Each step has a status (`todo`, `done`, `pending`, `unavailable`) that shows as an icon and as text. `unavailable` steps are left out of the count and `pending` steps count as not done. The guide can be minimised to its header and progress, dismissed (the app decides what that means and may offer `SetupGuideLauncher` to bring it back), and shows a `complete` message once every available step is done. It never moves focus by itself. Steps that just became done (`recentlyCompleted`) play a short celebration; reduced motion shows the result without it.",
+          "props": [
+            {
+              "name": "title",
+              "type": "ReactNode",
+              "required": true,
+              "default": null,
+              "description": "The visible heading of the guide. It also names the region."
+            },
+            {
+              "name": "description",
+              "type": "ReactNode",
+              "required": false,
+              "default": null,
+              "description": "One short line under the title."
+            },
+            {
+              "name": "headingLevel",
+              "type": "2 | 3 | 4 | 5",
+              "required": false,
+              "default": "2",
+              "description": "Heading level of `title` (2 to 5). Group headings take the next level. Default 2."
+            },
+            {
+              "name": "steps",
+              "type": "readonly SetupGuideStep[]",
+              "required": true,
+              "default": null,
+              "description": "The steps, in order. Steps that are `unavailable` are listed but not counted."
+            },
+            {
+              "name": "groups",
+              "type": "readonly SetupGuideGroup[]",
+              "required": false,
+              "default": null,
+              "description": "Headings that split the steps into sections, in order. Leave out for a single flat list."
+            },
+            {
+              "name": "progressLabel",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "Accessible name of the progress bar (\"Setup progress\")."
+            },
+            {
+              "name": "formatProgress",
+              "type": "(done: number, total: number) => ReactNode",
+              "required": true,
+              "default": null,
+              "description": "The visible fraction next to the bar, built from the counts (\"3 of 7 done\"). Strings come from the app."
+            },
+            {
+              "name": "statusLabels",
+              "type": "SetupGuideStatusLabels",
+              "required": true,
+              "default": null,
+              "description": "Screen-reader text read before each step's title, one per status. Strings come from the app."
+            },
+            {
+              "name": "expandedKey",
+              "type": "string | null",
+              "required": false,
+              "default": null,
+              "description": "The `key` of the open step, or `null` for none (controlled). Only one step is open at a time."
+            },
+            {
+              "name": "defaultExpandedKey",
+              "type": "string | null",
+              "required": false,
+              "default": null,
+              "description": "The `key` of the step open at first (uncontrolled), or `null` for none. Default: the first `todo` step."
+            },
+            {
+              "name": "onExpandedChange",
+              "type": "(key: string | null) => void",
+              "required": false,
+              "default": null,
+              "description": "Called with the `key` of the step the person opened, or `null` when they closed the open one."
+            },
+            {
+              "name": "collapsed",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "Whether the guide is minimised to its header and progress (controlled)."
+            },
+            {
+              "name": "defaultCollapsed",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "Start minimised (uncontrolled). Default `false`."
+            },
+            {
+              "name": "onCollapsedChange",
+              "type": "(collapsed: boolean) => void",
+              "required": false,
+              "default": null,
+              "description": "Called with the new value when the person minimises or restores the guide."
+            },
+            {
+              "name": "collapseLabel",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Accessible name of the button that minimises the guide. The minimise button renders when both labels are given."
+            },
+            {
+              "name": "expandLabel",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Accessible name of the button that restores a minimised guide."
+            },
+            {
+              "name": "onDismiss",
+              "type": "() => void",
+              "required": false,
+              "default": null,
+              "description": "Called when the person dismisses the guide. The dismiss button renders when `dismissLabel` is also given."
+            },
+            {
+              "name": "dismissLabel",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Accessible name of the dismiss button."
+            },
+            {
+              "name": "recentlyCompleted",
+              "type": "readonly string[]",
+              "required": false,
+              "default": null,
+              "description": "The `key`s of steps that have just become done. Their check plays a short celebration once, as it appears. Clear it from the app once shown. Progress changes animate on their own, whether or not this is set."
+            },
+            {
+              "name": "complete",
+              "type": "SetupGuideComplete",
+              "required": false,
+              "default": null,
+              "description": "Shown above the steps when every step that is not `unavailable` is done."
+            }
+          ],
+          "nativeProps": true
+        },
+        {
+          "name": "SetupGuideComplete",
+          "kind": "type",
+          "description": "",
+          "definition": "{ title: ReactNode; description?: ReactNode; action?: ReactNode; }"
+        },
+        {
+          "name": "SetupGuideGroup",
+          "kind": "type",
+          "description": "",
+          "definition": "{ key: string; title: ReactNode; }"
+        },
+        {
+          "name": "SetupGuideProps",
+          "kind": "type",
+          "description": "",
+          "definition": null
+        },
+        {
+          "name": "SetupGuideStatus",
+          "kind": "type",
+          "description": "",
+          "definition": "\"todo\" | \"done\" | \"pending\" | \"unavailable\""
+        },
+        {
+          "name": "SetupGuideStatusLabels",
+          "kind": "type",
+          "description": "",
+          "definition": "{ todo: string; done: string; pending: string; unavailable: string; }"
+        },
+        {
+          "name": "SetupGuideStep",
+          "kind": "type",
+          "description": "",
+          "definition": "{ key: string; title: ReactNode; description?: ReactNode; status: SetupGuideStatus; meta?: ReactNode; action?: ReactNode; note?: ReactNode; group?: string | undefined; }"
+        }
+      ],
+      "aliases": {
+        "SetupGuideComplete": "{ title: ReactNode; description?: ReactNode; action?: ReactNode; }",
+        "SetupGuideGroup": "{ key: string; title: ReactNode; }",
+        "SetupGuideStatus": "\"todo\" | \"done\" | \"pending\" | \"unavailable\"",
+        "SetupGuideStatusLabels": "{ todo: string; done: string; pending: string; unavailable: string; }",
+        "SetupGuideStep": "{ key: string; title: ReactNode; description?: ReactNode; status: SetupGuideStatus; meta?: ReactNode; action?: ReactNode; note?: ReactNode; group?: string | undefined; }"
+      },
+      "story": {
+        "docsId": "components-data-display-setupguide--docs",
+        "stories": [
+          {
+            "export": "Fresh",
+            "id": "components-data-display-setupguide--fresh"
+          },
+          {
+            "export": "InProgress",
+            "id": "components-data-display-setupguide--in-progress"
+          },
+          {
+            "export": "WithGroups",
+            "id": "components-data-display-setupguide--with-groups"
+          },
+          {
+            "export": "PendingAndUnavailable",
+            "id": "components-data-display-setupguide--pending-and-unavailable"
+          },
+          {
+            "export": "RecentlyCompleted",
+            "id": "components-data-display-setupguide--recently-completed"
+          },
+          {
+            "export": "Complete",
+            "id": "components-data-display-setupguide--complete"
+          },
+          {
+            "export": "Collapsed",
+            "id": "components-data-display-setupguide--collapsed"
+          },
+          {
+            "export": "NoControls",
+            "id": "components-data-display-setupguide--no-controls"
+          },
+          {
+            "export": "Interactive",
+            "id": "components-data-display-setupguide--interactive"
+          },
+          {
+            "export": "ReducedMotion",
+            "id": "components-data-display-setupguide--reduced-motion"
+          },
+          {
+            "export": "NarrowWidth",
+            "id": "components-data-display-setupguide--narrow-width"
+          },
+          {
+            "export": "RightToLeft",
+            "id": "components-data-display-setupguide--right-to-left"
+          },
+          {
+            "export": "AllThemes",
+            "id": "components-data-display-setupguide--all-themes"
+          }
+        ]
+      },
+      "docs": {
+        "mdx": "src/components/SetupGuide/SetupGuide.mdx",
+        "overview": "A home-page card that walks a new person through setup. It shows a progress bar with a count and a list of steps; one\nstep is open at a time, with its description and call to action. Each step has a status shown as an icon and as text.",
+        "usage": {
+          "language": "tsx",
+          "code": "import { SetupGuide } from \"@lufia/design-system/components/SetupGuide\";\n\n<SetupGuide\n  title=\"Set up your workspace\"\n  description=\"Five quick steps to get the most out of it.\"\n  steps={[\n    {\n      key: \"email\",\n      title: \"Verify your email\",\n      description: \"Confirm your address.\",\n      status: \"done\",\n    },\n    {\n      key: \"team\",\n      title: \"Invite your teammates\",\n      status: \"todo\",\n      meta: \"2 min\",\n      action: <a href=\"/team\">Invite teammates</a>,\n    },\n  ]}\n  progressLabel=\"Setup progress\"\n  formatProgress={(done, total) => `${done} of ${total} done`}\n  statusLabels={{ todo: \"To do\", done: \"Done\", pending: \"Waiting\", unavailable: \"Not available\" }}\n  collapseLabel=\"Minimise setup guide\"\n  expandLabel=\"Show setup guide\"\n  dismissLabel=\"Dismiss setup guide\"\n  onDismiss={() => hideGuide()}\n/>;"
+        },
+        "whenToUse": [
+          "A first-run or onboarding checklist on a home page, with a handful of steps that each lead somewhere else in the product and that can be done in any order.",
+          "When progress is motivating and the person may come back to it over several visits."
+        ],
+        "whenNotToUse": [
+          "A multi-page wizard that must be completed in sequence in one go: use `Stepper`.",
+          "A static, read-only list of items with statuses: use `Checklist`.",
+          "A guided walk over the interface itself: use `Tour`.",
+          "A single fraction without steps: use `ProgressBar` or `ProgressRing`."
+        ],
+        "contentGuidelines": null
+      },
+      "a11y": {
+        "pattern": {
+          "label": "Accordion",
+          "url": "https://www.w3.org/WAI/ARIA/apg/patterns/accordion/"
+        },
+        "keyboard": [
+          {
+            "keys": "Tab / Shift+Tab",
+            "action": "Moves between the minimise button, the dismiss button and the steps"
+          },
+          {
+            "keys": "Enter or Space",
+            "action": "Opens the focused step and closes the one that was open, or closes it"
+          }
+        ],
+        "keyboardNotes": null,
+        "notes": [
+          "The card is a `section` named by its title. `headingLevel` sets the level (2 by default) and group headings take the next one, so the outline stays right wherever the card sits.",
+          "The steps are an ordered list. Each toggle is a button with `aria-expanded` and `aria-controls`, and follows the WAI-ARIA **accordion** pattern with one panel open at a time. A step with nothing to show is plain text, not a button.",
+          "Status is an icon with its own shape per status, plus text read before the title from `statusLabels`; colour never carries it alone.",
+          "The progress bar has the name from `progressLabel`; the visible fraction comes from `formatProgress`.",
+          "The minimise button has `aria-expanded` and `aria-controls`; its name changes with the state (`collapseLabel`, `expandLabel`). Neither it nor the dismiss button renders unless it has its label.",
+          "A visually hidden `status` region is mounted from the first render and receives `complete.title` when the last counted step is done, so the completion is announced; the visible complete message is not a live region.",
+          "Nothing moves focus on mount or when a step completes.",
+          "Dismissing removes the focused button. In `onDismiss`, move focus to where the guide can be reopened (for example a `SetupGuideLauncher`) or to the page heading, so focus does not fall back to the document.",
+          "The step opened by default is the first `todo` step that has a description, an action or a note.",
+          "Motion: panels use `Collapse` (the one approved layout exception), the bar scales with `transform`, the celebration is a short `transform` and `opacity` pop (`--lufia-motion-duration-enter`). Under `prefers-reduced-motion` panels open at once, the bar and the check show their final state, and no pop plays.",
+          "In `forced-colors` mode the open step and the complete message get a `CanvasText` border.",
+          "It reflows down to 320 px: the progress row wraps, titles wrap, and every row is at least 2.75rem tall."
+        ]
+      },
+      "motion": {
+        "respectsReducedMotion": true,
+        "notes": null
+      },
+      "tokens": [
+        "--lufia-border-width-thick",
+        "--lufia-border-width-thin",
+        "--lufia-card-",
+        "--lufia-color-bg-surface-raised",
+        "--lufia-color-border-subtle",
+        "--lufia-color-focus-ring",
+        "--lufia-color-status-success-bg",
+        "--lufia-color-status-success-border",
+        "--lufia-color-status-success-fg",
+        "--lufia-color-text-default",
+        "--lufia-color-text-muted",
+        "--lufia-font-line-height-normal",
+        "--lufia-font-size-md",
+        "--lufia-font-size-sm",
+        "--lufia-font-size-xs",
+        "--lufia-font-weight-medium",
+        "--lufia-font-weight-regular",
+        "--lufia-font-weight-semibold",
+        "--lufia-motion-duration-enter",
+        "--lufia-motion-duration-fast",
+        "--lufia-motion-duration-instant",
+        "--lufia-motion-easing-out",
+        "--lufia-motion-easing-spring",
+        "--lufia-radius-control",
+        "--lufia-space-1",
+        "--lufia-space-2",
+        "--lufia-space-3",
+        "--lufia-space-4"
+      ]
+    },
+    {
+      "name": "SetupGuideLauncher",
+      "category": "Navigation",
+      "summary": "A compact progress control that reopens a minimised or dismissed setup guide.",
+      "status": "beta",
+      "source": "src/components/SetupGuideLauncher",
+      "entry": {
+        "subpath": "@lufia/design-system/components/SetupGuideLauncher",
+        "root": "@lufia/design-system"
+      },
+      "exports": [
+        {
+          "name": "SetupGuideLauncher",
+          "kind": "component",
+          "description": "A compact control that brings a minimised or dismissed `SetupGuide` back: a small `ProgressRing`, a label and the \"done/total\" figure, for a sidebar or a header. With `href` it is a link; otherwise a button. The `attention` dot is a subtle marker for news and never moves.",
+          "props": [
+            {
+              "name": "href",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Where the control goes. It renders a link through the configured link component; without it, a button."
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "The visible text, and the name of the control (\"Setup guide\")."
+            },
+            {
+              "name": "done",
+              "type": "number",
+              "required": true,
+              "default": null,
+              "description": "How many steps are done."
+            },
+            {
+              "name": "total",
+              "type": "number",
+              "required": true,
+              "default": null,
+              "description": "How many steps count: leave out the ones that are unavailable."
+            },
+            {
+              "name": "valueText",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Spoken instead of the \"done/total\" figure (\"3 of 7 steps done\"). Strongly recommended: some screen readers read \"3/7\" as a date. Strings come from the app."
+            },
+            {
+              "name": "onClick",
+              "type": "MouseEventHandler<HTMLElement>",
+              "required": false,
+              "default": null,
+              "description": "Called on click. Use it without `href` to reopen a minimised or dismissed guide in place."
+            },
+            {
+              "name": "attention",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "Shows a small dot: something new happened, such as a step that just became done."
+            },
+            {
+              "name": "attentionLabel",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Text for assistive technology that says what the dot means (\"New progress\"). Leave it out and the dot is only visual."
+            }
+          ],
+          "nativeProps": true
+        },
+        {
+          "name": "SetupGuideLauncherProps",
+          "kind": "type",
+          "description": "",
+          "definition": null
+        }
+      ],
+      "aliases": {},
+      "story": {
+        "docsId": "components-navigation-setupguidelauncher--docs",
+        "stories": [
+          {
+            "export": "Default",
+            "id": "components-navigation-setupguidelauncher--default"
+          },
+          {
+            "export": "Fresh",
+            "id": "components-navigation-setupguidelauncher--fresh"
+          },
+          {
+            "export": "Complete",
+            "id": "components-navigation-setupguidelauncher--complete"
+          },
+          {
+            "export": "WithAttention",
+            "id": "components-navigation-setupguidelauncher--with-attention"
+          },
+          {
+            "export": "AsLink",
+            "id": "components-navigation-setupguidelauncher--as-link"
+          },
+          {
+            "export": "NoSpokenValue",
+            "id": "components-navigation-setupguidelauncher--no-spoken-value"
+          },
+          {
+            "export": "NarrowContainer",
+            "id": "components-navigation-setupguidelauncher--narrow-container"
+          },
+          {
+            "export": "ReducedMotion",
+            "id": "components-navigation-setupguidelauncher--reduced-motion"
+          },
+          {
+            "export": "Interactive",
+            "id": "components-navigation-setupguidelauncher--interactive"
+          },
+          {
+            "export": "AllThemes",
+            "id": "components-navigation-setupguidelauncher--all-themes"
+          }
+        ]
+      },
+      "docs": {
+        "mdx": "src/components/SetupGuideLauncher/SetupGuideLauncher.mdx",
+        "overview": "A compact control that brings a minimised or dismissed `SetupGuide` back. It shows a small `ProgressRing`, a label and\nthe \"done/total\" figure, so it fits a sidebar or a header.",
+        "usage": {
+          "language": "tsx",
+          "code": "import { SetupGuideLauncher } from \"@lufia/design-system/components/SetupGuideLauncher\";\n\n<SetupGuideLauncher\n  label=\"Setup guide\"\n  done={3}\n  total={7}\n  valueText=\"3 of 7 steps done\"\n  onClick={() => showGuide()}\n/>\n<SetupGuideLauncher label=\"Setup guide\" done={3} total={7} href=\"/getting-started\" attention attentionLabel=\"New progress\" />"
+        },
+        "whenToUse": [
+          "Reopening a `SetupGuide` that is minimised or dismissed, from a sidebar, a header or a menu.",
+          "A short entry that shows how far setup has got."
+        ],
+        "whenNotToUse": [
+          "Showing progress with no action to take: use `ProgressRing` on its own.",
+          "A general navigation item: use `NavRow` or `PeerNav`."
+        ],
+        "contentGuidelines": null
+      },
+      "a11y": {
+        "pattern": null,
+        "keyboard": [
+          {
+            "keys": "Tab / Shift+Tab",
+            "action": "Moves to the control"
+          },
+          {
+            "keys": "Enter",
+            "action": "Activates it (follows the link, or calls `onClick`)"
+          },
+          {
+            "keys": "Space",
+            "action": "Activates it when it is a button"
+          }
+        ],
+        "keyboardNotes": null,
+        "notes": [
+          "A native button or link, at least 2.75rem tall, with a visible focus ring.",
+          "Its name is the label followed by the figure. Always pass `valueText` (\"3 of 7 steps done\"): without it \"3/7\" is read, and some screen readers announce that as a date.",
+          "The ring is decorative here (hidden from assistive technology): the text carries the meaning.",
+          "The `attention` dot is visual only unless you pass `attentionLabel`, which adds text for assistive technology. It fades in once and never moves; reduced motion shows it at once.",
+          "In `forced-colors` mode the control gets a `CanvasText` border and the dot is `Highlight`."
+        ]
+      },
+      "motion": {
+        "respectsReducedMotion": true,
+        "notes": null
+      },
+      "tokens": [
+        "--lufia-border-width-thick",
+        "--lufia-border-width-thin",
+        "--lufia-color-bg-surface",
+        "--lufia-color-bg-surface-raised",
+        "--lufia-color-border-subtle",
+        "--lufia-color-focus-ring",
+        "--lufia-color-status-danger-solid",
+        "--lufia-color-text-default",
+        "--lufia-color-text-muted",
+        "--lufia-font-size-sm",
+        "--lufia-font-weight-medium",
+        "--lufia-motion-duration-enter",
+        "--lufia-motion-duration-instant",
+        "--lufia-motion-easing-out",
+        "--lufia-motion-scale-press-subtle",
+        "--lufia-radius-full",
+        "--lufia-space-1",
+        "--lufia-space-2",
+        "--lufia-space-3"
       ]
     },
     {
