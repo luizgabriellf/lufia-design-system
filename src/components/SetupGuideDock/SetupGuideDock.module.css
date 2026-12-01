@@ -1,6 +1,7 @@
 /*
  * Theming hooks, all optional: --lufia-setup-guide-dock-inset-inline-end, --lufia-setup-guide-dock-inset-block-end,
- * --lufia-setup-guide-dock-z-index and --lufia-setup-guide-dock-panel-inline-size.
+ * --lufia-setup-guide-dock-z-index, --lufia-setup-guide-dock-panel-inline-size and
+ * --lufia-setup-guide-dock-panel-max-block-size.
  * The `--_` properties are internal and may change.
  */
 .root {
@@ -26,6 +27,33 @@
   max-inline-size: calc(100vw - var(--_inset-inline-end) - var(--lufia-space-4));
 }
 
+/*
+ * The launcher floats over page content, so a translucent surface token would let the content show through its text.
+ * The surface colour is layered over the solid surface: it keeps the theme's tint and is always opaque.
+ * Two classes so this wins over the launcher's own background, hover included.
+ */
+.root .launcher {
+  --_launcher-tint: var(--lufia-color-bg-surface);
+}
+
+.root .launcher,
+.root .launcher:hover,
+.root .launcher:active {
+  background:
+    linear-gradient(var(--_launcher-tint), var(--_launcher-tint)), var(--lufia-color-bg-surface-solid);
+  box-shadow: var(--lufia-shadow-md);
+}
+
+@media (hover: hover) {
+  .root .launcher:hover {
+    --_launcher-tint: var(--lufia-color-bg-surface-raised);
+  }
+}
+
+.root .launcher:active {
+  --_launcher-tint: var(--lufia-color-bg-surface-raised);
+}
+
 .panel {
   box-sizing: border-box;
 
@@ -35,8 +63,14 @@
     calc(100vw - var(--_inset-inline-end) - var(--lufia-space-4))
   );
 
-  /* Never taller than what is left above the launcher (2.75rem) and the bottom offset, with a margin at the top. */
-  max-block-size: calc(100dvh - var(--_inset-block-end) - 2.75rem - var(--_gap) - var(--lufia-space-4));
+  /*
+   * At most 70% of the viewport by default, so the page stays visible above it on a phone, and never taller than what
+   * is left above the launcher (2.75rem) and the bottom offset, with a margin at the top.
+   */
+  max-block-size: min(
+    var(--lufia-setup-guide-dock-panel-max-block-size, 70dvh),
+    calc(100dvh - var(--_inset-block-end) - 2.75rem - var(--_gap) - var(--lufia-space-4))
+  );
   padding: var(--lufia-space-4);
   overflow-y: auto;
   overscroll-behavior: contain;

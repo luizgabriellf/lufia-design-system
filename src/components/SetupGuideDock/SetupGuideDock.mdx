@@ -52,12 +52,13 @@ in `recentlyCompleted` plays its celebration when the panel opens.
 
 ### Tokens
 
-| Token                                        | Default            | What it sets                                        |
-| -------------------------------------------- | ------------------ | --------------------------------------------------- |
-| `--lufia-setup-guide-dock-inset-inline-end`  | `--lufia-space-6`  | Offset from the inline-end edge, plus the safe area |
-| `--lufia-setup-guide-dock-inset-block-end`   | `--lufia-space-6`  | Offset from the bottom edge, plus the safe area     |
-| `--lufia-setup-guide-dock-z-index`           | `--lufia-z-sticky` | Stacking layer, below modals and toasts             |
-| `--lufia-setup-guide-dock-panel-inline-size` | `25rem`            | Width of the panel, capped to the viewport          |
+| Token                                           | Default            | What it sets                                                             |
+| ----------------------------------------------- | ------------------ | ------------------------------------------------------------------------ |
+| `--lufia-setup-guide-dock-inset-inline-end`     | `--lufia-space-6`  | Offset from the inline-end edge, plus the safe area                      |
+| `--lufia-setup-guide-dock-inset-block-end`      | `--lufia-space-6`  | Offset from the bottom edge, plus the safe area                          |
+| `--lufia-setup-guide-dock-z-index`              | `--lufia-z-sticky` | Stacking layer, below modals and toasts                                  |
+| `--lufia-setup-guide-dock-panel-inline-size`    | `25rem`            | Width of the panel, capped to the viewport                               |
+| `--lufia-setup-guide-dock-panel-max-block-size` | `70dvh`            | Most height the panel takes; it also stays below the top of the viewport |
 
 <Canvas of={Stories.RaisedBlockEndInset} />
 

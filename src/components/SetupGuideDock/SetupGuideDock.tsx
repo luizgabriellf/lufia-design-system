@@ -95,6 +95,7 @@ export function SetupGuideDock({
       data-state={open ? "open" : "closed"}
     >
       <SetupGuideLauncher
+        className={styles.launcher}
         label={label}
         done={done}
         total={total}
