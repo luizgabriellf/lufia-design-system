@@ -23,14 +23,16 @@
   flex-direction: column-reverse;
   align-items: flex-end;
   gap: var(--_gap);
-  max-inline-size: calc(100vw - 2 * var(--lufia-space-4));
+  max-inline-size: calc(100vw - var(--_inset-inline-end) - var(--lufia-space-4));
 }
 
 .panel {
   box-sizing: border-box;
+
+  /* Narrow screens: the free space left of the launcher's offset, with the same margin on the other side. */
   inline-size: min(
     var(--lufia-setup-guide-dock-panel-inline-size, 25rem),
-    calc(100vw - 2 * var(--lufia-space-4))
+    calc(100vw - var(--_inset-inline-end) - var(--lufia-space-4))
   );
 
   /* Never taller than what is left above the launcher (2.75rem) and the bottom offset, with a margin at the top. */
