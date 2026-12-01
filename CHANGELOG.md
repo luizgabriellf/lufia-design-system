@@ -1,5 +1,13 @@
 # @lufia/design-system
 
+## 0.88.0
+
+### Minor Changes
+
+- [#318](https://github.com/luizgabriellf/lufia-design-system/pull/318) [`ba08c17`](https://github.com/luizgabriellf/lufia-design-system/commit/ba08c172e547dcd361bf531b223b1175aa1bea69) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - TourProvider: `useTours().offer(tourId)` starts a tour only when the person has neither finished nor left it and nothing else is running, and `useTourOffer(tourId, enabled)` offers it once per mount, for a welcome tour that runs by itself once.
+  
+  AppShell: `search.data` now also lands on the sidebar's search entry, so one tour anchor marks the search on every layout.
+
 ## 0.87.0
 
 ### Minor Changes
