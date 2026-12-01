@@ -63,8 +63,14 @@ export function pagePath(
   location: string,
   normalizePath: (pathname: string) => string = (path) => path,
 ): string {
-  const path = (location.split(/[?#]/)[0] || "/").replace(/\/+$/, "") || "/";
-  return normalizePath(path);
+  return normalizePath(trimTrailingSlashes(location.split(/[?#]/)[0] || "/") || "/");
+}
+
+/** Drops trailing slashes with a scan instead of `/\/+$/`, which backtracks polynomially on long runs of slashes. */
+function trimTrailingSlashes(path: string): string {
+  let end = path.length;
+  while (end > 0 && path.charCodeAt(end - 1) === 47) end -= 1;
+  return path.slice(0, end);
 }
 
 function queryOf(location: string): URLSearchParams {
