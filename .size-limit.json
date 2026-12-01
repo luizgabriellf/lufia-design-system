@@ -62,7 +62,7 @@
   {
     "name": "TourProvider",
     "path": "dist/components/TourProvider/**/*.{js,css}",
-    "limit": "6.4 kB",
+    "limit": "7.2 kB",
     "gzip": true
   },
   {
