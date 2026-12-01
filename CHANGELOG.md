@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.85.0
+
+### Minor Changes
+
+- [#309](https://github.com/luizgabriellf/lufia-design-system/pull/309) [`cbbd22f`](https://github.com/luizgabriellf/lufia-design-system/commit/cbbd22f55bac09f81b6455b3988c2b21cea44c0d) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - Add `ProgressRing`, a small circular progress indicator with the same API as `ProgressBar`; `SetupGuide`, a home-page card that walks a new person through setup with a progress bar, grouped steps (one open at a time), pending and unavailable states, a completion message and a short celebration for steps that just became done; and `SetupGuideLauncher`, a compact control that reopens a minimised or dismissed guide.
+
 ## 0.84.0
 
 ### Minor Changes
