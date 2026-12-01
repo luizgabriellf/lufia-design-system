@@ -30,6 +30,8 @@ export class TourController {
   private opener: HTMLElement | null = null;
   private progress: TourProgress | null = null;
   private readonly timers = new Set<number>();
+  /** Starts scheduled and not yet run, so a second offer in the same tick does not replace the first. */
+  private scheduledStarts = 0;
   private replacing = false;
   private readonly listeners = new Set<() => void>();
 
@@ -68,11 +70,25 @@ export class TourController {
 
   /** Starts a tour a tick later, so the menu that launched it can close first. */
   schedule(tour: TourDefinition, step: number) {
+    this.scheduledStarts += 1;
     const timer = window.setTimeout(() => {
       this.timers.delete(timer);
+      this.scheduledStarts -= 1;
       this.start(tour, step);
     }, 0);
     this.timers.add(timer);
+  }
+
+  /**
+   * Schedules a tour only when the person has neither finished nor left it and nothing else is running or about to start.
+   * Reads the stored progress at call time, so it is safe in an effect right after hydration. Returns whether it starts.
+   */
+  offer(tour: TourDefinition, step: number): boolean {
+    const progress = this.getProgress();
+    if (progress.done.includes(tour.id) || progress.dismissed.includes(tour.id)) return false;
+    if (this.machine.getSnapshot() || this.scheduledStarts > 0) return false;
+    this.schedule(tour, step);
+    return true;
   }
 
   /** Starts a tour now. One already running is left as dismissed first. */
@@ -91,6 +107,7 @@ export class TourController {
   dispose() {
     this.timers.forEach((timer) => window.clearTimeout(timer));
     this.timers.clear();
+    this.scheduledStarts = 0;
     this.opener = null;
     this.machine.discard();
   }

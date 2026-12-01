@@ -49,7 +49,7 @@ Shared UI comes from `@lufia/design-system`. Use a component listed here before 
 - Popover: trigger* label* open defaultOpen onOpenChange placement align +1
 - Tooltip: content* placement relation delay disabled
 - Tour: steps* open* labels* stepIndex defaultStepIndex onStepChange onClose +11
-- TourProvider: tours* location* navigate* storageKey* labels* missingBody* normalizePath +6 | also TourStartButton useTours
+- TourProvider: tours* location* navigate* storageKey* labels* missingBody* normalizePath +6 | also TourStartButton useTourOffer useTours
 
 ### Navigation
 

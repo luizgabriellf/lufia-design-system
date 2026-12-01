@@ -1,11 +1,12 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useState, type ReactNode } from "react";
 import { axe } from "../../test/axe";
 import { MoreActions } from "../MoreActions";
 import {
   TourProvider,
   TourStartButton,
+  useTourOffer,
   useTours,
   type TourNavigation,
   type TourProviderLabels,
@@ -69,10 +70,14 @@ function Probe() {
   return null;
 }
 
-type HarnessProps = Partial<Omit<TourProviderProps, "children">> & { initial?: string; log?: string[] };
+type HarnessProps = Partial<Omit<TourProviderProps, "children">> & {
+  initial?: string;
+  log?: string[];
+  children?: ReactNode;
+};
 
 /** A host with a fake router: `navigate` swaps the page the way a router would. */
-function Harness({ initial = "/home", log = [], ...props }: HarnessProps) {
+function Harness({ initial = "/home", log = [], children, ...props }: HarnessProps) {
   const [path, setPath] = useState(initial);
   const [pathname = "/", search = ""] = path.split(/(?=\?)/);
   return (
@@ -103,6 +108,7 @@ function Harness({ initial = "/home", log = [], ...props }: HarnessProps) {
         Show me the board
       </TourStartButton>
       <TourStartButton tourId="nope">Unknown</TourStartButton>
+      {children}
     </TourProvider>
   );
 }
@@ -630,5 +636,74 @@ describe("useTours and TourStartButton", () => {
     await user.click(screen.getByRole("button", { name: "Go" }));
     await waitFor(() => expect(seen.current?.active?.tourId).toBe("act"));
     expect(order).toEqual(["blocked", "click"]);
+  });
+});
+
+describe("offering a tour once", () => {
+  function Offer({ tourId, enabled }: { tourId: string; enabled?: boolean }) {
+    useTourOffer(tourId, enabled);
+    return null;
+  }
+
+  it("starts an offered tour by itself, and not again once it was left", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <Harness>
+        <Offer tourId="intro" />
+      </Harness>,
+    );
+    expect(await card()).toHaveTextContent("Create a project");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(seen.current?.progress.dismissed).toEqual(["intro"]));
+    unmount();
+
+    render(
+      <Harness>
+        <Offer tourId="intro" />
+      </Harness>,
+    );
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    });
+    expect(seen.current?.active).toBeNull();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("does not offer a finished tour, waits while disabled and never replaces a running one", async () => {
+    window.localStorage.setItem("tours.test", JSON.stringify({ done: ["act"], dismissed: [] }));
+    render(<Harness />);
+    await waitFor(() => expect(seen.current).not.toBeNull());
+    let started = true;
+    act(() => {
+      started = seen.current!.offer("act");
+    });
+    expect(started).toBe(false);
+    expect(seen.current?.offer("nope")).toBe(false);
+
+    // Two offers in the same tick: the first one wins, the second does not replace it.
+    act(() => {
+      expect(seen.current!.offer("intro")).toBe(true);
+      expect(seen.current!.offer("intro", 1)).toBe(false);
+    });
+    await waitFor(() => expect(seen.current?.active).toEqual({ tourId: "intro", stepIndex: 0 }));
+    expect(seen.current?.offer("intro")).toBe(false);
+  });
+
+  it("offers only once enabled", async () => {
+    const { rerender } = render(
+      <Harness>
+        <Offer tourId="intro" enabled={false} />
+      </Harness>,
+    );
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    });
+    expect(seen.current?.active).toBeNull();
+    rerender(
+      <Harness>
+        <Offer tourId="intro" enabled />
+      </Harness>,
+    );
+    await waitFor(() => expect(seen.current?.active?.tourId).toBe("intro"));
   });
 });

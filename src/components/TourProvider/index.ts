@@ -1,6 +1,7 @@
 export {
   TourProvider,
   TourStartButton,
+  useTourOffer,
   useTours,
   type TourNavigation,
   type TourProviderLabels,
