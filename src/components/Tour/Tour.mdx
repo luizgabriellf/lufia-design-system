@@ -227,7 +227,8 @@ keys off, one by one, for a host that owns that behaviour. Stable attributes for
 
 It has no routes or navigation between pages, no detection of whether the person did what a `do` step asks, and no
 persistence. An app that needs those drives the tour from its own state: change `stepIndex` when the person does the thing,
-and set `open` when the tour should show.
+and set `open` when the tour should show. `TourProvider` is that driver, ready made: it adds routes across pages, `do` steps that
+complete on their own, and saved progress.
 
 </Section>
 

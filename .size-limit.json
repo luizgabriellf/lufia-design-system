@@ -60,6 +60,12 @@
     "gzip": true
   },
   {
+    "name": "TourProvider",
+    "path": "dist/components/TourProvider/**/*.{js,css}",
+    "limit": "6.4 kB",
+    "gzip": true
+  },
+  {
     "name": "CommandPalette",
     "path": "dist/components/CommandPalette/**/*.{js,css}",
     "limit": "6.2 kB",

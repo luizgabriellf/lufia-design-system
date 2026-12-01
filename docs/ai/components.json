@@ -24607,6 +24607,378 @@
       ]
     },
     {
+      "name": "TourProvider",
+      "category": "Overlays",
+      "summary": "The runtime for guided tours across pages: it follows the host's router, waits for each step's anchor, completes do steps when the person acts and remembers progress.",
+      "status": "beta",
+      "source": "src/components/TourProvider",
+      "entry": {
+        "subpath": "@lufia/design-system/components/TourProvider",
+        "root": "@lufia/design-system"
+      },
+      "exports": [
+        {
+          "name": "TourCondition",
+          "kind": "type",
+          "description": "What a `do` step waits for. The default is a click on the step's own target.",
+          "definition": "{ kind: \"click\"; } | { kind: \"anchor\"; anchor: string; } | { kind: \"url\"; pattern: RegExp; }"
+        },
+        {
+          "name": "TourDefinition",
+          "kind": "type",
+          "description": "",
+          "definition": "{ id: string; title?: string | undefined; steps: readonly TourStepDefinition[]; }"
+        },
+        {
+          "name": "TourNavigation",
+          "kind": "type",
+          "description": "What `useTours()` returns inside a `TourProvider`.",
+          "definition": "{ start: (tourId: string, stepIndex?: number | undefined, route?: string | undefined) => void; progress: TourProgress; active: { tourId: string; stepIndex: number; } | null; }"
+        },
+        {
+          "name": "TourProgress",
+          "kind": "type",
+          "description": "Completed and dismissed tours, by id.",
+          "definition": "{ done: string[]; dismissed: string[]; }"
+        },
+        {
+          "name": "TourProvider",
+          "kind": "component",
+          "description": "Runs guided tours across pages: it follows the host's location, navigates to the page a step lives on, waits for the step's anchor, completes `do` steps when the person acts, and remembers which tours were finished or left. The card is the package `Tour`. Render it once, inside the router, above the pages.",
+          "props": [
+            {
+              "name": "tours",
+              "type": "readonly TourDefinition[]",
+              "required": true,
+              "default": null,
+              "description": "Every tour the app can run."
+            },
+            {
+              "name": "location",
+              "type": "{ pathname: string; search: string; }",
+              "required": true,
+              "default": null,
+              "description": "The current location, from the host's router. The provider imports no router."
+            },
+            {
+              "name": "navigate",
+              "type": "(path: string) => void",
+              "required": true,
+              "default": null,
+              "description": "Moves the host's router to a path (with its query). Called when a step lives on another page."
+            },
+            {
+              "name": "normalizePath",
+              "type": "(pathname: string) => string",
+              "required": false,
+              "default": "identity",
+              "description": "Maps a pathname to the form step routes are written in, such as stripping a locale prefix. Default: unchanged."
+            },
+            {
+              "name": "storageKey",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "The `localStorage` key of the progress. Include what scopes it, such as a user id."
+            },
+            {
+              "name": "labels",
+              "type": "TourProviderLabels",
+              "required": true,
+              "default": null,
+              "description": "The strings of the card, in the app's language."
+            },
+            {
+              "name": "missingBody",
+              "type": "ReactNode",
+              "required": true,
+              "default": null,
+              "description": "The body of a step whose target never appears and that has no `missingBody` of its own."
+            },
+            {
+              "name": "standInNote",
+              "type": "ReactNode",
+              "required": false,
+              "default": null,
+              "description": "Appended to the body when the spotlight is on an overflow menu's button that stands in for the real target."
+            },
+            {
+              "name": "anchorAttribute",
+              "type": "string",
+              "required": false,
+              "default": "\"data-tour\"",
+              "description": "The attribute that marks anchors in the page. Default `data-tour`."
+            },
+            {
+              "name": "dialogLayout",
+              "type": "TourDialogLayout",
+              "required": false,
+              "default": null,
+              "description": "Layout switches for a target inside an open modal; see `Tour`."
+            },
+            {
+              "name": "compactOnTyping",
+              "type": "boolean | { hideBelowHeight: number; }",
+              "required": false,
+              "default": null,
+              "description": "Compact or hide the card while a field is being typed in; see `Tour`."
+            },
+            {
+              "name": "onFinish",
+              "type": "(tourId: string) => void",
+              "required": false,
+              "default": null,
+              "description": "Called when a tour is finished, after the progress is saved."
+            },
+            {
+              "name": "onDismiss",
+              "type": "(tourId: string) => void",
+              "required": false,
+              "default": null,
+              "description": "Called when a tour is left early, after the progress is saved."
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": true,
+              "default": null,
+              "description": "The app. The tour card is rendered after it, so it sits above the page."
+            }
+          ],
+          "nativeProps": false
+        },
+        {
+          "name": "TourProviderLabels",
+          "kind": "type",
+          "description": "The strings of the card. `stepOf` also receives the tour, to name it in the counter.",
+          "definition": "Omit<TourLabels, \"stepOf\"> & { stepOf: (current: number, total: number, tour: TourDefinition) => string; }"
+        },
+        {
+          "name": "TourProviderProps",
+          "kind": "type",
+          "description": "",
+          "definition": null
+        },
+        {
+          "name": "TourStartButton",
+          "kind": "component",
+          "description": "A button that starts a tour, such as \"Show me how\" on a notice. It renders nothing without a `TourProvider` above it or for an unknown `tourId`, so it can sit in shared content.",
+          "props": [
+            {
+              "name": "variant",
+              "type": "\"primary\" | \"secondary\" | \"ghost\" | \"danger\" | \"link\"",
+              "required": false,
+              "default": "\"ghost\"",
+              "description": "Visual weight. One `primary` per view; `danger` only for destructive actions. `link` is text with no fill, border or padding, for an action inside a sentence or a quiet \"show more\"; it stays text-sized on touch screens, where a pseudo-element takes the touch."
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\"",
+              "required": false,
+              "default": "\"sm\"",
+              "description": "Default `md`. With `variant=\"link\"` the default is no size: the text inherits the font size around it."
+            },
+            {
+              "name": "loading",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "Shows a spinner in place of the content and ignores activation. The button keeps its width, stays focusable and reports `aria-busy`. It is not natively disabled, so keyboard focus is not lost when the work starts."
+            },
+            {
+              "name": "fullWidth",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "Stretches to the full width of its container."
+            },
+            {
+              "name": "iconStart",
+              "type": "ReactNode",
+              "required": false,
+              "default": null,
+              "description": "Decorative icon before the label; hidden from assistive technology."
+            },
+            {
+              "name": "iconEnd",
+              "type": "ReactNode",
+              "required": false,
+              "default": null,
+              "description": "Decorative icon after the label; hidden from assistive technology."
+            },
+            {
+              "name": "ref",
+              "type": "Ref<HTMLButtonElement>",
+              "required": false,
+              "default": null,
+              "description": "Forwarded to the button element."
+            },
+            {
+              "name": "tourId",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "The tour to start. The button renders nothing when no provider is above it or the id is not one of its tours."
+            },
+            {
+              "name": "stepIndex",
+              "type": "number",
+              "required": false,
+              "default": null,
+              "description": "The step to start on. Default `0`."
+            },
+            {
+              "name": "route",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Replaces that step's route for this run; see `TourNavigation.start`."
+            },
+            {
+              "name": "onClick",
+              "type": "(event: MouseEvent<HTMLButtonElement, MouseEvent>) => void",
+              "required": false,
+              "default": null,
+              "description": "Runs first. Call `event.preventDefault()` to keep the tour from starting."
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": true,
+              "default": null,
+              "description": "The label, such as \"Show me how\"."
+            }
+          ],
+          "nativeProps": true
+        },
+        {
+          "name": "TourStartButtonProps",
+          "kind": "type",
+          "description": "",
+          "definition": "Omit<AsButton, \"children\" | \"ref\" | \"href\" | \"onClick\" | \"render\"> & { ref?: Ref<HTMLButtonElement> | undefined; tourId: string; stepIndex?: number | undefined; route?: string | undefined; onClick?: ((event: MouseEvent<HTMLButtonElement, MouseEvent>) => void) | undefined; children: ReactNode; }"
+        },
+        {
+          "name": "TourStepDefinition",
+          "kind": "type",
+          "description": "",
+          "definition": "{ route?: string | undefined; matchQuery?: boolean | undefined; target?: string | undefined; title: ReactNode; body: ReactNode; mode?: \"read\" | \"do\" | undefined; until?: TourCondition | undefined; placement?: \"auto\" | Side | undefined; missingBody?: ReactNode; }"
+        },
+        {
+          "name": "useTours",
+          "kind": "hook",
+          "description": "The tour controls, or `null` outside a `TourProvider`: callers then render nothing.",
+          "signature": "(): TourNavigation | null",
+          "parameters": [],
+          "returns": "TourNavigation | null",
+          "returnMembers": [
+            {
+              "name": "start",
+              "type": "(tourId: string, stepIndex?: number | undefined, route?: string | undefined) => void",
+              "required": true,
+              "description": "Starts a tour at `stepIndex` (default `0`). `route` replaces that step's own route for this run, so a start from one record can carry its query. An unknown id does nothing. The first step is looked up a tick later, so a menu that launched the tour can close first."
+            },
+            {
+              "name": "progress",
+              "type": "TourProgress",
+              "required": true,
+              "description": "The tours finished and the tours left early, persisted under `storageKey`. Empty on the server and until hydration."
+            },
+            {
+              "name": "active",
+              "type": "{ tourId: string; stepIndex: number; } | null",
+              "required": true,
+              "description": "The tour that is running and its current step, or `null`."
+            }
+          ]
+        }
+      ],
+      "aliases": {
+        "TourCondition": "{ kind: \"click\"; } | { kind: \"anchor\"; anchor: string; } | { kind: \"url\"; pattern: RegExp; }",
+        "TourDefinition": "{ id: string; title?: string | undefined; steps: readonly TourStepDefinition[]; }",
+        "TourNavigation": "{ start: (tourId: string, stepIndex?: number | undefined, route?: string | undefined) => void; progress: TourProgress; active: { tourId: string; stepIndex: number; } | null; }",
+        "TourProgress": "{ done: string[]; dismissed: string[]; }",
+        "TourProviderLabels": "Omit<TourLabels, \"stepOf\"> & { stepOf: (current: number, total: number, tour: TourDefinition) => string; }",
+        "TourStartButtonProps": "Omit<AsButton, \"children\" | \"ref\" | \"href\" | \"onClick\" | \"render\"> & { ref?: Ref<HTMLButtonElement> | undefined; tourId: string; stepIndex?: number | undefined; route?: string | undefined; onClick?: ((event: MouseEvent<HTMLButtonElement, MouseEvent>) => void) | undefined; children: ReactNode; }",
+        "TourStepDefinition": "{ route?: string | undefined; matchQuery?: boolean | undefined; target?: string | undefined; title: ReactNode; body: ReactNode; mode?: \"read\" | \"do\" | undefined; until?: TourCondition | undefined; placement?: \"auto\" | Side | undefined; missingBody?: ReactNode; }"
+      },
+      "story": {
+        "docsId": "components-overlays-tourprovider--docs",
+        "stories": [
+          {
+            "export": "Default",
+            "id": "components-overlays-tourprovider--default"
+          },
+          {
+            "export": "Running",
+            "id": "components-overlays-tourprovider--running"
+          },
+          {
+            "export": "WaitsForTheTarget",
+            "id": "components-overlays-tourprovider--waits-for-the-target"
+          },
+          {
+            "export": "InsideAMenu",
+            "id": "components-overlays-tourprovider--inside-a-menu"
+          }
+        ]
+      },
+      "docs": {
+        "mdx": "src/components/TourProvider/TourProvider.mdx",
+        "overview": "The runtime for guided tours that cross pages. `Tour` presents one card and a spotlight; `TourProvider` drives it. It follows\nthe host's router, navigates to the page a step lives on, waits for the step's anchor to show up, completes a `do` step when\nthe person acts, and remembers which tours were finished or left. It renders `Tour` itself, so there is nothing else to mount.",
+        "usage": {
+          "language": "tsx",
+          "code": "import {\n  TourProvider,\n  TourStartButton,\n  useTours,\n  type TourDefinition,\n} from \"@lufia/design-system/components/TourProvider\";\nimport { Button } from \"@lufia/design-system/components/Button\";\n\nconst tours: TourDefinition[] = [\n  {\n    id: \"getting-started\",\n    title: \"Getting started\",\n    steps: [\n      { target: \"create\", title: \"Create a project\", body: \"Projects hold your tasks.\" },\n      {\n        route: \"/team\",\n        target: \"invite\",\n        title: \"Invite a teammate\",\n        body: \"Send an invite from here.\",\n      },\n      { title: \"That is all\", body: \"Reopen this from the help menu.\" },\n    ],\n  },\n];\n\n<TourProvider\n  tours={tours}\n  location={{ pathname, search }}\n  navigate={(path) => router.push(path)}\n  storageKey={`tours.${userId}`}\n  labels={{\n    next: \"Next\",\n    back: \"Back\",\n    skip: \"Skip tour\",\n    close: \"Close tour\",\n    finish: \"Done\",\n    stepOf: (current, total, tour) => `${tour.title}: step ${current} of ${total}`,\n  }}\n  missingBody=\"This is not on the page right now. You can skip the step.\"\n  standInNote=\"It is in this menu.\"\n>\n  {children}\n</TourProvider>;\n\n// Anywhere below it:\n<Button data-tour=\"create\">New project</Button>;\n<TourStartButton tourId=\"getting-started\">Show me around</TourStartButton>;"
+        },
+        "whenToUse": [
+          "A walkthrough that spans more than one page, or that has to wait for the person to act.",
+          "Tours whose done and dismissed state should survive a reload."
+        ],
+        "whenNotToUse": [
+          "A single-page tour you drive from your own state: use `Tour` directly.",
+          "Instructions the person needs to complete a task: put them next to the control, in help text.",
+          "A checklist of setup work with progress: use `SetupGuide`."
+        ],
+        "contentGuidelines": "Tour titles name what the person will learn; the counter reads best as \"Tour title: step 2 of 5\". Keep `missingBody` neutral:\nthe target may be missing for a reason the person cannot fix (no permission, nothing to show yet), so say they can skip it."
+      },
+      "a11y": {
+        "pattern": null,
+        "keyboard": [
+          {
+            "keys": "Right / Left arrow",
+            "action": "Focus on the card or body | Next / previous step; the right arrow does not move on from a `do` step"
+          },
+          {
+            "keys": "Enter",
+            "action": "Focus on the card, not on a button | Next step"
+          },
+          {
+            "keys": "Escape",
+            "action": "Anywhere | Leaves the tour; an open dialog stays open"
+          },
+          {
+            "keys": "Tab / Shift+Tab",
+            "action": "Card | Moves between the card's buttons; focus is not trapped"
+          },
+          {
+            "keys": "Enter / Space",
+            "action": "A button | Activates it, including `TourStartButton`"
+          }
+        ],
+        "keyboardNotes": null,
+        "notes": [
+          "The card is the `Tour` card: `role=\"dialog\"` with `aria-modal=\"false\"`, named by the step title and described by its body, with the step counter announced politely when the step changes. The page stays operable.",
+          "While the provider waits for a page or an anchor the card says so (`labels.seeking`); a step whose target never appears says `missingBody` and offers to skip it. Nothing hangs silently.",
+          "When the tour ends, focus goes back to the control that started it if it is still in the page.",
+          "Every string comes from your props, so the card is as translatable as the rest of the page."
+        ]
+      },
+      "motion": {
+        "respectsReducedMotion": false,
+        "notes": null
+      },
+      "tokens": []
+    },
+    {
       "name": "VisuallyHidden",
       "category": "Utilities",
       "summary": "Hides text visually and keeps it for assistive technology.",

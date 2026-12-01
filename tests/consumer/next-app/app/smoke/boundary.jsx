@@ -47,6 +47,7 @@ import { Textarea as Textarea_Textarea } from "@lufia/design-system/components/T
 import { ToastProvider as Toast_ToastProvider } from "@lufia/design-system/components/Toast";
 import { Tooltip as Tooltip_Tooltip } from "@lufia/design-system/components/Tooltip";
 import { Tour as Tour_Tour } from "@lufia/design-system/components/Tour";
+import { TourProvider as TourProvider_TourProvider } from "@lufia/design-system/components/TourProvider";
 import * as useBodyScrollLock from "@lufia/design-system/components/useBodyScrollLock";
 import * as useDismiss from "@lufia/design-system/components/useDismiss";
 import * as useFocusTrap from "@lufia/design-system/components/useFocusTrap";
@@ -135,6 +136,14 @@ export default function ClientSmoke() {
       finish: "Done",
       stepOf: (current, total) => current + " of " + total,
     }} open={false} /></section>
+      <section data-smoke="TourProvider"><TourProvider_TourProvider tours={[{ id: "intro", steps: [{ title: "Step", body: "Body" }] }]} location={{ pathname: "/", search: "" }} navigate={() => {}} storageKey={"smoke.tours"} labels={{
+      next: "Next",
+      back: "Back",
+      skip: "Skip",
+      close: "Close",
+      finish: "Done",
+      stepOf: (current, total) => current + " of " + total,
+    }} missingBody={"Not on screen"}>{"x"}</TourProvider_TourProvider></section>
       <section data-smoke="useBodyScrollLock" data-exports={Object.keys(useBodyScrollLock).length} />
       <section data-smoke="useDismiss" data-exports={Object.keys(useDismiss).length} />
       <section data-smoke="useFocusTrap" data-exports={Object.keys(useFocusTrap).length} />
