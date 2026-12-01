@@ -76,7 +76,7 @@ Strings in the snippet are plain literals. In your app they arrive through props
 ### Accessibility
 
 - A native button or link, at least 2.75rem tall, with a visible focus ring.
-- Its name is the label followed by the figure. Pass `valueText` ("3 of 7 steps done") to have that read instead of "3/7".
+- Its name is the label followed by the figure. Always pass `valueText` ("3 of 7 steps done"): without it "3/7" is read, and some screen readers announce that as a date.
 - The ring is decorative here (hidden from assistive technology): the text carries the meaning.
 - The `attention` dot is visual only unless you pass `attentionLabel`, which adds text for assistive technology. It fades in once and never moves; reduced motion shows it at once.
 - In `forced-colors` mode the control gets a `CanvasText` border and the dot is `Highlight`.

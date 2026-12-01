@@ -14,7 +14,7 @@ export type SetupGuideLauncherProps = Omit<
   done: number;
   /** How many steps count: leave out the ones that are unavailable. */
   total: number;
-  /** Spoken instead of the "done/total" figure ("3 of 7 steps done"). Strings come from the app. */
+  /** Spoken instead of the "done/total" figure ("3 of 7 steps done"). Strongly recommended: some screen readers read "3/7" as a date. Strings come from the app. */
   valueText?: string;
   /** Where the control goes. It renders a link through the configured link component; without it, a button. */
   href?: string;

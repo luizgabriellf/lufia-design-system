@@ -18553,8 +18553,10 @@
           "Status is an icon with its own shape per status, plus text read before the title from `statusLabels`; colour never carries it alone.",
           "The progress bar has the name from `progressLabel`; the visible fraction comes from `formatProgress`.",
           "The minimise button has `aria-expanded` and `aria-controls`; its name changes with the state (`collapseLabel`, `expandLabel`). Neither it nor the dismiss button renders unless it has its label.",
-          "The `complete` message is a `status` region.",
+          "A visually hidden `status` region is mounted from the first render and receives `complete.title` when the last counted step is done, so the completion is announced; the visible complete message is not a live region.",
           "Nothing moves focus on mount or when a step completes.",
+          "Dismissing removes the focused button. In `onDismiss`, move focus to where the guide can be reopened (for example a `SetupGuideLauncher`) or to the page heading, so focus does not fall back to the document.",
+          "The step opened by default is the first `todo` step that has a description, an action or a note.",
           "Motion: panels use `Collapse` (the one approved layout exception), the bar scales with `transform`, the celebration is a short `transform` and `opacity` pop (`--lufia-motion-duration-enter`). Under `prefers-reduced-motion` panels open at once, the bar and the check show their final state, and no pop plays.",
           "In `forced-colors` mode the open step and the complete message get a `CanvasText` border.",
           "It reflows down to 320 px: the progress row wraps, titles wrap, and every row is at least 2.75rem tall."
@@ -18644,7 +18646,7 @@
               "type": "string",
               "required": false,
               "default": null,
-              "description": "Spoken instead of the \"done/total\" figure (\"3 of 7 steps done\"). Strings come from the app."
+              "description": "Spoken instead of the \"done/total\" figure (\"3 of 7 steps done\"). Strongly recommended: some screen readers read \"3/7\" as a date. Strings come from the app."
             },
             {
               "name": "onClick",
@@ -18759,7 +18761,7 @@
         "keyboardNotes": null,
         "notes": [
           "A native button or link, at least 2.75rem tall, with a visible focus ring.",
-          "Its name is the label followed by the figure. Pass `valueText` (\"3 of 7 steps done\") to have that read instead of \"3/7\".",
+          "Its name is the label followed by the figure. Always pass `valueText` (\"3 of 7 steps done\"): without it \"3/7\" is read, and some screen readers announce that as a date.",
           "The ring is decorative here (hidden from assistive technology): the text carries the meaning.",
           "The `attention` dot is visual only unless you pass `attentionLabel`, which adds text for assistive technology. It fades in once and never moves; reduced motion shows it at once.",
           "In `forced-colors` mode the control gets a `CanvasText` border and the dot is `Highlight`."

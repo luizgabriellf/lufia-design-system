@@ -34,7 +34,7 @@ the "done/total" figure, so it fits a sidebar or a header.
 | `label` | `string` | yes |  | The visible text, and the name of the control ("Setup guide"). |
 | `done` | `number` | yes |  | How many steps are done. |
 | `total` | `number` | yes |  | How many steps count: leave out the ones that are unavailable. |
-| `valueText` | `string` | no |  | Spoken instead of the "done/total" figure ("3 of 7 steps done"). Strings come from the app. |
+| `valueText` | `string` | no |  | Spoken instead of the "done/total" figure ("3 of 7 steps done"). Strongly recommended: some screen readers read "3/7" as a date. Strings come from the app. |
 | `onClick` | `MouseEventHandler<HTMLElement>` | no |  | Called on click. Use it without `href` to reopen a minimised or dismissed guide in place. |
 | `attention` | `boolean` | no | `false` | Shows a small dot: something new happened, such as a step that just became done. |
 | `attentionLabel` | `string` | no |  | Text for assistive technology that says what the dot means ("New progress"). Leave it out and the dot is only visual. |
@@ -67,7 +67,7 @@ Keyboard:
 | Space | Activates it when it is a button |
 
 - A native button or link, at least 2.75rem tall, with a visible focus ring.
-- Its name is the label followed by the figure. Pass `valueText` ("3 of 7 steps done") to have that read instead of "3/7".
+- Its name is the label followed by the figure. Always pass `valueText` ("3 of 7 steps done"): without it "3/7" is read, and some screen readers announce that as a date.
 - The ring is decorative here (hidden from assistive technology): the text carries the meaning.
 - The `attention` dot is visual only unless you pass `attentionLabel`, which adds text for assistive technology. It fades in once and never moves; reduced motion shows it at once.
 - In `forced-colors` mode the control gets a `CanvasText` border and the dot is `Highlight`.

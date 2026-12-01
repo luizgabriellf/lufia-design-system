@@ -81,6 +81,11 @@ describe("SetupGuide", () => {
     expect(document.body).toHaveFocus();
   });
 
+  it("skips a todo step with nothing to show when choosing the default open step", () => {
+    setup({ steps: [{ key: "bare", title: "Bare step", status: "todo" }, ...steps] });
+    expect(toggle(/Invite teammates/)).toHaveAttribute("aria-expanded", "true");
+  });
+
   it("honours defaultExpandedKey, including null for none", () => {
     const { unmount } = setup({ defaultExpandedKey: "email" });
     expect(toggle(/Verify email/)).toHaveAttribute("aria-expanded", "true");
@@ -210,7 +215,14 @@ describe("SetupGuide", () => {
       expect(body).toHaveAttribute("data-state", "open");
     });
 
-    it("starts minimised with defaultCollapsed and is controlled by collapsed", async () => {
+    it("starts minimised with defaultCollapsed and expands on its own", async () => {
+      const user = userEvent.setup();
+      setup({ collapseLabel: "Minimise", expandLabel: "Show", defaultCollapsed: true });
+      await user.click(screen.getByRole("button", { name: "Show" }));
+      expect(screen.getByRole("button", { name: "Minimise" })).toBeInTheDocument();
+    });
+
+    it("stays minimised while collapsed is controlled", async () => {
       const user = userEvent.setup();
       const onCollapsedChange = vi.fn();
       setup({ collapseLabel: "Minimise", expandLabel: "Show", collapsed: true, onCollapsedChange });
@@ -243,6 +255,25 @@ describe("SetupGuide", () => {
       expect(screen.getByRole("link", { name: "Go" })).toBeInTheDocument();
       expect(screen.getByText("4 of 4 done")).toBeInTheDocument();
       expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "4");
+    });
+
+    it("keeps the live region mounted and fills it when the last step completes", () => {
+      const complete = { title: "All set" };
+      const { rerender } = setup({ complete });
+      const region = screen.getByRole("status");
+      expect(region).toBeEmptyDOMElement();
+      rerender(
+        <SetupGuide
+          title="Set up your workspace"
+          steps={allDone}
+          progressLabel="Setup progress"
+          formatProgress={(done, total) => `${done} of ${total} done`}
+          statusLabels={statusLabels}
+          complete={complete}
+        />,
+      );
+      expect(screen.getByRole("status")).toBe(region);
+      expect(region).toHaveTextContent("All set");
     });
 
     it("counts a guide with only unavailable steps as 0 of 0, not complete", () => {

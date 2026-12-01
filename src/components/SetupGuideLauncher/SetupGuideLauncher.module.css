@@ -6,7 +6,8 @@
   max-inline-size: 100%;
   min-block-size: 2.75rem;
   margin: 0;
-  padding: var(--lufia-space-1) var(--lufia-space-3) var(--lufia-space-1) var(--lufia-space-2);
+  padding-block: var(--lufia-space-1);
+  padding-inline: var(--lufia-space-2) var(--lufia-space-3);
   border: var(--lufia-border-width-thin) solid var(--lufia-color-border-subtle);
   border-radius: var(--lufia-radius-full);
   background: var(--lufia-color-bg-surface);

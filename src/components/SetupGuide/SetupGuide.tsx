@@ -188,7 +188,11 @@ export function SetupGuide({
     expandedKey,
     defaultExpandedKey !== undefined
       ? defaultExpandedKey
-      : (steps.find((step) => step.status === "todo")?.key ?? null),
+      : (steps.find(
+          (step) =>
+            step.status === "todo" &&
+            (present(step.description) || present(step.action) || present(step.note)),
+        )?.key ?? null),
     onExpandedChange,
   );
   const [collapsed, setCollapsed] = useControllableState<boolean>(
@@ -255,10 +259,12 @@ export function SetupGuide({
         />
         <span className={styles.figure}>{formatProgress(done, total)}</span>
       </div>
+      {/* Live region present from the first render, so the completion is announced when it fills. */}
+      <VisuallyHidden role="status">{allDone && complete ? complete.title : null}</VisuallyHidden>
       <Collapse id={bodyId} open={!collapsed}>
         <div className={styles.content}>
           {allDone && complete ? (
-            <div className={styles.complete} role="status">
+            <div className={styles.complete}>
               <SuccessCheck size="lg" className={styles.completeMark} />
               <div className={styles.completeText}>
                 <p className={styles.completeTitle}>{complete.title}</p>
