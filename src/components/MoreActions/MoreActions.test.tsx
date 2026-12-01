@@ -1094,6 +1094,20 @@ describe("MoreActions", () => {
     expect(link).toHaveAttribute("data-x", "1");
   });
 
+  it("lists the tour anchors of its items on the root while closed, and lets the host replace the list", () => {
+    const items: MoreActionItem[] = [
+      { key: "a", label: "Export", attributes: { "data-tour": "export" } },
+      { key: "b", label: "Docs", attributes: { "data-x": "1" } },
+      { key: "c", label: "Archive", attributes: { "data-tour": "archive" } },
+    ];
+    const { container, rerender } = render(<MoreActions label="More" items={items} />);
+    expect(container.firstElementChild).toHaveAttribute("data-tour-menu-targets", "export archive");
+    rerender(<MoreActions label="More" items={[{ key: "b", label: "Docs" }]} />);
+    expect(container.firstElementChild).not.toHaveAttribute("data-tour-menu-targets");
+    rerender(<MoreActions label="More" items={items} data-tour-menu-targets="own" />);
+    expect(container.firstElementChild).toHaveAttribute("data-tour-menu-targets", "own");
+  });
+
   it("marks the narrow-only scope on the root and entries, viewport by default", async () => {
     // Narrow, so the all-narrow-only root is laid out (a hidden root cannot be opened).
     vi.restoreAllMocks();

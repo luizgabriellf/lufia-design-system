@@ -121,7 +121,10 @@ keeping which action was chosen in the caller's state.
 ### Data attributes and narrow-only scope
 
 - `attributes` on an item (`{ "data-tour": "export" }`) renders those `data-*` attributes on its `menuitem` element, so an app
-  can anchor a tour or a test to one item without a label lookup.
+  can anchor a tour or a test to one item without a label lookup. The menu root lists such `data-tour` values in
+  `data-tour-menu-targets` (space-separated), so while the menu is closed a `TourProvider` spotlights the trigger in place of
+  the item that is not in the page yet, and spotlights the item itself once the menu is open. Pass your own
+  `data-tour-menu-targets` to replace the list, for example when the tour anchors use another attribute.
 - `narrowOnlyScope="container"` makes `narrowOnly` items follow the width of the nearest ancestor with
   `container-type: inline-size` (below 50rem) instead of the page (below 48rem). A sheet leaves that container, so it always
   shows them. `PageActions` sets this from its `collapse` prop.

@@ -1,0 +1,87 @@
+/** DOM helpers for the tour runtime (browser only). */
+
+function visible(element: Element): boolean {
+  if (!element.getClientRects().length) return false;
+  const style = getComputedStyle(element);
+  return style.visibility !== "hidden" && style.display !== "none";
+}
+
+/**
+ * The topmost open modal: everything outside it is inert. A native modal `<dialog>` wins (it is in the top layer);
+ * otherwise it is the last shown `aria-modal="true"` panel. A closed `keepMounted` modal keeps the attribute, so only a
+ * rendered one counts.
+ */
+export function topModal(): HTMLElement | null {
+  const native = [...document.querySelectorAll<HTMLDialogElement>("dialog[open]")].filter((dialog) => {
+    try {
+      return dialog.matches(":modal");
+    } catch {
+      return true;
+    }
+  });
+  return (
+    native.at(-1) ??
+    [...document.querySelectorAll<HTMLElement>('[aria-modal="true"]')].filter(visible).at(-1) ??
+    null
+  );
+}
+
+/** The attribute a menu root carries to say which anchors its items hold, as a space-separated list of ids. */
+export const MENU_TARGETS_ATTRIBUTE = "data-tour-menu-targets";
+
+const quote = (value: string) => value.replace(/["\\]/g, "\\$&");
+
+/**
+ * The trigger of a closed overflow menu that holds the anchor. Its items exist only while it is open, so a closed menu
+ * stands in for them: the menu root lists the ids it holds in `data-tour-menu-targets`.
+ */
+function menuTrigger(id: string): HTMLElement | null {
+  for (const menu of document.querySelectorAll<HTMLElement>(`[${MENU_TARGETS_ATTRIBUTE}]`)) {
+    const held = (menu.getAttribute(MENU_TARGETS_ATTRIBUTE) ?? "").split(/\s+/);
+    const trigger = menu.querySelector<HTMLElement>('[aria-haspopup="menu"]');
+    if (trigger && held.includes(id)) return trigger;
+  }
+  return null;
+}
+
+/**
+ * The first visible element carrying the anchor that the person can reach: inside the open modal, if there is one. An
+ * anchor held by a closed overflow menu is stood in for by that menu's trigger; once the menu is open its item is found
+ * directly.
+ */
+export function findTourAnchor(id: string, attribute: string): HTMLElement | null {
+  const modal = topModal();
+  const reachable = (element: HTMLElement) => visible(element) && (!modal || modal.contains(element));
+  const anchors = document.querySelectorAll<HTMLElement>(`[${attribute}="${quote(id)}"]`);
+  for (const element of anchors) if (reachable(element)) return element;
+  const trigger = menuTrigger(id);
+  return trigger && trigger.getAttribute("aria-expanded") !== "true" && reachable(trigger) ? trigger : null;
+}
+
+/** True when the element is the trigger of a closed menu that stands in for the step's anchor. */
+export function isMenuStandIn(element: Element, id: string | undefined, attribute: string): boolean {
+  return Boolean(
+    id &&
+    element.matches('[aria-haspopup="menu"]') &&
+    element.getAttribute("aria-expanded") !== "true" &&
+    element.getAttribute(attribute) !== id,
+  );
+}
+
+/** The anchors on a click's path, innermost first. */
+export function anchorsOnPath(target: EventTarget | null, attribute: string): string[] {
+  const ids: string[] = [];
+  for (let node = target instanceof Element ? target : null; node; node = node.parentElement) {
+    const id = node.getAttribute(attribute);
+    if (id) ids.push(id);
+  }
+  return ids;
+}
+
+export function browserStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}

@@ -1,0 +1,223 @@
+import { Meta, Canvas, Controls } from "@storybook/addon-docs/blocks";
+import { DocHeader, Section } from "../../docs/blocks/page";
+import * as Stories from "./TourProvider.stories";
+
+<Meta of={Stories} />
+
+<DocHeader
+  name="TourProvider"
+  status="beta"
+  sections={["overview", "examples", "props", "accessibility", "guidelines"]}
+/>
+
+<Section id="overview">
+
+The runtime for guided tours that cross pages. `Tour` presents one card and a spotlight; `TourProvider` drives it. It follows
+the host's router, navigates to the page a step lives on, waits for the step's anchor to show up, completes a `do` step when
+the person acts, and remembers which tours were finished or left. It renders `Tour` itself, so there is nothing else to mount.
+
+<Canvas of={Stories.Running} story={{ inline: false, height: "26rem" }} />
+
+### Usage
+
+Render the provider once, inside your router and above the pages. Mark the elements a step points at with `data-tour`, and
+describe the tours as data.
+
+```tsx
+import {
+  TourProvider,
+  TourStartButton,
+  useTours,
+  type TourDefinition,
+} from "@lufia/design-system/components/TourProvider";
+import { Button } from "@lufia/design-system/components/Button";
+
+const tours: TourDefinition[] = [
+  {
+    id: "getting-started",
+    title: "Getting started",
+    steps: [
+      { target: "create", title: "Create a project", body: "Projects hold your tasks." },
+      {
+        route: "/team",
+        target: "invite",
+        title: "Invite a teammate",
+        body: "Send an invite from here.",
+      },
+      { title: "That is all", body: "Reopen this from the help menu." },
+    ],
+  },
+];
+
+<TourProvider
+  tours={tours}
+  location={{ pathname, search }}
+  navigate={(path) => router.push(path)}
+  storageKey={`tours.${userId}`}
+  labels={{
+    next: "Next",
+    back: "Back",
+    skip: "Skip tour",
+    close: "Close tour",
+    finish: "Done",
+    stepOf: (current, total, tour) => `${tour.title}: step ${current} of ${total}`,
+  }}
+  missingBody="This is not on the page right now. You can skip the step."
+  standInNote="It is in this menu."
+>
+  {children}
+</TourProvider>;
+
+// Anywhere below it:
+<Button data-tour="create">New project</Button>;
+<TourStartButton tourId="getting-started">Show me around</TourStartButton>;
+```
+
+Strings in the snippet are plain literals. In your app they arrive through props from your copy layer.
+
+### Wiring a router
+
+The package imports no router. The host passes where it is (`location`) and how to move (`navigate`), from whatever router it
+uses. In pseudo-code:
+
+```tsx
+function Tours({ children }) {
+  const { pathname, search } = useRouterLocation(); // the router's current path and query string
+  const go = useRouterPush(); // the router's navigate or push function
+  return (
+    <TourProvider
+      location={{ pathname, search }}
+      navigate={(path) => go(path)}
+      normalizePath={(path) => path.replace(/^\/[a-z]{2}(?=\/)/, "")} // optional: drop a locale prefix
+      {...otherProps}
+    >
+      {children}
+    </TourProvider>
+  );
+}
+```
+
+`normalizePath` maps a pathname to the form the step routes are written in, so `/en/projects` and `/projects` are the same
+page. It is applied to the current location and to every step route before they are compared; `navigate` still receives the
+route exactly as the step wrote it. Write the wrapper as a Client Component, since it uses the router's hooks.
+
+<Canvas of={Stories.Default} story={{ inline: false, height: "26rem" }} />
+
+</Section>
+
+<Section id="examples">
+
+### Steps
+
+A `TourStepDefinition` has what a `Tour` step has (`title`, `body`, `placement`, `mode`) and four more:
+
+- `target`: the value of the anchor attribute on the element to spotlight. Without one the card is centred.
+- `route`: the page the step lives on (a path, with an optional query). When the person is elsewhere the provider calls
+  `navigate(route)` and waits up to 8 seconds for the page; a step on the page already waits 2.5 seconds for its anchor.
+  While the router is still on the old page, that page's anchors do not count.
+- `matchQuery`: also compare the query of `route`. Without it the path decides: the same page with another query does not
+  navigate.
+- `until`: what completes a `do` step. `{ kind: "click" }` (the default) is a click on the target, `{ kind: "anchor", anchor }`
+  completes when another anchor becomes visible (a dialog opened), and `{ kind: "url", pattern }` when the location (path and
+  query, after `normalizePath`) matches, for example after a save redirects. A URL that already matched when the step began
+  does not count until the page changes or the step's own form is gone.
+
+### Starting a tour
+
+`useTours()` returns `{ start, progress, active }`, or `null` outside a provider. `start(tourId, stepIndex?, route?)` begins at a
+step; `route` replaces that step's route for this run, so a tour started from one record can carry its query. `active` is the
+running `{ tourId, stepIndex }`, and `progress` is `{ done, dismissed }`: lists of tour ids, read from `localStorage` under
+`storageKey` after hydration (empty on the server), and tolerant of storage that throws.
+
+`TourStartButton` is a ghost `Button` that calls `start`. It renders nothing without a provider or for an unknown `tourId`,
+so it can sit in shared content. Its `onClick` runs first; call `event.preventDefault()` to keep the tour from starting.
+
+`onFinish(tourId)` and `onDismiss(tourId)` run after the progress is saved. A tour that was left and is then finished moves
+from `dismissed` to `done`; leaving a finished tour keeps it `done`.
+
+### A step that waits for the person
+
+<Canvas of={Stories.WaitsForTheTarget} story={{ inline: false, height: "26rem" }} />
+
+### Steps behind an overflow menu
+
+The items of `MoreActions` (and the secondary actions of `PageActions` that moved into it) exist in the page only while the
+menu is open. Give an item `attributes: { "data-tour": "archive" }`: the menu root then lists such anchors in
+`data-tour-menu-targets`, and while the menu is closed the provider spotlights the menu's trigger in place of the item and
+appends `standInNote` to the body. Once the menu is open the item itself is spotlighted. A host that anchors with another
+attribute (`anchorAttribute`) passes its own `data-tour-menu-targets` list to the menu.
+
+<Canvas of={Stories.InsideAMenu} story={{ inline: false, height: "26rem" }} />
+
+### Anchors and modals
+
+An anchor counts only when it is visible and reachable: with a modal open, only anchors inside the topmost one are found, so a
+step never spotlights something the person cannot use. When the target is missing while a modal is open, the card says it is
+blocked instead of missing. `dialogLayout` and `compactOnTyping` pass through to `Tour`.
+
+### What the provider owns
+
+The card is the package `Tour`, so keys, focus and Escape follow `Tour`: Escape and the arrow keys act on the card, never in a
+field of the page, and an open menu or dialog closes before the tour. The provider adds the rest:
+
+- Starting a tour while another runs leaves the running one as dismissed (`onDismiss` is called for it), then starts the new
+  one.
+- Unmounting the provider (a layout switch, a sign-out) drops the tour without recording a dismissal, and cancels a start that
+  was still pending.
+- Changing `storageKey` reads the progress stored under the new key.
+- A `route` given to `start` is compared with its query too, so the same page for another record navigates.
+- When the tour ends, focus returns to the element that had it when the tour started.
+
+</Section>
+
+<Section id="props">
+
+<Controls of={Stories.Default} />
+
+</Section>
+
+<Section id="accessibility">
+
+### Keyboard
+
+The keys are those of `Tour`.
+
+| Key                | Where             | Action                                                                                      |
+| ------------------ | ----------------- | ------------------------------------------------------------------------------------------- |
+| Right / Left arrow | Focus on the card | Next / previous step (reversed in right-to-left text); an arrow key never finishes the tour |
+| Escape             | Card or no focus  | Leaves the tour. A menu or dialog opened above it closes first                              |
+| Tab / Shift+Tab    | Card              | Moves between the card's buttons; focus is not trapped                                      |
+| Enter / Space      | A button          | Activates it, including `TourStartButton`                                                   |
+
+The right arrow does not move on from a `do` step, and arrow keys with Alt, Ctrl, Meta or Shift are left to the browser.
+
+### Accessibility
+
+- The card is the `Tour` card: `role="dialog"` with `aria-modal="false"`, named by the step title and described by its body,
+  with the step counter announced politely when the step changes. The page stays operable.
+- While the provider waits for a page or an anchor the card says so (`labels.seeking`); a step whose target never appears says
+  `missingBody` and offers to skip it. Nothing hangs silently.
+- When the tour ends, focus goes back to the control that started it if it is still in the page.
+- Every string comes from your props, so the card is as translatable as the rest of the page.
+
+</Section>
+
+<Section id="guidelines">
+
+### When to use
+
+- A walkthrough that spans more than one page, or that has to wait for the person to act.
+- Tours whose done and dismissed state should survive a reload.
+
+### When not to use
+
+- A single-page tour you drive from your own state: use `Tour` directly.
+- Instructions the person needs to complete a task: put them next to the control, in help text.
+- A checklist of setup work with progress: use `SetupGuide`.
+
+### Content guidelines
+
+Tour titles name what the person will learn; the counter reads best as "Tour title: step 2 of 5". Keep `missingBody` neutral:
+the target may be missing for a reason the person cannot fix (no permission, nothing to show yet), so say they can skip it.
+
+</Section>

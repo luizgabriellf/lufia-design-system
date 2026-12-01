@@ -81,6 +81,7 @@ export * from "./components/TextInput";
 export * from "./components/Toast";
 export * from "./components/Tooltip";
 export * from "./components/Tour";
+export * from "./components/TourProvider";
 export * from "./components/useBodyScrollLock";
 export * from "./components/useDismiss";
 export * from "./components/useFocusTrap";

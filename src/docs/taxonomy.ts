@@ -153,6 +153,11 @@ export const ENTRIES: Entry[] = [
     "A non-modal guided tour: a card that walks through steps with a spotlight on each target, while the page stays usable.",
   ),
   c(
+    "TourProvider",
+    "Overlays",
+    "The runtime for guided tours across pages: it follows the host's router, waits for each step's anchor, completes do steps when the person acts and remembers progress.",
+  ),
+  c(
     "ConfirmDialog",
     "Overlays",
     "A modal question that has to be answered, with a destructive variant.",

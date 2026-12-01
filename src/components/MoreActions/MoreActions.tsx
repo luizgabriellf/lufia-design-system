@@ -511,8 +511,11 @@ export function MoreActions({
       {entries}
     </ul>
   );
+  // A closed menu has no item in the page: this lists the tour anchors its items hold, so a tour can point at the trigger.
+  const tourTargets = items.flatMap((item) => item.attributes?.["data-tour"] ?? []).join(" ");
   return (
     <div
+      data-tour-menu-targets={tourTargets || undefined}
       {...rest}
       ref={rootRef}
       className={[styles.root, className].filter(Boolean).join(" ")}

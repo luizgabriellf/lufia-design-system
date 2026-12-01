@@ -66,6 +66,22 @@ export const FIXTURES = {
       stepOf: (current, total) => current + " of " + total,
     }`,
   },
+  TourProvider: {
+    tours: `[{ id: "intro", steps: [{ title: "Step", body: "Body" }] }]`,
+    location: `{ pathname: "/", search: "" }`,
+    navigate: `() => {}`,
+    storageKey: `"smoke.tours"`,
+    labels: `{
+      next: "Next",
+      back: "Back",
+      skip: "Skip",
+      close: "Close",
+      finish: "Done",
+      stepOf: (current, total) => current + " of " + total,
+    }`,
+    missingBody: `"Not on screen"`,
+  },
+  TourStartButton: { tourId: `"intro"` },
   Pagination: {
     labels: `{
       nav: "Pages",

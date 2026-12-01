@@ -53,6 +53,7 @@ The package is pre-1.0 and not on npm yet: consuming apps install from a git tag
 - [Popover](https://luizgabriellf.github.io/lufia-design-system/ai/components/Popover.md): A non-modal panel anchored to a trigger, for content that needs more room than a menu and less ceremony than a dialog. (beta)
 - [Tooltip](https://luizgabriellf.github.io/lufia-design-system/ai/components/Tooltip.md): A short, non-interactive text that names or explains a control on hover and keyboard focus. (beta)
 - [Tour](https://luizgabriellf.github.io/lufia-design-system/ai/components/Tour.md): A non-modal guided tour: a card that walks through steps with a spotlight on each target, while the page stays usable. (beta)
+- [TourProvider](https://luizgabriellf.github.io/lufia-design-system/ai/components/TourProvider.md): The runtime for guided tours across pages: it follows the host's router, waits for each step's anchor, completes do steps when the person acts and remembers progress. (beta)
 
 ## Components: Navigation
 
@@ -145,7 +146,7 @@ The package is pre-1.0 and not on npm yet: consuming apps install from a git tag
 
 - [Actions](https://luizgabriellf.github.io/lufia-design-system/llms-actions.txt): the 7 Actions specs, inline.
 - [Forms](https://luizgabriellf.github.io/lufia-design-system/llms-forms.txt): the 17 Forms specs, inline.
-- [Overlays](https://luizgabriellf.github.io/lufia-design-system/llms-overlays.txt): the 8 Overlays specs, inline.
+- [Overlays](https://luizgabriellf.github.io/lufia-design-system/llms-overlays.txt): the 9 Overlays specs, inline.
 - [Navigation](https://luizgabriellf.github.io/lufia-design-system/llms-navigation.txt): the 11 Navigation specs, inline.
 - [Data display](https://luizgabriellf.github.io/lufia-design-system/llms-data-display.txt): the 26 Data display specs, inline.
 - [Feedback](https://luizgabriellf.github.io/lufia-design-system/llms-feedback.txt): the 10 Feedback specs, inline.
