@@ -124,13 +124,31 @@ A `TourStepDefinition` has what a `Tour` step has (`title`, `body`, `placement`,
 
 ### Starting a tour
 
-`useTours()` returns `{ start, progress, active }`, or `null` outside a provider. `start(tourId, stepIndex?, route?)` begins at a
+`useTours()` returns `{ start, offer, progress, active }`, or `null` outside a provider. `start(tourId, stepIndex?, route?)` begins at a
 step; `route` replaces that step's route for this run, so a tour started from one record can carry its query. `active` is the
 running `{ tourId, stepIndex }`, and `progress` is `{ done, dismissed }`: lists of tour ids, read from `localStorage` under
 `storageKey` after hydration (empty on the server), and tolerant of storage that throws.
 
 `TourStartButton` is a ghost `Button` that calls `start`. It renders nothing without a provider or for an unknown `tourId`,
 so it can sit in shared content. Its `onClick` runs first; call `event.preventDefault()` to keep the tour from starting.
+
+### Offering a tour once
+
+`offer(tourId, stepIndex?, route?)` starts a tour like `start`, but only when the person has neither finished nor left it,
+no tour is running and none is about to start. It reads the stored progress when called, so it is safe in an effect right
+after hydration, and returns whether the tour will start. `useTourOffer(tourId, enabled?)` calls it once per mount while
+`enabled` (default `true`): render it on the page a welcome tour belongs to, gated on what the page knows (for example, the
+first visit of a new account). Leaving the tour with Escape or the skip button records it as dismissed, so it is never
+offered again; keep a `TourStartButton` somewhere (a help menu, settings) to replay it.
+
+```tsx
+import { useTourOffer } from "@lufia/design-system/components/TourProvider";
+
+export function WelcomeOffer({ isNewAccount }: { isNewAccount: boolean }) {
+  useTourOffer("welcome", isNewAccount);
+  return null;
+}
+```
 
 `onFinish(tourId)` and `onDismiss(tourId)` run after the progress is saved. A tour that was left and is then finished moves
 from `dismissed` to `done`; leaving a finished tour keeps it `done`.
@@ -208,6 +226,7 @@ The right arrow does not move on from a `do` step, and arrow keys with Alt, Ctrl
 
 - A walkthrough that spans more than one page, or that has to wait for the person to act.
 - Tours whose done and dismissed state should survive a reload.
+- A welcome tour that starts by itself once (`useTourOffer`) and can be replayed from a button.
 
 ### When not to use
 

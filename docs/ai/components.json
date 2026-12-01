@@ -24633,7 +24633,7 @@
           "name": "TourNavigation",
           "kind": "type",
           "description": "What `useTours()` returns inside a `TourProvider`.",
-          "definition": "{ start: (tourId: string, stepIndex?: number | undefined, route?: string | undefined) => void; progress: TourProgress; active: { tourId: string; stepIndex: number; } | null; }"
+          "definition": "{ start: (tourId: string, stepIndex?: number | undefined, route?: string | undefined) => void; offer: (tourId: string, stepIndex?: number | undefined, route?: string | undefined) => boolean; progress: TourProgress; active: { tourId: string; stepIndex: number; } | null; }"
         },
         {
           "name": "TourProgress",
@@ -24864,6 +24864,28 @@
           "definition": "{ route?: string | undefined; matchQuery?: boolean | undefined; target?: string | undefined; title: ReactNode; body: ReactNode; mode?: \"read\" | \"do\" | undefined; until?: TourCondition | undefined; placement?: \"auto\" | Side | undefined; missingBody?: ReactNode; }"
         },
         {
+          "name": "useTourOffer",
+          "kind": "hook",
+          "description": "Offers a tour once per mount while `enabled` (default `true`): it starts by itself unless the person already finished or left it (see `TourNavigation.offer`). For a first-visit welcome tour on a landing page. Does nothing without a provider.",
+          "signature": "(tourId: string, enabled?: boolean): void",
+          "parameters": [
+            {
+              "name": "tourId",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "enabled",
+              "type": "boolean",
+              "required": false,
+              "description": ""
+            }
+          ],
+          "returns": "void",
+          "returnMembers": null
+        },
+        {
           "name": "useTours",
           "kind": "hook",
           "description": "The tour controls, or `null` outside a `TourProvider`: callers then render nothing.",
@@ -24876,6 +24898,12 @@
               "type": "(tourId: string, stepIndex?: number | undefined, route?: string | undefined) => void",
               "required": true,
               "description": "Starts a tour at `stepIndex` (default `0`). `route` replaces that step's own route for this run, so a start from one record can carry its query. An unknown id does nothing. A tour that is already running is left as dismissed first (`onDismiss` is called for it). The first step is looked up a tick later, so a menu that launched the tour can close first."
+            },
+            {
+              "name": "offer",
+              "type": "(tourId: string, stepIndex?: number | undefined, route?: string | undefined) => boolean",
+              "required": true,
+              "description": "Starts a tour like `start`, but only when the person has neither finished nor left it, no tour is running and none is about to start; the stored progress is read at call time, so it is safe in an effect right after hydration. Returns whether the tour will start. For a tour that should run by itself once, such as a first-visit welcome; see `useTourOffer`."
             },
             {
               "name": "progress",
@@ -24895,7 +24923,7 @@
       "aliases": {
         "TourCondition": "{ kind: \"click\"; } | { kind: \"anchor\"; anchor: string; } | { kind: \"url\"; pattern: RegExp; }",
         "TourDefinition": "{ id: string; title?: string | undefined; steps: readonly TourStepDefinition[]; }",
-        "TourNavigation": "{ start: (tourId: string, stepIndex?: number | undefined, route?: string | undefined) => void; progress: TourProgress; active: { tourId: string; stepIndex: number; } | null; }",
+        "TourNavigation": "{ start: (tourId: string, stepIndex?: number | undefined, route?: string | undefined) => void; offer: (tourId: string, stepIndex?: number | undefined, route?: string | undefined) => boolean; progress: TourProgress; active: { tourId: string; stepIndex: number; } | null; }",
         "TourProgress": "{ done: string[]; dismissed: string[]; }",
         "TourProviderLabels": "Omit<TourLabels, \"stepOf\"> & { stepOf: (current: number, total: number, tour: TourDefinition) => string; }",
         "TourStartButtonProps": "Omit<AsButton, \"children\" | \"ref\" | \"href\" | \"onClick\" | \"render\"> & { ref?: Ref<HTMLButtonElement> | undefined; tourId: string; stepIndex?: number | undefined; route?: string | undefined; onClick?: ((event: MouseEvent<HTMLButtonElement, MouseEvent>) => void) | undefined; children: ReactNode; }",
@@ -24931,7 +24959,8 @@
         },
         "whenToUse": [
           "A walkthrough that spans more than one page, or that has to wait for the person to act.",
-          "Tours whose done and dismissed state should survive a reload."
+          "Tours whose done and dismissed state should survive a reload.",
+          "A welcome tour that starts by itself once (`useTourOffer`) and can be replayed from a button."
         ],
         "whenNotToUse": [
           "A single-page tour you drive from your own state: use `Tour` directly.",

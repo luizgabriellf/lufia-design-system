@@ -1220,7 +1220,7 @@ through `labels`, and never start a tour the person did not ask for more than on
 
 - Status: beta
 - Category: Overlays
-- Import: `import { TourProvider, TourStartButton, useTours } from "@lufia/design-system/components/TourProvider"`
+- Import: `import { TourProvider, TourStartButton, useTourOffer, useTours } from "@lufia/design-system/components/TourProvider"`
 - Also from: `@lufia/design-system`
 - Source: [src/components/TourProvider](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/TourProvider)
 - Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-overlays-tourprovider--docs)
@@ -1235,6 +1235,7 @@ the person acts, and remembers which tours were finished or left. It renders `To
 
 - A walkthrough that spans more than one page, or that has to wait for the person to act.
 - Tours whose done and dismissed state should survive a reload.
+- A welcome tour that starts by itself once (`useTourOffer`) and can be replayed from a button.
 
 ### When not to use
 
@@ -1248,6 +1249,7 @@ the person acts, and remembers which tours were finished or left. It renders `To
 | --- | --- |
 | `TourProvider` | component |
 | `TourStartButton` | component |
+| `useTourOffer` | hook |
 | `useTours` | hook |
 
 ### API
@@ -1290,6 +1292,19 @@ the person acts, and remembers which tours were finished or left. It renders `To
 
 Other native element attributes pass through to the root element.
 
+#### `useTourOffer`
+
+Offers a tour once per mount while `enabled` (default `true`): it starts by itself unless the person already finished or left it (see `TourNavigation.offer`). For a first-visit welcome tour on a landing page. Does nothing without a provider.
+
+```ts
+useTourOffer(tourId: string, enabled?: boolean): void
+```
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `tourId` | `string` | yes |  |
+| `enabled` | `boolean` | no |  |
+
 #### `useTours`
 
 The tour controls, or `null` outside a `TourProvider`: callers then render nothing.
@@ -1303,6 +1318,7 @@ Returned members:
 | Member | Type | Required | Description |
 | --- | --- | --- | --- |
 | `start` | `(tourId: string, stepIndex?: number \| undefined, route?: string \| undefined) => void` | yes | Starts a tour at `stepIndex` (default `0`). `route` replaces that step's own route for this run, so a start from one record can carry its query. An unknown id does nothing. A tour that is already running is left as dismissed first (`onDismiss` is called for it). The first step is looked up a tick later, so a menu that launched the tour can close first. |
+| `offer` | `(tourId: string, stepIndex?: number \| undefined, route?: string \| undefined) => boolean` | yes | Starts a tour like `start`, but only when the person has neither finished nor left it, no tour is running and none is about to start; the stored progress is read at call time, so it is safe in an effect right after hydration. Returns whether the tour will start. For a tour that should run by itself once, such as a first-visit welcome; see `useTourOffer`. |
 | `progress` | `TourProgress` | yes | The tours finished and the tours left early, persisted under `storageKey`. Empty on the server and until hydration. |
 | `active` | `{ tourId: string; stepIndex: number; } \| null` | yes | The tour that is running and its current step, or `null`. |
 
@@ -1310,7 +1326,7 @@ Returned members:
 
 - `TourCondition`: `{ kind: "click"; } | { kind: "anchor"; anchor: string; } | { kind: "url"; pattern: RegExp; }`
 - `TourDefinition`: `{ id: string; title?: string | undefined; steps: readonly TourStepDefinition[]; }`
-- `TourNavigation`: `{ start: (tourId: string, stepIndex?: number | undefined, route?: string | undefined) => void; progress: TourProgress; active: { tourId: string; stepIndex: number; } | null; }`
+- `TourNavigation`: `{ start: (tourId: string, stepIndex?: number | undefined, route?: string | undefined) => void; offer: (tourId: string, stepIndex?: number | undefined, route?: string | undefined) => boolean; progress: TourProgress; active: { tourId: string; stepIndex: number; } | null; }`
 - `TourProgress`: `{ done: string[]; dismissed: string[]; }`
 - `TourProviderLabels`: `Omit<TourLabels, "stepOf"> & { stepOf: (current: number, total: number, tour: TourDefinition) => string; }`
 - `TourStartButtonProps`: `Omit<AsButton, "children" | "ref" | "href" | "onClick" | "render"> & { ref?: Ref<HTMLButtonElement> | undefined; tourId: string; stepIndex?: number | undefined; route?: string | undefined; onClick?: ((event: MouseEvent<HTMLButtonElement, MouseEvent>) => void) | undefined; children: ReactNode; }`

@@ -567,6 +567,13 @@ describe("AppShell slots", () => {
       expect(within(floatBar()).getByRole("button", { name: "Menu" })).toHaveAttribute("data-tour", "menu");
     });
 
+    it("passes the search data-* to the sidebar's search entry too", () => {
+      setup({ search: { label: "Search…", onSelect: () => {}, data: { "data-tour": "search" } } });
+      const entries = screen.getAllByRole("button", { name: /Search/ });
+      expect(entries.filter((entry) => !floatBar().contains(entry))).toHaveLength(1);
+      for (const entry of entries) expect(entry).toHaveAttribute("data-tour", "search");
+    });
+
     it("reaches a primary action rendered as a link", () => {
       setup({ primaryAction: { label: "New item", href: "/new", data: { "data-tour": "primary" } } });
       expect(within(floatBar()).getByRole("link", { name: /New item/ })).toHaveAttribute(

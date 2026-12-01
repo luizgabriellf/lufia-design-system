@@ -33,6 +33,12 @@ export type TourNavigation = {
    * launched the tour can close first.
    */
   start: (tourId: string, stepIndex?: number, route?: string) => void;
+  /**
+   * Starts a tour like `start`, but only when the person has neither finished nor left it, no tour is running and none is
+   * about to start; the stored progress is read at call time, so it is safe in an effect right after hydration. Returns
+   * whether the tour will start. For a tour that should run by itself once, such as a first-visit welcome; see `useTourOffer`.
+   */
+  offer: (tourId: string, stepIndex?: number, route?: string) => boolean;
   /** The tours finished and the tours left early, persisted under `storageKey`. Empty on the server and until hydration. */
   progress: TourProgress;
   /** The tour that is running and its current step, or `null`. */
@@ -221,6 +227,14 @@ export function TourProvider({
     },
     [controller],
   );
+  const offer = useCallback(
+    (tourId: string, stepIndex = 0, route?: string) => {
+      const found = toursRef.current.find((tour) => tour.id === tourId);
+      if (!found) return false;
+      return controller.offer(route ? withStepRoute(found, stepIndex, route) : found, stepIndex);
+    },
+    [controller],
+  );
   // Keyed by the ids, so an inline `tours` array does not re-render every consumer on each render.
   const ids = tours.map((tour) => tour.id).join("\u0000");
   const known = useMemo(() => new Set(ids.split("\u0000")), [ids]);
@@ -230,6 +244,7 @@ export function TourProvider({
     () => ({
       api: {
         start,
+        offer,
         progress,
         active:
           activeId !== undefined && activeStep !== undefined
@@ -238,7 +253,7 @@ export function TourProvider({
       },
       known,
     }),
-    [start, progress, activeId, activeStep, known],
+    [start, offer, progress, activeId, activeStep, known],
   );
 
   return (
@@ -258,6 +273,20 @@ export function TourProvider({
       ) : null}
     </TourContext.Provider>
   );
+}
+
+/**
+ * Offers a tour once per mount while `enabled` (default `true`): it starts by itself unless the person already finished or
+ * left it (see `TourNavigation.offer`). For a first-visit welcome tour on a landing page. Does nothing without a provider.
+ */
+export function useTourOffer(tourId: string, enabled = true): void {
+  const tours = useTours();
+  const offered = useRef(false);
+  useEffect(() => {
+    if (!tours || !enabled || offered.current) return;
+    offered.current = true;
+    tours.offer(tourId);
+  }, [tours, tourId, enabled]);
 }
 
 export type TourStartButtonProps = Omit<
