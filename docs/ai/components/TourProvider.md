@@ -86,7 +86,7 @@ Returned members:
 
 | Member | Type | Required | Description |
 | --- | --- | --- | --- |
-| `start` | `(tourId: string, stepIndex?: number \| undefined, route?: string \| undefined) => void` | yes | Starts a tour at `stepIndex` (default `0`). `route` replaces that step's own route for this run, so a start from one record can carry its query. An unknown id does nothing. The first step is looked up a tick later, so a menu that launched the tour can close first. |
+| `start` | `(tourId: string, stepIndex?: number \| undefined, route?: string \| undefined) => void` | yes | Starts a tour at `stepIndex` (default `0`). `route` replaces that step's own route for this run, so a start from one record can carry its query. An unknown id does nothing. A tour that is already running is left as dismissed first (`onDismiss` is called for it). The first step is looked up a tick later, so a menu that launched the tour can close first. |
 | `progress` | `TourProgress` | yes | The tours finished and the tours left early, persisted under `storageKey`. Empty on the server and until hydration. |
 | `active` | `{ tourId: string; stepIndex: number; } \| null` | yes | The tour that is running and its current step, or `null`. |
 
@@ -158,9 +158,8 @@ Keyboard:
 
 | Key | Action |
 | --- | --- |
-| Right / Left arrow | Focus on the card or body \| Next / previous step; the right arrow does not move on from a `do` step |
-| Enter | Focus on the card, not on a button \| Next step |
-| Escape | Anywhere \| Leaves the tour; an open dialog stays open |
+| Right / Left arrow | Focus on the card \| Next / previous step (reversed in right-to-left text); an arrow key never finishes the tour |
+| Escape | Card or no focus \| Leaves the tour. A menu or dialog opened above it closes first |
 | Tab / Shift+Tab | Card \| Moves between the card's buttons; focus is not trapped |
 | Enter / Space | A button \| Activates it, including `TourStartButton` |
 

@@ -157,9 +157,16 @@ blocked instead of missing. `dialogLayout` and `compactOnTyping` pass through to
 
 ### What the provider owns
 
-It turns off the card's close button, Escape and arrow-key handling and does those itself: Escape leaves the tour (and stops
-the key, so an open dialog stays open), and the arrow keys and Enter step while focus is on the card or on the page body. The
-card always offers the skip button. When the tour ends, focus returns to the element that had it when the tour started.
+The card is the package `Tour`, so keys, focus and Escape follow `Tour`: Escape and the arrow keys act on the card, never in a
+field of the page, and an open menu or dialog closes before the tour. The provider adds the rest:
+
+- Starting a tour while another runs leaves the running one as dismissed (`onDismiss` is called for it), then starts the new
+  one.
+- Unmounting the provider (a layout switch, a sign-out) drops the tour without recording a dismissal, and cancels a start that
+  was still pending.
+- Changing `storageKey` reads the progress stored under the new key.
+- A `route` given to `start` is compared with its query too, so the same page for another record navigates.
+- When the tour ends, focus returns to the element that had it when the tour started.
 
 </Section>
 
@@ -173,13 +180,16 @@ card always offers the skip button. When the tour ends, focus returns to the ele
 
 ### Keyboard
 
-| Key                | Where                              | Action                                                                  |
-| ------------------ | ---------------------------------- | ----------------------------------------------------------------------- |
-| Right / Left arrow | Focus on the card or body          | Next / previous step; the right arrow does not move on from a `do` step |
-| Enter              | Focus on the card, not on a button | Next step                                                               |
-| Escape             | Anywhere                           | Leaves the tour; an open dialog stays open                              |
-| Tab / Shift+Tab    | Card                               | Moves between the card's buttons; focus is not trapped                  |
-| Enter / Space      | A button                           | Activates it, including `TourStartButton`                               |
+The keys are those of `Tour`.
+
+| Key                | Where             | Action                                                                                      |
+| ------------------ | ----------------- | ------------------------------------------------------------------------------------------- |
+| Right / Left arrow | Focus on the card | Next / previous step (reversed in right-to-left text); an arrow key never finishes the tour |
+| Escape             | Card or no focus  | Leaves the tour. A menu or dialog opened above it closes first                              |
+| Tab / Shift+Tab    | Card              | Moves between the card's buttons; focus is not trapped                                      |
+| Enter / Space      | A button          | Activates it, including `TourStartButton`                                                   |
+
+The right arrow does not move on from a `do` step, and arrow keys with Alt, Ctrl, Meta or Shift are left to the browser.
 
 ### Accessibility
 

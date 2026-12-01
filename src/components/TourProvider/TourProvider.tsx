@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type MouseEvent as ReactMouseEvent,
@@ -28,7 +29,7 @@ export type TourProviderLabels = Omit<TourLabels, "stepOf"> & {
 export type TourNavigation = {
   /**
    * Starts a tour at `stepIndex` (default `0`). `route` replaces that step's own route for this run, so a start from one
-   * record can carry its query. An unknown id does nothing. The first step is looked up a tick later, so a menu that
+   * record can carry its query. An unknown id does nothing. A tour that is already running is left as dismissed first (`onDismiss` is called for it). The first step is looked up a tick later, so a menu that
    * launched the tour can close first.
    */
   start: (tourId: string, stepIndex?: number, route?: string) => void;
@@ -138,8 +139,6 @@ function Overlay({
       compactOnTyping={compactOnTyping}
       showCloseButton={false}
       skipOnLastStep
-      closeOnEscape={false}
-      arrowKeyNavigation={false}
       onStepChange={(next) => (next > index ? machine.next() : machine.previous())}
       onFinish={() => machine.next()}
       onClose={() => machine.exit()}
@@ -200,57 +199,46 @@ export function TourProvider({
     const timer = window.setInterval(() => machine.tick(), TICK_MS);
     const onClick = (event: MouseEvent) =>
       machine.clicked(anchorsOnPath(event.target, controller.anchorAttribute));
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        // Leave the tour first; an open dialog stays open.
-        event.preventDefault();
-        event.stopPropagation();
-        machine.exit();
-        return;
-      }
-      const target = event.target as HTMLElement | null;
-      const inCard = Boolean(target?.closest?.('[data-lufia-part="card"]'));
-      if (!inCard && target !== document.body) return;
-      if (event.key === "ArrowRight" || (event.key === "Enter" && target?.tagName !== "BUTTON")) {
-        event.preventDefault();
-        machine.next();
-      } else if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        machine.previous();
-      }
-    };
     document.addEventListener("click", onClick, true);
-    window.addEventListener("keydown", onKey, true);
     return () => {
       window.clearInterval(timer);
       document.removeEventListener("click", onClick, true);
-      window.removeEventListener("keydown", onKey, true);
     };
   }, [controller, machine, running]);
 
-  // A route change unmounts the page (and any page dialog), never the tour; unmounting the provider ends it.
-  useEffect(() => () => machine.exit(), [machine]);
+  // Going away (a layout switch, a sign-out) is not the person leaving: nothing is recorded, nothing stays pending.
+  useEffect(() => () => controller.dispose(), [controller]);
 
+  const toursRef = useRef(tours);
+  useEffect(() => {
+    toursRef.current = tours;
+  });
   const start = useCallback(
     (tourId: string, stepIndex = 0, route?: string) => {
-      const found = tours.find((tour) => tour.id === tourId);
+      const found = toursRef.current.find((tour) => tour.id === tourId);
       if (!found) return;
-      const tour = route ? withStepRoute(found, stepIndex, route) : found;
-      // Let the menu that launched the tour close before the first anchor is looked up.
-      window.setTimeout(() => controller.start(tour, stepIndex), 0);
+      controller.schedule(route ? withStepRoute(found, stepIndex, route) : found, stepIndex);
     },
-    [controller, tours],
+    [controller],
   );
+  // Keyed by the ids, so an inline `tours` array does not re-render every consumer on each render.
+  const ids = tours.map((tour) => tour.id).join("\u0000");
+  const known = useMemo(() => new Set(ids.split("\u0000")), [ids]);
+  const activeId = snapshot?.tour.id;
+  const activeStep = snapshot?.index;
   const value = useMemo<TourContextValue>(
     () => ({
       api: {
         start,
         progress,
-        active: snapshot ? { tourId: snapshot.tour.id, stepIndex: snapshot.index } : null,
+        active:
+          activeId !== undefined && activeStep !== undefined
+            ? { tourId: activeId, stepIndex: activeStep }
+            : null,
       },
-      known: new Set(tours.map((tour) => tour.id)),
+      known,
     }),
-    [start, progress, snapshot, tours],
+    [start, progress, activeId, activeStep, known],
   );
 
   return (

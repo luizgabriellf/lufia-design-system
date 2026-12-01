@@ -84,11 +84,13 @@ export function stepOnRoute(
   return [...queryOf(step.route)].every(([key, value]) => actual.get(key) === value);
 }
 
-/** A copy of the tour whose step `index` lives on `route`: one run on a named record, without a second definition. */
+/** A copy of the tour whose step `index` lives on `route` (query included): one run on a named record, without a second definition. */
 export function withStepRoute(tour: TourDefinition, index: number, route: string): TourDefinition {
   return {
     ...tour,
-    steps: tour.steps.map((step, position) => (position === index ? { ...step, route } : step)),
+    steps: tour.steps.map((step, position) =>
+      position === index ? { ...step, route, matchQuery: true } : step,
+    ),
   };
 }
 
@@ -184,6 +186,13 @@ export class TourMachine<A> {
     this.finish(false);
   }
 
+  /** Drops the running tour without recording an outcome: the host is going away, the person did not leave. */
+  discard() {
+    if (!this.snapshot) return;
+    this.snapshot = null;
+    this.emit();
+  }
+
   /** The anchors on the path of a click, innermost first. */
   clicked(anchors: readonly string[]) {
     const step = this.step;
@@ -216,7 +225,7 @@ export class TourMachine<A> {
     if (current.status === "ready") {
       // The anchor went away (a dialog closed, the page changed): look for it again.
       this.since = this.env.now();
-      this.timeout = SEEK_TIMEOUT_MS;
+      this.timeout = arrived ? SEEK_TIMEOUT_MS : NAVIGATION_TIMEOUT_MS;
       return this.update({ status: "seeking", anchor: null });
     }
     if (current.status === "seeking" && this.env.now() - this.since >= this.timeout) {
@@ -228,6 +237,8 @@ export class TourMachine<A> {
     if (condition.kind === "anchor") return this.env.findAnchor(condition.anchor) !== null;
     if (condition.kind === "url") {
       const here = this.env.location();
+      // A global or sticky pattern remembers where its last match ended.
+      condition.pattern.lastIndex = 0;
       if (!condition.pattern.test(here)) return false;
       // A query left by an earlier save must not complete this step: the page has to change since the step began, or the
       // step's own form has to be gone.
@@ -253,11 +264,13 @@ export class TourMachine<A> {
     this.sawAnchor = false;
     this.since = this.env.now();
     this.timeout = SEEK_TIMEOUT_MS;
-    if (step.route && !stepOnRoute(step, this.env.location(), this.env.normalizePath)) {
+    const away = Boolean(step.route) && !stepOnRoute(step, this.env.location(), this.env.normalizePath);
+    if (away && step.route) {
       this.env.navigate(step.route);
       this.timeout = NAVIGATION_TIMEOUT_MS;
     }
-    this.snapshot = { tour, index, status: step.target ? "seeking" : "ready", anchor: null };
+    // A step on another page is not ready until the router arrives, even with no target to wait for.
+    this.snapshot = { tour, index, status: step.target || away ? "seeking" : "ready", anchor: null };
     this.emit();
     this.tick();
   }

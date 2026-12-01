@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { axe } from "../../test/axe";
 import { MoreActions } from "../MoreActions";
 import {
@@ -178,16 +178,110 @@ describe("TourProvider", () => {
     await waitFor(() => expect(seen.current?.progress.dismissed).toEqual(["intro"]));
   });
 
-  it("steps with the arrow keys from the page and from the card", async () => {
+  it("steps with the arrow keys while focus is on the card, and never finishes with one", async () => {
     const user = userEvent.setup();
     render(<Harness initial="/board" />);
     await user.click(screen.getByRole("button", { name: "Show me how" }));
     await card();
-    (document.activeElement as HTMLElement | null)?.blur();
+    await waitFor(() =>
+      expect(screen.getByRole("dialog")).toContainElement(document.activeElement as HTMLElement),
+    );
     await user.keyboard("{ArrowRight}");
     await waitFor(() => expect(seen.current?.active?.stepIndex).toBe(1));
+    await user.keyboard("{ArrowRight}");
+    await waitFor(() => expect(seen.current?.active?.stepIndex).toBe(2));
+    await user.keyboard("{ArrowRight}");
+    expect(seen.current?.active?.stepIndex).toBe(2);
+    expect(seen.current?.progress.done).toEqual([]);
     await user.keyboard("{ArrowLeft}");
+    await waitFor(() => expect(seen.current?.active?.stepIndex).toBe(1));
+  });
+
+  it("does not take Alt+ArrowLeft, which is the browser's back", async () => {
+    render(<Harness initial="/board" />);
+    act(() => seen.current?.start("intro", 1));
+    await waitFor(() => expect(seen.current?.active?.stepIndex).toBe(1));
+    const event = new KeyboardEvent("keydown", {
+      key: "ArrowLeft",
+      altKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    screen.getByRole("dialog").dispatchEvent(event);
+    document.body.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+    expect(seen.current?.active?.stepIndex).toBe(1);
+  });
+
+  it("reads the arrow keys in the reading direction", async () => {
+    const user = userEvent.setup();
+    document.body.style.direction = "rtl";
+    render(<Harness initial="/board" />);
+    act(() => seen.current?.start("intro", 1));
+    await waitFor(() => expect(seen.current?.active?.stepIndex).toBe(1));
+    await waitFor(() =>
+      expect(screen.getByRole("dialog")).toContainElement(document.activeElement as HTMLElement),
+    );
+    await user.keyboard("{ArrowRight}");
     await waitFor(() => expect(seen.current?.active?.stepIndex).toBe(0));
+    document.body.style.direction = "";
+  });
+
+  it("closes an open menu with Escape and keeps the tour; the next Escape leaves it", async () => {
+    const user = userEvent.setup();
+    const dismissed: string[] = [];
+    render(
+      <TourProvider
+        tours={[
+          {
+            id: "m",
+            steps: [
+              { target: "export", mode: "do", title: "Export", body: "Open the menu." },
+              { title: "End", body: "Done." },
+            ],
+          },
+        ]}
+        location={{ pathname: "/", search: "" }}
+        navigate={() => {}}
+        storageKey="k"
+        labels={labels}
+        missingBody="Missing"
+        onDismiss={(id) => dismissed.push(id)}
+      >
+        <Probe />
+        <MoreActions
+          label="More actions"
+          items={[{ key: "export", label: "Export", attributes: { "data-tour": "export" } }]}
+        />
+      </TourProvider>,
+    );
+    act(() => seen.current?.start("m"));
+    await screen.findByRole("dialog");
+    await user.click(screen.getByRole("button", { name: "More actions" }));
+    await screen.findByRole("menu");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    expect(seen.current?.active?.tourId).toBe("m");
+    expect(dismissed).toEqual([]);
+    await act(async () => {
+      (screen.getByRole("dialog").querySelector("h2") as HTMLElement | null)?.focus();
+    });
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(seen.current?.active).toBeNull());
+    expect(dismissed).toEqual(["m"]);
+  });
+
+  it("leaves Escape to a text field of the page", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    act(() => seen.current?.start("act"));
+    await screen.findByRole("dialog");
+    const field = document.createElement("input");
+    document.body.append(field);
+    field.focus();
+    await user.keyboard("{Escape}");
+    expect(seen.current?.active?.tourId).toBe("act");
+    field.remove();
   });
 
   it("starts at a step on a route that overrides the step's own", async () => {
@@ -222,10 +316,9 @@ describe("TourProvider", () => {
   });
 
   it("normalizes the pathname before comparing it with step routes", async () => {
-    const user = userEvent.setup();
     const log: string[] = [];
     render(<Harness initial="/en/board" log={log} normalizePath={(path) => path.replace(/^\/en/, "")} />);
-    await user.click(screen.getByRole("button", { name: "Show me the board" }));
+    act(() => seen.current?.start("intro", 1, "/board"));
     await waitFor(() => expect(seen.current?.active?.stepIndex).toBe(1));
     expect(log).toEqual([]);
   });
@@ -308,6 +401,176 @@ describe("TourProvider", () => {
     await card();
     expect(await axe(document.body)).toHaveNoViolations();
     expect(container).toBeTruthy();
+  });
+});
+
+function Rerendered({ tourList }: { tourList: TourDefinition[] }) {
+  return (
+    <TourProvider
+      tours={tourList}
+      location={{ pathname: "/", search: "" }}
+      navigate={() => {}}
+      storageKey="k"
+      labels={labels}
+      missingBody="Missing"
+    >
+      <Counter />
+    </TourProvider>
+  );
+}
+const renders = { count: 0 };
+const Counter = memo(function Counter() {
+  useTours();
+  useEffect(() => {
+    renders.count += 1;
+  });
+  return null;
+});
+
+const slowRouter = { navigate: () => {} } as const;
+const centred: TourDefinition[] = [
+  { id: "c", steps: [{ route: "/board", title: "Centred", body: "Hello." }] },
+];
+
+describe("lifecycle and edge cases", () => {
+  it("re-reads the progress when the storage key changes", () => {
+    window.localStorage.setItem("tours.u1", JSON.stringify({ done: ["intro"], dismissed: [] }));
+    window.localStorage.setItem("tours.u2", JSON.stringify({ done: [], dismissed: ["act"] }));
+    const { rerender } = render(<Harness storageKey="tours.u1" />);
+    expect(seen.current?.progress).toEqual({ done: ["intro"], dismissed: [] });
+    rerender(<Harness storageKey="tours.u2" />);
+    expect(seen.current?.progress).toEqual({ done: [], dismissed: ["act"] });
+  });
+
+  it("holds a target-less step on another page for the navigation timeout, never showing it ready", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    render(
+      <TourProvider
+        tours={centred}
+        location={{ pathname: "/", search: "" }}
+        {...slowRouter}
+        storageKey="k"
+        labels={labels}
+        missingBody="Missing"
+      >
+        <Probe />
+      </TourProvider>,
+    );
+    act(() => seen.current?.start("c"));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(50);
+    });
+    expect(screen.getByRole("dialog")).toHaveAttribute("data-status", "seeking");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+    expect(screen.getByRole("dialog")).toHaveAttribute("data-status", "seeking");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(4000);
+    });
+    expect(screen.getByRole("dialog")).toHaveAttribute("data-status", "missing");
+  });
+
+  it("does nothing after unmount: no pending start, no navigation", async () => {
+    const log: string[] = [];
+    const { unmount } = render(<Harness log={log} />);
+    const current = seen.current;
+    act(() => {
+      current?.start("intro", 1);
+      unmount();
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 40));
+    });
+    expect(log).toEqual([]);
+  });
+
+  it("does not record a dismissal when the provider unmounts during a tour", async () => {
+    const dismissed: string[] = [];
+    const { unmount } = render(<Harness onDismiss={(id) => dismissed.push(id)} />);
+    act(() => seen.current?.start("intro"));
+    await waitFor(() => expect(seen.current?.active?.tourId).toBe("intro"));
+    unmount();
+    expect(dismissed).toEqual([]);
+    expect(window.localStorage.getItem("tours.test")).toBeNull();
+  });
+
+  it("leaves the running tour as dismissed when another one starts", async () => {
+    const dismissed: string[] = [];
+    render(<Harness onDismiss={(id) => dismissed.push(id)} />);
+    act(() => seen.current?.start("intro"));
+    await waitFor(() => expect(seen.current?.active?.tourId).toBe("intro"));
+    act(() => seen.current?.start("act"));
+    await waitFor(() => expect(seen.current?.active?.tourId).toBe("act"));
+    expect(dismissed).toEqual(["intro"]);
+    expect(seen.current?.progress).toEqual({ done: [], dismissed: ["intro"] });
+  });
+
+  it("navigates for a route override on the same path with another query", async () => {
+    const log: string[] = [];
+    render(<Harness initial="/board?project=3" log={log} />);
+    act(() => seen.current?.start("intro", 1, "/board?project=7"));
+    await waitFor(() => expect(log).toEqual(["/board?project=7"]));
+  });
+
+  it("does not re-render consumers when the tours array is a new literal with the same ids", () => {
+    renders.count = 0;
+    const { rerender } = render(<Rerendered tourList={[{ id: "a", steps: [{ title: "A", body: "a" }] }]} />);
+    const first = renders.count;
+    rerender(<Rerendered tourList={[{ id: "a", steps: [{ title: "A", body: "a" }] }]} />);
+    rerender(<Rerendered tourList={[{ id: "a", steps: [{ title: "A", body: "a" }] }]} />);
+    expect(renders.count).toBe(first);
+  });
+
+  it("has no accessibility violations in the missing, blocked and stand-in states", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const view = render(
+      <TourProvider
+        tours={[
+          { id: "gone", steps: [{ target: "nothing", title: "Gone", body: "Not here." }] },
+          { id: "menu", steps: [{ target: "export", title: "Export", body: "In the menu." }] },
+        ]}
+        location={{ pathname: "/", search: "" }}
+        navigate={() => {}}
+        storageKey="k"
+        labels={labels}
+        missingBody="It is not on the page."
+        standInNote="It is in the menu."
+      >
+        <Probe />
+        <MoreActions
+          label="More actions"
+          items={[{ key: "export", label: "Export", attributes: { "data-tour": "export" } }]}
+        />
+      </TourProvider>,
+    );
+    act(() => seen.current?.start("menu"));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300);
+    });
+    expect(screen.getByRole("dialog")).toHaveTextContent("It is in the menu.");
+    expect(await axe(document.body)).toHaveNoViolations();
+
+    act(() => seen.current?.start("gone"));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
+    });
+    expect(screen.getByRole("dialog")).toHaveAttribute("data-status", "missing");
+    expect(await axe(document.body)).toHaveNoViolations();
+
+    const modal = document.createElement("div");
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-label", "Open window");
+    document.body.append(modal);
+    act(() => seen.current?.start("gone"));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
+    });
+    expect(document.querySelector('[data-lufia-part="card"]')).toHaveAttribute("data-status", "blocked");
+    expect(await axe(document.body)).toHaveNoViolations();
+    modal.remove();
+    expect(view.container).toBeTruthy();
   });
 });
 

@@ -29,6 +29,8 @@ export class TourController {
   readonly machine: TourMachine<HTMLElement>;
   private opener: HTMLElement | null = null;
   private progress: TourProgress | null = null;
+  private readonly timers = new Set<number>();
+  private replacing = false;
   private readonly listeners = new Set<() => void>();
 
   constructor(private config: TourControllerConfig) {
@@ -50,7 +52,13 @@ export class TourController {
 
   /** Replaces what the host supplied, after a render. */
   configure(config: TourControllerConfig) {
+    const rekeyed = config.storageKey !== this.config.storageKey;
     this.config = config;
+    if (rekeyed) {
+      // Another person's progress: read it again under the new key.
+      this.progress = null;
+      this.listeners.forEach((listener) => listener());
+    }
   }
 
   /** The attribute that marks anchors, as of the latest render. */
@@ -58,11 +66,33 @@ export class TourController {
     return this.config.anchorAttribute;
   }
 
+  /** Starts a tour a tick later, so the menu that launched it can close first. */
+  schedule(tour: TourDefinition, step: number) {
+    const timer = window.setTimeout(() => {
+      this.timers.delete(timer);
+      this.start(tour, step);
+    }, 0);
+    this.timers.add(timer);
+  }
+
+  /** Starts a tour now. One already running is left as dismissed first. */
   start(tour: TourDefinition, step: number) {
-    if (!this.machine.getSnapshot()) {
+    if (this.machine.getSnapshot()) {
+      this.replacing = true;
+      this.machine.exit();
+      this.replacing = false;
+    } else {
       this.opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     }
     this.machine.start(tour, step);
+  }
+
+  /** The host is going away: clears what is pending and drops the running tour without recording it. */
+  dispose() {
+    this.timers.forEach((timer) => window.clearTimeout(timer));
+    this.timers.clear();
+    this.opener = null;
+    this.machine.discard();
   }
 
   subscribeProgress = (listener: () => void) => {
@@ -81,10 +111,16 @@ export class TourController {
     this.listeners.forEach((listener) => listener());
     if (completed) this.config.onFinish?.(tourId);
     else this.config.onDismiss?.(tourId);
+    // A tour that is being replaced hands focus on to the next one, not back to the page.
+    if (this.replacing) return;
     const back = this.opener;
     this.opener = null;
     if (back?.isConnected && !back.closest("[inert]")) {
-      window.setTimeout(() => back.focus({ preventScroll: true }), 0);
+      const timer = window.setTimeout(() => {
+        this.timers.delete(timer);
+        back.focus({ preventScroll: true });
+      }, 0);
+      this.timers.add(timer);
     }
   }
 }

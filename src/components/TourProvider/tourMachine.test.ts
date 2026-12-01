@@ -224,6 +224,55 @@ describe("TourMachine", () => {
     expect(changed.steps[1]?.route).toBe("/projects/7");
     expect(changed.steps[0]).toBe(tour.steps[0]);
     expect(tour.steps[1]?.route).toBeUndefined();
+    expect(changed.steps[1]?.matchQuery).toBe(true);
+  });
+
+  it("holds a step with no target on another page as seeking, with the navigation timeout", () => {
+    const centred: TourDefinition = {
+      id: "c",
+      steps: [{ route: "/projects/board", title: "Hello", body: "Centred" }],
+    };
+    const { machine, state, status } = setup([], "/projects");
+    const seen: (string | undefined)[] = [];
+    machine.subscribe(() => seen.push(machine.getSnapshot()?.status));
+    machine.start(centred);
+    expect(seen).not.toContain("ready"); // never a centred card before the page is there
+    expect(state.navigated).toEqual(["/projects/board"]);
+    expect(status()).toBe("seeking"); // no centred card before the router arrives
+    state.time = SEEK_TIMEOUT_MS + 1;
+    machine.tick();
+    expect(status()).toBe("seeking");
+    state.location = "/projects/board";
+    machine.tick();
+    expect(status()).toBe("ready");
+    state.location = "/projects";
+    machine.tick(); // the page changed under it: it waits for the navigation again, not for an anchor
+    expect(status()).toBe("seeking");
+    state.time += SEEK_TIMEOUT_MS + 1;
+    machine.tick();
+    expect(status()).toBe("seeking");
+    state.time += NAVIGATION_TIMEOUT_MS;
+    machine.tick();
+    expect(status()).toBe("missing");
+  });
+
+  it("matches a global or sticky URL pattern every time", () => {
+    const global: TourDefinition = {
+      id: "g",
+      steps: [
+        { target: "d", mode: "do", until: { kind: "url", pattern: /saved=1/g }, title: "D", body: "d" },
+        { title: "End", body: "e" },
+      ],
+    };
+    const { machine, state, index } = setup(["d"], "/projects");
+    machine.start(global);
+    state.location = "/projects?saved=1";
+    machine.tick();
+    expect(index()).toBe(1);
+    machine.start(global);
+    state.location = "/projects?saved=1&x=1";
+    machine.tick();
+    expect(index()).toBe(1);
   });
 });
 
