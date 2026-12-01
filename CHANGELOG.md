@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.86.0
+
+### Minor Changes
+
+- [#311](https://github.com/luizgabriellf/lufia-design-system/pull/311) [`25bc0c2`](https://github.com/luizgabriellf/lufia-design-system/commit/25bc0c2a090fea069a2d66c6918d9f0ebcc5a8e5) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - Add `SetupGuideDock`: a floating launcher in the bottom corner that shows setup progress and opens the guide in a non-modal panel. A `SetupGuide` inside it drops its card chrome and shows the dock's close control in place of its minimise button.
+
 ## 0.85.0
 
 ### Minor Changes
