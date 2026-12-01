@@ -79,7 +79,10 @@ export type AppShellSearch = {
   keyShortcuts?: string;
   /** The entry opens a dialog (a palette): sets `aria-haspopup="dialog"`. */
   opensDialog?: boolean;
-  /** `data-*` attributes for the floating-bar button (analytics hooks, guided-tour anchors). */
+  /**
+   * `data-*` attributes for the search entries, the sidebar's and the floating bar's (analytics hooks, guided-tour
+   * anchors). Only one of the two is shown at a time. A `searchTrigger` replacement does not receive them.
+   */
   data?: FloatBarDataAttributes;
 };
 
@@ -111,6 +114,7 @@ function SearchEntry({ search, collapsed }: { search: AppShellSearch; collapsed:
         // A rail has room for the icon only: the label stays as the name and the tooltip.
         aria-label={collapsed ? search.label : undefined}
         data-rail={collapsed || undefined}
+        {...search.data}
         {...tip.trigger}
       >
         <SearchIcon size="sm" />
