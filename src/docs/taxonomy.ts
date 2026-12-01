@@ -248,6 +248,18 @@ export const ENTRIES: Entry[] = [
   ),
   c("BulletBar", "Data display", "A value as a bar against a target tick, comparable across rows."),
   c("ProgressBar", "Data display", "A determinate progress bar with a native progressbar role."),
+  c("ProgressRing", "Data display", "A small circular progress indicator with a native progressbar role."),
+  c(
+    "SetupGuide",
+    "Data display",
+    "A card that walks a new person through setup: progress, grouped steps and a completion state.",
+    apg("Accordion", "accordion"),
+  ),
+  c(
+    "SetupGuideLauncher",
+    "Navigation",
+    "A compact progress control that reopens a minimised or dismissed setup guide.",
+  ),
   c(
     "AttentionList",
     "Data display",

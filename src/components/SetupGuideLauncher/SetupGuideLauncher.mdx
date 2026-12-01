@@ -1,0 +1,98 @@
+import { Meta, Canvas, Controls } from "@storybook/addon-docs/blocks";
+import { DocHeader, Section } from "../../docs/blocks/page";
+import * as Stories from "./SetupGuideLauncher.stories";
+
+<Meta of={Stories} />
+
+<DocHeader
+  name="SetupGuideLauncher"
+  status="beta"
+  sections={["overview", "examples", "props", "accessibility", "guidelines"]}
+/>
+
+<Section id="overview">
+
+A compact control that brings a minimised or dismissed `SetupGuide` back. It shows a small `ProgressRing`, a label and
+the "done/total" figure, so it fits a sidebar or a header.
+
+<Canvas of={Stories.Default} />
+
+### Usage
+
+```tsx
+import { SetupGuideLauncher } from "@lufia/design-system/components/SetupGuideLauncher";
+
+<SetupGuideLauncher
+  label="Setup guide"
+  done={3}
+  total={7}
+  valueText="3 of 7 steps done"
+  onClick={() => showGuide()}
+/>
+<SetupGuideLauncher label="Setup guide" done={3} total={7} href="/getting-started" attention attentionLabel="New progress" />
+```
+
+With `href` it renders a link through the configured link component (`LufiaProvider`); without it, a button. Pass the same counts as the guide: leave out steps that are unavailable.
+
+Strings in the snippet are plain literals. In your app they arrive through props from whatever copy or i18n layer you use; the package has none.
+
+</Section>
+
+<Section id="examples">
+
+### States
+
+<Canvas of={Stories.Fresh} />
+<Canvas of={Stories.Complete} />
+<Canvas of={Stories.WithAttention} />
+<Canvas of={Stories.AsLink} />
+<Canvas of={Stories.NoSpokenValue} />
+<Canvas of={Stories.NarrowContainer} />
+<Canvas of={Stories.Interactive} />
+<Canvas of={Stories.ReducedMotion} />
+
+### All themes
+
+<Canvas of={Stories.AllThemes} />
+
+</Section>
+
+<Section id="props">
+
+<Controls of={Stories.Default} />
+
+</Section>
+
+<Section id="accessibility">
+
+### Keyboard
+
+| Key             | Action                                              |
+| --------------- | --------------------------------------------------- |
+| Tab / Shift+Tab | Moves to the control                                |
+| Enter           | Activates it (follows the link, or calls `onClick`) |
+| Space           | Activates it when it is a button                    |
+
+### Accessibility
+
+- A native button or link, at least 2.75rem tall, with a visible focus ring.
+- Its name is the label followed by the figure. Pass `valueText` ("3 of 7 steps done") to have that read instead of "3/7".
+- The ring is decorative here (hidden from assistive technology): the text carries the meaning.
+- The `attention` dot is visual only unless you pass `attentionLabel`, which adds text for assistive technology. It fades in once and never moves; reduced motion shows it at once.
+- In `forced-colors` mode the control gets a `CanvasText` border and the dot is `Highlight`.
+
+</Section>
+
+<Section id="guidelines">
+
+### When to use
+
+- Reopening a `SetupGuide` that is minimised or dismissed, from a sidebar, a header or a menu.
+- A short entry that shows how far setup has got.
+
+### When not to use
+
+- Showing progress with no action to take: use `ProgressRing` on its own.
+- A general navigation item: use `NavRow` or `PeerNav`.
+
+</Section>

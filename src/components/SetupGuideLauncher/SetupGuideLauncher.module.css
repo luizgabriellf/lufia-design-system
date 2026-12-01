@@ -1,0 +1,98 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lufia-space-2);
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  min-block-size: 2.75rem;
+  margin: 0;
+  padding: var(--lufia-space-1) var(--lufia-space-3) var(--lufia-space-1) var(--lufia-space-2);
+  border: var(--lufia-border-width-thin) solid var(--lufia-color-border-subtle);
+  border-radius: var(--lufia-radius-full);
+  background: var(--lufia-color-bg-surface);
+  color: var(--lufia-color-text-default);
+  font: inherit;
+  font-size: var(--lufia-font-size-sm);
+  font-weight: var(--lufia-font-weight-medium);
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--lufia-motion-duration-instant) var(--lufia-motion-easing-out),
+    transform var(--lufia-motion-duration-instant) var(--lufia-motion-easing-out);
+}
+
+@media (hover: hover) {
+  .root:hover {
+    background: var(--lufia-color-bg-surface-raised);
+  }
+}
+
+.root:active {
+  background: var(--lufia-color-bg-surface-raised);
+  transform: scale(var(--lufia-motion-scale-press-subtle));
+}
+
+.root:focus-visible {
+  outline: var(--lufia-border-width-thick) solid var(--lufia-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.ring {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.figure {
+  flex: none;
+  color: var(--lufia-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The attention dot sits on the ring's top corner and fades in; it never moves. */
+.dot {
+  position: absolute;
+  inset-block-start: -0.125rem;
+  inset-inline-end: -0.125rem;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border: var(--lufia-border-width-thick) solid var(--lufia-color-bg-surface);
+  border-radius: var(--lufia-radius-full);
+  background: var(--lufia-color-status-danger-solid);
+  box-sizing: content-box;
+  animation: launcher-dot var(--lufia-motion-duration-enter) var(--lufia-motion-easing-out) backwards;
+}
+
+@keyframes launcher-dot {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root:active {
+    transform: none;
+  }
+
+  .dot {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .root {
+    border-color: CanvasText;
+  }
+
+  .dot {
+    background: Highlight;
+  }
+}

@@ -35,6 +35,7 @@ const STATIC_DISPLAY = [
   "MenuToggleIcon",
   "PageHeader",
   "ProgressBar",
+  "ProgressRing",
   "SectionHeader",
   "Skeleton",
   "SkeletonCard",

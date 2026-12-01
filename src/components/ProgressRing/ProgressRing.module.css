@@ -1,0 +1,115 @@
+/* Theming hook: --lufia-progress-ring-size overrides the diameter of every size. The `--_` properties are internal. */
+.root {
+  --_color: var(--lufia-color-accent-default);
+  --_size: 2.5rem;
+  --_stroke: 4px;
+
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: var(--lufia-progress-ring-size, var(--_size));
+  block-size: var(--lufia-progress-ring-size, var(--_size));
+  color: var(--lufia-color-text-default);
+  font-size: var(--lufia-font-size-xs);
+  font-weight: var(--lufia-font-weight-semibold);
+  line-height: 1;
+}
+
+.root[data-size="sm"] {
+  --_size: 1.75rem;
+  --_stroke: 5px;
+}
+
+.root[data-size="lg"] {
+  --_size: 4rem;
+  --_stroke: 3.5px;
+
+  font-size: var(--lufia-font-size-sm);
+}
+
+.root[data-tone="success"] {
+  --_color: var(--lufia-color-status-success-fg);
+}
+
+.root[data-tone="warning"] {
+  --_color: var(--lufia-color-status-warning-fg);
+}
+
+.root[data-tone="danger"] {
+  --_color: var(--lufia-color-status-danger-solid);
+}
+
+.root[data-tone="neutral"] {
+  --_color: var(--lufia-color-text-subtle);
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+
+  /* The arc starts at twelve o'clock. The rotation is static, so nothing animates it. */
+  transform: rotate(-90deg);
+}
+
+.svg:dir(rtl) {
+  transform: rotate(-90deg) scaleY(-1);
+}
+
+.track,
+.arc {
+  fill: none;
+  stroke-width: var(--_stroke);
+}
+
+.track {
+  stroke: var(--lufia-color-border-subtle);
+}
+
+.arc {
+  stroke: var(--_color);
+  stroke-linecap: round;
+  animation: ring-draw var(--lufia-motion-duration-medium) var(--lufia-motion-easing-out) backwards;
+}
+
+/* `animateChanges`: a change of value moves the dash offset, an SVG stroke property. */
+.arc[data-animate] {
+  transition: stroke-dashoffset var(--lufia-motion-duration-enter) var(--lufia-motion-easing-out);
+}
+
+.center {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@keyframes ring-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arc {
+    animation: none;
+  }
+
+  .arc[data-animate] {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .track {
+    stroke: GrayText;
+  }
+
+  .arc {
+    stroke: Highlight;
+  }
+}

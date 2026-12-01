@@ -96,5 +96,10 @@ export const FIXTURES = {
   StatusTimeline: {
     tracks: `[{ id: "t", title: "Track", nodes: [{ id: "n", label: "Step", state: "done", stateLabel: "Done" }] }]`,
   },
+  SetupGuide: {
+    steps: `[{ key: "a", title: "Step", status: "todo" }]`,
+    formatProgress: `(done, total) => done + " of " + total`,
+    statusLabels: `{ todo: "To do", done: "Done", pending: "Waiting", unavailable: "Unavailable" }`,
+  },
   Stepper: { steps: `[{ key: "a", label: "A" }, { key: "b", label: "B" }]` },
 };
