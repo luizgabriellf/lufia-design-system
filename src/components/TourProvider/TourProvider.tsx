@@ -17,7 +17,13 @@ import { Button, type ButtonProps } from "../Button";
 import { Tour, type TourDialogLayout, type TourLabels, type TourTargetStatus } from "../Tour";
 import { TourController, type TourControllerConfig } from "./tourController";
 import { anchorsOnPath, isMenuStandIn, topModal } from "./tourDom";
-import { withStepRoute, type TourDefinition, type TourProgress, type TourSnapshot } from "./tourMachine";
+import {
+  withStepRoute,
+  type TourDefinition,
+  type TourEventDetail,
+  type TourProgress,
+  type TourSnapshot,
+} from "./tourMachine";
 
 /** The strings of the card. `stepOf` also receives the tour, to name it in the counter. */
 export type TourProviderLabels = Omit<TourLabels, "stepOf"> & {
@@ -68,10 +74,20 @@ export type TourProviderProps = {
   dialogLayout?: TourDialogLayout;
   /** Compact or hide the card while a field is being typed in; see `Tour`. */
   compactOnTyping?: boolean | { hideBelowHeight: number };
-  /** Called when a tour is finished, after the progress is saved. */
-  onFinish?: (tourId: string) => void;
-  /** Called when a tour is left early, after the progress is saved. */
-  onDismiss?: (tourId: string) => void;
+  /**
+   * Called once when a tour becomes active, whether from `start`, `TourStartButton` or an accepted `offer`, and before the
+   * `onStepChange` of its first step. Not called for an offer that is refused (finished, left, or something already running).
+   */
+  onStart?: (tourId: string) => void;
+  /**
+   * Called whenever the current step changes, including the first step of a run (after `onStart`). Not called again for the
+   * same step on a re-render, and not when the tour ends.
+   */
+  onStepChange?: (tourId: string, stepIndex: number) => void;
+  /** Called when a tour is finished, after the progress is saved. `detail` is the last step and the step count. */
+  onFinish?: (tourId: string, detail: TourEventDetail) => void;
+  /** Called when a tour is left early, after the progress is saved. `detail` is the step the person was on. */
+  onDismiss?: (tourId: string, detail: TourEventDetail) => void;
   /** The app. The tour card is rendered after it, so it sits above the page. */
   children: ReactNode;
 };
@@ -169,6 +185,8 @@ export function TourProvider({
   anchorAttribute = "data-tour",
   dialogLayout,
   compactOnTyping,
+  onStart,
+  onStepChange,
   onFinish,
   onDismiss,
   children,
@@ -180,6 +198,8 @@ export function TourProvider({
     normalizePath,
     storageKey,
     anchorAttribute,
+    onStart,
+    onStepChange,
     onFinish,
     onDismiss,
   };
