@@ -63,6 +63,7 @@ export function ShellNavigation({
             collapsible={group.collapsible}
             open={open}
             onOpenChange={(next) => onToggleGroup(group.key, next)}
+            data={group.data}
             current={group.items.some((item) => navItemHolds(item, activeKey))}
           >
             {group.items.map((item) => {

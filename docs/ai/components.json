@@ -1440,7 +1440,7 @@
           "name": "ShellNavGroup",
           "kind": "type",
           "description": "",
-          "definition": "{ key: string; label?: string | undefined; icon?: ReactNode; items: readonly ShellNavItem[]; collapsible?: boolean | undefined; defaultOpen?: boolean | undefined; }"
+          "definition": "{ key: string; label?: string | undefined; icon?: ReactNode; items: readonly ShellNavItem[]; collapsible?: boolean | undefined; defaultOpen?: boolean | undefined; data?: ShellDataAttributes | undefined; }"
         },
         {
           "name": "ShellNavItem",
@@ -1708,6 +1708,13 @@
               "required": false,
               "default": "false",
               "description": "The current page is inside this group. While the group is closed its button stands in for it: the active look and `aria-current=\"true\"`."
+            },
+            {
+              "name": "data",
+              "type": "ShellDataAttributes",
+              "required": false,
+              "default": null,
+              "description": "`data-*` attributes on the disclosure button of a collapsible group (guided tours, analytics, test ids)."
             },
             {
               "name": "children",
@@ -2035,7 +2042,7 @@
         "ShellBadgeTone": "\"neutral\" | \"success\" | \"warning\" | \"danger\"",
         "ShellDataAttributes": "{ [name: `data-${string}`]: string | number | boolean | undefined; }",
         "ShellFooterProps": "Omit<HTMLAttributes<HTMLDivElement>, \"children\"> & { \"aria-label\": string; children: ReactNode; }",
-        "ShellNavGroup": "{ key: string; label?: string | undefined; icon?: ReactNode; items: readonly ShellNavItem[]; collapsible?: boolean | undefined; defaultOpen?: boolean | undefined; }",
+        "ShellNavGroup": "{ key: string; label?: string | undefined; icon?: ReactNode; items: readonly ShellNavItem[]; collapsible?: boolean | undefined; defaultOpen?: boolean | undefined; data?: ShellDataAttributes | undefined; }",
         "ShellNavMatch": "\"prefix\" | \"query\" | \"exact\" | ((currentPath: string, item: ShellNavItem) => boolean)",
         "ShellPrimaryActionSlotProps": "{ className?: string | undefined; size?: ShellPrimaryActionSlotSize | undefined; }",
         "ShellPrimaryActionSlotSize": "\"sm\" | \"md\" | \"lg\" | \"touch\"",

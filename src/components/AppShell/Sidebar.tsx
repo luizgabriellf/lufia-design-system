@@ -110,6 +110,8 @@ export type SidebarGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "children">
    * `aria-current="true"`.
    */
   current?: boolean;
+  /** `data-*` attributes on the disclosure button of a collapsible group (guided tours, analytics, test ids). */
+  data?: ShellDataAttributes;
   /** `SidebarItem`s. */
   children: ReactNode;
 };
@@ -123,6 +125,7 @@ export function SidebarGroup({
   defaultOpen = true,
   onOpenChange,
   current = false,
+  data,
   className,
   children,
   ...rest
@@ -156,6 +159,7 @@ export function SidebarGroup({
         className={`${styles.item} ${styles.disclosure}`}
         aria-expanded={open}
         aria-controls={`${id}-items`}
+        {...data}
         // The closed group hides the current page, so its button stands in for it: the active look and `aria-current`.
         aria-current={stands ? "true" : undefined}
         data-active={stands || undefined}

@@ -169,6 +169,10 @@ A `ShellNavItem` takes more than a label and an `href`:
 
 <Canvas of={Stories.CountsAndBadges} />
 
+A collapsible `ShellNavGroup` takes `data` too, on its disclosure button: a guided tour can then point at a collapsed group
+with `data-tour-menu-targets` (see the TourProvider page, "Targets inside the app navigation"). `menuData` does the same
+for the menu button of the floating bar.
+
 #### Rail tooltips
 
 In the rail every control that lost its label (items, the search entry, the rail button, footer items) shows a tooltip.
