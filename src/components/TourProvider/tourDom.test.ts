@@ -124,6 +124,86 @@ describe("overflow menu stand-in", () => {
   });
 });
 
+describe("navigation stand-in", () => {
+  it("is the root itself when the root is a dialog popup trigger", () => {
+    const root = add("button", {
+      "data-tour-menu-targets": "nav-reports",
+      "aria-haspopup": "dialog",
+      "aria-expanded": "false",
+    });
+    expect(findTourAnchor("nav-reports", "data-tour")).toBe(root);
+    expect(isMenuStandIn(root, "nav-reports", "data-tour")).toBe(true);
+    root.setAttribute("aria-expanded", "true");
+    expect(findTourAnchor("nav-reports", "data-tour")).toBeNull();
+  });
+
+  it("accepts a closed disclosure button, and a first descendant trigger", () => {
+    const toggle = add("button", { "data-tour-menu-targets": "nav-team", "aria-expanded": "false" });
+    expect(findTourAnchor("nav-team", "data-tour")).toBe(toggle);
+    expect(isMenuStandIn(toggle, "nav-team", "data-tour")).toBe(true);
+    toggle.remove();
+    const wrapper = add("div", { "data-tour-menu-targets": "nav-team" });
+    const inner = add("button", { "aria-expanded": "false" }, wrapper);
+    expect(findTourAnchor("nav-team", "data-tour")).toBe(inner);
+  });
+
+  it("walks a chain: menu button, then collapsed group, then the item", () => {
+    const targets = "nav-reports";
+    const menu = add("button", {
+      "data-tour-menu-targets": targets,
+      "aria-haspopup": "dialog",
+      "aria-expanded": "false",
+    });
+    expect(findTourAnchor("nav-reports", "data-tour")).toBe(menu);
+
+    // The sheet opens: the menu button leaves the modal's reach and the group toggle stands in.
+    menu.setAttribute("aria-expanded", "true");
+    const sheet = add("div", { role: "dialog", "aria-modal": "true" });
+    const group = add("button", { "data-tour-menu-targets": targets, "aria-expanded": "false" }, sheet);
+    expect(findTourAnchor("nav-reports", "data-tour")).toBe(group);
+
+    // The group opens: the real item is found.
+    group.setAttribute("aria-expanded", "true");
+    expect(findTourAnchor("nav-reports", "data-tour")).toBeNull();
+    const item = add("a", { "data-tour": "nav-reports" }, sheet);
+    expect(findTourAnchor("nav-reports", "data-tour")).toBe(item);
+  });
+
+  it("keeps a trigger outside the open sheet out of reach", () => {
+    add("button", { "data-tour-menu-targets": "nav-reports", "aria-expanded": "false" });
+    add("div", { role: "dialog", "aria-modal": "true" });
+    expect(findTourAnchor("nav-reports", "data-tour")).toBeNull();
+  });
+
+  it("skips a hidden closed group in the sidebar for the one in the open sheet", () => {
+    add(
+      "button",
+      { "data-tour-menu-targets": "nav-reports", "aria-expanded": "false" },
+      document.body,
+      false,
+    );
+    const sheet = add("div", { role: "dialog", "aria-modal": "true" });
+    const group = add("button", { "data-tour-menu-targets": "nav-reports", "aria-expanded": "false" }, sheet);
+    expect(findTourAnchor("nav-reports", "data-tour")).toBe(group);
+  });
+
+  it("prefers a visible target over the stand-in", () => {
+    add("button", { "data-tour-menu-targets": "nav-reports", "aria-expanded": "false" });
+    const item = add("a", { "data-tour": "nav-reports" });
+    expect(findTourAnchor("nav-reports", "data-tour")).toBe(item);
+  });
+
+  it("does not stand in with a hidden trigger", () => {
+    add(
+      "button",
+      { "data-tour-menu-targets": "nav-reports", "aria-expanded": "false" },
+      document.body,
+      false,
+    );
+    expect(findTourAnchor("nav-reports", "data-tour")).toBeNull();
+  });
+});
+
 describe("anchorsOnPath and browserStorage", () => {
   it("lists the anchors from the target up, innermost first", () => {
     const outer = add("div", { "data-tour": "outer" });

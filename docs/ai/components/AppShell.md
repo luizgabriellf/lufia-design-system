@@ -267,6 +267,7 @@ Other native element attributes pass through to the root element.
 | `defaultOpen` | `boolean` | no | `true` | Initial open state when uncontrolled. Default `true`. |
 | `onOpenChange` | `(open: boolean) => void` | no |  | Called with the next open state when the user toggles a collapsible group's button. |
 | `current` | `boolean` | no | `false` | The current page is inside this group. While the group is closed its button stands in for it: the active look and `aria-current="true"`. |
+| `data` | `ShellDataAttributes` | no |  | `data-*` attributes on the disclosure button of a collapsible group (guided tours, analytics, test ids). |
 | `children` | `ReactNode` | yes |  | `SidebarItem`s. |
 
 Other native element attributes pass through to the root element.
@@ -413,7 +414,7 @@ Returned members:
 - `ShellBadgeTone`: `"neutral" | "success" | "warning" | "danger"`
 - `ShellDataAttributes`: `{ [name: 'data-${string}']: string | number | boolean | undefined; }`
 - `ShellFooterProps`: `Omit<HTMLAttributes<HTMLDivElement>, "children"> & { "aria-label": string; children: ReactNode; }`
-- `ShellNavGroup`: `{ key: string; label?: string | undefined; icon?: ReactNode; items: readonly ShellNavItem[]; collapsible?: boolean | undefined; defaultOpen?: boolean | undefined; }`
+- `ShellNavGroup`: `{ key: string; label?: string | undefined; icon?: ReactNode; items: readonly ShellNavItem[]; collapsible?: boolean | undefined; defaultOpen?: boolean | undefined; data?: ShellDataAttributes | undefined; }`
 - `ShellNavMatch`: `"prefix" | "query" | "exact" | ((currentPath: string, item: ShellNavItem) => boolean)`
 - `ShellPrimaryActionSlotProps`: `{ className?: string | undefined; size?: ShellPrimaryActionSlotSize | undefined; }`
 - `ShellPrimaryActionSlotSize`: `"sm" | "md" | "lg" | "touch"`

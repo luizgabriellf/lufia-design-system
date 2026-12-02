@@ -94,6 +94,8 @@ export type ShellNavGroup = {
   collapsible?: boolean;
   /** Open on first render when nothing else decides. */
   defaultOpen?: boolean;
+  /** `data-*` attributes on the disclosure button of a collapsible group (guided tours, analytics, test ids). */
+  data?: ShellDataAttributes;
 };
 
 // Trailing slashes are trimmed with a loop, not a regex, so a long run of "/" can't cause backtracking.

@@ -167,6 +167,37 @@ attribute (`anchorAttribute`) passes its own `data-tour-menu-targets` list to th
 
 <Canvas of={Stories.InsideAMenu} story={{ inline: false, height: "26rem" }} />
 
+### Targets inside the app navigation
+
+On a phone `AppShell` hides the sidebar and shows the navigation in a sheet that is not mounted until it opens, and the
+items of a collapsed group are hidden at any width. Both are closed containers, so they stand in for their items the way
+an overflow menu does. List the ids on the container with `data-tour-menu-targets`:
+
+```tsx
+<AppShell
+  menuData={{ "data-tour-menu-targets": "nav-reports nav-team" }}
+  groups={[
+    {
+      key: "work",
+      label: "Work",
+      collapsible: true,
+      data: { "data-tour-menu-targets": "nav-reports nav-team" },
+      items: [
+        { key: "reports", label: "Reports", href: "/reports", data: { "data-tour": "nav-reports" } },
+        { key: "team", label: "Team", href: "/team", data: { "data-tour": "nav-team" } },
+      ],
+    },
+  ]}
+  // ...
+/>
+```
+
+A stand-in container is its own trigger when it is one (an element with `aria-haspopup` set to `menu`, `dialog`, `listbox`
+or `true`, or with `aria-expanded="false"`), otherwise its first descendant trigger. On a phone the step first spotlights
+the menu button with `standInNote`; once the person taps it, the sheet opens and the tour moves to the group's toggle if
+the group is collapsed, then to the item itself. On wide screens the sidebar item is found directly, or the collapsed
+group's toggle stands in for it. While the sheet is open only what is inside it can be spotlighted.
+
 ### Anchors and modals
 
 An anchor counts only when it is visible and reachable: with a modal open, only anchors inside the topmost one are found, so a

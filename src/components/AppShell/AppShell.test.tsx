@@ -583,6 +583,24 @@ describe("AppShell slots", () => {
     });
   });
 
+  describe("data attributes on a collapsible group", () => {
+    it("reach the group's toggle in the sidebar and in the sheet", async () => {
+      const user = userEvent.setup();
+      setup({
+        currentPath: "/",
+        groups: [groups[0]!, { ...groups[1]!, data: { "data-tour": "group-modules" } }],
+      });
+      const [sidebarToggle] = screen.getAllByRole("button", { name: "Modules" });
+      expect(sidebarToggle).toHaveAttribute("data-tour", "group-modules");
+      await user.click(screen.getByRole("button", { name: "Menu" }));
+      const sheetToggle = within(screen.getByRole("dialog", { name: "Menu" })).getByRole("button", {
+        name: "Modules",
+      });
+      expect(sheetToggle).toHaveAttribute("data-tour", "group-modules");
+      expect(sheetToggle).toHaveAttribute("aria-expanded", "false");
+    });
+  });
+
   describe("primary action registration", () => {
     function Page({
       action,

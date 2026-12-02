@@ -32,21 +32,36 @@ export const MENU_TARGETS_ATTRIBUTE = "data-tour-menu-targets";
 const quote = (value: string) => value.replace(/["\\]/g, "\\$&");
 
 /**
- * The trigger of a closed overflow menu that holds the anchor. Its items exist only while it is open, so a closed menu
- * stands in for them: the menu root lists the ids it holds in `data-tour-menu-targets`.
+ * What opens something that holds anchors: a popup trigger (`aria-haspopup` menu, dialog, listbox or true) or a
+ * disclosure that is closed (`aria-expanded="false"`). One that is already open does not stand in.
  */
-function menuTrigger(id: string): HTMLElement | null {
-  for (const menu of document.querySelectorAll<HTMLElement>(`[${MENU_TARGETS_ATTRIBUTE}]`)) {
-    const held = (menu.getAttribute(MENU_TARGETS_ATTRIBUTE) ?? "").split(/\s+/);
-    const trigger = menu.querySelector<HTMLElement>('[aria-haspopup="menu"]');
-    if (trigger && held.includes(id)) return trigger;
+const TRIGGER_SELECTOR = [
+  '[aria-haspopup="menu"]',
+  '[aria-haspopup="dialog"]',
+  '[aria-haspopup="listbox"]',
+  '[aria-haspopup="true"]',
+  '[aria-expanded="false"]',
+].join(",");
+
+/**
+ * The trigger of a closed container that holds the anchor. Its items are not on screen until it is open (an overflow
+ * menu, a navigation sheet, a collapsed group), so it stands in for them: the root lists the ids it holds in
+ * `data-tour-menu-targets`. The root is the trigger when it is one itself, otherwise its first descendant trigger.
+ */
+function menuTrigger(id: string, reachable: (element: HTMLElement) => boolean): HTMLElement | null {
+  for (const root of document.querySelectorAll<HTMLElement>(`[${MENU_TARGETS_ATTRIBUTE}]`)) {
+    const held = (root.getAttribute(MENU_TARGETS_ATTRIBUTE) ?? "").split(/\s+/);
+    if (!held.includes(id)) continue;
+    const trigger = root.matches(TRIGGER_SELECTOR) ? root : root.querySelector<HTMLElement>(TRIGGER_SELECTOR);
+    // An open or unreachable container is skipped, so a nested one (a group inside the open sheet) can stand in.
+    if (trigger && trigger.getAttribute("aria-expanded") !== "true" && reachable(trigger)) return trigger;
   }
   return null;
 }
 
 /**
  * The first visible element carrying the anchor that the person can reach: inside the open modal, if there is one. An
- * anchor held by a closed overflow menu is stood in for by that menu's trigger; once the menu is open its item is found
+ * anchor held by a closed container (an overflow menu, a navigation sheet, a collapsed group) is stood in for by its trigger; once it is open its item is found
  * directly.
  */
 export function findTourAnchor(id: string, attribute: string): HTMLElement | null {
@@ -54,15 +69,14 @@ export function findTourAnchor(id: string, attribute: string): HTMLElement | nul
   const reachable = (element: HTMLElement) => visible(element) && (!modal || modal.contains(element));
   const anchors = document.querySelectorAll<HTMLElement>(`[${attribute}="${quote(id)}"]`);
   for (const element of anchors) if (reachable(element)) return element;
-  const trigger = menuTrigger(id);
-  return trigger && trigger.getAttribute("aria-expanded") !== "true" && reachable(trigger) ? trigger : null;
+  return menuTrigger(id, reachable);
 }
 
-/** True when the element is the trigger of a closed menu that stands in for the step's anchor. */
+/** True when the element is the trigger of a closed container that stands in for the step's anchor. */
 export function isMenuStandIn(element: Element, id: string | undefined, attribute: string): boolean {
   return Boolean(
     id &&
-    element.matches('[aria-haspopup="menu"]') &&
+    element.matches(TRIGGER_SELECTOR) &&
     element.getAttribute("aria-expanded") !== "true" &&
     element.getAttribute(attribute) !== id,
   );
