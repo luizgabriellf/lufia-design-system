@@ -38,72 +38,37 @@
 
 /* Scroll cue: tabs hidden beyond an edge fade into it (`data-more` from the scroll hook), so a strip that scrolls says so.
    Absent when everything fits, so the text keeps its full contrast. Any opaque colour works for a mask. */
-.list[data-more="end"] {
+.list[data-more] {
+  --tabs-fade: var(--lufia-tabs-fade-size, 2rem);
+  --tabs-ink: var(--lufia-color-text-default);
+  --tabs-from: var(--tabs-ink);
+  --tabs-to: var(--tabs-ink);
+
   mask-image: linear-gradient(
-    to right,
-    var(--lufia-color-text-default) calc(100% - var(--lufia-tabs-fade-size, 2rem)),
-    transparent
+    var(--tabs-direction, to right),
+    var(--tabs-from),
+    var(--tabs-ink) var(--tabs-fade),
+    var(--tabs-ink) calc(100% - var(--tabs-fade)),
+    var(--tabs-to)
   );
 }
 
-.list[data-more="start"] {
-  mask-image: linear-gradient(
-    to left,
-    var(--lufia-color-text-default) calc(100% - var(--lufia-tabs-fade-size, 2rem)),
-    transparent
-  );
-}
-
+.list[data-more="start"],
 .list[data-more="both"] {
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    var(--lufia-color-text-default) var(--lufia-tabs-fade-size, 2rem),
-    var(--lufia-color-text-default) calc(100% - var(--lufia-tabs-fade-size, 2rem)),
-    transparent
-  );
+  --tabs-from: transparent;
 }
 
-.list[data-more="end"]:dir(rtl) {
-  mask-image: linear-gradient(
-    to left,
-    var(--lufia-color-text-default) calc(100% - var(--lufia-tabs-fade-size, 2rem)),
-    transparent
-  );
+.list[data-more="end"],
+.list[data-more="both"] {
+  --tabs-to: transparent;
 }
 
-.list[data-more="start"]:dir(rtl) {
-  mask-image: linear-gradient(
-    to right,
-    var(--lufia-color-text-default) calc(100% - var(--lufia-tabs-fade-size, 2rem)),
-    transparent
-  );
+.list[data-more]:dir(rtl) {
+  --tabs-direction: to left;
 }
 
-.list[data-orientation="vertical"][data-more="end"] {
-  mask-image: linear-gradient(
-    to bottom,
-    var(--lufia-color-text-default) calc(100% - var(--lufia-tabs-fade-size, 2rem)),
-    transparent
-  );
-}
-
-.list[data-orientation="vertical"][data-more="start"] {
-  mask-image: linear-gradient(
-    to top,
-    var(--lufia-color-text-default) calc(100% - var(--lufia-tabs-fade-size, 2rem)),
-    transparent
-  );
-}
-
-.list[data-orientation="vertical"][data-more="both"] {
-  mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    var(--lufia-color-text-default) var(--lufia-tabs-fade-size, 2rem),
-    var(--lufia-color-text-default) calc(100% - var(--lufia-tabs-fade-size, 2rem)),
-    transparent
-  );
+.list[data-orientation="vertical"][data-more] {
+  --tabs-direction: to bottom;
 }
 
 .tab {

@@ -438,7 +438,7 @@ describe("Tabs as links", () => {
     it("themes the fade through a token and mirrors it in right-to-left", () => {
       const css = readFileSync(resolve(__dirname, "Tabs.module.css"), "utf8");
       expect(css).toMatch(/\.list\[data-more="both"\]/);
-      expect(css).toMatch(/\.list\[data-more="end"\]:dir\(rtl\)/);
+      expect(css).toMatch(/\.list\[data-more\]:dir\(rtl\)\s*\{\s*--tabs-direction:\s*to left/);
       expect(css).toMatch(/--lufia-tabs-fade-size/);
     });
   });
