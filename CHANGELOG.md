@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.90.0
+
+### Minor Changes
+
+- [#324](https://github.com/luizgabriellf/lufia-design-system/pull/324) [`15e4b4e`](https://github.com/luizgabriellf/lufia-design-system/commit/15e4b4ec56d7e0b4c89c886dca0f2d3ec14ad085) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - TourProvider: new optional `onStart(tourId)` and `onStepChange(tourId, stepIndex)` callbacks, and `onFinish` and `onDismiss` now receive a second argument `detail: TourEventDetail` (`{ stepIndex, stepCount }`, the step the tour ended on). A throwing callback is logged and no longer interrupts the tour. `TourEventDetail` is exported.
+
 ## 0.89.0
 
 ### Minor Changes
