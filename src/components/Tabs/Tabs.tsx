@@ -2,6 +2,7 @@
 
 import {
   useId,
+  useRef,
   useState,
   type FocusEvent,
   type HTMLAttributes,
@@ -12,6 +13,7 @@ import {
 import { useControllableState } from "../FormField/useControllableState";
 import { LufiaLink } from "../LufiaProvider";
 import styles from "./Tabs.module.css";
+import { useTabsScroll } from "./useTabsScroll";
 
 export type TabsItem = {
   /** Stable key, unique in the list. It is the value reported to `onValueChange` and matched by `value`. */
@@ -108,6 +110,8 @@ export function Tabs({
   }
   // Where focus is inside the list (manual activation can focus a tab that is not the chosen one); null when it is outside.
   const [stop, setStop] = useState<string | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  useTabsScroll(listRef, orientation, value);
   const rootClass = [styles.root, className].filter(Boolean).join(" ");
 
   const content = (item: TabsItem) => (
@@ -125,6 +129,7 @@ export function Tabs({
     return (
       <div {...rest} id={id} ref={ref} className={rootClass} data-orientation={orientation} data-mode="links">
         <nav
+          ref={listRef}
           className={styles.list}
           aria-label={label}
           aria-labelledby={labelledBy}
@@ -189,6 +194,7 @@ export function Tabs({
       {/* The tablist itself is not focusable by design (APG): the chosen tab is, and key events bubble up from it. */}
       {/* eslint-disable-next-line jsx-a11y/interactive-supports-focus */}
       <div
+        ref={listRef}
         className={styles.list}
         role="tablist"
         aria-label={label}

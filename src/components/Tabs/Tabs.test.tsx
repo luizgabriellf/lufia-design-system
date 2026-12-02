@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { axe } from "../../test/axe";
@@ -314,6 +314,132 @@ describe("Tabs as links", () => {
       const frames = /@keyframes tabs-panel-in\s*\{([\s\S]*?\n\})/.exec(css)?.[1] ?? "";
       expect(frames).toMatch(/from\s*\{\s*opacity:\s*0;\s*\}/);
       expect(frames).not.toMatch(/transform/);
+    });
+  });
+
+  describe("overflow", () => {
+    const many: TabsItem[] = Array.from({ length: 9 }, (_, index) => ({
+      key: `t${index}`,
+      label: `Tab ${index}`,
+      panel: <p>Panel {index}</p>,
+    }));
+    const linkItems: TabsItem[] = many.map((item) => ({ ...item, panel: undefined, href: `#${item.key}` }));
+
+    // jsdom has no layout: give the strip a 300px window onto 9 tabs of 100px, laid out from the scroll position.
+    function layout(reduced = false) {
+      const scrollBy = vi.fn(function (this: HTMLElement, options: ScrollToOptions) {
+        this.scrollLeft = Math.min(600, Math.max(0, this.scrollLeft + (options.left ?? 0)));
+      });
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: reduced && query.includes("reduce"),
+        media: query,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }));
+      // jsdom does not implement Element.scrollBy.
+      Object.defineProperty(HTMLElement.prototype, "scrollBy", {
+        configurable: true,
+        writable: true,
+        value: scrollBy,
+      });
+      vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (this: HTMLElement) {
+        return this.getAttribute("role") === "tablist" || this.tagName === "NAV" ? 300 : 0;
+      });
+      vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(function (this: HTMLElement) {
+        return this.getAttribute("role") === "tablist" || this.tagName === "NAV" ? 900 : 0;
+      });
+      vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        const scroller = this.getAttribute("role") === "tablist" || this.tagName === "NAV";
+        if (scroller) return { left: 0, right: 300, top: 0, bottom: 40, width: 300, height: 40 } as DOMRect;
+        const index = Number(/(\d+)$/.exec(this.dataset.tabKey ?? this.getAttribute("href") ?? "")?.[1] ?? 0);
+        const list = this.closest<HTMLElement>('[role="tablist"], nav')!;
+        const left = index * 100 - list.scrollLeft;
+        return { left, right: left + 100, top: 0, bottom: 40, width: 100, height: 40 } as DOMRect;
+      });
+      return scrollBy;
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+      Reflect.deleteProperty(HTMLElement.prototype, "scrollBy");
+    });
+
+    it("centres a late chosen tab on mount, instantly, and fades both edges", () => {
+      const scrollBy = layout();
+      render(<Tabs label="Sections" items={many} defaultValue="t5" />);
+      // Tab 5 spans 500-600; its centre is 550 and the strip's is 150.
+      expect(scrollBy).toHaveBeenCalledWith({ left: 400, behavior: "auto" });
+      expect(screen.getByRole("tablist")).toHaveAttribute("data-more", "both");
+    });
+
+    it("does the same for the current link in links mode", () => {
+      const scrollBy = layout();
+      render(<Tabs label="Pages" items={linkItems} value="t5" />);
+      expect(scrollBy).toHaveBeenCalledWith({ left: 400, behavior: "auto" });
+      expect(screen.getByRole("navigation")).toHaveAttribute("data-more", "both");
+    });
+
+    it("fades only the end when the first tab is chosen", () => {
+      layout();
+      render(<Tabs label="Sections" items={many} />);
+      expect(screen.getByRole("tablist").scrollLeft).toBe(0);
+      expect(screen.getByRole("tablist")).toHaveAttribute("data-more", "end");
+    });
+
+    it("has no fade when everything fits", () => {
+      render(<Tabs label="Sections" items={items} />);
+      expect(screen.getByRole("tablist")).not.toHaveAttribute("data-more");
+    });
+
+    it("scrolls smoothly when the chosen tab changes, and instantly under reduced motion", async () => {
+      const user = userEvent.setup();
+      const scrollBy = layout();
+      const { unmount } = render(<Tabs label="Sections" items={many} />);
+      await user.click(screen.getByRole("tab", { name: "Tab 2" }));
+      expect(scrollBy).toHaveBeenLastCalledWith({ left: 100, behavior: "smooth" });
+      unmount();
+      vi.restoreAllMocks();
+      const instant = layout(true);
+      render(<Tabs label="Sections" items={many} />);
+      await user.click(screen.getByRole("tab", { name: "Tab 2" }));
+      expect(instant).toHaveBeenLastCalledWith({ left: 100, behavior: "auto" });
+    });
+
+    it("keeps a tab reached by the arrow keys in view", async () => {
+      const user = userEvent.setup();
+      const scrollBy = layout();
+      render(<Tabs label="Sections" items={many} activation="manual" />);
+      screen.getByRole("tab", { name: "Tab 0" }).focus();
+      scrollBy.mockClear();
+      await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}");
+      // Tab 3 spans 300-400 in a 300px strip, past the edge.
+      expect(scrollBy).toHaveBeenCalled();
+      expect(scrollBy.mock.calls.at(-1)![0].left).toBeGreaterThan(0);
+    });
+
+    it("updates the cue when the strip is scrolled", () => {
+      layout();
+      render(<Tabs label="Sections" items={many} />);
+      const list = screen.getByRole("tablist");
+      list.scrollLeft = 600;
+      fireEvent.scroll(list);
+      expect(list).toHaveAttribute("data-more", "start");
+    });
+
+    it("has no axe violations while scrolling", async () => {
+      layout();
+      const { container } = render(<Tabs label="Sections" items={many} defaultValue="t5" />);
+      expect(await axe(container)).toHaveNoViolations();
+    });
+
+    it("themes the fade through a token and mirrors it in right-to-left", () => {
+      const css = readFileSync(resolve(__dirname, "Tabs.module.css"), "utf8");
+      expect(css).toMatch(/\.list\[data-more="both"\]/);
+      expect(css).toMatch(/\.list\[data-more\]:dir\(rtl\)\s*\{\s*--tabs-direction:\s*to left/);
+      expect(css).toMatch(/--lufia-tabs-fade-size/);
     });
   });
 });

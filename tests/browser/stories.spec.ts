@@ -3787,6 +3787,34 @@ test.describe("tabs", () => {
     await expect.poll(() => list.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
   });
 
+  for (const [story, role, name] of [
+    ["active-late-links", "link", "Page 6"],
+    ["active-late-tabs", "tab", "Section number 8"],
+  ] as const) {
+    test(`at 390px the ${role === "link" ? "current link" : "chosen tab"} is scrolled into view and the edges fade (${story})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await openStory(page, `components-navigation-tabs--${story}`);
+      const active = page.getByRole(role, { name });
+      await expect(active).toBeVisible();
+      const list = active.locator("xpath=..");
+      await expect(list).toHaveAttribute("data-more", "both");
+      const fit = await active.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        const view = element.parentElement!.getBoundingClientRect();
+        return { inside: box.left >= view.left && box.right <= view.right };
+      });
+      expect(fit.inside).toBe(true);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+        ),
+      ).toBe(true);
+      expect(await runAxe(page, "#storybook-root")).toEqual([]);
+    });
+  }
+
   test("the chosen tab shows an indicator and the focus ring is visible", async ({ page }) => {
     await openStory(page, "components-navigation-tabs--default");
     const indicator = () =>
