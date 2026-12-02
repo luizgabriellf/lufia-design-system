@@ -4,6 +4,7 @@ import {
   recordTourOutcome,
   TourMachine,
   type TourDefinition,
+  type TourEventDetail,
   type TourProgress,
 } from "./tourMachine";
 
@@ -17,8 +18,10 @@ export type TourControllerConfig = {
   normalizePath: (pathname: string) => string;
   storageKey: string;
   anchorAttribute: string;
-  onFinish?: (tourId: string) => void;
-  onDismiss?: (tourId: string) => void;
+  onStart?: (tourId: string) => void;
+  onStepChange?: (tourId: string, stepIndex: number) => void;
+  onFinish?: (tourId: string, detail: TourEventDetail) => void;
+  onDismiss?: (tourId: string, detail: TourEventDetail) => void;
 };
 
 /**
@@ -48,7 +51,8 @@ export class TourController {
         navigate: (path) => this.config.navigate(path),
         now: () => Date.now(),
       },
-      (tourId, completed) => this.ended(tourId, completed),
+      (tourId, completed, detail) => this.ended(tourId, completed, detail),
+      (tourId, stepIndex, started) => this.stepped(tourId, stepIndex, started),
     );
   }
 
@@ -123,11 +127,26 @@ export class TourController {
     (this.progress ??= readTourProgress(browserStorage(), this.config.storageKey));
   getServerProgress = (): TourProgress => EMPTY;
 
-  private ended(tourId: string, completed: boolean) {
+  /** A host callback that throws is logged: it must not stop the tour or the focus hand-back. */
+  private notify(call: () => void) {
+    try {
+      call();
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  private stepped(tourId: string, stepIndex: number, started: boolean) {
+    if (started) this.notify(() => this.config.onStart?.(tourId));
+    this.notify(() => this.config.onStepChange?.(tourId, stepIndex));
+  }
+
+  private ended(tourId: string, completed: boolean, detail: TourEventDetail) {
     this.progress = recordTourOutcome(browserStorage(), this.config.storageKey, tourId, completed);
     this.listeners.forEach((listener) => listener());
-    if (completed) this.config.onFinish?.(tourId);
-    else this.config.onDismiss?.(tourId);
+    this.notify(() =>
+      completed ? this.config.onFinish?.(tourId, detail) : this.config.onDismiss?.(tourId, detail),
+    );
     // A tour that is being replaced hands focus on to the next one, not back to the page.
     if (this.replacing) return;
     const back = this.opener;

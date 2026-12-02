@@ -24637,6 +24637,12 @@
           "definition": "{ id: string; title?: string | undefined; steps: readonly TourStepDefinition[]; }"
         },
         {
+          "name": "TourEventDetail",
+          "kind": "type",
+          "description": "Where a tour was when it ended: the step the person was on (the last one for a finished tour) and how many it has.",
+          "definition": "{ stepIndex: number; stepCount: number; }"
+        },
+        {
           "name": "TourNavigation",
           "kind": "type",
           "description": "What `useTours()` returns inside a `TourProvider`.",
@@ -24731,18 +24737,32 @@
               "description": "Compact or hide the card while a field is being typed in; see `Tour`."
             },
             {
-              "name": "onFinish",
+              "name": "onStart",
               "type": "(tourId: string) => void",
               "required": false,
               "default": null,
-              "description": "Called when a tour is finished, after the progress is saved."
+              "description": "Called once when a tour becomes active, whether from `start`, `TourStartButton` or an accepted `offer`, and before the `onStepChange` of its first step. Not called for an offer that is refused (finished, left, or something already running)."
+            },
+            {
+              "name": "onStepChange",
+              "type": "(tourId: string, stepIndex: number) => void",
+              "required": false,
+              "default": null,
+              "description": "Called whenever the current step changes, including the first step of a run (after `onStart`). Not called again for the same step on a re-render, and not when the tour ends."
+            },
+            {
+              "name": "onFinish",
+              "type": "(tourId: string, detail: TourEventDetail) => void",
+              "required": false,
+              "default": null,
+              "description": "Called when a tour is finished, after the progress is saved. `detail` is the last step and the step count."
             },
             {
               "name": "onDismiss",
-              "type": "(tourId: string) => void",
+              "type": "(tourId: string, detail: TourEventDetail) => void",
               "required": false,
               "default": null,
-              "description": "Called when a tour is left early, after the progress is saved."
+              "description": "Called when a tour is left early, after the progress is saved. `detail` is the step the person was on."
             },
             {
               "name": "children",
@@ -24930,6 +24950,7 @@
       "aliases": {
         "TourCondition": "{ kind: \"click\"; } | { kind: \"anchor\"; anchor: string; } | { kind: \"url\"; pattern: RegExp; }",
         "TourDefinition": "{ id: string; title?: string | undefined; steps: readonly TourStepDefinition[]; }",
+        "TourEventDetail": "{ stepIndex: number; stepCount: number; }",
         "TourNavigation": "{ start: (tourId: string, stepIndex?: number | undefined, route?: string | undefined) => void; offer: (tourId: string, stepIndex?: number | undefined, route?: string | undefined) => boolean; progress: TourProgress; active: { tourId: string; stepIndex: number; } | null; }",
         "TourProgress": "{ done: string[]; dismissed: string[]; }",
         "TourProviderLabels": "Omit<TourLabels, \"stepOf\"> & { stepOf: (current: number, total: number, tour: TourDefinition) => string; }",

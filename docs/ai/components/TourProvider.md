@@ -53,8 +53,10 @@ the person acts, and remembers which tours were finished or left. It renders `To
 | `anchorAttribute` | `string` | no | `"data-tour"` | The attribute that marks anchors in the page. Default `data-tour`. |
 | `dialogLayout` | `TourDialogLayout` | no |  | Layout switches for a target inside an open modal; see `Tour`. |
 | `compactOnTyping` | `boolean \| { hideBelowHeight: number; }` | no |  | Compact or hide the card while a field is being typed in; see `Tour`. |
-| `onFinish` | `(tourId: string) => void` | no |  | Called when a tour is finished, after the progress is saved. |
-| `onDismiss` | `(tourId: string) => void` | no |  | Called when a tour is left early, after the progress is saved. |
+| `onStart` | `(tourId: string) => void` | no |  | Called once when a tour becomes active, whether from `start`, `TourStartButton` or an accepted `offer`, and before the `onStepChange` of its first step. Not called for an offer that is refused (finished, left, or something already running). |
+| `onStepChange` | `(tourId: string, stepIndex: number) => void` | no |  | Called whenever the current step changes, including the first step of a run (after `onStart`). Not called again for the same step on a re-render, and not when the tour ends. |
+| `onFinish` | `(tourId: string, detail: TourEventDetail) => void` | no |  | Called when a tour is finished, after the progress is saved. `detail` is the last step and the step count. |
+| `onDismiss` | `(tourId: string, detail: TourEventDetail) => void` | no |  | Called when a tour is left early, after the progress is saved. `detail` is the step the person was on. |
 | `children` | `ReactNode` | yes |  | The app. The tour card is rendered after it, so it sits above the page. |
 
 ### `TourStartButton`
@@ -110,6 +112,7 @@ Returned members:
 
 - `TourCondition`: `{ kind: "click"; } | { kind: "anchor"; anchor: string; } | { kind: "url"; pattern: RegExp; }`
 - `TourDefinition`: `{ id: string; title?: string | undefined; steps: readonly TourStepDefinition[]; }`
+- `TourEventDetail`: `{ stepIndex: number; stepCount: number; }`
 - `TourNavigation`: `{ start: (tourId: string, stepIndex?: number | undefined, route?: string | undefined) => void; offer: (tourId: string, stepIndex?: number | undefined, route?: string | undefined) => boolean; progress: TourProgress; active: { tourId: string; stepIndex: number; } | null; }`
 - `TourProgress`: `{ done: string[]; dismissed: string[]; }`
 - `TourProviderLabels`: `Omit<TourLabels, "stepOf"> & { stepOf: (current: number, total: number, tour: TourDefinition) => string; }`

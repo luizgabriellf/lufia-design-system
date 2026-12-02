@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { memo, useEffect, useState, type ReactNode } from "react";
+import { memo, StrictMode, useEffect, useState, type ReactNode } from "react";
 import { axe } from "../../test/axe";
 import { MoreActions } from "../MoreActions";
 import {
@@ -705,5 +705,159 @@ describe("offering a tour once", () => {
       </Harness>,
     );
     await waitFor(() => expect(seen.current?.active?.tourId).toBe("intro"));
+  });
+});
+
+describe("TourProvider events", () => {
+  /** Every callback, in the order it ran, so order is part of what is asserted. */
+  function recorder() {
+    const events: string[] = [];
+    return {
+      events,
+      onStart: (id: string) => events.push(`start ${id}`),
+      onStepChange: (id: string, index: number) => events.push(`step ${id} ${index}`),
+      onFinish: (id: string, detail: unknown) => events.push(`finish ${id} ${JSON.stringify(detail)}`),
+      onDismiss: (id: string, detail: unknown) => events.push(`dismiss ${id} ${JSON.stringify(detail)}`),
+    };
+  }
+
+  it("calls onStart, then onStepChange for the first step, and again for next and back", async () => {
+    const user = userEvent.setup();
+    const { events, ...callbacks } = recorder();
+    render(<Harness {...callbacks} />);
+    await user.click(screen.getByRole("button", { name: "Show me how" }));
+    await card();
+    expect(events).toEqual(["start intro", "step intro 0"]);
+    await user.click(await screen.findByRole("button", { name: "Next" }));
+    await waitFor(() => expect(events).toContain("step intro 1"));
+    await waitFor(() => expect(screen.getByRole("dialog")).toHaveAttribute("data-status", "ready"));
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    await waitFor(() => expect(events).toHaveLength(4));
+    expect(events).toEqual(["start intro", "step intro 0", "step intro 1", "step intro 0"]);
+  });
+
+  it("starts at the requested step and reports it", async () => {
+    const { events, ...callbacks } = recorder();
+    render(<Harness {...callbacks} />);
+    act(() => seen.current?.start("intro", 2));
+    await waitFor(() => expect(seen.current?.active?.stepIndex).toBe(2));
+    expect(events).toEqual(["start intro", "step intro 2"]);
+  });
+
+  it("calls onFinish with the last step and fires no step change for the end", async () => {
+    const user = userEvent.setup();
+    const { events, ...callbacks } = recorder();
+    render(<Harness initial="/board" {...callbacks} />);
+    act(() => seen.current?.start("intro", 2));
+    await card();
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    await waitFor(() => expect(seen.current?.active).toBeNull());
+    expect(events).toEqual(["start intro", "step intro 2", 'finish intro {"stepIndex":2,"stepCount":3}']);
+  });
+
+  it("calls onDismiss with the step the person left on", async () => {
+    const user = userEvent.setup();
+    const { events, ...callbacks } = recorder();
+    render(<Harness {...callbacks} />);
+    await user.click(screen.getByRole("button", { name: "Show me how" }));
+    await card();
+    await user.click(await screen.findByRole("button", { name: "Next" }));
+    await waitFor(() => expect(events).toContain("step intro 1"));
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(seen.current?.active).toBeNull());
+    expect(events.at(-1)).toBe('dismiss intro {"stepIndex":1,"stepCount":3}');
+    expect(events.filter((event) => event.startsWith("step"))).toEqual(["step intro 0", "step intro 1"]);
+  });
+
+  it("dismisses the running tour with its detail, then starts the other", async () => {
+    const { events, ...callbacks } = recorder();
+    render(<Harness {...callbacks} />);
+    act(() => seen.current?.start("intro", 1));
+    await waitFor(() => expect(seen.current?.active?.tourId).toBe("intro"));
+    act(() => seen.current?.start("act"));
+    await waitFor(() => expect(seen.current?.active?.tourId).toBe("act"));
+    expect(events).toEqual([
+      "start intro",
+      "step intro 1",
+      'dismiss intro {"stepIndex":1,"stepCount":3}',
+      "start act",
+      "step act 0",
+    ]);
+  });
+
+  it("does not call onStart for an offer that is refused, and calls it for one that is accepted", async () => {
+    window.localStorage.setItem("tours.test", JSON.stringify({ done: [], dismissed: ["intro"] }));
+    const { events, ...callbacks } = recorder();
+    render(<Harness {...callbacks} />);
+    expect(seen.current?.offer("intro")).toBe(false);
+    expect(seen.current?.offer("act")).toBe(true);
+    await waitFor(() => expect(seen.current?.active?.tourId).toBe("act"));
+    expect(events).toEqual(["start act", "step act 0"]);
+  });
+
+  it("does not call anything when the provider unmounts during a tour", async () => {
+    const { events, ...callbacks } = recorder();
+    const { unmount } = render(<Harness {...callbacks} />);
+    act(() => seen.current?.start("intro"));
+    await waitFor(() => expect(seen.current?.active?.tourId).toBe("intro"));
+    unmount();
+    expect(events).toEqual(["start intro", "step intro 0"]);
+  });
+
+  it("does not fire twice under StrictMode or when the parent re-renders with new callbacks", async () => {
+    const user = userEvent.setup();
+    const events: string[] = [];
+    function Strict({ tick }: { tick: number }) {
+      return (
+        <Harness
+          onStart={(id) => events.push(`start ${id} ${tick}`)}
+          onStepChange={(id, index) => events.push(`step ${id} ${index}`)}
+          onFinish={(id) => events.push(`finish ${id}`)}
+          onDismiss={(id) => events.push(`dismiss ${id}`)}
+        />
+      );
+    }
+    const { rerender } = render(
+      <StrictMode>
+        <Strict tick={0} />
+      </StrictMode>,
+    );
+    await user.click(screen.getByRole("button", { name: "Show me how" }));
+    await card();
+    rerender(
+      <StrictMode>
+        <Strict tick={1} />
+      </StrictMode>,
+    );
+    await user.click(await screen.findByRole("button", { name: "Skip tour" }));
+    await waitFor(() => expect(seen.current?.active).toBeNull());
+    expect(events).toEqual(["start intro 0", "step intro 0", "dismiss intro"]);
+  });
+
+  it("calls the latest callback, not the one from when the tour started", async () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    const { rerender } = render(<Harness onDismiss={first} />);
+    act(() => seen.current?.start("act"));
+    await waitFor(() => expect(seen.current?.active?.tourId).toBe("act"));
+    rerender(<Harness onDismiss={second} />);
+    await userEvent.setup().keyboard("{Escape}");
+    await waitFor(() => expect(seen.current?.active).toBeNull());
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledWith("act", { stepIndex: 0, stepCount: 2 });
+  });
+
+  it("keeps the tour running and records progress when a callback throws", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const boom = () => {
+      throw new Error("boom");
+    };
+    render(<Harness onStart={boom} onStepChange={boom} onDismiss={boom} onFinish={boom} />);
+    act(() => seen.current?.start("act"));
+    await waitFor(() => expect(seen.current?.active).toEqual({ tourId: "act", stepIndex: 0 }));
+    await userEvent.setup().keyboard("{Escape}");
+    await waitFor(() => expect(seen.current?.active).toBeNull());
+    expect(seen.current?.progress).toEqual({ done: [], dismissed: ["act"] });
+    expect(error).toHaveBeenCalledTimes(3);
   });
 });

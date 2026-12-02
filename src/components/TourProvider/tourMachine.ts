@@ -36,6 +36,9 @@ export type TourDefinition = {
   steps: readonly TourStepDefinition[];
 };
 
+/** Where a tour was when it ended: the step the person was on (the last one for a finished tour) and how many it has. */
+export type TourEventDetail = { stepIndex: number; stepCount: number };
+
 /** Completed and dismissed tours, by id. */
 export type TourProgress = { done: string[]; dismissed: string[] };
 
@@ -153,7 +156,9 @@ export class TourMachine<A> {
 
   constructor(
     private readonly env: TourEnv<A>,
-    private readonly onEnd: (tourId: string, completed: boolean) => void = () => {},
+    private readonly onEnd: (tourId: string, completed: boolean, detail: TourEventDetail) => void = () => {},
+    /** Called when a step becomes the current one; `started` is true for the first step of a run. */
+    private readonly onStep: (tourId: string, stepIndex: number, started: boolean) => void = () => {},
   ) {}
 
   subscribe = (listener: () => void) => {
@@ -171,7 +176,7 @@ export class TourMachine<A> {
   /** Starts at `step`, clamped to the tour, so a contextual start can skip what the person already did. */
   start(tour: TourDefinition, step = 0) {
     if (!tour.steps.length) return;
-    this.enter(tour, Math.min(Math.max(0, step), tour.steps.length - 1));
+    this.enter(tour, Math.min(Math.max(0, step), tour.steps.length - 1), true);
   }
 
   /** A `do` step moves on by itself, unless its anchor is missing (then it is skipped). */
@@ -263,7 +268,7 @@ export class TourMachine<A> {
     else this.enter(current.tour, current.index + 1);
   }
 
-  private enter(tour: TourDefinition, index: number) {
+  private enter(tour: TourDefinition, index: number, started = false) {
     const step = tour.steps[index];
     if (!step) return;
     this.entryLocation = this.env.location();
@@ -278,6 +283,7 @@ export class TourMachine<A> {
     // A step on another page is not ready until the router arrives, even with no target to wait for.
     this.snapshot = { tour, index, status: step.target || away ? "seeking" : "ready", anchor: null };
     this.emit();
+    this.onStep(tour.id, index, started);
     this.tick();
   }
 
@@ -286,7 +292,10 @@ export class TourMachine<A> {
     if (!current) return;
     this.snapshot = null;
     this.emit();
-    this.onEnd(current.tour.id, completed);
+    this.onEnd(current.tour.id, completed, {
+      stepIndex: current.index,
+      stepCount: current.tour.steps.length,
+    });
   }
 
   private update(change: Pick<TourSnapshot<A>, "status" | "anchor">) {

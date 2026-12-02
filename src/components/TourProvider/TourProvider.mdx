@@ -150,8 +150,26 @@ export function WelcomeOffer({ isNewAccount }: { isNewAccount: boolean }) {
 }
 ```
 
-`onFinish(tourId)` and `onDismiss(tourId)` run after the progress is saved. A tour that was left and is then finished moves
-from `dismissed` to `done`; leaving a finished tour keeps it `done`.
+`onFinish` and `onDismiss` run after the progress is saved. A tour that was left and is then finished moves from `dismissed`
+to `done`; leaving a finished tour keeps it `done`.
+
+### Measuring a tour
+
+Four optional callbacks report what happened, so the host can send them to its analytics. All of them receive the tour id.
+
+- `onStart(tourId)` runs once when a tour becomes active: from `start`, `TourStartButton` or an `offer` that is accepted. An
+  offer that is refused (the tour is `done` or `dismissed`, or another tour is running or about to start) starts nothing and
+  calls nothing. There is no separate decline: leaving an offered tour is an `onDismiss` after its `onStart`.
+- `onStepChange(tourId, stepIndex)` runs whenever the current step changes, the first step included: `onStart` is followed by
+  `onStepChange(tourId, firstIndex)`, which is `0` unless the run started at a later step. Next, back and a `do` step that
+  completes each call it once. It does not run again on a re-render, and not when the tour ends.
+- `onFinish(tourId, detail)` and `onDismiss(tourId, detail)` receive `detail: TourEventDetail`, `{ stepIndex, stepCount }`: the
+  step the person was on when the tour ended (the last step for a finish) and the number of steps. Starting a tour while
+  another runs calls `onDismiss` for the first, with its detail, before `onStart` of the second.
+
+The callbacks run from the tour's own state transitions, not from render effects, so StrictMode does not double them, and the
+provider always calls the latest ones: a new function identity restarts nothing. A callback that throws is logged with
+`console.error` and the tour carries on. Unmounting the provider calls none of them.
 
 ### A step that waits for the person
 
