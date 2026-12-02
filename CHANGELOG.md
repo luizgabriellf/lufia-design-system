@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.91.0
+
+### Minor Changes
+
+- [#327](https://github.com/luizgabriellf/lufia-design-system/pull/327) [`bb582f7`](https://github.com/luizgabriellf/lufia-design-system/commit/bb582f745ad70d3ae223133349ad28ebdc9813c1) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - Tabs: a strip that scrolls now brings the chosen tab (or current link) into view, centred, on first render and whenever it changes, and keeps a tab reached by the arrow keys clear of the edge. Only the strip scrolls, never the page; it is instant under `prefers-reduced-motion`. Edges that hide more tabs fade, driven by `data-more="start" | "end" | "both"` on the list (mirrored in right-to-left, absent when everything fits); the fade width is `--lufia-tabs-fade-size`.
+
 ## 0.90.0
 
 ### Minor Changes
