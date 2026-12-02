@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.89.0
+
+### Minor Changes
+
+- [#321](https://github.com/luizgabriellf/lufia-design-system/pull/321) [`19a2abf`](https://github.com/luizgabriellf/lufia-design-system/commit/19a2abf1f1f4796033ce3380af58041150b6323a) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - TourProvider: a closed container that lists anchors in `data-tour-menu-targets` now stands in for them when it is any disclosure or popup trigger (`aria-haspopup` menu, dialog, listbox or true, or `aria-expanded="false"`), including the root itself, so tour steps can target navigation items on phones and inside collapsed groups. AppShell: `ShellNavGroup` takes `data`, `data-*` attributes on the group's toggle button.
+
 ## 0.88.0
 
 ### Minor Changes
