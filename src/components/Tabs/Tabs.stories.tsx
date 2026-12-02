@@ -104,6 +104,23 @@ export const LinksVertical: Story = {
   args: { items: linkItems, value: "work", orientation: "vertical" },
   render: (args) => <Linked {...args} />,
 };
+/** Nine tabs on a phone with the sixth current: the strip opens scrolled so it is in view, and fades the edges that hide more. */
+export const ActiveLateLinks: Story = {
+  args: {
+    items: Array.from({ length: 9 }, (_, index) => ({
+      key: `page-${index + 1}`,
+      label: `Page ${index + 1}`,
+      href: `#page-${index + 1}`,
+    })),
+    value: "page-6",
+  },
+  render: (args) => <Linked {...args} />,
+  globals: { viewport: { value: "w390", isRotated: false } },
+};
+export const ActiveLateTabs: Story = {
+  args: { items: manyItems, defaultValue: "section-7" },
+  globals: { viewport: { value: "w390", isRotated: false } },
+};
 export const Phone320: Story = {
   args: { items: manyItems },
   globals: { viewport: { value: "w320", isRotated: false } },

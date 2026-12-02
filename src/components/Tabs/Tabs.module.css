@@ -1,7 +1,7 @@
 /* Theming hooks, all optional, set in the consuming theme or on the tabs: --lufia-tabs-gap, --lufia-tabs-tab-padding-block,
    --lufia-tabs-tab-padding-inline, --lufia-tabs-tab-min-block-size, --lufia-tabs-indicator-size,
    --lufia-tabs-indicator-color, --lufia-tabs-selected-color, --lufia-tabs-focus-width, --lufia-tabs-disabled-opacity,
-   --lufia-tabs-panel-padding. */
+   --lufia-tabs-panel-padding, --lufia-tabs-fade-size. */
 .root {
   display: flex;
   min-inline-size: 0;
@@ -34,6 +34,76 @@
   overflow: hidden auto;
   border-block-end: 0;
   border-inline-end: var(--lufia-border-width-thin) solid var(--lufia-color-border-subtle);
+}
+
+/* Scroll cue: tabs hidden beyond an edge fade into it (`data-more` from the scroll hook), so a strip that scrolls says so.
+   Absent when everything fits, so the text keeps its full contrast. Any opaque colour works for a mask. */
+.list[data-more="end"] {
+  mask-image: linear-gradient(
+    to right,
+    var(--lufia-color-text-default) calc(100% - var(--lufia-tabs-fade-size, 2rem)),
+    transparent
+  );
+}
+
+.list[data-more="start"] {
+  mask-image: linear-gradient(
+    to left,
+    var(--lufia-color-text-default) calc(100% - var(--lufia-tabs-fade-size, 2rem)),
+    transparent
+  );
+}
+
+.list[data-more="both"] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--lufia-color-text-default) var(--lufia-tabs-fade-size, 2rem),
+    var(--lufia-color-text-default) calc(100% - var(--lufia-tabs-fade-size, 2rem)),
+    transparent
+  );
+}
+
+.list[data-more="end"]:dir(rtl) {
+  mask-image: linear-gradient(
+    to left,
+    var(--lufia-color-text-default) calc(100% - var(--lufia-tabs-fade-size, 2rem)),
+    transparent
+  );
+}
+
+.list[data-more="start"]:dir(rtl) {
+  mask-image: linear-gradient(
+    to right,
+    var(--lufia-color-text-default) calc(100% - var(--lufia-tabs-fade-size, 2rem)),
+    transparent
+  );
+}
+
+.list[data-orientation="vertical"][data-more="end"] {
+  mask-image: linear-gradient(
+    to bottom,
+    var(--lufia-color-text-default) calc(100% - var(--lufia-tabs-fade-size, 2rem)),
+    transparent
+  );
+}
+
+.list[data-orientation="vertical"][data-more="start"] {
+  mask-image: linear-gradient(
+    to top,
+    var(--lufia-color-text-default) calc(100% - var(--lufia-tabs-fade-size, 2rem)),
+    transparent
+  );
+}
+
+.list[data-orientation="vertical"][data-more="both"] {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    var(--lufia-color-text-default) var(--lufia-tabs-fade-size, 2rem),
+    var(--lufia-color-text-default) calc(100% - var(--lufia-tabs-fade-size, 2rem)),
+    transparent
+  );
 }
 
 .tab {

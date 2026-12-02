@@ -76,9 +76,17 @@ another is shown.
 
 ### Overflow
 
-A row that does not fit scrolls sideways inside itself; the page never widens.
+A row that does not fit scrolls sideways inside itself; the page never widens. The chosen tab is brought into view (centred,
+without moving the page) on first render and whenever it changes, and a tab that takes focus from the arrow keys is kept
+clear of the edge. Edges that hide more tabs fade (`data-more="start" | "end" | "both"` on the list, flipping in
+right-to-left; no fade when everything fits). The fade width is `--lufia-tabs-fade-size`.
 
 <Canvas of={Stories.Overflow} />
+
+At 390px with the sixth of nine pages current, in links mode and in tabs mode:
+
+<Canvas of={Stories.ActiveLateLinks} />
+<Canvas of={Stories.ActiveLateTabs} />
 
 ### Theming hooks
 
@@ -121,7 +129,7 @@ Disabled tabs are skipped.
 - The panel is focusable (`tabindex="0"`), so a panel with no focusable content is still reachable by keyboard.
 - The chosen tab has a bar on the edge next to the panel as well as stronger text, so it reads without colour. The focus ring
   is visible, uses the focus-ring token and is kept in `forced-colors` mode.
-- Colour changes are a transition, and a panel that appears because another tab was chosen fades in (opacity only, not on the first render). Both are instant under `prefers-reduced-motion`.
+- Colour changes are a transition, and a panel that appears because another tab was chosen fades in (opacity only, not on the first render). Both are instant under `prefers-reduced-motion`, and so is the scroll that brings a tab into view.
 - Tabs are at least 2.5rem tall, and 2.75rem under a coarse pointer.
 
 </Section>
