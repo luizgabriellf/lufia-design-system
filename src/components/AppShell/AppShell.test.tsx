@@ -1359,3 +1359,34 @@ describe("AppShell slots", () => {
     }
   });
 });
+
+describe("AppShell phone navigation sheet and toasts (stylesheet)", () => {
+  const flat = (name: string) => readFileSync(`src/components/AppShell/${name}`, "utf8").replace(/\s+/g, " ");
+
+  it("lifts the toast stack above the floating bar through the toast offset hook, only where the shell is", () => {
+    const shell = flat("AppShell.module.css");
+    expect(shell).toMatch(
+      /:global\(html\):has\(\.shell\) \{[^}]*--lufia-toast-offset-block: var\(--lufia-app-shell-toast-offset, 3\.5rem\);/,
+    );
+    // Inside the narrow-layout block, where the floating bar exists.
+    expect(shell.indexOf("--lufia-toast-offset-block")).toBeGreaterThan(
+      shell.indexOf(".shell .float { display: flex; }"),
+    );
+  });
+
+  it("sets sheet footer items in the navigation item type size with a 44px target at least", () => {
+    const footer = flat("ShellFooter.module.css");
+    expect(footer).toMatch(
+      /\.footer\[data-surface="sheet"\] \.item \{ min-block-size: max\(var\(--lufia-target-touch, 2\.75rem\), var\(--lufia-shell-item-min-block-size, 0px\)\);[^}]*font-size: var\(--lufia-font-size-md\);/,
+    );
+  });
+
+  it("packs the sheet footer into as few rows as fit and lets a tall one scroll by itself", () => {
+    expect(flat("ShellFooter.module.css")).toContain(
+      "grid-template-columns: repeat(auto-fit, minmax(5.25rem, 1fr));",
+    );
+    expect(flat("NavSheet.module.css")).toMatch(
+      /\.foot \{ flex: none; [^}]*max-block-size: 30dvh; overflow-y: auto;/,
+    );
+  });
+});

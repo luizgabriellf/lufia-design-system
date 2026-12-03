@@ -4,10 +4,11 @@
   gap: 0.125rem;
 }
 
-/* The sheet is narrow and short on height: two columns halve the rows. */
+/* The sheet is narrow and short on height: the footer is as few rows as fit (four items share one row on a phone), so the
+   navigation above it keeps its room. */
 .footer[data-surface="sheet"] {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(5.25rem, 1fr));
   gap: var(--lufia-space-1);
 }
 
@@ -77,6 +78,14 @@
 .icon {
   display: inline-flex;
   flex: none;
+}
+
+/* In the sheet an item reads like the navigation items above it: the same type size and a 44px target at least. */
+.footer[data-surface="sheet"] .item {
+  min-block-size: max(var(--lufia-target-touch, 2.75rem), var(--lufia-shell-item-min-block-size, 0px));
+  gap: var(--lufia-space-2);
+  padding-inline: var(--lufia-space-2);
+  font-size: var(--lufia-font-size-md);
 }
 
 .label {

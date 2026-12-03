@@ -224,6 +224,11 @@
   :global(html):has(.shell) {
     scroll-padding-block: 4.5rem
       calc(var(--lufia-app-shell-float-clearance, 6.5rem) + env(safe-area-inset-bottom));
+
+    /* The toasts (a viewport outside the shell, on the page's root) rise above the floating bar instead of covering it:
+       the bar is 0.75rem off the bottom and 3.5rem tall, and the toast stack already keeps 1.5rem from the edge, so this
+       is the rest (3.5rem). `--lufia-app-shell-toast-offset` overrides it; a value set on the stack's own element still wins. */
+    --lufia-toast-offset-block: var(--lufia-app-shell-toast-offset, 3.5rem);
   }
 }
 
