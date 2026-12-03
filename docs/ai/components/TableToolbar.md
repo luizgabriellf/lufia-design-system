@@ -30,7 +30,8 @@ open-ended filter) go in as children.
 | --- | --- | --- | --- | --- |
 | `filters` | `FilterOption[]` | no |  | The filter chips, in order. Each is a toggle button; the one whose `key` equals `activeFilter` is pressed. |
 | `activeFilter` | `string` | no |  | `key` of the pressed filter chip. Controlled: the toolbar keeps no state, so update it from `onFilterChange`. |
-| `onFilterChange` | `(key: string) => void` | no |  | Called with the `key` of the chip the user clicks. |
+| `onFilterChange` | `(key: string) => void` | no |  | Called with the `key` of the chip the user clicks, or of the option picked in the compact dropdown. |
+| `filtersLabel` | `string` | no |  | Accessible name and empty choice text of the dropdown the filter chips collapse into when the toolbar is narrower than 40rem ("Filter by status"), so a long chip set takes one control instead of wrapping onto many lines. The toolbar measures its own width, not the window's. Without it the chips never collapse and wrap as before. The dropdown shows `activeFilter` as its choice and reports through `onFilterChange`. |
 | `search` | `string` | no |  | Current text of the search field. Controlled: update it from `onSearchChange`. Default `""`. |
 | `onSearchChange` | `(value: string) => void` | no |  | The search field renders only when this handler is provided. |
 | `searchPlaceholder` | `string` | no |  | Placeholder of the search field. Default none. |
@@ -83,7 +84,7 @@ Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion com
 
 ## Tokens
 
-Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-border-strong`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-subtle`, `--lufia-font-family-mono`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press`, `--lufia-motion-scale-press-subtle`, `--lufia-radius-md`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-target-touch`.
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-border-strong`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-subtle`, `--lufia-control-height-sm`, `--lufia-font-family-mono`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press`, `--lufia-motion-scale-press-subtle`, `--lufia-radius-md`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-target-touch`.
 
 ## Content guidelines
 
@@ -96,6 +97,8 @@ Chip labels are one or two words. Do not put counts in colour alone; include the
 - `components-data-display-tabletoolbar--filters-only`
 - `components-data-display-tabletoolbar--search-only`
 - `components-data-display-tabletoolbar--standalone`
+- `components-data-display-tabletoolbar--collapses-to-dropdown`
+- `components-data-display-tabletoolbar--collapsible-with-room`
 - `components-data-display-tabletoolbar--with-extra-controls`
 - `components-data-display-tabletoolbar--many-filters`
 - `components-data-display-tabletoolbar--interactive`

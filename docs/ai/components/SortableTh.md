@@ -34,13 +34,14 @@ keyboard, and keeps `aria-sort` on the `<th>`.
 | `active` | `boolean` | yes |  | Whether the table is currently sorted by this column. |
 | `onSort` | `() => void` | yes |  | Called when the user activates the header button. Change the sort in it; the header keeps no state. |
 | `wrap` | `boolean` | no |  | Lets the label wrap onto a second line (balanced, bottom-aligned in the header row), as `Th wrap` does inside a `Table`. |
+| `minWidth` | `string \| number` | no |  | The narrowest this column may get in table layout: a number is pixels, a string any CSS length. See `Th`. |
 
 Other native element attributes pass through to the root element.
 
 ## Types
 
 - `SortDirection`: `"asc" | "desc"`
-- `SortableThProps`: `Omit<ThHTMLAttributes<HTMLTableCellElement>, "children" | "onClick"> & { label: string; active: boolean; dir: SortDirection; onSort: () => void; wrap?: boolean | undefined; abbr?: string | undefined; }`
+- `SortableThProps`: `Omit<ThHTMLAttributes<HTMLTableCellElement>, "children" | "onClick"> & { label: string; active: boolean; dir: SortDirection; onSort: () => void; wrap?: boolean | undefined; abbr?: string | undefined; minWidth?: string | number | undefined; }`
 
 ## Example
 

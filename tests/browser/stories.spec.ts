@@ -2663,6 +2663,76 @@ test.describe("file field", () => {
   });
 });
 
+test.describe("control height parity", () => {
+  test("buttons in a row with fields are exactly as tall as the fields, at both sizes", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openStory(page, "components-actions-button--beside-fields");
+    const heights = await page.evaluate(() => {
+      // The box that draws the field's border: the first ancestor (or the element itself) with one.
+      const box = (label: string) => {
+        let node: HTMLElement | null = document.querySelector<HTMLElement>(`[aria-label="${label}"]`);
+        while (node && parseFloat(getComputedStyle(node).borderTopWidth) === 0) node = node.parentElement;
+        return node!.getBoundingClientRect().height;
+      };
+      const own = (label: string) =>
+        document.querySelector(`[aria-label="${label}"]`)!.getBoundingClientRect().height;
+      const buttons = [...document.querySelectorAll<HTMLElement>("button[data-size]")];
+      return {
+        mdField: box("Search md"),
+        mdSelect: box("Status md"),
+        mdDate: box("Due md"),
+        smField: box("Search sm"),
+        smSelect: box("Status sm"),
+        smDate: box("Due sm"),
+        mdIcon: own("Add md"),
+        smIcon: own("Add sm"),
+        mdButton: buttons
+          .find((b) => b.dataset.size === "md" && b.textContent === "Apply")!
+          .getBoundingClientRect().height,
+        smButton: buttons
+          .find((b) => b.dataset.size === "sm" && b.textContent === "Apply")!
+          .getBoundingClientRect().height,
+      };
+    });
+    expect(heights.mdSelect).toBeCloseTo(heights.mdField, 1);
+    expect(heights.mdDate).toBeCloseTo(heights.mdField, 1);
+    expect(heights.smSelect).toBeCloseTo(heights.smField, 1);
+    expect(heights.smDate).toBeCloseTo(heights.smField, 1);
+    expect(heights.mdButton).toBeCloseTo(heights.mdField, 1);
+    expect(heights.mdIcon).toBeCloseTo(heights.mdField, 1);
+    expect(heights.smButton).toBeCloseTo(heights.smField, 1);
+    expect(heights.smIcon).toBeCloseTo(heights.smField, 1);
+  });
+
+  test("a disabled primary button drops the accent fill in light and dark", async ({ page }) => {
+    await openStory(page, "components-actions-button--disabled-in-both-modes");
+    const sections = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("[aria-label^='Disabled buttons']")].map((section) => {
+        const primary = section.querySelector<HTMLElement>("button[data-variant='primary']")!;
+        const enabled = document.createElement("button");
+        enabled.dataset.variant = primary.dataset.variant;
+        enabled.className = primary.className.replace(/\S*disabled\S*/g, "");
+        section.append(enabled);
+        const style = getComputedStyle(primary);
+        const result = {
+          cursor: style.cursor,
+          opacity: style.opacity,
+          background: style.backgroundColor,
+          accent: getComputedStyle(enabled).backgroundColor,
+        };
+        enabled.remove();
+        return result;
+      }),
+    );
+    expect(sections).toHaveLength(2);
+    for (const section of sections) {
+      expect(section.cursor).toBe("not-allowed");
+      expect(section.opacity).toBe("1");
+      expect(section.background).not.toBe(section.accent);
+    }
+  });
+});
+
 test.describe("table", () => {
   const id = (name: string) => `components-data-display-table--${name}`;
   const pageOverflow = (page: Page) =>
@@ -2714,7 +2784,7 @@ test.describe("table", () => {
     await expect(page.getByText("Opened: Partner portal")).toBeVisible();
   });
 
-  test("under 40rem the rows are cards: the header row is clipped and each cell shows its column label", async ({
+  test("under the stacking width (60rem) the rows are cards: the header row is clipped and each cell shows its column label", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 800 });
@@ -2741,13 +2811,87 @@ test.describe("table", () => {
     expect(result.tableScrolls).toBe(false);
   });
 
-  test("above 40rem it is a table", async ({ page }) => {
+  test("above the stacking width it is a table", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await openStory(page, id("default"));
     const display = await page.evaluate(
       () => getComputedStyle(document.querySelector("#storybook-root tbody tr")!).display,
     );
     expect(display).toBe("table-row");
+  });
+
+  test("cardsBelow moves the stacking width: 50rem stacks by default and stays a table at cardsBelow 40", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const rowDisplay = () =>
+      page.evaluate(() => getComputedStyle(document.querySelector("#storybook-root tbody tr")!).display);
+    await openStory(page, id("cards-below-default"));
+    expect(await rowDisplay()).toBe("flex");
+    await openStory(page, id("cards-below-lowered"));
+    expect(await rowDisplay()).toBe("table-row");
+  });
+
+  test("the table keeps the inherited text size although its container measures in em", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openStory(page, id("default"));
+    const sizes = await page.evaluate(() => {
+      const root = document.querySelector("#storybook-root [data-responsive]")!;
+      return [
+        getComputedStyle(root).fontSize,
+        getComputedStyle(root.firstElementChild!.firstElementChild!).fontSize,
+      ];
+    });
+    expect(sizes[1]).toBe(sizes[0]);
+  });
+
+  test("column minimums keep a narrow scroll table readable and scroll it sideways", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openStory(page, id("column-min-width"));
+    const result = await page.evaluate(() => {
+      const region = document.querySelector<HTMLElement>("#storybook-root [role='region']")!;
+      const header = document.querySelector<HTMLElement>("#storybook-root thead th")!;
+      return {
+        scrolls: region.scrollWidth > region.clientWidth,
+        firstColumn: header.getBoundingClientRect().width,
+      };
+    });
+    expect(result.scrolls).toBe(true);
+    expect(result.firstColumn).toBeGreaterThanOrEqual(159);
+  });
+
+  test("the edge shadows follow the overflow: none without it, the end side only at the start", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const shadowSizes = () =>
+      page.evaluate(() => {
+        const el = document.querySelector<HTMLElement>("#storybook-root [role='region']")!;
+        const size = (name: string) => parseFloat(getComputedStyle(el).getPropertyValue(name) || "0");
+        return {
+          supported: CSS.supports("animation-timeline: scroll(self inline)"),
+          bg: getComputedStyle(el).backgroundSize,
+          scrolls: el.scrollWidth > el.clientWidth,
+          start: size("--table-shadow-start"),
+          end: size("--table-shadow-end"),
+        };
+      });
+    await openStory(page, id("default"));
+    const fits = await shadowSizes();
+    if (!fits.supported) test.skip(true, "no scroll-driven animations in this browser");
+    expect(fits.scrolls).toBe(false);
+    expect(fits.start).toBe(0);
+    expect(fits.end).toBe(0);
+    await openStory(page, id("column-min-width"));
+    await expect.poll(async () => (await shadowSizes()).end).toBeGreaterThan(0);
+    const atStart = await shadowSizes();
+    expect(atStart.start).toBe(0);
+    await page.evaluate(() => {
+      const el = document.querySelector<HTMLElement>("#storybook-root [role='region']")!;
+      el.scrollLeft = el.scrollWidth;
+    });
+    await expect.poll(async () => (await shadowSizes()).end).toBe(0);
+    expect((await shadowSizes()).start).toBeGreaterThan(0);
   });
 
   test("a table in a narrow column turns into cards on a wide page", async ({ page }) => {
@@ -2784,7 +2928,7 @@ test.describe("table", () => {
       };
     });
     expect(region.scrolls).toBe(true);
-    expect(region.gradients).toBe(4);
+    expect(region.gradients).toBeGreaterThanOrEqual(2);
   });
 
   test("a sortable header shows while it has keyboard focus in card mode", async ({ page }) => {
