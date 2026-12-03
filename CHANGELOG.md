@@ -1,5 +1,19 @@
 # @lufia/design-system
 
+## 0.93.0
+
+### Minor Changes
+
+- [#331](https://github.com/luizgabriellf/lufia-design-system/pull/331) [`2223d41`](https://github.com/luizgabriellf/lufia-design-system/commit/2223d4162332633f1152cc6ef91a89a53a853523) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - AppShell: footer items of the phone navigation sheet use the navigation item type size and a 44px target, the footer packs into fewer rows and scrolls on its own when tall, and the page root carries `--lufia-toast-offset-block` while a shell is mounted so toasts rise above the floating bar (`--lufia-app-shell-toast-offset` tunes it).
+
+- [#331](https://github.com/luizgabriellf/lufia-design-system/pull/331) [`2223d41`](https://github.com/luizgabriellf/lufia-design-system/commit/2223d4162332633f1152cc6ef91a89a53a853523) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - Button and IconButton: `md` now matches the height of a default field (`--lufia-control-height`, 2.75rem; was 2.5rem) and `sm` the height of a `size="sm"` field (`--lufia-control-height-sm`), so buttons in a row with fields line up. A disabled button drops its brand fill for new `--lufia-color-bg-disabled`, `-text-disabled` and `-border-disabled` tokens (defined in every theme) instead of fading with opacity.
+
+- [#331](https://github.com/luizgabriellf/lufia-design-system/pull/331) [`2223d41`](https://github.com/luizgabriellf/lufia-design-system/commit/2223d4162332633f1152cc6ef91a89a53a853523) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - StatTile: a tile keeps the height of its own content in a row (`--lufia-stat-tile-align-self: stretch` restores equal heights), labels wrap balanced, and under 12rem of tile width a label holds to two lines with tighter tracking (`--lufia-stat-tile-label-tracking-narrow`).
+
+- [#331](https://github.com/luizgabriellf/lufia-design-system/pull/331) [`2223d41`](https://github.com/luizgabriellf/lufia-design-system/commit/2223d4162332633f1152cc6ef91a89a53a853523) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - Table: rows now stack into cards under 60rem of the table's own width (was 40rem); `cardsBelow` (rem) moves the width and `responsive="scroll"` turns stacking off. `Th`, `SortableTh` and `Td` take `minWidth` so columns keep a readable width and the table scrolls sideways. The edge scroll shadows no longer paint covers and show only on a side with more to scroll to.
+
+- [#331](https://github.com/luizgabriellf/lufia-design-system/pull/331) [`2223d41`](https://github.com/luizgabriellf/lufia-design-system/commit/2223d4162332633f1152cc6ef91a89a53a853523) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - TableToolbar: `filtersLabel` collapses the filter chips into one dropdown when the toolbar is narrower than 40rem, and every toolbar control (chips, dropdown, search) now shares one height that follows the compact field height and the touch target.
+
 ## 0.92.0
 
 ### Minor Changes
