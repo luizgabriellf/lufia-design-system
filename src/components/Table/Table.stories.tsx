@@ -129,7 +129,7 @@ export const Compact: Story = { args: { density: "compact" } };
 
 export const VisibleCaption: Story = { args: { showCaption: true } };
 
-/** Below 40rem of its own width each row is a card: the first cell is the title and the other cells show their label. */
+/** Below `cardsBelow` (60rem by default) of its own width each row is a card: the first cell is the title and the other cells show their label. */
 export const PhoneCards: Story = {
   globals: { viewport: { value: "w390", isRotated: false } },
 };
@@ -317,6 +317,57 @@ export const NarrowContainer: Story = {
     <div style={{ inlineSize: "24rem" }}>
       <Table {...args}>
         <Header />
+        <Rows />
+      </Table>
+    </div>
+  ),
+};
+
+/**
+ * `cardsBelow` moves the stacking width, in rem of the table's own width. This 50rem wrapper is under the 60rem default, so
+ * the rows are cards; `cardsBelow={40}` keeps the table layout in the same space (the pre-0.80 behaviour).
+ */
+export const CardsBelowDefault: Story = {
+  render: (args) => (
+    <div style={{ inlineSize: "50rem", maxInlineSize: "100%" }}>
+      <Table {...args}>
+        <Header />
+        <Rows />
+      </Table>
+    </div>
+  ),
+};
+
+export const CardsBelowLowered: Story = {
+  render: (args) => (
+    <div style={{ inlineSize: "50rem", maxInlineSize: "100%" }}>
+      <Table {...args} cardsBelow={40}>
+        <Header />
+        <Rows />
+      </Table>
+    </div>
+  ),
+};
+
+/**
+ * `minWidth` on the headers: with `responsive="scroll"` (stacking off) the columns keep a readable width and the table
+ * scrolls sideways instead of squeezing them to a letter per line. The edge shadow shows only on a side with more to see.
+ */
+export const ColumnMinWidth: Story = {
+  render: (args) => (
+    <div style={{ inlineSize: "24rem", maxInlineSize: "100%" }}>
+      <Table {...args} responsive="scroll">
+        <TableHead>
+          <TableRow>
+            <Th minWidth={160}>Project</Th>
+            <Th minWidth="9rem">Owner</Th>
+            <Th minWidth={120}>Status</Th>
+            <Th numeric minWidth={100}>
+              Budget
+            </Th>
+            <Th actions label="Actions" minWidth={120} />
+          </TableRow>
+        </TableHead>
         <Rows />
       </Table>
     </div>

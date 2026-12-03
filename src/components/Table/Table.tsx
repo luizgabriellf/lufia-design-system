@@ -2,6 +2,7 @@ import { useId } from "react";
 import type { ComponentProps, CSSProperties, MouseEvent, ReactNode } from "react";
 import { EmptyState, type EmptyStateProps } from "../EmptyState";
 import { LufiaLink } from "../LufiaProvider";
+import { withMinWidth } from "../internal/columnMinWidth";
 import styles from "./Table.module.css";
 
 const join = (...names: (string | undefined)[]) => names.filter(Boolean).join(" ");
@@ -51,11 +52,19 @@ export type TableProps = Omit<ComponentProps<"div">, "children" | "aria-label" |
     /** `TableHead`, `TableBody` and, for a total row, `TableFoot`. */
     children: ReactNode;
     /**
-     * What the table does when its own width is under 40rem. `cards` (default) turns every row into a card: the header row
+     * What the table does when its own width is under `cardsBelow` (60rem, 960px, by default). `cards` (default) turns every row into a card: the header row
      * is hidden visually, the `primary` cell becomes the title (first, wherever its column is) and each other cell shows its `label`. `scroll` keeps the table
-     * and scrolls it sideways, with a shadow on each edge that has more to see.
+     * and scrolls it sideways, with a shadow on each edge that has more to see; give the columns a `minWidth` so they never
+     * collapse below a readable width. `scroll` is also how to turn the stacked layout off.
      */
     responsive?: "cards" | "scroll";
+    /**
+     * The width of the table's own container, in rem, under which `responsive="cards"` stacks each row into a card. Default
+     * 60 (960px). The container is the table, not the window, so a table in a narrow panel stacks on a wide screen. It is
+     * CSS only (a container query), so server rendering shows the right layout with no script. A table with few columns
+     * can lower it (40 was the old default); a wide one can raise it. Stacking is off with `responsive="scroll"`.
+     */
+    cardsBelow?: number;
     /**
      * `framed` (default) draws the table's own border, radius and background. `flush` drops them so the table sits edge to
      * edge inside a container that already has a frame (a card or panel); the header rule and row separators stay. In card
@@ -63,10 +72,10 @@ export type TableProps = Omit<ComponentProps<"div">, "children" | "aria-label" |
      */
     frame?: "framed" | "flush";
     /**
-     * How a card lays out its labelled cells under 40rem. `stack` (default) is one cell per line. `grid` sets labelled cells
+     * How a card lays out its labelled cells in card mode (under `cardsBelow`). `stack` (default) is one cell per line. `grid` sets labelled cells
      * in two columns of label-over-value pairs, which makes a many-column row far shorter; it falls back to one column when
      * the table is under 20rem wide. The title, the actions and unlabelled cells always take the full width, and a wide value
-     * can ask for it with `Td cardSpan="full"`. No effect in `responsive="scroll"` or above 40rem.
+     * can ask for it with `Td cardSpan="full"`. No effect in `responsive="scroll"` or above the stacking width.
      */
     cardLayout?: "stack" | "grid";
     /**
@@ -86,7 +95,7 @@ export type TableProps = Omit<ComponentProps<"div">, "children" | "aria-label" |
 
 /**
  * A data table: a surface that scrolls sideways with edge shadows, header cells in small monospace capitals, and under
- * 40rem of its own width (`responsive="cards"`) a list of cards. It is CSS only: it holds no state and does not sort,
+ * `cardsBelow` (60rem by default) of its own width (`responsive="cards"`) a list of cards. It is CSS only: it holds no state and does not sort,
  * filter or page. Own those, and hand the result in as rows. Compose it from `TableHead`, `TableBody`, `TableRow`, `Th`,
  * `Td`, `TableFoot` and `TableEmpty`; `SortableTh` also works in a header row.
  */
@@ -98,6 +107,7 @@ export function Table({
   showCaption = false,
   captionTone = "default",
   responsive = "cards",
+  cardsBelow,
   cardLayout = "stack",
   cardColumns = 2,
   density = "comfortable",
@@ -105,6 +115,7 @@ export function Table({
   footer,
   tableClassName,
   className,
+  style,
   ...rest
 }: TableProps) {
   const captionId = useId();
@@ -112,43 +123,51 @@ export function Table({
     <div
       {...rest}
       className={join(styles.root, className)}
+      style={
+        cardsBelow !== undefined && Number.isFinite(cardsBelow) && cardsBelow >= 0
+          ? ({ ...style, "--table-cards-below": `${cardsBelow}rem` } as CSSProperties)
+          : style
+      }
       data-responsive={responsive}
       data-card-layout={cardLayout}
       data-card-columns={cardLayout === "grid" && cardColumns !== 2 ? cardColumns : undefined}
       data-density={density}
       data-frame={frame}
     >
-      <div className={styles.frame}>
-        {/* A scrolling region needs a tab stop and a name, or a keyboard user cannot reach what is off screen. */}
-        <div
-          className={styles.scroller}
-          role="region"
-          aria-label={caption === undefined ? ariaLabel : undefined}
-          aria-labelledby={caption !== undefined ? captionId : ariaLabelledby}
-          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be focusable
-          tabIndex={0}
-        >
-          {/* The explicit roles keep the table semantics when a browser drops them for a table styled as cards. */}
-          <table
-            role="table"
-            className={join(styles.table, tableClassName)}
+      {/* The measuring container: its font size is the stacking width, so the query can read it as 1em. */}
+      <div className={styles.sizer}>
+        <div className={styles.frame}>
+          {/* A scrolling region needs a tab stop and a name, or a keyboard user cannot reach what is off screen. */}
+          <div
+            className={styles.scroller}
+            role="region"
             aria-label={caption === undefined ? ariaLabel : undefined}
-            aria-labelledby={caption === undefined ? ariaLabelledby : undefined}
+            aria-labelledby={caption !== undefined ? captionId : ariaLabelledby}
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be focusable
+            tabIndex={0}
           >
-            {caption !== undefined ? (
-              <caption
-                id={captionId}
-                className={styles.caption}
-                data-visible={showCaption ? "" : undefined}
-                data-tone={captionTone}
-              >
-                {caption}
-              </caption>
-            ) : null}
-            {children}
-          </table>
+            {/* The explicit roles keep the table semantics when a browser drops them for a table styled as cards. */}
+            <table
+              role="table"
+              className={join(styles.table, tableClassName)}
+              aria-label={caption === undefined ? ariaLabel : undefined}
+              aria-labelledby={caption === undefined ? ariaLabelledby : undefined}
+            >
+              {caption !== undefined ? (
+                <caption
+                  id={captionId}
+                  className={styles.caption}
+                  data-visible={showCaption ? "" : undefined}
+                  data-tone={captionTone}
+                >
+                  {caption}
+                </caption>
+              ) : null}
+              {children}
+            </table>
+          </div>
+          {footer ? <div className={styles.footer}>{footer}</div> : null}
         </div>
-        {footer ? <div className={styles.footer}>{footer}</div> : null}
       </div>
     </div>
   );
@@ -220,6 +239,12 @@ type ThBaseProps = Omit<ComponentProps<"th">, "role"> & {
   /** Right-aligned digits in tabular figures: use it on the header of a numeric column, with `numeric` on its cells. */
   numeric?: boolean;
   /**
+   * The narrowest this column may get in table layout: a number is pixels, a string is any CSS length (`"12rem"`). The
+   * table grows past its container instead and scrolls sideways, so a narrow column never collapses to a letter a line.
+   * Set it on the header; a `Td` can set its own. Ignored in card mode, where the columns are gone.
+   */
+  minWidth?: number | string;
+  /**
    * Card mode only: drops this header's visible label when the matching `Td hideInCards` is dropped. The header row is
    * already hidden visually in card mode; this also keeps the header out of the revealed row that shows while a sortable
    * header has keyboard focus. It stays in the accessibility tree.
@@ -270,6 +295,8 @@ export type ThProps =
  */
 export function Th({
   numeric,
+  minWidth,
+  style,
   hideInCards,
   wrap,
   abbr,
@@ -288,6 +315,7 @@ export function Th({
       scope={scope}
       {...restProps}
       className={className}
+      style={withMinWidth(style, minWidth)}
       data-numeric={numeric ? "" : undefined}
       data-actions={actions ? "" : undefined}
       data-hide-in-cards={hideInCards ? "" : undefined}
@@ -330,6 +358,8 @@ export type TdProps = Omit<ComponentProps<"td">, "role"> & {
   label?: string;
   /** Right-aligned digits in tabular figures. */
   numeric?: boolean;
+  /** The narrowest this cell's column may get in table layout (a number is pixels, a string any CSS length). See `Th`. */
+  minWidth?: number | string;
   /** The row's identity: bolder, and the title of the card. Usually the first cell. */
   primary?: boolean;
   /**
@@ -442,6 +472,7 @@ export type TdProps = Omit<ComponentProps<"td">, "role"> & {
 export function Td({
   label,
   numeric,
+  minWidth,
   primary,
   rowHeader,
   actions,
@@ -517,11 +548,12 @@ export function Td({
       scope={rowHeader ? "row" : undefined}
       {...rest}
       className={className}
-      style={
+      style={withMinWidth(
         cardOrder !== undefined && Number.isFinite(cardOrder)
           ? ({ ...style, "--table-card-order": Math.trunc(cardOrder) } as CSSProperties)
-          : style
-      }
+          : style,
+        minWidth,
+      )}
       data-label={label}
       data-numeric={numeric ? "" : undefined}
       data-primary={primary ? "" : undefined}

@@ -13,7 +13,7 @@ import * as Stories from "./Table.stories";
 <Section id="overview">
 
 A data table built from native table elements, styled with CSS only. It scrolls sideways with a shadow on each edge that
-has more to see, sets its headers in small monospace capitals and, when its own width is under 40rem, becomes a list
+has more to see, sets its headers in small monospace capitals and, when its own width is under 60rem (`cardsBelow`), becomes a list
 of cards. It holds no state: sorting, filtering and paging stay with the app, which hands in the rows.
 
 <Canvas of={Stories.Default} />
@@ -61,9 +61,21 @@ uses it has to be written in a Client Component; `href` does not.
 ### Cards on narrow widths
 
 `responsive="cards"` (the default) answers to the width of the table itself, not of the window, so a table in a narrow
-column is a list of cards on a wide page. Under 40rem the header row is hidden visually and kept for assistive technology,
+column is a list of cards on a wide page. Under 60rem (960px, `cardsBelow`, in rem of the table's own width) the header row is hidden visually and kept for assistive technology,
 each row is a card, the `primary` cell is its title, every other cell shows its `label` before the value and an `actions`
 cell wraps its buttons. There is no sideways scroll in that mode. Give every `Td` the same `label` as its column header.
+
+`cardsBelow` moves the width (`cardsBelow={40}` is the old 40rem); it is a container query, so it needs no script and server
+rendering already shows the right layout. `responsive="scroll"` turns stacking off and keeps the table at every width: give
+the headers a `minWidth` (a number is pixels, a string any CSS length; `Th`, `SortableTh` and `Td` all take it) and the
+table grows past its container and scrolls sideways instead of squeezing a column to a letter per line. The edge shadows show
+only on a side that has more to scroll to.
+
+<Canvas of={Stories.CardsBelowDefault} />
+
+<Canvas of={Stories.CardsBelowLowered} />
+
+<Canvas of={Stories.ColumnMinWidth} />
 
 Under 30rem of the table's width the label sits above the value, so the value has the whole card and a long label word is
 not split inside the word; from 30rem the label sits beside the value. A `Badge` inside a card cell wraps its text instead

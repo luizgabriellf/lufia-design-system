@@ -987,12 +987,12 @@ describe("Table card layout controls", () => {
 
   it("marks the table with the card layout, stack by default", () => {
     const { rerender } = render(<CardControls />);
-    expect(screen.getByRole("region").parentElement?.parentElement).toHaveAttribute(
+    expect(screen.getByRole("region").closest("[data-responsive]")).toHaveAttribute(
       "data-card-layout",
       "stack",
     );
     rerender(<CardControls cardLayout="grid" />);
-    expect(screen.getByRole("region").parentElement?.parentElement).toHaveAttribute(
+    expect(screen.getByRole("region").closest("[data-responsive]")).toHaveAttribute(
       "data-card-layout",
       "grid",
     );
@@ -1148,10 +1148,10 @@ describe("Table style hooks", () => {
     expect(css).toMatch(pattern);
   });
 
-  it("keeps the scroll edges behind the scroll-timeline support query, off by default only there", () => {
+  it("keeps the covers as the fallback and swaps them for animated shadows behind the scroll-timeline support query", () => {
     expect(css).toMatch(/--table-cover-size: 2rem;[^}]*--table-shadow-size: 0\.75rem;/);
     expect(css).toMatch(
-      /@supports \(animation-timeline: scroll\(self inline\)\)\s*\{\s*\.scroller\s*\{[^}]*--table-cover-size: 0px;[^}]*animation-timeline: scroll\(self inline\)/,
+      /@supports \(animation-timeline: scroll\(self inline\)\)\s*\{\s*\.scroller\s*\{[^}]*animation-timeline: scroll\(self inline\)/,
     );
   });
 });
@@ -1264,7 +1264,7 @@ describe("Table card columns and emphasis", () => {
       </Table>
     );
   }
-  const root = () => screen.getByRole("region").parentElement?.parentElement;
+  const root = () => screen.getByRole("region").closest("[data-responsive]");
 
   it("sets the column count only when it is not the default two", () => {
     const { rerender } = render(<Comparison />);
@@ -1316,6 +1316,91 @@ describe("Table card columns and emphasis", () => {
 
   it("has no axe violations", async () => {
     const { container } = render(<Comparison cardColumns={3} label="Recommended" />);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("Table stacking width and column minimums", () => {
+  const css = readFileSync("src/components/Table/Table.module.css", "utf8").replace(/\s+/g, " ");
+
+  it("sets the stacking width from the cardsBelow prop, in rem, and leaves the default to the stylesheet", () => {
+    const { rerender } = render(
+      <Table caption="Projects" cardsBelow={48} data-testid="table" style={{ color: "red" }}>
+        <TableBody />
+      </Table>,
+    );
+    const root = screen.getByTestId("table");
+    expect(root.style.getPropertyValue("--table-cards-below")).toBe("48rem");
+    expect(root.style.color).toBe("red");
+    rerender(
+      <Table caption="Projects" data-testid="table">
+        <TableBody />
+      </Table>,
+    );
+    expect(screen.getByTestId("table").style.getPropertyValue("--table-cards-below")).toBe("");
+  });
+
+  it("reads the stacking width as the measuring container's font size, 60rem by default", () => {
+    expect(css).toMatch(
+      /\.sizer \{ container: lufia-table \/ inline-size;[^}]*font-size: var\(--table-cards-below, var\(--lufia-table-cards-below, 60rem\)\)/,
+    );
+    expect(css).toContain("@container lufia-table (width < 1em)");
+    expect(css).not.toContain("(width < 40rem)");
+  });
+
+  it("applies a column minimum in table layout and drops it in card mode", () => {
+    render(
+      <Table caption="Projects" responsive="scroll">
+        <TableHead>
+          <TableRow>
+            <Th minWidth={160}>Project</Th>
+            <SortableTh label="Owner" minWidth="9rem" active={false} dir="asc" onSort={() => {}} />
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          <TableRow>
+            <Td minWidth={200}>Harbour</Td>
+            <Td>Amira</Td>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+    expect(
+      screen.getByRole("columnheader", { name: "Project" }).style.getPropertyValue("--table-col-min"),
+    ).toBe("10rem");
+    expect(
+      screen.getByRole("columnheader", { name: "Owner" }).style.getPropertyValue("--table-col-min"),
+    ).toBe("9rem");
+    expect(screen.getByRole("cell", { name: "Harbour" }).style.getPropertyValue("--table-col-min")).toBe(
+      "12.5rem",
+    );
+    expect(screen.getByRole("cell", { name: "Amira" }).style.getPropertyValue("--table-col-min")).toBe("");
+    expect(css).toContain(".table :is(th, td) { min-inline-size: var(--table-col-min, 0); }");
+    expect(css).toMatch(/\.root\[data-responsive="cards"\] \.table :is\(th, td\) \{ min-inline-size: 0; \}/);
+  });
+
+  it("paints the edge shadows only from the scroll position, with no cover that could show as a band", () => {
+    const supports = css.slice(css.indexOf("@supports (animation-timeline"));
+    expect(supports).toContain("animation-timeline: scroll(self inline), scroll(self inline)");
+    expect(supports).not.toContain("var(--table-cover)");
+    expect(css).toMatch(/@keyframes shadow-start \{ from \{ --table-shadow-start: 0px; \}/);
+  });
+
+  it("has no axe violations with column minimums and a custom stacking width", async () => {
+    const { container } = render(
+      <Table caption="Projects" cardsBelow={40}>
+        <TableHead>
+          <TableRow>
+            <Th minWidth={120}>Project</Th>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          <TableRow>
+            <Td label="Project">Harbour</Td>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
     expect(await axe(container)).toHaveNoViolations();
   });
 });
