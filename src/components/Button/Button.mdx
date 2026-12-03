@@ -112,6 +112,15 @@ words inside a sentence or a short "show more" under a list.
 
 <ButtonSizes />
 
+### Choosing sm or md
+
+`md` (default) is the height of a default `TextInput`, `Select` or `DateField` (`--lufia-control-height`, 2.75rem); `sm` is
+the height of the same controls with `size="sm"` (`--lufia-control-height-sm`, 2rem). Put a button beside a field at the
+same size name and the two share one box height, on every theme that overrides those tokens. Use `md` for forms and
+dialogs, `sm` for toolbars and filter rows built from `size="sm"` fields, and `lg` for a standalone call to action. An
+`IconButton` follows the same two heights. A disabled button drops its brand fill for a flat grey one with dimmed text and
+a `not-allowed` cursor (`--lufia-color-bg-disabled`, `-text-disabled`, `-border-disabled`), so it reads as off in light and dark.
+
 ### Loading
 
 `loading` keeps the label in the layout (hidden visually), draws a spinner on top and sets `aria-busy="true"`. The width

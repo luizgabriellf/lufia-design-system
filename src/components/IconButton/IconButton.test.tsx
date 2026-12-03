@@ -141,8 +141,9 @@ describe("IconButton", () => {
       /\[data-size="xl"\] \{ inline-size: var\(--lufia-icon-button-size, 4rem\); min-block-size: var\(--lufia-icon-button-size, 4rem\)/,
     );
     expect(css).toMatch(/\[data-shape="circle"\] \{ border-radius: var\(--lufia-radius-full\)/);
-    expect(css).toContain("inline-size: var(--lufia-icon-button-size, 2.5rem)");
-    expect(css).toContain("inline-size: var(--lufia-icon-button-size, 2rem)");
+    // md and sm follow the field-height tokens, so an icon button in a row with a field is exactly as tall as the field.
+    expect(css).toContain("inline-size: var(--lufia-icon-button-size, var(--lufia-control-height))");
+    expect(css).toContain("inline-size: var(--lufia-icon-button-size, var(--lufia-control-height-sm))");
     expect(css).toContain("inline-size: var(--lufia-icon-button-size, 3rem)");
     expect(css).toMatch(/max\(var\(--lufia-icon-button-size, 0px\), var\(--lufia-target-touch, 2\.75rem\)\)/);
   });

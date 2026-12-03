@@ -2,7 +2,7 @@
   position: relative;
   display: inline-flex;
   box-sizing: border-box;
-  min-block-size: 2.5rem;
+  min-block-size: var(--lufia-control-height);
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
@@ -36,7 +36,6 @@
 .root:disabled,
 .root[aria-disabled="true"]:not([data-loading]) {
   cursor: not-allowed;
-  opacity: var(--lufia-opacity-disabled);
 }
 
 .root[data-loading] {
@@ -162,9 +161,31 @@
   }
 }
 
-/* A disabled button is flat: elevation says "can be pressed". */
+/* A disabled button is flat and drops its brand colour: a flat grey fill, dimmed text and a faint border, not a faded copy
+   of the enabled look (a faded accent fill still reads as enabled on a dark surface, and a faded outline reads as a text
+   field). Elevation says "can be pressed", so the shadow goes too. Disabled controls are exempt from the contrast minimum
+   (WCAG 1.4.3), so the text token is deliberately quiet. A ghost button and a link have no fill to drop. */
 .root[data-variant]:is(:disabled, [aria-disabled="true"]:not([data-loading])) {
+  border-color: var(--lufia-color-border-disabled);
+  background: var(--lufia-color-bg-disabled);
   box-shadow: none;
+  color: var(--lufia-color-text-disabled);
+  filter: none;
+}
+
+.root:is([data-variant="ghost"], [data-variant="link"]):is(
+    :disabled,
+    [aria-disabled="true"]:not([data-loading])
+  ) {
+  border-color: transparent;
+  background: transparent;
+}
+
+.root:is([data-variant="primary"], [data-variant="danger"]):is(
+    :disabled,
+    [aria-disabled="true"]:not([data-loading])
+  ) {
+  border-color: transparent;
 }
 
 .icon {
@@ -179,9 +200,10 @@
   overflow-wrap: anywhere;
 }
 
-/* Sizes */
+/* Sizes: md matches a default-height field (--lufia-control-height) and sm a `size="sm"` field
+   (--lufia-control-height-sm), so a button in a row with a field lines up at either size. */
 .root[data-size="sm"] {
-  min-block-size: 2rem;
+  min-block-size: var(--lufia-control-height-sm);
   padding-inline: 0.75rem;
   border-radius: var(--lufia-radius-sm);
   font-size: var(--lufia-font-size-xs);
@@ -262,14 +284,15 @@
 /* Icon-only (IconButton): a square target. --lufia-icon-button-size overrides the box of every size; unset, each size
    keeps its own. */
 .root[data-icon-only] {
-  inline-size: var(--lufia-icon-button-size, 2.5rem);
-  min-block-size: var(--lufia-icon-button-size, 2.5rem);
+  inline-size: var(--lufia-icon-button-size, var(--lufia-control-height));
+  min-block-size: var(--lufia-icon-button-size, var(--lufia-control-height));
+  padding-block: 0;
   padding-inline: 0;
 }
 
 .root[data-icon-only][data-size="sm"] {
-  inline-size: var(--lufia-icon-button-size, 2rem);
-  min-block-size: var(--lufia-icon-button-size, 2rem);
+  inline-size: var(--lufia-icon-button-size, var(--lufia-control-height-sm));
+  min-block-size: var(--lufia-icon-button-size, var(--lufia-control-height-sm));
 }
 
 .root[data-icon-only][data-size="lg"] {

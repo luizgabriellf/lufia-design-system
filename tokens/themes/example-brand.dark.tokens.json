@@ -20,6 +20,10 @@
       "field-autofill": {
         "$value": "{core.color.plum.850}",
         "$description": "Fill behind text the browser autofilled. Opaque: the browser paints its own tint unless an opaque inset shadow covers it."
+      },
+      "disabled": {
+        "$value": "{core.color.alpha.white.8}",
+        "$description": "Flat fill of a disabled control: no brand colour, so it cannot be mistaken for an enabled one. Disabled controls are exempt from the contrast minimum."
       }
     },
     "text": {
@@ -37,6 +41,10 @@
       },
       "accent": {
         "$value": "{core.color.fuchsia.300}"
+      },
+      "disabled": {
+        "$value": "{core.color.alpha.white.24}",
+        "$description": "Text and icons of a disabled control."
       }
     },
     "border": {
@@ -45,6 +53,10 @@
       },
       "strong": {
         "$value": "{core.color.alpha.white.24}"
+      },
+      "disabled": {
+        "$value": "{core.color.alpha.white.12}",
+        "$description": "Border of a disabled control."
       }
     },
     "accent": {

@@ -405,3 +405,33 @@ describe("Button link variant (stylesheet)", () => {
     expect(coarse.search(linkRule)).toBeGreaterThan(coarse.indexOf("--lufia-icon-button-size, 0px"));
   });
 });
+
+describe("Button control height and disabled look (stylesheet)", () => {
+  const css = readFileSync("src/components/Button/Button.module.css", "utf8").replace(/\s+/g, " ");
+
+  it("sizes md and sm from the field-height tokens, so a button beside a field is as tall as it", () => {
+    expect(css).toMatch(/\.root \{[^}]*min-block-size: var\(--lufia-control-height\);/);
+    expect(css).toMatch(/\.root\[data-size="sm"\] \{ min-block-size: var\(--lufia-control-height-sm\);/);
+  });
+
+  it("drops the brand fill when disabled instead of fading it with opacity", () => {
+    expect(css).toMatch(
+      /\.root\[data-variant\]:is\(:disabled, \[aria-disabled="true"\]:not\(\[data-loading\]\)\) \{ border-color: var\(--lufia-color-border-disabled\); background: var\(--lufia-color-bg-disabled\); box-shadow: none; color: var\(--lufia-color-text-disabled\);/,
+    );
+    expect(css).toContain("cursor: not-allowed;");
+    expect(css).not.toMatch(/opacity: var\(--lufia-opacity-disabled\)/);
+  });
+
+  it("has no axe violations when every variant is disabled", async () => {
+    const { container } = render(
+      <>
+        {(["primary", "secondary", "ghost", "danger", "link"] as const).map((variant) => (
+          <Button key={variant} variant={variant} disabled>
+            {variant}
+          </Button>
+        ))}
+      </>,
+    );
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
