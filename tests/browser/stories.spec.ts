@@ -1528,7 +1528,7 @@ test.describe("icons", () => {
     test(`status icons pass axe in every tone and variant (${mode})`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 900 });
       await openStory(page, "components-feedback-statusicon--tones", "default", mode);
-      await expect(page.locator("[data-variant='ring']")).toHaveCount(7);
+      await expect(page.locator("[data-variant='ring']")).toHaveCount(8);
       const violations = await runAxe(page, "#storybook-root");
       expect(violations).toEqual([]);
     });

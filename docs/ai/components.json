@@ -2133,6 +2133,10 @@
             "id": "components-navigation-appshell--counts-and-badges"
           },
           {
+            "export": "LongLabelsWithBadges",
+            "id": "components-navigation-appshell--long-labels-with-badges"
+          },
+          {
             "export": "Footer",
             "id": "components-navigation-appshell--footer"
           },
@@ -20848,11 +20852,11 @@
         {
           "name": "StatusIcon",
           "kind": "component",
-          "description": "One family of status markers: success, warning, danger, info, pending, neutral and needs-input, each with its own shape. `Toast`, the field error, `DetailAttentionCard`, `StatusTimeline` and `Stepper` all draw their markers with it, so a status looks the same everywhere. Decorative unless `label` is given.",
+          "description": "One family of status markers: success, warning, danger, info, pending, neutral, needs-input and idle (an empty ring: not started), each with its own shape. `Toast`, the field error, `DetailAttentionCard`, `StatusTimeline` and `Stepper` all draw their markers with it, so a status looks the same everywhere. Decorative unless `label` is given.",
           "props": [
             {
               "name": "tone",
-              "type": "\"success\" | \"warning\" | \"danger\" | \"info\" | \"pending\" | \"neutral\" | \"needsInput\"",
+              "type": "\"success\" | \"warning\" | \"danger\" | \"info\" | \"pending\" | \"neutral\" | \"needsInput\" | \"idle\"",
               "required": true,
               "default": null,
               "description": "The status. Each tone has its own shape, so it reads without colour (WCAG 1.4.1)."
@@ -20898,12 +20902,12 @@
           "name": "StatusTone",
           "kind": "type",
           "description": "The status vocabulary shared by every status marker in the package.",
-          "definition": "\"success\" | \"warning\" | \"danger\" | \"info\" | \"pending\" | \"neutral\" | \"needsInput\""
+          "definition": "\"success\" | \"warning\" | \"danger\" | \"info\" | \"pending\" | \"neutral\" | \"needsInput\" | \"idle\""
         }
       ],
       "aliases": {
         "StatusIconProps": "Omit<HTMLAttributes<HTMLSpanElement>, \"children\"> & { tone: StatusTone; variant?: \"mark\" | \"bare\" | \"ring\" | undefined; size?: \"sm\" | \"md\" | \"lg\" | undefined; label?: string | undefined; drawOn?: boolean | undefined; }",
-        "StatusTone": "\"success\" | \"warning\" | \"danger\" | \"info\" | \"pending\" | \"neutral\" | \"needsInput\""
+        "StatusTone": "\"success\" | \"warning\" | \"danger\" | \"info\" | \"pending\" | \"neutral\" | \"needsInput\" | \"idle\""
       },
       "story": {
         "docsId": "components-feedback-statusicon--docs",

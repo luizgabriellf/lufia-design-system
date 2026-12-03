@@ -327,6 +327,47 @@ export const CountsAndBadges: Story = {
   globals: { viewport: { value: "w1440", isRotated: false } },
 };
 
+/** Long labels at the default sidebar width: a label wraps onto a second line, balanced, beside its badge or count; sub-items wrap too. */
+export const LongLabelsWithBadges: Story = {
+  args: {
+    groups: [
+      {
+        key: "work",
+        items: [
+          { key: "home", label: "Overview", href: "/", exact: true, icon: <HomeIcon size={18} /> },
+          {
+            key: "reports",
+            label: "Reporting period",
+            href: "/reports",
+            icon: <DocumentIcon size={18} />,
+            badge: "Annex D",
+            badgeTone: "neutral",
+          },
+          {
+            key: "health",
+            label: "Occupational health records",
+            href: "/health",
+            icon: <ShieldIcon size={18} />,
+          },
+          {
+            key: "inbox",
+            label: "Inspections awaiting a decision",
+            href: "/inspections",
+            icon: <InboxIcon size={18} />,
+            count: 12,
+            countTone: "danger",
+            expanded: true,
+            items: [
+              { key: "late", label: "Overdue corrective actions", href: "/inspections/late", badge: "New" },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  globals: { viewport: { value: "w1440", isRotated: false } },
+};
+
 /** `ShellFooter` and `ShellFooterItem`: links and buttons with an icon and a label, a count and a pending state. */
 export const Footer: Story = {
   render: (args) => (
