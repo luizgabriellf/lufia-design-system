@@ -416,3 +416,32 @@ describe("StatTile", () => {
     });
   });
 });
+
+describe("StatTile row alignment and narrow labels (stylesheet)", () => {
+  const flat = css.replace(/\s+/g, " ");
+
+  it("keeps a tile at the height of its content in a row, with the content at the top", () => {
+    expect(flat).toContain("align-self: var(--lufia-stat-tile-align-self, start);");
+    expect(flat).toMatch(/\.body \{[^}]*justify-content: flex-start;/);
+    expect(flat).toMatch(/\.root\[data-layout="row"\] \{ display: flex; align-self: stretch;/);
+  });
+
+  it("balances the label and holds a narrow tile's label to two lines with tighter tracking", () => {
+    expect(flat).toMatch(/\.label \{[^}]*text-wrap: balance;/);
+    const narrow = flat.slice(flat.indexOf("@container (inline-size < 12rem)"));
+    expect(narrow).toContain(
+      "letter-spacing: var(--lufia-stat-tile-label-tracking-narrow, var(--lufia-letter-spacing-caps));",
+    );
+    expect(narrow).toContain("-webkit-line-clamp: 2;");
+  });
+
+  it("has no axe violations in a row where one tile has a hint", async () => {
+    const { container } = render(
+      <div>
+        <StatTile label="Workers without a medical record on file" value="12" hint="3 due this week" />
+        <StatTile label="Accidents" value="0" quiet />
+      </div>,
+    );
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});

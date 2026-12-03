@@ -2,6 +2,10 @@ import type { ComponentProps, CSSProperties } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ThemeMatrix } from "../../docs/ThemeMatrix";
 import { ArrowRightIcon, PlusIcon } from "../../docs/demo";
+import { DateField } from "../DateField";
+import { IconButton } from "../IconButton";
+import { Select } from "../Select";
+import { TextInput } from "../TextInput";
 import { Button, type ButtonVariant } from "./Button";
 
 const VARIANTS: ButtonVariant[] = ["primary", "secondary", "ghost", "danger", "link"];
@@ -196,3 +200,65 @@ function ThemedSurfaceGrid() {
  * hover, and is dropped for disabled buttons and under reduced motion.
  */
 export const ThemedSurface: Story = { render: () => <ThemedSurfaceGrid /> };
+
+function FieldRow({ size }: { size: "sm" | "md" }) {
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "flex-start" }}>
+      <TextInput aria-label={`Search ${size}`} size={size} placeholder="Search" />
+      <Select aria-label={`Status ${size}`} size={size}>
+        <option>Open</option>
+        <option>Closed</option>
+      </Select>
+      <DateField aria-label={`Due ${size}`} size={size} defaultValue="2030-01-31" />
+      <Button size={size}>Apply</Button>
+      <IconButton size={size} aria-label={`Add ${size}`} icon={<PlusIcon />} variant="secondary" />
+    </div>
+  );
+}
+
+/**
+ * A button in a row with fields: `md` buttons match default fields and `sm` buttons match `size="sm"` fields, because all
+ * of them read `--lufia-control-height` and `--lufia-control-height-sm`. Use `sm` in toolbars, `md` in forms.
+ */
+export const BesideFields: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: "1rem" }}>
+      <FieldRow size="md" />
+      <FieldRow size="sm" />
+    </div>
+  ),
+};
+
+function DisabledGrid() {
+  return (
+    <div style={{ display: "grid", gap: "1rem" }}>
+      {(["light", "dark"] as const).map((mode) => (
+        <section
+          key={mode}
+          data-lufia-theme="default"
+          data-lufia-mode={mode}
+          aria-label={`Disabled buttons, ${mode}`}
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "0.75rem",
+            alignItems: "center",
+            padding: "1.5rem",
+            background: "var(--lufia-color-bg-canvas)",
+            color: "var(--lufia-color-text-default)",
+          }}
+        >
+          {VARIANTS.map((variant) => (
+            <Button key={variant} variant={variant} disabled>
+              {variant}
+            </Button>
+          ))}
+          <IconButton aria-label={`Disabled add ${mode}`} icon={<PlusIcon />} variant="primary" disabled />
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/** Disabled buttons in both colour modes: a flat grey fill and dimmed text, never a faded copy of the enabled look. */
+export const DisabledInBothModes: Story = { render: () => <DisabledGrid /> };

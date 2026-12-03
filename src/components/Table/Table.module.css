@@ -9,6 +9,8 @@
    --lufia-table-cell-color (body cells that are not primary) and --lufia-table-primary-color (the primary cell),
    --lufia-table-emphasis-bg, -color and -font-weight (a column marked with `emphasis` on its `Th` and `Td`; default the accent
    subtle background, the inherited colour and weight; forced colours drop the tint and set the cell bold instead),
+   --lufia-table-cards-below (the container width under which rows stack into cards, default 60rem; the `cardsBelow` prop
+   sets it per table),
    --lufia-table-row-scroll-margin (the room kept around a focused row control or action control when the browser scrolls it
    into view, default 0: set it to the height of a sticky header or fixed bar).
    Cells and headers are styled from here, through the `.table` selectors, so a plain `<th>` or `SortableTh` looks the same. */
@@ -28,9 +30,29 @@
   /* The room a `cardSlot="corner"` cell takes at the end of the title. */
   --table-corner-reserve: var(--lufia-space-8);
 
-  /* The table reacts to its own width, not the window's, so one in a narrow panel turns into cards too. */
+  /* The text size the table inherits, kept as a length: the measuring container below changes its own font size, so the
+     frame needs this to put the inherited size back. Registered so the em resolves here, on the element that inherits it. */
+  --table-text-size: 1em;
+
+  min-inline-size: 0;
+}
+
+@property --table-text-size {
+  syntax: "<length>";
+  inherits: true;
+
+  /* Computationally independent, so no rem; the root always sets its own value. */
+  initial-value: 16px;
+}
+
+/* The table reacts to its own width, not the window's, so one in a narrow panel turns into cards too. The container's font
+   size is the width under which rows stack (60rem by default, the `cardsBelow` prop sets it): a container query reads em
+   against the container, so `(width < 1em)` is "narrower than the stacking width" and the threshold is configurable
+   without script or duplicated rules. The frame restores the inherited text size. */
+.sizer {
   container: lufia-table / inline-size;
   min-inline-size: 0;
+  font-size: var(--table-cards-below, var(--lufia-table-cards-below, 60rem));
 }
 
 .root[data-density="compact"] {
@@ -41,6 +63,7 @@
 .frame {
   box-sizing: border-box;
   overflow: hidden;
+  font-size: var(--table-text-size);
   border: var(--lufia-border-width-thin) solid var(--table-border);
   border-radius: var(--lufia-radius-card);
   background: var(--table-bg);
@@ -54,12 +77,11 @@
   background: none;
 }
 
-/* Edge shadows without script: the covers scroll with the content and hide the shadows at the ends, so a shadow shows
-   only on a side that has more to scroll to. The positions are physical on purpose: the shadow belongs to the left or right
+/* Edge shadows without script, only on a side that has more to scroll to. With scroll-driven animations (below) each
+   shadow's size follows the scroll position and is zero when nothing overflows. Without them, the covers scroll with the
+   content and hide the shadows at the ends. The positions are physical on purpose: the shadow belongs to the left or right
    of the content, in either text direction. */
 .scroller {
-  /* The widths of the covers and of the shadows. Where the browser has scroll-driven animations they start at zero and the
-     animation below grows them only while the content overflows; elsewhere they are always painted, as before. */
   --table-cover-size: 2rem;
   --table-shadow-size: 0.75rem;
 
@@ -79,25 +101,67 @@
       var(--table-shadow-size) 100% no-repeat scroll;
 }
 
-/* Covers and shadows only while there is something to scroll. The scroll timeline of a container that does not overflow is
-   inactive, so the animation does not apply and the sizes stay at zero: a translucent surface shows no band at either edge.
-   Without support for `animation-timeline` the rule is skipped and the covers and shadows are always painted. The keyframe
-   is constant, so nothing moves; it is a switch, not an effect. */
+/* Where the browser has scroll-driven animations the shadows need no covers: each one grows from nothing as the content
+   scrolls away from that edge and shrinks to nothing as it arrives at the other, and with no overflow the scroll timeline
+   is inactive, the animation does not apply and both stay at zero. A cover is a block of the table colour, which shows as
+   a band on any surface of another colour (a panel behind a flush table, a dark theme), so it is not painted here. The
+   keyframes only set sizes. In a right-to-left table the scroll starts at the right edge, so the two swap sides. */
+@property --table-shadow-start {
+  syntax: "<length>";
+  inherits: false;
+  /* stylelint-disable-next-line length-zero-no-unit -- a registered length needs its unit in the initial value */
+  initial-value: 0px;
+}
+
+@property --table-shadow-end {
+  syntax: "<length>";
+  inherits: false;
+  /* stylelint-disable-next-line length-zero-no-unit -- a registered length needs its unit in the initial value */
+  initial-value: 0px;
+}
+
 @supports (animation-timeline: scroll(self inline)) {
   .scroller {
-    --table-cover-size: 0px;
-    --table-shadow-size: 0px;
+    background:
+      radial-gradient(farthest-side at 0 50%, var(--table-shadow), transparent) 0 0 /
+        var(--table-shadow-start) 100% no-repeat,
+      radial-gradient(farthest-side at 100% 50%, var(--table-shadow), transparent) 100% 0 /
+        var(--table-shadow-end) 100% no-repeat;
+    animation:
+      shadow-start linear both,
+      shadow-end linear both;
+    animation-timeline: scroll(self inline), scroll(self inline);
+    animation-range:
+      0 1.5rem,
+      calc(100% - 1.5rem) 100%;
+  }
 
-    animation: edges linear both;
-    animation-timeline: scroll(self inline);
+  .scroller:dir(rtl) {
+    background:
+      radial-gradient(farthest-side at 0 50%, var(--table-shadow), transparent) 0 0 / var(--table-shadow-end)
+        100% no-repeat,
+      radial-gradient(farthest-side at 100% 50%, var(--table-shadow), transparent) 100% 0 /
+        var(--table-shadow-start) 100% no-repeat;
   }
 }
 
-@keyframes edges {
-  from,
+@keyframes shadow-start {
+  from {
+    --table-shadow-start: 0px;
+  }
+
   to {
-    --table-cover-size: 2rem;
-    --table-shadow-size: 0.75rem;
+    --table-shadow-start: 0.75rem;
+  }
+}
+
+@keyframes shadow-end {
+  from {
+    --table-shadow-end: 0.75rem;
+  }
+
+  to {
+    --table-shadow-end: 0px;
   }
 }
 
@@ -181,6 +245,12 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* `minWidth` on a header or cell: the column keeps at least this width and the table scrolls sideways instead of squeezing
+   it. Card mode resets it (below), where there are no columns. */
+.table :is(th, td) {
+  min-inline-size: var(--table-col-min, 0);
 }
 
 .table :is(td, th[scope="row"]) {
@@ -440,9 +510,9 @@
   vertical-align: bottom;
 }
 
-/* Cards: the table's own width is under 40rem. Rows become cards, the header row is hidden visually but kept for assistive
+/* Cards: the table's own width is under the stacking width (60rem by default). Rows become cards, the header row is hidden visually but kept for assistive
    technology, and the first cell is the title. There is nothing wide left to scroll. */
-@container lufia-table (width < 40rem) {
+@container lufia-table (width < 1em) {
   .root[data-responsive="cards"] .frame {
     overflow: visible;
     border: 0;
@@ -591,6 +661,11 @@
 
   .root[data-responsive="cards"] .rowLink::after {
     border-radius: var(--lufia-radius-card);
+  }
+
+  /* The columns are gone: a `minWidth` no longer holds. */
+  .root[data-responsive="cards"] .table :is(th, td) {
+    min-inline-size: 0;
   }
 
   .root[data-responsive="cards"] .table :is(td, th[scope="row"]) {
@@ -742,7 +817,7 @@
    its content like that. A badge keeps its text on one line here (`--lufia-badge-white-space: nowrap`), so a long pill (a
    date, a status) has a wide min-content and takes its own line instead of wrapping into two. Short pills and text still
    pair up. Text values break anywhere, so their min-content is small and they never force a line of their own. */
-@container lufia-table (width < 40rem) {
+@container lufia-table (width < 1em) {
   .root[data-responsive="cards"][data-card-layout="grid"] .table > tbody > tr,
   .root[data-responsive="cards"][data-card-layout="grid"] .table > tfoot > tr {
     --table-grid-gap: var(--lufia-space-4);

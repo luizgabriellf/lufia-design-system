@@ -86,13 +86,13 @@ Shared UI comes from `@lufia/design-system`. Use a component listed here before 
 - ProgressRing: value* label* max valueText tone size animateChanges
 - QueueSummary: items* clearLabel* allClearTitle* allClearBody unknownValue
 - SetupGuide: title* steps* progressLabel* formatProgress* statusLabels* description headingLevel +13
-- SortableTh: dir* label* active* onSort* abbr wrap
+- SortableTh: dir* label* active* onSort* abbr wrap minWidth
 - Sparkline: values* label* variant tone
 - StackedBar: segments* label* formatValue formatPercent legend showPercent
 - StatTile: label* value* tone toneSurface layout labelLines quiet +11
 - StatusTimeline: tracks*
-- Table: caption showCaption captionTone aria-label aria-labelledby responsive frame +5 | also TableBody TableEmpty TableFoot +4
-- TableToolbar: filters activeFilter onFilterChange search onSearchChange searchPlaceholder clearSearchLabel +1
+- Table: caption showCaption captionTone aria-label aria-labelledby responsive cardsBelow +6 | also TableBody TableEmpty TableFoot +4
+- TableToolbar: filters activeFilter onFilterChange filtersLabel search onSearchChange searchPlaceholder +2
 
 ### Feedback
 

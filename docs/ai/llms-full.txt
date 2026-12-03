@@ -1765,7 +1765,7 @@ Its stylesheet has a `prefers-reduced-motion` branch.
 
 ### Tokens
 
-Reads these semantic tokens: `--lufia-app-shell-float-clearance`, `--lufia-app-shell-inset-block-start`, `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-bg-canvas`, `--lufia-color-bg-surface-raised`, `--lufia-color-bg-surface-solid`, `--lufia-color-border-strong`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-subtle`, `--lufia-font-family-mono`, `--lufia-font-size-2xs`, `--lufia-font-size-sm`, `--lufia-motion-duration-enter`, `--lufia-motion-duration-exit`, `--lufia-motion-easing-in`, `--lufia-motion-easing-out`, `--lufia-radius-control`, `--lufia-radius-xs`, `--lufia-shadow-md`, `--lufia-shell-sidebar-width`, `--lufia-space-1`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-space-8`, `--lufia-target-touch`, `--lufia-z-sticky`, `--lufia-z-toast`.
+Reads these semantic tokens: `--lufia-app-shell-float-clearance`, `--lufia-app-shell-inset-block-start`, `--lufia-app-shell-toast-offset`, `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-bg-canvas`, `--lufia-color-bg-surface-raised`, `--lufia-color-bg-surface-solid`, `--lufia-color-border-strong`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-subtle`, `--lufia-font-family-mono`, `--lufia-font-size-2xs`, `--lufia-font-size-sm`, `--lufia-motion-duration-enter`, `--lufia-motion-duration-exit`, `--lufia-motion-easing-in`, `--lufia-motion-easing-out`, `--lufia-radius-control`, `--lufia-radius-xs`, `--lufia-shadow-md`, `--lufia-shell-sidebar-width`, `--lufia-space-1`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-space-8`, `--lufia-target-touch`, `--lufia-toast-offset-block`, `--lufia-z-sticky`, `--lufia-z-toast`.
 
 ### Content guidelines
 
@@ -1778,6 +1778,7 @@ Item labels are one or two words. Put the rarely used areas in a collapsible gro
 - `components-navigation-appshell--rail`
 - `components-navigation-appshell--group-open-on-arrival`
 - `components-navigation-appshell--phone`
+- `components-navigation-appshell--phone-with-toast`
 - `components-navigation-appshell--phone-menu-open`
 - `components-navigation-appshell--phone-short-page`
 - `components-navigation-appshell--small-phone`
@@ -2606,7 +2607,7 @@ Its stylesheet has a `prefers-reduced-motion` branch.
 
 ### Tokens
 
-Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-button-danger-bg`, `--lufia-button-danger-border`, `--lufia-button-danger-fg`, `--lufia-button-danger-shadow`, `--lufia-button-danger-shadow-hover`, `--lufia-button-ghost-shadow`, `--lufia-button-ghost-shadow-hover`, `--lufia-button-hover-lift`, `--lufia-button-primary-bg`, `--lufia-button-primary-bg-hover`, `--lufia-button-primary-border`, `--lufia-button-primary-border-hover`, `--lufia-button-primary-fg`, `--lufia-button-primary-shadow`, `--lufia-button-primary-shadow-hover`, `--lufia-button-secondary-bg`, `--lufia-button-secondary-bg-hover`, `--lufia-button-secondary-border`, `--lufia-button-secondary-border-hover`, `--lufia-button-secondary-fg`, `--lufia-button-secondary-shadow`, `--lufia-button-secondary-shadow-hover`, `--lufia-color-accent-border`, `--lufia-color-accent-default`, `--lufia-color-accent-hover`, `--lufia-color-accent-subtle`, `--lufia-color-bg-field`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-strong`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-on-solid`, `--lufia-color-status-danger-solid`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-color-text-on-accent`, `--lufia-font-family-body`, `--lufia-font-line-height-tight`, `--lufia-font-size-md`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-semibold`, `--lufia-icon-button-icon-size`, `--lufia-icon-button-size`, `--lufia-motion-duration-fast`, `--lufia-motion-duration-instant`, `--lufia-motion-duration-slow`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press`, `--lufia-opacity-disabled`, `--lufia-radius-control`, `--lufia-radius-full`, `--lufia-radius-sm`, `--lufia-radius-xs`, `--lufia-target-touch`.
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-button-danger-bg`, `--lufia-button-danger-border`, `--lufia-button-danger-fg`, `--lufia-button-danger-shadow`, `--lufia-button-danger-shadow-hover`, `--lufia-button-ghost-shadow`, `--lufia-button-ghost-shadow-hover`, `--lufia-button-hover-lift`, `--lufia-button-primary-bg`, `--lufia-button-primary-bg-hover`, `--lufia-button-primary-border`, `--lufia-button-primary-border-hover`, `--lufia-button-primary-fg`, `--lufia-button-primary-shadow`, `--lufia-button-primary-shadow-hover`, `--lufia-button-secondary-bg`, `--lufia-button-secondary-bg-hover`, `--lufia-button-secondary-border`, `--lufia-button-secondary-border-hover`, `--lufia-button-secondary-fg`, `--lufia-button-secondary-shadow`, `--lufia-button-secondary-shadow-hover`, `--lufia-color-accent-border`, `--lufia-color-accent-default`, `--lufia-color-accent-hover`, `--lufia-color-accent-subtle`, `--lufia-color-bg-disabled`, `--lufia-color-bg-field`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-disabled`, `--lufia-color-border-strong`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-on-solid`, `--lufia-color-status-danger-solid`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-color-text-disabled`, `--lufia-color-text-on-accent`, `--lufia-control-height`, `--lufia-control-height-sm`, `--lufia-font-family-body`, `--lufia-font-line-height-tight`, `--lufia-font-size-md`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-semibold`, `--lufia-icon-button-icon-size`, `--lufia-icon-button-size`, `--lufia-motion-duration-fast`, `--lufia-motion-duration-instant`, `--lufia-motion-duration-slow`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press`, `--lufia-radius-control`, `--lufia-radius-full`, `--lufia-radius-sm`, `--lufia-radius-xs`, `--lufia-target-touch`.
 
 ### Content guidelines
 
@@ -2636,6 +2637,8 @@ truncating. Give the destructive action a specific name rather than "Yes".
 - `components-actions-button--right-to-left`
 - `components-actions-button--all-themes`
 - `components-actions-button--themed-surface`
+- `components-actions-button--beside-fields`
+- `components-actions-button--disabled-in-both-modes`
 
 ## Card
 
@@ -9453,13 +9456,14 @@ keyboard, and keeps `aria-sort` on the `<th>`.
 | `active` | `boolean` | yes |  | Whether the table is currently sorted by this column. |
 | `onSort` | `() => void` | yes |  | Called when the user activates the header button. Change the sort in it; the header keeps no state. |
 | `wrap` | `boolean` | no |  | Lets the label wrap onto a second line (balanced, bottom-aligned in the header row), as `Th wrap` does inside a `Table`. |
+| `minWidth` | `string \| number` | no |  | The narrowest this column may get in table layout: a number is pixels, a string any CSS length. See `Th`. |
 
 Other native element attributes pass through to the root element.
 
 ### Types
 
 - `SortDirection`: `"asc" | "desc"`
-- `SortableThProps`: `Omit<ThHTMLAttributes<HTMLTableCellElement>, "children" | "onClick"> & { label: string; active: boolean; dir: SortDirection; onSort: () => void; wrap?: boolean | undefined; abbr?: string | undefined; }`
+- `SortableThProps`: `Omit<ThHTMLAttributes<HTMLTableCellElement>, "children" | "onClick"> & { label: string; active: boolean; dir: SortDirection; onSort: () => void; wrap?: boolean | undefined; abbr?: string | undefined; minWidth?: string | number | undefined; }`
 
 ### Example
 
@@ -9980,7 +9984,7 @@ Its stylesheet has a `prefers-reduced-motion` branch.
 
 ### Tokens
 
-Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-accent-default`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-bg`, `--lufia-color-status-danger-border`, `--lufia-color-status-danger-fg`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-border`, `--lufia-color-status-warning-fg`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-family-display`, `--lufia-font-family-mono`, `--lufia-font-line-height-normal`, `--lufia-font-numeric-tabular`, `--lufia-font-size-2xl`, `--lufia-font-size-2xs`, `--lufia-font-size-3xl`, `--lufia-font-size-sm`, `--lufia-font-size-xl`, `--lufia-font-size-xs`, `--lufia-font-weight-bold`, `--lufia-font-weight-semibold`, `--lufia-letter-spacing-tight`, `--lufia-letter-spacing-wide`, `--lufia-motion-distance-nudge`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press-subtle`, `--lufia-radius-md`, `--lufia-shadow-md`, `--lufia-shadow-sm`, `--lufia-stat-tile-label-color`, `--lufia-stat-tile-label-font`, `--lufia-stat-tile-label-lines`, `--lufia-stat-tile-label-size`, `--lufia-stat-tile-label-tracking`, `--lufia-stat-tile-link-hover-decoration`, `--lufia-stat-tile-row-value-size`, `--lufia-stat-tile-value-size`, `--lufia-stat-tile-value-size-narrow`, `--lufia-target-touch`.
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-accent-default`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-bg`, `--lufia-color-status-danger-border`, `--lufia-color-status-danger-fg`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-border`, `--lufia-color-status-warning-fg`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-family-display`, `--lufia-font-family-mono`, `--lufia-font-line-height-normal`, `--lufia-font-numeric-tabular`, `--lufia-font-size-2xl`, `--lufia-font-size-2xs`, `--lufia-font-size-3xl`, `--lufia-font-size-sm`, `--lufia-font-size-xl`, `--lufia-font-size-xs`, `--lufia-font-weight-bold`, `--lufia-font-weight-semibold`, `--lufia-letter-spacing-caps`, `--lufia-letter-spacing-tight`, `--lufia-letter-spacing-wide`, `--lufia-motion-distance-nudge`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press-subtle`, `--lufia-radius-md`, `--lufia-shadow-md`, `--lufia-shadow-sm`, `--lufia-stat-tile-align-self`, `--lufia-stat-tile-label-color`, `--lufia-stat-tile-label-font`, `--lufia-stat-tile-label-lines`, `--lufia-stat-tile-label-size`, `--lufia-stat-tile-label-tracking`, `--lufia-stat-tile-label-tracking-narrow`, `--lufia-stat-tile-link-hover-decoration`, `--lufia-stat-tile-row-value-size`, `--lufia-stat-tile-value-size`, `--lufia-stat-tile-value-size-narrow`, `--lufia-target-touch`.
 
 ### Stories
 
@@ -10009,6 +10013,7 @@ Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width
 - `components-data-display-stattile--grid`
 - `components-data-display-stattile--calm-grid`
 - `components-data-display-stattile--narrow-labels-phone-320`
+- `components-data-display-stattile--row-with-footnote`
 - `components-data-display-stattile--long-figure-phone-320`
 - `components-data-display-stattile--phone-320`
 - `components-data-display-stattile--right-to-left`
@@ -10491,7 +10496,7 @@ that flips meaning with the state ("Enable alerts").
 ### Purpose
 
 A data table built from native table elements, styled with CSS only. It scrolls sideways with a shadow on each edge that
-has more to see, sets its headers in small monospace capitals and, when its own width is under 40rem, becomes a list
+has more to see, sets its headers in small monospace capitals and, when its own width is under 60rem (`cardsBelow`), becomes a list
 of cards. It holds no state: sorting, filtering and paging stay with the app, which hands in the rows.
 
 ### When to use
@@ -10528,9 +10533,10 @@ of cards. It holds no state: sorting, filtering and paging stay with the app, wh
 | `aria-label` | `string` | no |  | Names the table and its scroll region without a `<caption>`. |
 | `aria-labelledby` | `string` | no |  | Names the table and its scroll region by the id of an element the page already shows (a heading). |
 | `children` | `ReactNode` | yes |  | `TableHead`, `TableBody` and, for a total row, `TableFoot`. |
-| `responsive` | `"scroll" \| "cards"` | no | `"cards"` | What the table does when its own width is under 40rem. `cards` (default) turns every row into a card: the header row is hidden visually, the `primary` cell becomes the title (first, wherever its column is) and each other cell shows its `label`. `scroll` keeps the table and scrolls it sideways, with a shadow on each edge that has more to see. |
+| `responsive` | `"scroll" \| "cards"` | no | `"cards"` | What the table does when its own width is under `cardsBelow` (60rem, 960px, by default). `cards` (default) turns every row into a card: the header row is hidden visually, the `primary` cell becomes the title (first, wherever its column is) and each other cell shows its `label`. `scroll` keeps the table and scrolls it sideways, with a shadow on each edge that has more to see; give the columns a `minWidth` so they never collapse below a readable width. `scroll` is also how to turn the stacked layout off. |
+| `cardsBelow` | `number` | no |  | The width of the table's own container, in rem, under which `responsive="cards"` stacks each row into a card. Default 60 (960px). The container is the table, not the window, so a table in a narrow panel stacks on a wide screen. It is CSS only (a container query), so server rendering shows the right layout with no script. A table with few columns can lower it (40 was the old default); a wide one can raise it. Stacking is off with `responsive="scroll"`. |
 | `frame` | `"flush" \| "framed"` | no | `"framed"` | `framed` (default) draws the table's own border, radius and background. `flush` drops them so the table sits edge to edge inside a container that already has a frame (a card or panel); the header rule and row separators stay. In card mode each card keeps its own border either way. |
-| `cardLayout` | `"grid" \| "stack"` | no | `"stack"` | How a card lays out its labelled cells under 40rem. `stack` (default) is one cell per line. `grid` sets labelled cells in two columns of label-over-value pairs, which makes a many-column row far shorter; it falls back to one column when the table is under 20rem wide. The title, the actions and unlabelled cells always take the full width, and a wide value can ask for it with `Td cardSpan="full"`. No effect in `responsive="scroll"` or above 40rem. |
+| `cardLayout` | `"grid" \| "stack"` | no | `"stack"` | How a card lays out its labelled cells in card mode (under `cardsBelow`). `stack` (default) is one cell per line. `grid` sets labelled cells in two columns of label-over-value pairs, which makes a many-column row far shorter; it falls back to one column when the table is under 20rem wide. The title, the actions and unlabelled cells always take the full width, and a wide value can ask for it with `Td cardSpan="full"`. No effect in `responsive="scroll"` or above the stacking width. |
 | `cardColumns` | `2 \| 3 \| 4` | no | `2` | With `cardLayout="grid"`: how many labelled cells share a line of the card, 2 (default), 3 or 4, for a comparison row (one title and a value per option). A pair never gets narrower than its own content: when the cells do not fit they wrap onto the next line, so a narrow card does not overflow. With 2 a container under 20rem is one column; with 3 or 4 it keeps the columns and relies on that wrapping. `Td cardSpan="full"` still takes the whole line. |
 | `density` | `"compact" \| "comfortable"` | no | `"comfortable"` | Row padding. Default `comfortable`. |
 | `footer` | `ReactNode` | no |  | Hosts a `Pagination` (or any footer) under the rows. It is not part of the scrolling area. |
@@ -10604,6 +10610,7 @@ Other native element attributes pass through to the root element.
 | --- | --- | --- | --- | --- |
 | `label` | `string` | no |  | The column's name, shown before the value in card mode ("Status"). Use the same text as the column header. Without it the value takes the whole line. Not shown for a `primary` or `actions` cell. |
 | `numeric` | `boolean` | no |  | Right-aligned digits in tabular figures. |
+| `minWidth` | `string \| number` | no |  | The narrowest this cell's column may get in table layout (a number is pixels, a string any CSS length). See `Th`. |
 | `primary` | `boolean` | no |  | The row's identity: bolder, and the title of the card. Usually the first cell. |
 | `rowHeader` | `boolean` | no |  | Renders the cell as the row's header (`<th scope="row">`, `role="rowheader"`) instead of a `<td>`, so assistive technology announces it as the name of every other cell in the row. It keeps the look of a body cell (not the column-header capitals) and every other prop works as on a plain `Td`; with `primary` it is the card's title. Use it on the cell that identifies the row, usually the first. |
 | `actions` | `boolean` | no |  | The row's buttons and links, laid out in a wrapping row. Never activates the row. |
@@ -10631,6 +10638,7 @@ Other native element attributes pass through to the root element.
 | --- | --- | --- | --- | --- |
 | `abbr` | `string` | no |  | A short visible text for a long header ("Qty" for "Quantity ordered"). `children` stays the full name: it is what assistive technology reads (the short text is hidden from it and carries the full name as a `title` tooltip when the children are a string), what the revealed header row shows in card mode, and the attribute is also set natively on the `<th>`. Default: the children are shown as they are. |
 | `numeric` | `boolean` | no |  | Right-aligned digits in tabular figures: use it on the header of a numeric column, with `numeric` on its cells. |
+| `minWidth` | `string \| number` | no |  | The narrowest this column may get in table layout: a number is pixels, a string is any CSS length (`"12rem"`). The table grows past its container instead and scrolls sideways, so a narrow column never collapses to a letter a line. Set it on the header; a `Td` can set its own. Ignored in card mode, where the columns are gone. |
 | `hideInCards` | `boolean` | no |  | Card mode only: drops this header's visible label when the matching `Td hideInCards` is dropped. The header row is already hidden visually in card mode; this also keeps the header out of the revealed row that shows while a sortable header has keyboard focus. It stays in the accessibility tree. |
 | `wrap` | `boolean` | no |  | Lets the header text wrap onto a second line (balanced, aligned to the bottom of the header row) instead of staying on one line, so a long header such as a two-word label takes less width and a wide table scrolls sideways less. Default off: headers keep one line. Has no effect in card mode, where the header row is hidden. |
 | `emphasis` | `boolean` | no |  | Marks this column as the one to look at (a recommended plan in a comparison): a tinted background, in table and card mode, set with `--lufia-table-emphasis-bg`, `-color` and `-font-weight`. Set it on the `Th` and on every `Td` of the column. A tint alone is not an accessible cue, so when the emphasis carries meaning also pass `emphasisLabel`. |
@@ -10726,7 +10734,7 @@ Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion com
 
 ### Tokens
 
-Reads these semantic tokens: `--lufia-badge-white-space`, `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-default`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-strong`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-family-mono`, `--lufia-font-line-height-normal`, `--lufia-font-numeric-tabular`, `--lufia-font-size-2xs`, `--lufia-font-size-md`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-bold`, `--lufia-font-weight-medium`, `--lufia-font-weight-regular`, `--lufia-font-weight-semibold`, `--lufia-letter-spacing-caps`, `--lufia-radius-card`, `--lufia-radius-sm`, `--lufia-space-1`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-space-6`, `--lufia-space-8`, `--lufia-table-bg`, `--lufia-table-border`, `--lufia-table-caption-color`, `--lufia-table-caption-font-size`, `--lufia-table-caption-font-weight`, `--lufia-table-card-inset`, `--lufia-table-cell-color`, `--lufia-table-cell-vertical-align`, `--lufia-table-cover-bg`, `--lufia-table-emphasis-bg`, `--lufia-table-emphasis-color`, `--lufia-table-emphasis-font-weight`, `--lufia-table-header-font-family`, `--lufia-table-header-font-size`, `--lufia-table-header-font-weight`, `--lufia-table-header-letter-spacing`, `--lufia-table-header-text-transform`, `--lufia-table-primary-color`, `--lufia-table-row-hover`, `--lufia-table-row-scroll-margin`, `--lufia-table-scroll-shadow`.
+Reads these semantic tokens: `--lufia-badge-white-space`, `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-default`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-strong`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-family-mono`, `--lufia-font-line-height-normal`, `--lufia-font-numeric-tabular`, `--lufia-font-size-2xs`, `--lufia-font-size-md`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-bold`, `--lufia-font-weight-medium`, `--lufia-font-weight-regular`, `--lufia-font-weight-semibold`, `--lufia-letter-spacing-caps`, `--lufia-radius-card`, `--lufia-radius-sm`, `--lufia-space-1`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-space-6`, `--lufia-space-8`, `--lufia-table-bg`, `--lufia-table-border`, `--lufia-table-caption-color`, `--lufia-table-caption-font-size`, `--lufia-table-caption-font-weight`, `--lufia-table-card-inset`, `--lufia-table-cards-below`, `--lufia-table-cell-color`, `--lufia-table-cell-vertical-align`, `--lufia-table-cover-bg`, `--lufia-table-emphasis-bg`, `--lufia-table-emphasis-color`, `--lufia-table-emphasis-font-weight`, `--lufia-table-header-font-family`, `--lufia-table-header-font-size`, `--lufia-table-header-font-weight`, `--lufia-table-header-letter-spacing`, `--lufia-table-header-text-transform`, `--lufia-table-primary-color`, `--lufia-table-row-hover`, `--lufia-table-row-scroll-margin`, `--lufia-table-scroll-shadow`.
 
 ### Content guidelines
 
@@ -10754,6 +10762,9 @@ buttons that wrap well.
 - `components-data-display-table--long-content`
 - `components-data-display-table--long-content-on-phone`
 - `components-data-display-table--narrow-container`
+- `components-data-display-table--cards-below-default`
+- `components-data-display-table--cards-below-lowered`
+- `components-data-display-table--column-min-width`
 - `components-data-display-table--all-themes`
 - `components-data-display-table--flush-in-panel`
 - `components-data-display-table--flush-in-panel-on-phone`
@@ -10837,7 +10848,8 @@ open-ended filter) go in as children.
 | --- | --- | --- | --- | --- |
 | `filters` | `FilterOption[]` | no |  | The filter chips, in order. Each is a toggle button; the one whose `key` equals `activeFilter` is pressed. |
 | `activeFilter` | `string` | no |  | `key` of the pressed filter chip. Controlled: the toolbar keeps no state, so update it from `onFilterChange`. |
-| `onFilterChange` | `(key: string) => void` | no |  | Called with the `key` of the chip the user clicks. |
+| `onFilterChange` | `(key: string) => void` | no |  | Called with the `key` of the chip the user clicks, or of the option picked in the compact dropdown. |
+| `filtersLabel` | `string` | no |  | Accessible name and empty choice text of the dropdown the filter chips collapse into when the toolbar is narrower than 40rem ("Filter by status"), so a long chip set takes one control instead of wrapping onto many lines. The toolbar measures its own width, not the window's. Without it the chips never collapse and wrap as before. The dropdown shows `activeFilter` as its choice and reports through `onFilterChange`. |
 | `search` | `string` | no |  | Current text of the search field. Controlled: update it from `onSearchChange`. Default `""`. |
 | `onSearchChange` | `(value: string) => void` | no |  | The search field renders only when this handler is provided. |
 | `searchPlaceholder` | `string` | no |  | Placeholder of the search field. Default none. |
@@ -10890,7 +10902,7 @@ Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion com
 
 ### Tokens
 
-Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-border-strong`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-subtle`, `--lufia-font-family-mono`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press`, `--lufia-motion-scale-press-subtle`, `--lufia-radius-md`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-target-touch`.
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-border-strong`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-subtle`, `--lufia-control-height-sm`, `--lufia-font-family-mono`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press`, `--lufia-motion-scale-press-subtle`, `--lufia-radius-md`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-target-touch`.
 
 ### Content guidelines
 
@@ -10903,6 +10915,8 @@ Chip labels are one or two words. Do not put counts in colour alone; include the
 - `components-data-display-tabletoolbar--filters-only`
 - `components-data-display-tabletoolbar--search-only`
 - `components-data-display-tabletoolbar--standalone`
+- `components-data-display-tabletoolbar--collapses-to-dropdown`
+- `components-data-display-tabletoolbar--collapsible-with-room`
 - `components-data-display-tabletoolbar--with-extra-controls`
 - `components-data-display-tabletoolbar--many-filters`
 - `components-data-display-tabletoolbar--interactive`

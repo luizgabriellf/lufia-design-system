@@ -90,6 +90,12 @@
   text-overflow: ellipsis;
 }
 
+/* A single-line control (input, select) takes its height from the box minimum, not from its own padding and line: with
+   0.625rem of padding it came to 46px inside a 44px minimum, so a button of the control height sat 2px short of it. */
+.native:where(input, select) {
+  padding-block: var(--lufia-space-2);
+}
+
 .affix {
   display: inline-flex;
   flex: 0 0 auto;

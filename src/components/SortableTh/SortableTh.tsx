@@ -1,5 +1,6 @@
 import type { ThHTMLAttributes } from "react";
 import { ArrowDownIcon, ArrowUpIcon } from "../Icon/icons";
+import { withMinWidth } from "../internal/columnMinWidth";
 import styles from "./SortableTh.module.css";
 
 export type SortDirection = "asc" | "desc";
@@ -20,17 +21,31 @@ export type SortableThProps = Omit<ThHTMLAttributes<HTMLTableCellElement>, "onCl
    * accessible name, and the short text carries it as a `title` tooltip. Also set natively on the `<th>`.
    */
   abbr?: string;
+  /** The narrowest this column may get in table layout: a number is pixels, a string any CSS length. See `Th`. */
+  minWidth?: number | string;
 };
 
 /**
  * Sortable column header. A real `<button>` sits inside the `<th>` so keyboard users can focus and
  * activate it, and `aria-sort` stays on the `<th>` as WAI-ARIA requires.
  */
-export function SortableTh({ label, active, dir, onSort, wrap, abbr, className, ...rest }: SortableThProps) {
+export function SortableTh({
+  label,
+  active,
+  dir,
+  onSort,
+  wrap,
+  abbr,
+  minWidth,
+  className,
+  style,
+  ...rest
+}: SortableThProps) {
   return (
     <th
       {...rest}
       className={className}
+      style={withMinWidth(style, minWidth)}
       abbr={abbr}
       data-wrap={wrap ? "" : undefined}
       aria-sort={active ? (dir === "asc" ? "ascending" : "descending") : "none"}

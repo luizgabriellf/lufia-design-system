@@ -21,8 +21,9 @@ import {
 } from "../../docs/demo";
 import { Skeleton } from "../../motion";
 import { Button } from "../Button";
+import { ToastProvider, useToast } from "../Toast";
 import { AppShell } from "./AppShell";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { ShellFooter, ShellFooterItem } from "./ShellFooter";
 import { CommandPalette, type CommandItem } from "../CommandPalette";
 import {
@@ -67,6 +68,28 @@ export const GroupOpenOnArrival: Story = {
 /** Phones: the top bar, the floating bar above the safe area and, behind the menu button, the navigation sheet. */
 export const Phone: Story = {
   globals: { viewport: { value: "w390", isRotated: false } },
+};
+
+function ToastOnArrival(args: Parameters<typeof DemoShell>[0]) {
+  const toast = useToast();
+  useEffect(() => {
+    toast.success("Changes saved.", { duration: null });
+    return () => toast.clear();
+  }, [toast]);
+  return <DemoShell {...args} />;
+}
+
+/**
+ * A toast on a phone: the stack rises above the floating bar (the shell sets `--lufia-toast-offset-block` on the page's
+ * root while it is mounted) instead of covering it. `--lufia-app-shell-toast-offset` tunes the lift.
+ */
+export const PhoneWithToast: Story = {
+  globals: { viewport: { value: "w390", isRotated: false } },
+  render: (args) => (
+    <ToastProvider>
+      <ToastOnArrival {...args} />
+    </ToastProvider>
+  ),
 };
 
 /**

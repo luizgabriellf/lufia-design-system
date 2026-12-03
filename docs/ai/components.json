@@ -2069,6 +2069,10 @@
             "id": "components-navigation-appshell--phone"
           },
           {
+            "export": "PhoneWithToast",
+            "id": "components-navigation-appshell--phone-with-toast"
+          },
+          {
             "export": "PhoneMenuOpen",
             "id": "components-navigation-appshell--phone-menu-open"
           },
@@ -2271,6 +2275,7 @@
       "tokens": [
         "--lufia-app-shell-float-clearance",
         "--lufia-app-shell-inset-block-start",
+        "--lufia-app-shell-toast-offset",
         "--lufia-border-width-thick",
         "--lufia-border-width-thin",
         "--lufia-color-bg-canvas",
@@ -2299,6 +2304,7 @@
         "--lufia-space-4",
         "--lufia-space-8",
         "--lufia-target-touch",
+        "--lufia-toast-offset-block",
         "--lufia-z-sticky",
         "--lufia-z-toast"
       ]
@@ -4058,6 +4064,14 @@
           {
             "export": "ThemedSurface",
             "id": "components-actions-button--themed-surface"
+          },
+          {
+            "export": "BesideFields",
+            "id": "components-actions-button--beside-fields"
+          },
+          {
+            "export": "DisabledInBothModes",
+            "id": "components-actions-button--disabled-in-both-modes"
           }
         ]
       },
@@ -4138,15 +4152,20 @@
         "--lufia-color-accent-default",
         "--lufia-color-accent-hover",
         "--lufia-color-accent-subtle",
+        "--lufia-color-bg-disabled",
         "--lufia-color-bg-field",
         "--lufia-color-bg-surface-raised",
+        "--lufia-color-border-disabled",
         "--lufia-color-border-strong",
         "--lufia-color-focus-ring",
         "--lufia-color-status-danger-on-solid",
         "--lufia-color-status-danger-solid",
         "--lufia-color-text-accent",
         "--lufia-color-text-default",
+        "--lufia-color-text-disabled",
         "--lufia-color-text-on-accent",
+        "--lufia-control-height",
+        "--lufia-control-height-sm",
         "--lufia-font-family-body",
         "--lufia-font-line-height-tight",
         "--lufia-font-size-md",
@@ -4160,7 +4179,6 @@
         "--lufia-motion-duration-slow",
         "--lufia-motion-easing-out",
         "--lufia-motion-scale-press",
-        "--lufia-opacity-disabled",
         "--lufia-radius-control",
         "--lufia-radius-full",
         "--lufia-radius-sm",
@@ -19727,6 +19745,13 @@
               "required": false,
               "default": null,
               "description": "Lets the label wrap onto a second line (balanced, bottom-aligned in the header row), as `Th wrap` does inside a `Table`."
+            },
+            {
+              "name": "minWidth",
+              "type": "string | number",
+              "required": false,
+              "default": null,
+              "description": "The narrowest this column may get in table layout: a number is pixels, a string any CSS length. See `Th`."
             }
           ],
           "nativeProps": true
@@ -19735,12 +19760,12 @@
           "name": "SortableThProps",
           "kind": "type",
           "description": "",
-          "definition": "Omit<ThHTMLAttributes<HTMLTableCellElement>, \"children\" | \"onClick\"> & { label: string; active: boolean; dir: SortDirection; onSort: () => void; wrap?: boolean | undefined; abbr?: string | undefined; }"
+          "definition": "Omit<ThHTMLAttributes<HTMLTableCellElement>, \"children\" | \"onClick\"> & { label: string; active: boolean; dir: SortDirection; onSort: () => void; wrap?: boolean | undefined; abbr?: string | undefined; minWidth?: string | number | undefined; }"
         }
       ],
       "aliases": {
         "SortDirection": "\"asc\" | \"desc\"",
-        "SortableThProps": "Omit<ThHTMLAttributes<HTMLTableCellElement>, \"children\" | \"onClick\"> & { label: string; active: boolean; dir: SortDirection; onSort: () => void; wrap?: boolean | undefined; abbr?: string | undefined; }"
+        "SortableThProps": "Omit<ThHTMLAttributes<HTMLTableCellElement>, \"children\" | \"onClick\"> & { label: string; active: boolean; dir: SortDirection; onSort: () => void; wrap?: boolean | undefined; abbr?: string | undefined; minWidth?: string | number | undefined; }"
       },
       "story": {
         "docsId": "components-data-display-sortableth--docs",
@@ -20715,6 +20740,10 @@
             "id": "components-data-display-stattile--narrow-labels-phone-320"
           },
           {
+            "export": "RowWithFootnote",
+            "id": "components-data-display-stattile--row-with-footnote"
+          },
+          {
             "export": "LongFigurePhone320",
             "id": "components-data-display-stattile--long-figure-phone-320"
           },
@@ -20812,6 +20841,7 @@
         "--lufia-font-size-xs",
         "--lufia-font-weight-bold",
         "--lufia-font-weight-semibold",
+        "--lufia-letter-spacing-caps",
         "--lufia-letter-spacing-tight",
         "--lufia-letter-spacing-wide",
         "--lufia-motion-distance-nudge",
@@ -20821,11 +20851,13 @@
         "--lufia-radius-md",
         "--lufia-shadow-md",
         "--lufia-shadow-sm",
+        "--lufia-stat-tile-align-self",
         "--lufia-stat-tile-label-color",
         "--lufia-stat-tile-label-font",
         "--lufia-stat-tile-label-lines",
         "--lufia-stat-tile-label-size",
         "--lufia-stat-tile-label-tracking",
+        "--lufia-stat-tile-label-tracking-narrow",
         "--lufia-stat-tile-link-hover-decoration",
         "--lufia-stat-tile-row-value-size",
         "--lufia-stat-tile-value-size",
@@ -21689,7 +21721,7 @@
         {
           "name": "Table",
           "kind": "component",
-          "description": "A data table: a surface that scrolls sideways with edge shadows, header cells in small monospace capitals, and under 40rem of its own width (`responsive=\"cards\"`) a list of cards. It is CSS only: it holds no state and does not sort, filter or page. Own those, and hand the result in as rows. Compose it from `TableHead`, `TableBody`, `TableRow`, `Th`, `Td`, `TableFoot` and `TableEmpty`; `SortableTh` also works in a header row.",
+          "description": "A data table: a surface that scrolls sideways with edge shadows, header cells in small monospace capitals, and under `cardsBelow` (60rem by default) of its own width (`responsive=\"cards\"`) a list of cards. It is CSS only: it holds no state and does not sort, filter or page. Own those, and hand the result in as rows. Compose it from `TableHead`, `TableBody`, `TableRow`, `Th`, `Td`, `TableFoot` and `TableEmpty`; `SortableTh` also works in a header row.",
           "props": [
             {
               "name": "caption",
@@ -21738,7 +21770,14 @@
               "type": "\"scroll\" | \"cards\"",
               "required": false,
               "default": "\"cards\"",
-              "description": "What the table does when its own width is under 40rem. `cards` (default) turns every row into a card: the header row is hidden visually, the `primary` cell becomes the title (first, wherever its column is) and each other cell shows its `label`. `scroll` keeps the table and scrolls it sideways, with a shadow on each edge that has more to see."
+              "description": "What the table does when its own width is under `cardsBelow` (60rem, 960px, by default). `cards` (default) turns every row into a card: the header row is hidden visually, the `primary` cell becomes the title (first, wherever its column is) and each other cell shows its `label`. `scroll` keeps the table and scrolls it sideways, with a shadow on each edge that has more to see; give the columns a `minWidth` so they never collapse below a readable width. `scroll` is also how to turn the stacked layout off."
+            },
+            {
+              "name": "cardsBelow",
+              "type": "number",
+              "required": false,
+              "default": null,
+              "description": "The width of the table's own container, in rem, under which `responsive=\"cards\"` stacks each row into a card. Default 60 (960px). The container is the table, not the window, so a table in a narrow panel stacks on a wide screen. It is CSS only (a container query), so server rendering shows the right layout with no script. A table with few columns can lower it (40 was the old default); a wide one can raise it. Stacking is off with `responsive=\"scroll\"`."
             },
             {
               "name": "frame",
@@ -21752,7 +21791,7 @@
               "type": "\"grid\" | \"stack\"",
               "required": false,
               "default": "\"stack\"",
-              "description": "How a card lays out its labelled cells under 40rem. `stack` (default) is one cell per line. `grid` sets labelled cells in two columns of label-over-value pairs, which makes a many-column row far shorter; it falls back to one column when the table is under 20rem wide. The title, the actions and unlabelled cells always take the full width, and a wide value can ask for it with `Td cardSpan=\"full\"`. No effect in `responsive=\"scroll\"` or above 40rem."
+              "description": "How a card lays out its labelled cells in card mode (under `cardsBelow`). `stack` (default) is one cell per line. `grid` sets labelled cells in two columns of label-over-value pairs, which makes a many-column row far shorter; it falls back to one column when the table is under 20rem wide. The title, the actions and unlabelled cells always take the full width, and a wide value can ask for it with `Td cardSpan=\"full\"`. No effect in `responsive=\"scroll\"` or above the stacking width."
             },
             {
               "name": "cardColumns",
@@ -22051,6 +22090,13 @@
               "description": "Right-aligned digits in tabular figures."
             },
             {
+              "name": "minWidth",
+              "type": "string | number",
+              "required": false,
+              "default": null,
+              "description": "The narrowest this cell's column may get in table layout (a number is pixels, a string any CSS length). See `Th`."
+            },
+            {
               "name": "primary",
               "type": "boolean",
               "required": false,
@@ -22203,6 +22249,13 @@
               "required": false,
               "default": null,
               "description": "Right-aligned digits in tabular figures: use it on the header of a numeric column, with `numeric` on its cells."
+            },
+            {
+              "name": "minWidth",
+              "type": "string | number",
+              "required": false,
+              "default": null,
+              "description": "The narrowest this column may get in table layout: a number is pixels, a string is any CSS length (`\"12rem\"`). The table grows past its container instead and scrolls sideways, so a narrow column never collapses to a letter a line. Set it on the header; a `Td` can set its own. Ignored in card mode, where the columns are gone."
             },
             {
               "name": "hideInCards",
@@ -22439,6 +22492,18 @@
             "id": "components-data-display-table--narrow-container"
           },
           {
+            "export": "CardsBelowDefault",
+            "id": "components-data-display-table--cards-below-default"
+          },
+          {
+            "export": "CardsBelowLowered",
+            "id": "components-data-display-table--cards-below-lowered"
+          },
+          {
+            "export": "ColumnMinWidth",
+            "id": "components-data-display-table--column-min-width"
+          },
+          {
             "export": "AllThemes",
             "id": "components-data-display-table--all-themes"
           },
@@ -22642,7 +22707,7 @@
       },
       "docs": {
         "mdx": "src/components/Table/Table.mdx",
-        "overview": "A data table built from native table elements, styled with CSS only. It scrolls sideways with a shadow on each edge that\nhas more to see, sets its headers in small monospace capitals and, when its own width is under 40rem, becomes a list\nof cards. It holds no state: sorting, filtering and paging stay with the app, which hands in the rows.",
+        "overview": "A data table built from native table elements, styled with CSS only. It scrolls sideways with a shadow on each edge that\nhas more to see, sets its headers in small monospace capitals and, when its own width is under 60rem (`cardsBelow`), becomes a list\nof cards. It holds no state: sorting, filtering and paging stay with the app, which hands in the rows.",
         "usage": {
           "language": "tsx",
           "code": "import {\n  Table,\n  TableHead,\n  TableBody,\n  TableFoot,\n  TableRow,\n  Th,\n  Td,\n} from \"@lufia/design-system/components/Table\";\n\n<Table caption=\"Projects\">\n  <TableHead>\n    <TableRow>\n      <Th>Project</Th>\n      <Th>Status</Th>\n      <Th numeric>Budget</Th>\n    </TableRow>\n  </TableHead>\n  <TableBody>\n    <TableRow>\n      <Td primary label=\"Project\" href=\"/projects/1\">\n        Harbour redesign\n      </Td>\n      <Td label=\"Status\">Active</Td>\n      <Td label=\"Budget\" numeric>\n        12,400\n      </Td>\n    </TableRow>\n  </TableBody>\n</Table>;"
@@ -22725,6 +22790,7 @@
         "--lufia-table-caption-font-size",
         "--lufia-table-caption-font-weight",
         "--lufia-table-card-inset",
+        "--lufia-table-cards-below",
         "--lufia-table-cell-color",
         "--lufia-table-cell-vertical-align",
         "--lufia-table-cover-bg",
@@ -22762,7 +22828,7 @@
         {
           "name": "TableToolbar",
           "kind": "component",
-          "description": "Filter chips plus an optional search box for the top of a table or list.",
+          "description": "Filter chips plus an optional search box for the top of a table or list. Every control shares one height (the compact field height, the touch target on phones and touch screens). With `filtersLabel`, a toolbar under 40rem wide swaps the chips for one dropdown of the same filters.",
           "props": [
             {
               "name": "filters",
@@ -22783,7 +22849,14 @@
               "type": "(key: string) => void",
               "required": false,
               "default": null,
-              "description": "Called with the `key` of the chip the user clicks."
+              "description": "Called with the `key` of the chip the user clicks, or of the option picked in the compact dropdown."
+            },
+            {
+              "name": "filtersLabel",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Accessible name and empty choice text of the dropdown the filter chips collapse into when the toolbar is narrower than 40rem (\"Filter by status\"), so a long chip set takes one control instead of wrapping onto many lines. The toolbar measures its own width, not the window's. Without it the chips never collapse and wrap as before. The dropdown shows `activeFilter` as its choice and reports through `onFilterChange`."
             },
             {
               "name": "search",
@@ -22864,6 +22937,14 @@
             "id": "components-data-display-tabletoolbar--standalone"
           },
           {
+            "export": "CollapsesToDropdown",
+            "id": "components-data-display-tabletoolbar--collapses-to-dropdown"
+          },
+          {
+            "export": "CollapsibleWithRoom",
+            "id": "components-data-display-tabletoolbar--collapsible-with-room"
+          },
+          {
             "export": "WithExtraControls",
             "id": "components-data-display-tabletoolbar--with-extra-controls"
           },
@@ -22932,6 +23013,7 @@
         "--lufia-color-text-default",
         "--lufia-color-text-muted",
         "--lufia-color-text-subtle",
+        "--lufia-control-height-sm",
         "--lufia-font-family-mono",
         "--lufia-motion-duration-instant",
         "--lufia-motion-easing-out",

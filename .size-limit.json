@@ -122,7 +122,7 @@
   {
     "name": "Table",
     "path": "dist/components/Table/**/*.{js,css}",
-    "limit": "9.6 kB",
+    "limit": "11.1 kB",
     "gzip": true
   },
   {

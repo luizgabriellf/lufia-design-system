@@ -40,6 +40,36 @@ export const WithSearchValue: Story = { args: { search: "review" } };
 export const FiltersOnly: Story = { args: { onSearchChange: undefined } };
 export const SearchOnly: Story = { args: { filters: undefined } };
 export const Standalone: Story = { args: { variant: "standalone" } };
+const manyFilters = [
+  { key: "all", label: "All" },
+  { key: "draft", label: "Draft" },
+  { key: "review", label: "In review" },
+  { key: "approved", label: "Approved" },
+  { key: "scheduled", label: "Scheduled" },
+  { key: "published", label: "Published" },
+  { key: "archived", label: "Archived" },
+];
+
+/**
+ * With `filtersLabel`, a toolbar narrower than 40rem (of its own width) swaps a long chip set for one dropdown of the same
+ * filters. This one is 22rem wide, so it shows the dropdown; every control has the same height.
+ */
+export const CollapsesToDropdown: Story = {
+  args: { filters: manyFilters, activeFilter: "review", filtersLabel: "Filter by status" },
+  decorators: [
+    (Story) => (
+      <div style={{ inlineSize: "22rem", maxInlineSize: "100%" }}>
+        <Story />
+      </div>
+    ),
+  ],
+};
+
+/** The same toolbar with room: the chips show and the dropdown is hidden. */
+export const CollapsibleWithRoom: Story = {
+  args: { filters: manyFilters, activeFilter: "review", filtersLabel: "Filter by status" },
+};
+
 export const WithExtraControls: Story = {
   render: (args) => (
     <TableToolbar {...args}>

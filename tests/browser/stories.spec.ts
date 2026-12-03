@@ -2214,7 +2214,8 @@ test.describe("phone targets and overflow", () => {
 
     test("controls are finger-sized", async ({ page }) => {
       await openStory(page, "components-data-display-tabletoolbar--default");
-      await minTarget(page, "input[type=search]");
+      // The search box draws the border around the input: it is the finger target.
+      await minTarget(page, "xpath=//input[@type='search']/..");
       await openStory(page, "components-forms-combobox--default");
       await minTarget(page, 'button[aria-haspopup="listbox"], button[aria-expanded]');
       await openStory(page, "components-actions-button--all-variants-and-sizes");
@@ -2663,6 +2664,76 @@ test.describe("file field", () => {
   });
 });
 
+test.describe("control height parity", () => {
+  test("buttons in a row with fields are exactly as tall as the fields, at both sizes", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openStory(page, "components-actions-button--beside-fields");
+    const heights = await page.evaluate(() => {
+      // The box that draws the field's border: the first ancestor (or the element itself) with one.
+      const box = (label: string) => {
+        let node: HTMLElement | null = document.querySelector<HTMLElement>(`[aria-label="${label}"]`);
+        while (node && parseFloat(getComputedStyle(node).borderTopWidth) === 0) node = node.parentElement;
+        return node!.getBoundingClientRect().height;
+      };
+      const own = (label: string) =>
+        document.querySelector(`[aria-label="${label}"]`)!.getBoundingClientRect().height;
+      const buttons = [...document.querySelectorAll<HTMLElement>("button[data-size]")];
+      return {
+        mdField: box("Search md"),
+        mdSelect: box("Status md"),
+        mdDate: box("Due md"),
+        smField: box("Search sm"),
+        smSelect: box("Status sm"),
+        smDate: box("Due sm"),
+        mdIcon: own("Add md"),
+        smIcon: own("Add sm"),
+        mdButton: buttons
+          .find((b) => b.dataset.size === "md" && b.textContent === "Apply")!
+          .getBoundingClientRect().height,
+        smButton: buttons
+          .find((b) => b.dataset.size === "sm" && b.textContent === "Apply")!
+          .getBoundingClientRect().height,
+      };
+    });
+    expect(heights.mdSelect).toBeCloseTo(heights.mdField, 1);
+    expect(heights.mdDate).toBeCloseTo(heights.mdField, 1);
+    expect(heights.smSelect).toBeCloseTo(heights.smField, 1);
+    expect(heights.smDate).toBeCloseTo(heights.smField, 1);
+    expect(heights.mdButton).toBeCloseTo(heights.mdField, 1);
+    expect(heights.mdIcon).toBeCloseTo(heights.mdField, 1);
+    expect(heights.smButton).toBeCloseTo(heights.smField, 1);
+    expect(heights.smIcon).toBeCloseTo(heights.smField, 1);
+  });
+
+  test("a disabled primary button drops the accent fill in light and dark", async ({ page }) => {
+    await openStory(page, "components-actions-button--disabled-in-both-modes");
+    const sections = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("[aria-label^='Disabled buttons']")].map((section) => {
+        const primary = section.querySelector<HTMLElement>("button[data-variant='primary']")!;
+        const enabled = document.createElement("button");
+        enabled.dataset.variant = primary.dataset.variant;
+        enabled.className = primary.className.replace(/\S*disabled\S*/g, "");
+        section.append(enabled);
+        const style = getComputedStyle(primary);
+        const result = {
+          cursor: style.cursor,
+          opacity: style.opacity,
+          background: style.backgroundColor,
+          accent: getComputedStyle(enabled).backgroundColor,
+        };
+        enabled.remove();
+        return result;
+      }),
+    );
+    expect(sections).toHaveLength(2);
+    for (const section of sections) {
+      expect(section.cursor).toBe("not-allowed");
+      expect(section.opacity).toBe("1");
+      expect(section.background).not.toBe(section.accent);
+    }
+  });
+});
+
 test.describe("table", () => {
   const id = (name: string) => `components-data-display-table--${name}`;
   const pageOverflow = (page: Page) =>
@@ -2714,7 +2785,7 @@ test.describe("table", () => {
     await expect(page.getByText("Opened: Partner portal")).toBeVisible();
   });
 
-  test("under 40rem the rows are cards: the header row is clipped and each cell shows its column label", async ({
+  test("under the stacking width (60rem) the rows are cards: the header row is clipped and each cell shows its column label", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 800 });
@@ -2741,13 +2812,87 @@ test.describe("table", () => {
     expect(result.tableScrolls).toBe(false);
   });
 
-  test("above 40rem it is a table", async ({ page }) => {
+  test("above the stacking width it is a table", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await openStory(page, id("default"));
     const display = await page.evaluate(
       () => getComputedStyle(document.querySelector("#storybook-root tbody tr")!).display,
     );
     expect(display).toBe("table-row");
+  });
+
+  test("cardsBelow moves the stacking width: 50rem stacks by default and stays a table at cardsBelow 40", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const rowDisplay = () =>
+      page.evaluate(() => getComputedStyle(document.querySelector("#storybook-root tbody tr")!).display);
+    await openStory(page, id("cards-below-default"));
+    expect(await rowDisplay()).toBe("flex");
+    await openStory(page, id("cards-below-lowered"));
+    expect(await rowDisplay()).toBe("table-row");
+  });
+
+  test("the table keeps the inherited text size although its container measures in em", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openStory(page, id("default"));
+    const sizes = await page.evaluate(() => {
+      const root = document.querySelector("#storybook-root [data-responsive]")!;
+      return [
+        getComputedStyle(root).fontSize,
+        getComputedStyle(root.firstElementChild!.firstElementChild!).fontSize,
+      ];
+    });
+    expect(sizes[1]).toBe(sizes[0]);
+  });
+
+  test("column minimums keep a narrow scroll table readable and scroll it sideways", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openStory(page, id("column-min-width"));
+    const result = await page.evaluate(() => {
+      const region = document.querySelector<HTMLElement>("#storybook-root [role='region']")!;
+      const header = document.querySelector<HTMLElement>("#storybook-root thead th")!;
+      return {
+        scrolls: region.scrollWidth > region.clientWidth,
+        firstColumn: header.getBoundingClientRect().width,
+      };
+    });
+    expect(result.scrolls).toBe(true);
+    expect(result.firstColumn).toBeGreaterThanOrEqual(159);
+  });
+
+  test("the edge shadows follow the overflow: none without it, the end side only at the start", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const shadowSizes = () =>
+      page.evaluate(() => {
+        const el = document.querySelector<HTMLElement>("#storybook-root [role='region']")!;
+        const size = (name: string) => parseFloat(getComputedStyle(el).getPropertyValue(name) || "0");
+        return {
+          supported: CSS.supports("animation-timeline: scroll(self inline)"),
+          bg: getComputedStyle(el).backgroundSize,
+          scrolls: el.scrollWidth > el.clientWidth,
+          start: size("--table-shadow-start"),
+          end: size("--table-shadow-end"),
+        };
+      });
+    await openStory(page, id("default"));
+    const fits = await shadowSizes();
+    if (!fits.supported) test.skip(true, "no scroll-driven animations in this browser");
+    expect(fits.scrolls).toBe(false);
+    expect(fits.start).toBe(0);
+    expect(fits.end).toBe(0);
+    await openStory(page, id("column-min-width"));
+    await expect.poll(async () => (await shadowSizes()).end).toBeGreaterThan(0);
+    const atStart = await shadowSizes();
+    expect(atStart.start).toBe(0);
+    await page.evaluate(() => {
+      const el = document.querySelector<HTMLElement>("#storybook-root [role='region']")!;
+      el.scrollLeft = el.scrollWidth;
+    });
+    await expect.poll(async () => (await shadowSizes()).end).toBe(0);
+    expect((await shadowSizes()).start).toBeGreaterThan(0);
   });
 
   test("a table in a narrow column turns into cards on a wide page", async ({ page }) => {
@@ -2784,7 +2929,7 @@ test.describe("table", () => {
       };
     });
     expect(region.scrolls).toBe(true);
-    expect(region.gradients).toBe(4);
+    expect(region.gradients).toBeGreaterThanOrEqual(2);
   });
 
   test("a sortable header shows while it has keyboard focus in card mode", async ({ page }) => {
@@ -3085,7 +3230,7 @@ test.describe("table", () => {
     expect(result.oneLine.every(Boolean)).toBe(true);
   });
 
-  test("flush on a translucent surface paints the covers with their own token, not the surface", async ({
+  test("flush on a translucent surface paints no cover band where scroll-driven animation is supported, and the covers with their own token elsewhere", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -3101,18 +3246,26 @@ test.describe("table", () => {
         probe.remove();
         return color;
       };
-      const [firstLayer] = getComputedStyle(scroller).backgroundImage.split("radial-gradient");
+      const image = getComputedStyle(scroller).backgroundImage;
+      const [firstLayer] = image.split("radial-gradient");
       return {
+        supported: CSS.supports("animation-timeline", "scroll(self inline)"),
+        layers: (image.match(/gradient/g) ?? []).length,
         cover: resolve("var(--lufia-table-cover-bg)"),
         surface: resolve("var(--lufia-table-bg)"),
         covers: firstLayer ?? "",
         overflows: scroller.scrollWidth > scroller.clientWidth,
       };
     });
+    expect(result.overflows).toBe(false);
+    if (result.supported) {
+      // Only the two shadow layers: a cover is a block of the table colour and would show as a band on this surface.
+      expect(result.layers).toBe(2);
+      return;
+    }
     expect(result.cover).not.toEqual(result.surface);
     expect(result.covers).toContain(result.cover);
     expect(result.covers).not.toContain(result.surface);
-    expect(result.overflows).toBe(false);
   });
 
   test("header typography hooks restyle the column headers and the card labels, defaults unchanged", async ({
@@ -3252,9 +3405,7 @@ test.describe("table", () => {
     expect(plain.other).toBe(plain.primary);
   });
 
-  test("idle scroll covers and shadows are not painted where scroll-driven animation is supported", async ({
-    page,
-  }) => {
+  test("idle scroll shadows are not painted where scroll-driven animation is supported", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const sizes = () =>
       page.evaluate(() => {
@@ -3262,7 +3413,7 @@ test.describe("table", () => {
         return {
           overflows: scroller.scrollWidth > scroller.clientWidth,
           supported: CSS.supports("animation-timeline", "scroll(self inline)"),
-          // background-size of the four layers: cover, cover, shadow, shadow
+          // background-size per layer: with scroll-driven animation two shadows (start, end); otherwise two covers, two shadows.
           widths: getComputedStyle(scroller)
             .backgroundSize.split(",")
             .map((layer) => layer.trim().split(" ")[0]),
@@ -3271,17 +3422,19 @@ test.describe("table", () => {
     await openStory(page, id("flush-translucent-idle"));
     const idle = await sizes();
     expect(idle.overflows).toBe(false);
-    expect(idle.widths).toHaveLength(4);
-    // Unsupported browsers keep today's always-painted edges (opaque surfaces are unaffected).
+    // Unsupported browsers keep the always-painted edges (opaque surfaces are unaffected).
     expect(idle.widths, idle.supported ? "supported" : "fallback").toEqual(
-      idle.supported ? ["0px", "0px", "0px", "0px"] : ["32px", "32px", "12px", "12px"],
+      idle.supported ? ["0px", "0px"] : ["32px", "32px", "12px", "12px"],
     );
 
     await page.setViewportSize({ width: 390, height: 800 });
     await openStory(page, id("scroll-on-phone"));
     const busy = await sizes();
     expect(busy.overflows).toBe(true);
-    expect(busy.widths).toEqual(["32px", "32px", "12px", "12px"]);
+    // At the start of the scroll only the end side has more to see.
+    await expect
+      .poll(async () => (await sizes()).widths)
+      .toEqual(busy.supported ? ["0px", "12px"] : ["32px", "32px", "12px", "12px"]);
   });
 
   test("the controls of an actions cell share one centre line", async ({ page }) => {

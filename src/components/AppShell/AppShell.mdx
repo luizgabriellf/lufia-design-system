@@ -304,6 +304,16 @@ async function save() {
 
 <Canvas of={Stories.RouteProgressFromCode} />
 
+#### Toasts above the floating bar
+
+While a shell is mounted, the page's root carries `--lufia-toast-offset-block` (`3.5rem` by default), so a `ToastProvider`
+stack at the bottom rises above the floating bar instead of covering it. `--lufia-app-shell-toast-offset` changes the lift;
+a value set on the toast stack's own element still wins. The footer of the phone sheet reads like the navigation above it
+(the same type size, a 44px target at least) and packs into as few rows as fit, so the list keeps its room; a very tall
+footer scrolls on its own.
+
+<Canvas of={Stories.PhoneWithToast} />
+
 #### Floating bar fade
 
 `floatScrim` (default on) fades the page into the canvas colour behind the floating bar on phones, so content scrolling

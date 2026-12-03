@@ -40,6 +40,18 @@ Strings in the snippet are plain literals. In your app they arrive through props
 
 The search field renders only when `onSearchChange` is provided. State is controlled by the parent.
 
+Every control of the bar shares one height: the compact field height (`--lufia-control-height-sm`, 2rem) and the touch
+target (2.75rem) on touch screens and phone widths, the same switch `Button`, `Select` and `TextInput` make. Put controls
+from `children` at `size="sm"` so they line up.
+
+### Long chip sets
+
+Pass `filtersLabel` and a toolbar narrower than 40rem (its own width, not the window's) swaps the chips for one `Select` of
+the same filters, named and labelled by that string, so a long set no longer wraps onto many lines. Both are in the markup
+and a container query picks one, so server rendering needs no script.
+
+<Canvas of={Stories.CollapsesToDropdown} />
+
 </Section>
 
 <Section id="examples">

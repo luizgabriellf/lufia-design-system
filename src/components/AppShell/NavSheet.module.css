@@ -214,7 +214,12 @@
 
 .foot {
   flex: none;
-  padding: var(--lufia-space-2) var(--lufia-space-3) calc(var(--lufia-space-3) + env(safe-area-inset-bottom));
+
+  /* A tall footer scrolls on its own past this height instead of taking the room of the navigation. */
+  max-block-size: 30dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--lufia-space-1) var(--lufia-space-3) calc(var(--lufia-space-2) + env(safe-area-inset-bottom));
   border-block-start: var(--lufia-border-width-thin) solid var(--lufia-color-border-subtle);
 }
 

@@ -123,7 +123,10 @@
 
 .box[data-size="sm"] > .native {
   min-block-size: 0;
-  padding-block: 0.25rem;
+
+  /* No block padding: the box minimum sets the height, so the browser's own date text line cannot push it past the
+     compact field height (WebKit measured one pixel over with padding). */
+  padding-block: 0;
   padding-inline-start: var(--lufia-space-2);
   font-size: var(--lufia-font-size-sm);
 }
