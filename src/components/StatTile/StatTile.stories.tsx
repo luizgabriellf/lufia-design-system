@@ -327,6 +327,27 @@ export const NarrowLabelsPhone320: Story = {
     </div>
   ),
 };
+/**
+ * A row of tiles where one has a hint: the others keep the height of their own content and do not stretch to it, and every
+ * tile's content starts at the top with the same padding. In a narrow tile a long uppercase label is balanced over at most
+ * two lines with tighter tracking. Set `--lufia-stat-tile-align-self: stretch` on the grid for equal-height tiles.
+ */
+export const RowWithFootnote: Story = {
+  globals: { viewport: { value: "w390", isRotated: false } },
+  render: () => (
+    <div
+      style={{
+        display: "grid",
+        gap: "0.75rem",
+        gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+      }}
+    >
+      <StatTile label="Workers without a medical record on file" value="12" hint="3 due this week" />
+      <StatTile label="Accidents" value="0" quiet />
+    </div>
+  ),
+};
+
 /** A long figure with no spaces breaks inside the tile instead of spilling out of it. */
 export const LongFigurePhone320: Story = {
   args: { value: "1234567890123456789012", delta: "+1234567890123456", trend: "up", trendLabel: "Up" },

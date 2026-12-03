@@ -12,6 +12,11 @@
   border-radius: var(--lufia-radius-md);
   background: var(--lufia-color-bg-surface);
   color: var(--lufia-color-text-default);
+
+  /* In a row of tiles (a grid or a flex row) a tile keeps the height of its own content instead of stretching to the
+     tallest, so one with a hint does not leave its neighbours an empty band. A grid that wants equal-height tiles sets
+     --lufia-stat-tile-align-self: stretch; the content stays at the top either way. The row layout sets its own height. */
+  align-self: var(--lufia-stat-tile-align-self, start);
 }
 
 /* The container for the narrow-tile query lives on this inner wrapper, not on the root: size containment on the root
@@ -20,6 +25,7 @@
   display: flex;
   min-inline-size: 0;
   flex-direction: column;
+  justify-content: flex-start;
   gap: 0.4375rem;
   container-type: inline-size;
 }
@@ -83,6 +89,9 @@
      see the container query below). */
   overflow-wrap: break-word;
   text-transform: uppercase;
+
+  /* Wrapped lines are balanced, so a two-line label is two even lines and not one long line and a stray word. */
+  text-wrap: balance;
 }
 
 .valueRow {
@@ -186,6 +195,15 @@
   .label {
     hyphenate-limit-chars: 10 4 4;
     hyphens: auto;
+    letter-spacing: var(--lufia-stat-tile-label-tracking-narrow, var(--lufia-letter-spacing-caps));
+
+    /* At most two lines: a longer label is cut with an ellipsis (the full text stays in the page for assistive
+       technology) so tiles in a row do not differ by three or four lines of capitals. */
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
 
   .value {
@@ -201,6 +219,7 @@
    start edge and the figure: a column of tinted rows would give every row the same weight again. */
 .root[data-layout="row"] {
   display: flex;
+  align-self: stretch;
   box-sizing: border-box;
   align-items: center;
   gap: 0.5rem;
