@@ -2214,7 +2214,8 @@ test.describe("phone targets and overflow", () => {
 
     test("controls are finger-sized", async ({ page }) => {
       await openStory(page, "components-data-display-tabletoolbar--default");
-      await minTarget(page, "input[type=search]");
+      // The search box draws the border around the input: it is the finger target.
+      await minTarget(page, "xpath=//input[@type='search']/..");
       await openStory(page, "components-forms-combobox--default");
       await minTarget(page, 'button[aria-haspopup="listbox"], button[aria-expanded]');
       await openStory(page, "components-actions-button--all-variants-and-sizes");
@@ -3229,7 +3230,7 @@ test.describe("table", () => {
     expect(result.oneLine.every(Boolean)).toBe(true);
   });
 
-  test("flush on a translucent surface paints the covers with their own token, not the surface", async ({
+  test("flush on a translucent surface paints no cover band where scroll-driven animation is supported, and the covers with their own token elsewhere", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -3245,18 +3246,26 @@ test.describe("table", () => {
         probe.remove();
         return color;
       };
-      const [firstLayer] = getComputedStyle(scroller).backgroundImage.split("radial-gradient");
+      const image = getComputedStyle(scroller).backgroundImage;
+      const [firstLayer] = image.split("radial-gradient");
       return {
+        supported: CSS.supports("animation-timeline", "scroll(self inline)"),
+        layers: (image.match(/gradient/g) ?? []).length,
         cover: resolve("var(--lufia-table-cover-bg)"),
         surface: resolve("var(--lufia-table-bg)"),
         covers: firstLayer ?? "",
         overflows: scroller.scrollWidth > scroller.clientWidth,
       };
     });
+    expect(result.overflows).toBe(false);
+    if (result.supported) {
+      // Only the two shadow layers: a cover is a block of the table colour and would show as a band on this surface.
+      expect(result.layers).toBe(2);
+      return;
+    }
     expect(result.cover).not.toEqual(result.surface);
     expect(result.covers).toContain(result.cover);
     expect(result.covers).not.toContain(result.surface);
-    expect(result.overflows).toBe(false);
   });
 
   test("header typography hooks restyle the column headers and the card labels, defaults unchanged", async ({
@@ -3396,9 +3405,7 @@ test.describe("table", () => {
     expect(plain.other).toBe(plain.primary);
   });
 
-  test("idle scroll covers and shadows are not painted where scroll-driven animation is supported", async ({
-    page,
-  }) => {
+  test("idle scroll shadows are not painted where scroll-driven animation is supported", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const sizes = () =>
       page.evaluate(() => {
@@ -3406,7 +3413,7 @@ test.describe("table", () => {
         return {
           overflows: scroller.scrollWidth > scroller.clientWidth,
           supported: CSS.supports("animation-timeline", "scroll(self inline)"),
-          // background-size of the four layers: cover, cover, shadow, shadow
+          // background-size per layer: with scroll-driven animation two shadows (start, end); otherwise two covers, two shadows.
           widths: getComputedStyle(scroller)
             .backgroundSize.split(",")
             .map((layer) => layer.trim().split(" ")[0]),
@@ -3415,17 +3422,19 @@ test.describe("table", () => {
     await openStory(page, id("flush-translucent-idle"));
     const idle = await sizes();
     expect(idle.overflows).toBe(false);
-    expect(idle.widths).toHaveLength(4);
-    // Unsupported browsers keep today's always-painted edges (opaque surfaces are unaffected).
+    // Unsupported browsers keep the always-painted edges (opaque surfaces are unaffected).
     expect(idle.widths, idle.supported ? "supported" : "fallback").toEqual(
-      idle.supported ? ["0px", "0px", "0px", "0px"] : ["32px", "32px", "12px", "12px"],
+      idle.supported ? ["0px", "0px"] : ["32px", "32px", "12px", "12px"],
     );
 
     await page.setViewportSize({ width: 390, height: 800 });
     await openStory(page, id("scroll-on-phone"));
     const busy = await sizes();
     expect(busy.overflows).toBe(true);
-    expect(busy.widths).toEqual(["32px", "32px", "12px", "12px"]);
+    // At the start of the scroll only the end side has more to see.
+    await expect
+      .poll(async () => (await sizes()).widths)
+      .toEqual(busy.supported ? ["0px", "12px"] : ["32px", "32px", "12px", "12px"]);
   });
 
   test("the controls of an actions cell share one centre line", async ({ page }) => {

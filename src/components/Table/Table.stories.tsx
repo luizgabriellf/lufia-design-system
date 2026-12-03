@@ -806,11 +806,11 @@ export const FlushTranslucentSurface: Story = {
   ),
 };
 
-/** A tight table: numeric cells keep an ISO date or date-time on one line, and the actions cell wraps on request. */
+/** A tight table (`cardsBelow={40}`, so 41rem is still a table): numeric cells keep an ISO date or date-time on one line, and the actions cell wraps on request. */
 export const NumericAndWrappingActions: Story = {
   render: (args) => (
     <div style={{ inlineSize: "41rem" }}>
-      <Table {...args}>
+      <Table {...args} cardsBelow={40}>
         <TableHead>
           <TableRow>
             <Th>Project</Th>
@@ -873,7 +873,11 @@ export const WrappingActionsWithRoom: Story = {
           data-testid={wrap ? "wrapping" : "plain"}
           style={{ marginBlockEnd: "1.5rem" }}
         >
-          <Table {...args} caption={wrap ? "Projects with wrapping actions" : "Projects without wrapping"}>
+          <Table
+            {...args}
+            cardsBelow={40}
+            caption={wrap ? "Projects with wrapping actions" : "Projects without wrapping"}
+          >
             <TableHead>
               <TableRow>
                 <Th>Project</Th>
@@ -915,7 +919,7 @@ export const WrappingActionsWithRoom: Story = {
 export const TightNumericColumns: Story = {
   render: (args) => (
     <div style={{ inlineSize: "41rem" }}>
-      <Table {...args}>
+      <Table {...args} cardsBelow={40}>
         <TableHead>
           <TableRow>
             <Th>Project</Th>
