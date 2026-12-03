@@ -13,8 +13,9 @@ describe("touch target token", () => {
 
   it("gives the table toolbar search input and clear button the touch size at narrow widths", () => {
     const css = flat("src/components/TableToolbar/TableToolbar.module.css");
+    // The whole bar (chips, dropdown, search box) takes the touch size from one property; the input sits inside the border.
     expect(css).toMatch(
-      /@media \(pointer: coarse\), \(width < 40rem\) \{[^@]*\.searchInput \{ min-block-size: var\(--lufia-target-touch, 2\.75rem\);/,
+      /@media \(pointer: coarse\), \(width < 40rem\) \{ \.toolbar \{ --toolbar-control-height: var\(--lufia-target-touch, 2\.75rem\); \} \.searchInput \{ min-block-size: calc\(var\(--toolbar-control-height\) - 2 \* var\(--lufia-border-width-thin\)\);/,
     );
     expect(css).toContain("min-block-size: var(--lufia-target-touch, 2.75rem); }");
   });

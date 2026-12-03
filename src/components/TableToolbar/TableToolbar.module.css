@@ -1,8 +1,35 @@
 .toolbar {
+  /* One height for every control of the bar: chips, the dropdown the chips collapse into, the search field and any
+     `children`. It follows the compact field height, and the touch target where the pointer is a finger. */
+  --toolbar-control-height: var(--lufia-control-height-sm);
+
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--lufia-space-2);
+
+  /* The bar reacts to its own width, so one in a narrow panel collapses its chips too. */
+  container: lufia-toolbar / inline-size;
+}
+
+/* The chips share one wrapping row with the other controls; a wrapper that adds no box of its own. */
+.chips {
+  display: contents;
+}
+
+/* The compact dropdown exists in the markup (so server rendering is right with no script) and shows only when narrow. */
+.filterSelect {
+  display: none;
+}
+
+@container lufia-toolbar (width < 40rem) {
+  .chips[data-collapsible] {
+    display: none;
+  }
+
+  .filterSelect {
+    display: inline-flex;
+  }
 }
 
 .toolbar[data-variant="inline"] {
@@ -15,7 +42,11 @@
 }
 
 .chip {
-  padding: 6px var(--lufia-space-3);
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  min-block-size: var(--toolbar-control-height);
+  padding: 0 var(--lufia-space-3);
   font-family: var(--lufia-font-family-mono);
   font-size: 0.8rem;
   color: var(--lufia-color-text-muted);
@@ -62,8 +93,10 @@
   flex: 1;
   gap: var(--lufia-space-2);
   align-items: center;
+  box-sizing: border-box;
   min-width: 140px;
-  padding: var(--lufia-space-2) var(--lufia-space-3);
+  min-block-size: var(--toolbar-control-height);
+  padding: 0 var(--lufia-space-3);
   font-size: 0.86rem;
   color: var(--lufia-color-text-muted);
   background: var(--lufia-color-bg-surface);
@@ -128,22 +161,14 @@
   transform: scale(var(--lufia-motion-scale-press));
 }
 
-@media (pointer: coarse), (width <= 959px) {
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--lufia-target-touch, 2.75rem);
-  }
-}
-
-/* The input fills the wrapper's height, so the whole field takes the tap. */
+/* Finger-sized on phones and touch screens, as Button, Select and TextInput are; desktop keeps its density. */
 @media (pointer: coarse), (width < 40rem) {
-  .search {
-    padding-block: 0;
+  .toolbar {
+    --toolbar-control-height: var(--lufia-target-touch, 2.75rem);
   }
 
   .searchInput {
-    min-block-size: var(--lufia-target-touch, 2.75rem);
+    min-block-size: calc(var(--toolbar-control-height) - 2 * var(--lufia-border-width-thin));
   }
 
   .clear {
