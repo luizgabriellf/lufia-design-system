@@ -10,7 +10,8 @@ import { Icon } from "../Icon/Icon";
 import styles from "./StatusIcon.module.css";
 
 /** The status vocabulary shared by every status marker in the package. */
-export type StatusTone = "success" | "warning" | "danger" | "info" | "pending" | "neutral" | "needsInput";
+export type StatusTone =
+  "success" | "warning" | "danger" | "info" | "pending" | "neutral" | "needsInput" | "idle";
 
 /** Every tone, in display order: for galleries and tests. */
 export const STATUS_TONES: readonly StatusTone[] = [
@@ -21,6 +22,7 @@ export const STATUS_TONES: readonly StatusTone[] = [
   "pending",
   "neutral",
   "needsInput",
+  "idle",
 ];
 
 export type StatusIconProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
@@ -90,6 +92,7 @@ const GLYPH: Record<StatusTone, ReactNode> = {
       <path d="M8 12h8" />
     </>
   ),
+  idle: <circle cx="12" cy="12" r="10" />,
   needsInput: (
     <>
       <path d="M10.1 2.182a10 10 0 0 1 3.8 0M13.9 21.818a10 10 0 0 1-3.8 0M17.609 3.721a10 10 0 0 1 2.69 2.7M2.182 13.9a10 10 0 0 1 0-3.8M20.279 17.609a10 10 0 0 1-2.7 2.69M21.818 10.1a10 10 0 0 1 0 3.8M3.721 6.391a10 10 0 0 1 2.7-2.69M6.391 20.279a10 10 0 0 1-2.69-2.7" />
@@ -100,7 +103,7 @@ const GLYPH: Record<StatusTone, ReactNode> = {
 
 /* The inner marks: one simple mark per tone, drawn to fill the grid because they sit inside a container (the ring's disc
    or the host's own dot). Each is distinct by shape alone: check, exclamation, cross, a serifed "i" (its flag and foot
-   keep it from reading as an upside-down "!"), clock hands, dash and ellipsis. Every mark but the clock is centred on
+   keep it from reading as an upside-down "!"), clock hands, dash, ellipsis and a lone dot. Every mark but the clock is centred on
    the box of its inked strokes, round caps included; the clock hands are centred on their stroke mass, so the pivot
    sits a little down and left of the centre. All share the variant's stroke width. */
 const MARK: Record<StatusTone, ReactNode> = {
@@ -110,6 +113,7 @@ const MARK: Record<StatusTone, ReactNode> = {
   info: <path d="M12 5.5h.01M10.5 9.5H12v9M10 18.5h4" />,
   pending: <path d="M10.5 4.5v9l6.5 4" />,
   neutral: <path d="M6.5 12h11" />,
+  idle: <path d="M12 12h.01" />,
   needsInput: <path d="M6.5 12h.01M12 12h.01M17.5 12h.01" />,
 };
 
@@ -124,7 +128,7 @@ function measured(node: ReactNode): ReactNode {
 }
 
 /**
- * One family of status markers: success, warning, danger, info, pending, neutral and needs-input, each with its own
+ * One family of status markers: success, warning, danger, info, pending, neutral, needs-input and idle (an empty ring: not started), each with its own
  * shape. `Toast`, the field error, `DetailAttentionCard`, `StatusTimeline` and `Stepper` all draw their markers with it, so
  * a status looks the same everywhere. Decorative unless `label` is given.
  */

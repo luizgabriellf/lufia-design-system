@@ -34,6 +34,17 @@ describe("Checklist", () => {
     ]);
   });
 
+  it("draws a todo item as an empty ring, not the dash of the neutral tone", () => {
+    const { container } = render(<Checklist items={items} />);
+    const glyphs = Array.from(container.querySelectorAll("[data-lufia-icon]")).map((icon) =>
+      icon.getAttribute("data-lufia-icon"),
+    );
+    expect(glyphs).toEqual(["status-success", "status-warning", "status-idle"]);
+    const todo = container.querySelectorAll("li")[2]!.querySelector("svg")!;
+    expect(todo.children).toHaveLength(1);
+    expect(todo.querySelector("circle")).not.toBeNull();
+  });
+
   it("adds no hidden text for a status without a label", () => {
     render(<Checklist items={items} statusLabels={{ done: "Done" }} />);
     const rows = screen.getAllByRole("listitem");

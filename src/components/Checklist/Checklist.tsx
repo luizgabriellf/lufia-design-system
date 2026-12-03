@@ -31,7 +31,7 @@ export type ChecklistProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
 };
 
 const TONE: Record<ChecklistStatus, StatusTone> = {
-  todo: "neutral",
+  todo: "idle",
   done: "success",
   attention: "warning",
 };
