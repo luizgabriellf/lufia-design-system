@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.92.0
+
+### Minor Changes
+
+- [#329](https://github.com/luizgabriellf/lufia-design-system/pull/329) [`3420fcd`](https://github.com/luizgabriellf/lufia-design-system/commit/3420fcd034c8ff0eff4a47476c8af86ec0fa3a84) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - `StatusIcon` gains an `idle` tone: an empty ring for "not started yet". `Checklist` draws a `todo` item with it instead of the dash of `neutral`, which read as blocked or removed. The sidebar's item labels now wrap onto a second line (balanced) beside a badge or count before they truncate; the rail is unchanged.
+
 ## 0.91.0
 
 ### Minor Changes
