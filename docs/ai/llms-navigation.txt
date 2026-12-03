@@ -515,6 +515,7 @@ Item labels are one or two words. Put the rarely used areas in a collapsible gro
 - `components-navigation-appshell--sheet-in-scoped-dark-mode`
 - `components-navigation-appshell--registered-primary-action`
 - `components-navigation-appshell--counts-and-badges`
+- `components-navigation-appshell--long-labels-with-badges`
 - `components-navigation-appshell--footer`
 - `components-navigation-appshell--footer-in-rail`
 - `components-navigation-appshell--main-slots`

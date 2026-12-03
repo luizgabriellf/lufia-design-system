@@ -248,12 +248,18 @@
   flex: none;
 }
 
+/* A label wraps onto a second line, balanced, before it is cut: a trailing badge or count takes room a one-line label
+   would lose to an ellipsis. Only past two lines does it truncate. */
 .label {
+  display: -webkit-box;
   flex: 1 1 auto;
   min-inline-size: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .badge,
@@ -360,6 +366,9 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
 }
 
 .sidebar[data-collapsed] .badge,

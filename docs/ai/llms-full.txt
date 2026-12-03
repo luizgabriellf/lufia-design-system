@@ -622,6 +622,7 @@ visual weight. A theme may change either token.
 | `pending`    | Clock                         | Waiting, in progress, due later          |
 | `neutral`    | Circle with a dash            | Not applicable, no judgement             |
 | `needsInput` | Dashed circle with three dots | Missing data that someone has to fill in |
+| `idle`       | Empty circle                  | Not started yet, nothing wrong           |
 
 `Toast`, the field error of `FormField`, `DetailAttentionCard`, `StatusTimeline` and the done steps of `Stepper` all use
 these glyphs. A `ring` puts the inner mark on a tinted disc; a `mark` is the inner mark alone, for a host with its own
@@ -1793,6 +1794,7 @@ Item labels are one or two words. Put the rarely used areas in a collapsible gro
 - `components-navigation-appshell--sheet-in-scoped-dark-mode`
 - `components-navigation-appshell--registered-primary-action`
 - `components-navigation-appshell--counts-and-badges`
+- `components-navigation-appshell--long-labels-with-badges`
 - `components-navigation-appshell--footer`
 - `components-navigation-appshell--footer-in-rail`
 - `components-navigation-appshell--main-slots`
@@ -10050,7 +10052,7 @@ One family of status markers. Each tone has its own shape, so the status reads w
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `tone` | `"success" \| "warning" \| "danger" \| "info" \| "pending" \| "neutral" \| "needsInput"` | yes |  | The status. Each tone has its own shape, so it reads without colour (WCAG 1.4.1). |
+| `tone` | `"success" \| "warning" \| "danger" \| "info" \| "pending" \| "neutral" \| "needsInput" \| "idle"` | yes |  | The status. Each tone has its own shape, so it reads without colour (WCAG 1.4.1). |
 | `variant` | `"mark" \| "bare" \| "ring"` | no | `"bare"` | `bare` (default): the outlined glyph alone, in the tone colour; for inline messages. `ring`: the inner mark on a tinted disc with a tone border; for toasts, cards and timelines. `mark`: the inner mark alone in `currentColor`, for a host that draws its own container (a stepper dot). |
 | `size` | `"sm" \| "md" \| "lg"` | no | `"md"` | `sm`, `md` (default) or `lg`. A bare glyph or a mark is 16, 20 or 24px (`--lufia-icon-size-*`); a ring is 20, 24 or 32px, and `--lufia-status-icon-size` overrides its diameter. |
 | `label` | `string` | no |  | Names the status for assistive technology (`role="img"`). Leave it out when visible text next to the icon already names the status: the icon is then decorative. |
@@ -10061,7 +10063,7 @@ Other native element attributes pass through to the root element.
 ### Types
 
 - `StatusIconProps`: `Omit<HTMLAttributes<HTMLSpanElement>, "children"> & { tone: StatusTone; variant?: "mark" | "bare" | "ring" | undefined; size?: "sm" | "md" | "lg" | undefined; label?: string | undefined; drawOn?: boolean | undefined; }`
-- `StatusTone`: `"success" | "warning" | "danger" | "info" | "pending" | "neutral" | "needsInput"`
+- `StatusTone`: `"success" | "warning" | "danger" | "info" | "pending" | "neutral" | "needsInput" | "idle"`
 
 ### Example
 
