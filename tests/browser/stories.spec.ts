@@ -335,13 +335,15 @@ test.describe("more actions sheet in a dialog footer", () => {
       const menu = page.getByRole("menu", { name: "More actions" });
       await expect(menu).toBeVisible();
       await expect(menu.getByRole("menuitem", { name: "Duplicate" })).toBeFocused();
-      // Not painted under the dialog: the item is the topmost thing at its own centre.
-      expect(
-        await menu.getByRole("menuitem", { name: "Duplicate" }).evaluate((item) => {
-          const box = item.getBoundingClientRect();
-          return item.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
-        }),
-      ).toBe(true);
+      // Not painted under the dialog: the item is the topmost thing at its own centre. Poll: the sheet slides in.
+      await expect
+        .poll(() =>
+          menu.getByRole("menuitem", { name: "Duplicate" }).evaluate((item) => {
+            const box = item.getBoundingClientRect();
+            return item.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+          }),
+        )
+        .toBe(true);
       await page.keyboard.press("Escape");
       await expect(menu).toHaveCount(0);
       await expect(trigger).toBeFocused();
