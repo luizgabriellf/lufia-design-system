@@ -253,8 +253,11 @@
   color: var(--lufia-color-text-muted);
   font-size: var(--lufia-font-size-xs);
   font-weight: 600;
-  letter-spacing: var(--lufia-letter-spacing-caps);
-  text-transform: uppercase;
+
+  /* The title is the trigger's label and may be an identifier (a model id, a file name): it keeps its case, and the small
+     label look comes from size, weight and colour. */
+  overflow-wrap: anywhere;
+  text-transform: none;
 }
 
 .sheetList {

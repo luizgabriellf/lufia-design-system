@@ -921,6 +921,16 @@ describe("MoreActions", () => {
       });
     });
 
+    it("keeps the case of the sheet title: an identifier is not upper-cased", async () => {
+      const css = readFileSync("src/components/MoreActions/MoreActions.module.css", "utf8");
+      const rule = css.match(/\n\.heading \{([^}]*)\}/)![1]!;
+      expect(rule).not.toMatch(/text-transform: uppercase/);
+      expect(rule).toContain("text-transform: none;");
+      const { user, trigger } = setupSheet();
+      await user.click(trigger);
+      expect(document.querySelector('[data-lufia-part="sheet"]')!.textContent).toContain("More actions");
+    });
+
     it("gives every item a leading slot when only some have an icon", async () => {
       const { user, trigger } = setupSheet("sheet", [
         { key: "a", label: "With", icon: <svg /> },
