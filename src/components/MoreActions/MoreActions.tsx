@@ -21,7 +21,7 @@ import { useMediaQuery } from "../useMediaQuery";
 import { VisuallyHidden } from "../VisuallyHidden";
 import type { ButtonVariant } from "../Button";
 import { MoreIcon } from "../Icon/icons";
-import { portalHost } from "../internal/portalContext";
+import { portalHost, sheetHost } from "../internal/portalContext";
 import { usePresence } from "../internal/usePresence";
 import { useSheetDrag } from "../AppShell/useSheetDrag";
 import styles from "./MoreActions.module.css";
@@ -182,7 +182,7 @@ function inheritContext(root: HTMLElement, menu: HTMLElement, host: HTMLElement)
  * `align` and flips to the other edge, or opens upward, when it would leave the viewport, and it follows the trigger on
  * scroll and resize. Until the component has mounted (server render, hydration) it renders in place.
  *
- * As a sheet (`presentation`) the menu moves to a portal on `document.body`: a backdrop covers the viewport, focus is trapped
+ * As a sheet (`presentation`) the menu moves to a portal on `document.body` (into the open native `dialog` the button sits in, which the browser would otherwise keep inert): a backdrop covers the viewport, focus is trapped
  * in the sheet, the page behind is inert, and Escape or a tap on the backdrop closes it and returns focus to the button. The
  * sheet's stacking order is `--lufia-overlay-z`, which an app raises to clear a fixed dock or bar of its own.
  */
@@ -203,6 +203,8 @@ export function MoreActions({
   const [flipped, setFlipped] = useState(false);
   const [side, setSide] = useState<"bottom" | "top">("bottom");
   const [host, setHost] = useState<HTMLElement | null>(null);
+  // Where the sheet is portalled: the open native dialog the trigger sits in (the browser makes all else inert), else the body.
+  const [sheetTarget, setSheetTarget] = useState<HTMLElement | null>(null);
   const skipFocus = useRef(defaultOpen);
   const [initial, setInitial] = useState<"first" | "last">("first");
   const rootRef = useRef<HTMLDivElement>(null);
@@ -233,13 +235,15 @@ export function MoreActions({
     onEscape: close,
     initialFocus: "container",
     inertBackground: true,
+    // The sheet is not rendered until its host is chosen, so the trap must start again once it is.
+    refocusKey: sheetTarget,
   });
   useBodyScrollLock(open && sheet && mounted);
   // The sheet stays mounted while it animates out. The page is already usable again (the trap, the inert background and the
   // scroll lock end with `open`), so the leaving layer takes no clicks and no focus.
   const presence = usePresence(open && sheet && mounted, sheetRef);
   // Crossing to the popover breakpoint while open swaps presentations at once; only a close plays the exit.
-  const sheetShown = mounted && presence.phase !== "unmounted" && (!open || sheet);
+  const sheetShown = mounted && sheetTarget !== null && presence.phase !== "unmounted" && (!open || sheet);
 
   // Items that are shown right now and can take focus. Layout decides, because some items are hidden by CSS on wide pages.
   // Disabled items stay in the list: they are focusable and readable (APG), they just cannot be activated.
@@ -260,7 +264,12 @@ export function MoreActions({
     const list = focusable();
     (initial === "last" ? list[list.length - 1] : list[0])?.focus();
     // `sheet` is a dependency so that crossing the breakpoint while open moves focus into the new presentation.
-  }, [open, initial, sheet, mounted, host]);
+  }, [open, initial, sheet, mounted, host, sheetTarget]);
+
+  useLayoutEffect(() => {
+    if (open && sheet && mounted)
+      setSheetTarget(rootRef.current ? sheetHost(rootRef.current) : document.body);
+  }, [open, sheet, mounted]);
 
   // The popover leaves the root for `document.body` (or the open modal it sits in), so no ancestor's `overflow` can clip it.
   useLayoutEffect(() => {
@@ -575,7 +584,7 @@ export function MoreActions({
                 {list(styles.sheetList)}
               </div>
             </div>,
-            document.body,
+            sheetTarget,
           )
         : null}
     </div>

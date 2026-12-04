@@ -285,3 +285,34 @@ export const ContainerScopeNarrowHost: Story = {
     ),
   ],
 };
+
+function SheetInDialogFooterDemo() {
+  const [open, setOpen] = useState(true);
+  return (
+    <Modal
+      open={open}
+      onClose={() => setOpen(false)}
+      title="Edit record"
+      renderAs="dialog"
+      footer={
+        <MoreActions
+          label="More actions"
+          presentation="auto"
+          items={[
+            { key: "dup", label: "Duplicate" },
+            { key: "exp", label: "Export" },
+          ]}
+        />
+      }
+    >
+      <p>The trigger sits in the dialog footer and opens a sheet.</p>
+    </Modal>
+  );
+}
+
+/** A sheet opened from a trigger in a dialog footer. Enter and Space on the trigger open it and move focus to the first item; Escape closes it and returns focus to the trigger. */
+export const SheetInDialogFooter: Story = {
+  name: "Sheet in a dialog footer",
+  render: () => <SheetInDialogFooterDemo />,
+  globals: { viewport: { value: "w390", isRotated: false } },
+};

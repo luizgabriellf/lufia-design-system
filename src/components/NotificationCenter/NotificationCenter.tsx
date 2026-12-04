@@ -12,6 +12,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { AnimatedNumber } from "../../motion";
+import { sheetHost } from "../internal/portalContext";
 import { usePresence } from "../internal/usePresence";
 import { useSheetDrag } from "../AppShell/useSheetDrag";
 import { IconButton } from "../IconButton";
@@ -110,6 +111,8 @@ export function NotificationCenter({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
+  // Where the sheet is portalled: the open native dialog the bell sits in (the browser makes all else inert), else the body.
+  const [sheetTarget, setSheetTarget] = useState<HTMLElement | null>(null);
   const dialogId = useId();
   const titleId = useId();
 
@@ -137,8 +140,14 @@ export function NotificationCenter({
     onEscape: close,
     initialFocus: "container",
     inertBackground: true,
+    // The sheet is not rendered until its host is chosen, so the trap must start again once it is.
+    refocusKey: sheetTarget,
   });
   useBodyScrollLock(open && sheet && mounted);
+  useLayoutEffect(() => {
+    if (open && sheet && mounted)
+      setSheetTarget(rootRef.current ? sheetHost(rootRef.current) : document.body);
+  }, [open, sheet, mounted]);
 
   useEffect(() => {
     if (!open || sheet || !mounted) return;
@@ -184,7 +193,8 @@ export function NotificationCenter({
   // the inert background and the scroll lock end with `open`), so the leaving layer takes no clicks and no focus.
   const sheetPresence = usePresence(open && sheet && mounted, sheetRef);
   // Crossing to the popover breakpoint while open swaps presentations at once; only a close plays the exit.
-  const sheetShown = mounted && sheetPresence.phase !== "unmounted" && (!open || sheet);
+  const sheetShown =
+    mounted && sheetTarget !== null && sheetPresence.phase !== "unmounted" && (!open || sheet);
 
   // The count pops when it changes, never on first paint: two alternating names restart the animation.
   const [shownCount, setShownCount] = useState(unreadCount);
@@ -331,7 +341,7 @@ export function NotificationCenter({
                 {panel}
               </div>
             </div>,
-            document.body,
+            sheetTarget,
           )
         : null}
     </div>

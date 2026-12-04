@@ -755,6 +755,7 @@ phrase.
 - `components-actions-moreactions--in-clipping-card-near-bottom`
 - `components-actions-moreactions--in-clipping-card-near-top`
 - `components-actions-moreactions--container-scope-narrow-host`
+- `components-actions-moreactions--sheet-in-dialog-footer`
 
 ## PageActions
 

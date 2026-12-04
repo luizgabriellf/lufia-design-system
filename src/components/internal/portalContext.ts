@@ -37,6 +37,16 @@ export function portalHost(from: Element): HTMLElement {
 }
 
 /**
+ * Where a modal sheet is portalled: inside the open native `dialog` it belongs to, else `document.body`. The browser makes
+ * everything outside an open modal `dialog` inert and paints it under the top layer, so a sheet left on the body could not be
+ * seen, focused or pressed. A portal `Modal` needs no such host: its layer sits on the body and the sheet stacks above it.
+ */
+export function sheetHost(from: Element): HTMLElement {
+  const host = portalHost(from);
+  return host.localName === "dialog" ? host : document.body;
+}
+
+/**
  * A portalled popup leaves the subtree of the element it belongs to, so what that subtree sets and the host does not is
  * copied over: a theme and mode scope (as the pair the scope declares, never a mix of an inner theme with an unrelated outer
  * mode), the writing direction and language, and the `--lufia-*` custom properties set inline on `from`.

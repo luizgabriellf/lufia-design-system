@@ -319,6 +319,45 @@ test.describe("page actions sheet", () => {
   });
 });
 
+test.describe("more actions sheet in a dialog footer", () => {
+  test.use({ isMobile: true, hasTouch: true });
+  for (const key of ["Enter", "Space"] as const) {
+    test(`${key} on the trigger opens the sheet, focuses the first item and Escape returns focus`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await openStory(page, "components-actions-moreactions--sheet-in-dialog-footer");
+      const trigger = page.getByRole("button", { name: "More actions" });
+      for (let i = 0; i < 6 && !(await trigger.evaluate((el) => el === document.activeElement)); i++)
+        await page.keyboard.press("Tab");
+      await expect(trigger).toBeFocused();
+      await page.keyboard.press(key);
+      const menu = page.getByRole("menu", { name: "More actions" });
+      await expect(menu).toBeVisible();
+      await expect(menu.getByRole("menuitem", { name: "Duplicate" })).toBeFocused();
+      // Not painted under the dialog: the item is the topmost thing at its own centre.
+      expect(
+        await menu.getByRole("menuitem", { name: "Duplicate" }).evaluate((item) => {
+          const box = item.getBoundingClientRect();
+          return item.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+        }),
+      ).toBe(true);
+      await page.keyboard.press("Escape");
+      await expect(menu).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+    });
+  }
+
+  test("a tap on the trigger opens the sheet and a tap on an item closes it", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openStory(page, "components-actions-moreactions--sheet-in-dialog-footer");
+    await page.getByRole("button", { name: "More actions" }).click();
+    const menu = page.getByRole("menu", { name: "More actions" });
+    await menu.getByRole("menuitem", { name: "Export" }).click();
+    await expect(menu).toHaveCount(0);
+  });
+});
+
 test.describe("more actions popover", () => {
   for (const [story, side] of [
     ["in-clipping-card-near-bottom", "top"],

@@ -68,7 +68,8 @@ page with a sticky or fixed layer above it (the menu is on the body, outside tha
 
 `presentation` chooses how the open menu is shown. `"popover"` (the default) hangs it from the button. `"sheet"` shows a
 full-width sheet anchored to the bottom of the viewport. `"auto"` is a sheet below 60rem (the `medium` breakpoint) and a
-popover from there up; `PageActions` uses it. The sheet is rendered in a portal on `document.body`, over a backdrop that
+popover from there up; `PageActions` uses it. The sheet is rendered in a portal on `document.body` (inside the open native `<dialog>` when the button sits in one,
+because the browser makes everything outside a modal dialog inert), over a backdrop that
 covers the whole viewport, with the page behind made `inert` and page scroll locked. Its height is capped at 70% of the
 dynamic viewport (and 32.5rem); longer lists scroll inside it without scrolling the page. The bottom padding includes the
 safe-area inset.

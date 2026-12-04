@@ -5,6 +5,7 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { configureAxe } from "vitest-axe";
 import { axe } from "../../test/axe";
+import { mockDialog } from "../../test/dialog";
 import { endAnimation, mockReducedMotion, stubExitAnimation } from "../../test/motion";
 import { pushLayer, removeLayer } from "../useFocusTrap/layerStack";
 import { LufiaProvider, type LinkComponent } from "../LufiaProvider";
@@ -744,6 +745,53 @@ describe("MoreActions", () => {
       expect(trigger).toHaveFocus();
       expect(view.container).not.toHaveAttribute("inert");
       await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
+    });
+
+    describe.each([
+      ["Enter", "{Enter}"],
+      ["Space", " "],
+    ])("opened with %s from a dialog footer", (_name, key) => {
+      it("opens, keeps the sheet open, focuses the first item and Escape returns focus to the trigger", async () => {
+        withLayout();
+        const dialogMock = mockDialog();
+        const select = vi.fn();
+        const user = userEvent.setup();
+        const view = render(
+          <Modal
+            open
+            renderAs="dialog"
+            onClose={() => {}}
+            title="Edit"
+            footer={
+              <MoreActions
+                label="More actions"
+                presentation="sheet"
+                items={[
+                  { key: "dup", label: "Duplicate", onSelect: select },
+                  { key: "exp", label: "Export" },
+                ]}
+              />
+            }
+          >
+            <p>Body</p>
+          </Modal>,
+        );
+        const trigger = screen.getByRole("button", { name: "More actions" });
+        trigger.focus();
+        await user.keyboard(key);
+        const menu = screen.getByRole("menu", { name: "More actions" });
+        expect(menu).toBeVisible();
+        // A native dialog makes everything outside it inert, so the sheet must live inside it.
+        expect(menu.closest("dialog")).not.toBeNull();
+        expect(screen.getByRole("menuitem", { name: "Duplicate" })).toHaveFocus();
+        // The key that opened the sheet must not also activate the item that took focus.
+        expect(select).not.toHaveBeenCalled();
+        await user.keyboard("{Escape}");
+        expect(trigger).toHaveFocus();
+        await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
+        view.unmount();
+        dialogMock.restore();
+      });
     });
 
     it("closes on a tap on the backdrop but not on a press on the sheet", async () => {
