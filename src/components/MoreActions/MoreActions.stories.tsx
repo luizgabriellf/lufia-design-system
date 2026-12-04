@@ -63,6 +63,11 @@ export const LongLabels: Story = {
     ],
   },
 };
+/** In the phone sheet the title keeps the case of the label, so an identifier is not turned into capitals. */
+export const IdentifierTitleInSheet: Story = {
+  args: { defaultOpen: true, label: "liquid/lfm-2.5-2.6b:free", presentation: "sheet" },
+  globals: { viewport: { value: "w390", isRotated: false } },
+};
 export const Phone320: Story = {
   args: { defaultOpen: true },
   globals: { viewport: { value: "w320", isRotated: false } },

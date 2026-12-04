@@ -13240,6 +13240,10 @@
             "id": "components-actions-moreactions--long-labels"
           },
           {
+            "export": "IdentifierTitleInSheet",
+            "id": "components-actions-moreactions--identifier-title-in-sheet"
+          },
+          {
             "export": "Phone320",
             "id": "components-actions-moreactions--phone-320"
           },
@@ -13396,7 +13400,6 @@
         "--lufia-font-size-md",
         "--lufia-font-size-sm",
         "--lufia-font-size-xs",
-        "--lufia-letter-spacing-caps",
         "--lufia-motion-distance-nudge",
         "--lufia-motion-duration-enter",
         "--lufia-motion-duration-exit",
