@@ -4,11 +4,11 @@
   gap: 0.125rem;
 }
 
-/* The sheet is narrow and short on height: the footer is as few rows as fit (four items share one row on a phone), so the
-   navigation above it keeps its room. */
+/* The sheet is narrow and short on height: the footer is two columns at most (four items make a 2x2 grid on a phone), so
+   every label has room to show in full and the navigation above it keeps its room. */
 .footer[data-surface="sheet"] {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(5.25rem, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--lufia-space-1);
 }
 
@@ -94,6 +94,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* In the sheet a label is never truncated: it wraps, to two lines when it has to. */
+.footer[data-surface="sheet"] .label {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: var(--lufia-font-line-height-tight);
 }
 
 .count {

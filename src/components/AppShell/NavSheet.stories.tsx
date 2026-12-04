@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { DemoBrand, DemoFooter, demoGroups, demoLabels } from "../../docs/demo/AppShellDemo";
 import { Button } from "../Button";
+import { ShellFooter, ShellFooterItem } from "./ShellFooter";
 import { NavSheet } from "./NavSheet";
 import { ShellNavigation } from "./ShellNavigation";
 import type { SheetDragThreshold } from "./useSheetDrag";
@@ -138,3 +139,32 @@ function BrandLinkDemo() {
  * slop), and the link is not followed; a plain tap follows it.
  */
 export const DragFromBrandLink: Story = { render: () => <BrandLinkDemo /> };
+
+/**
+ * Four footer actions with long labels on a phone: two columns at most (2x2), every label shown in full, wrapping to a
+ * second line when it has to, each action a 44px target at least.
+ */
+export const FooterFourActions: Story = {
+  render: () => (
+    <NavSheet
+      open
+      onOpenChange={() => {}}
+      label="Menu"
+      header={<DemoBrand />}
+      footer={
+        <ShellFooter aria-label="Account and help">
+          <ShellFooterItem label="Alterar palavra-passe" href="#password" />
+          <ShellFooterItem label="Voltar ao site" href="#site" />
+          <ShellFooterItem label="Voltar ao painel" href="#panel" />
+          <ShellFooterItem label="Terminar sessão" />
+        </ShellFooter>
+      }
+    >
+      <nav aria-label="Navigation">
+        <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+          <li style={{ padding: "0.75rem" }}>Inbox</li>
+        </ul>
+      </nav>
+    </NavSheet>
+  ),
+};
