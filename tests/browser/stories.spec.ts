@@ -172,6 +172,69 @@ test.describe("theme and layout", () => {
   }
 });
 
+test.describe("disabled buttons", () => {
+  const alpha = (colour: string): number => {
+    const match = colour.match(/\/\s*([\d.]+)\s*\)|rgba\([^)]*,\s*([\d.]+)\)/);
+    return match ? Number(match[1] ?? match[2]) : 1;
+  };
+
+  for (const theme of ["default", "example-brand"] as Theme[]) {
+    for (const mode of ["light", "dark"] as Mode[]) {
+      test(`a disabled control keeps its variant: muted fill, lighter border, not-allowed — ${theme} ${mode}`, async ({
+        page,
+      }) => {
+        await openStory(page, "components-actions-button--enabled-beside-disabled-controls", theme, mode);
+        const style = (name: string) =>
+          page.getByRole("button", { name, exact: true }).evaluate((element) => {
+            const computed = getComputedStyle(element);
+            return {
+              background: computed.backgroundColor,
+              border: computed.borderTopColor,
+              cursor: computed.cursor,
+            };
+          });
+        const primary = await style("primary disabled");
+        expect(primary.background).not.toBe("rgba(0, 0, 0, 0)");
+        expect(primary.cursor).toBe("not-allowed");
+        for (const variant of ["secondary", "ghost"]) {
+          for (const suffix of ["", " icon"]) {
+            const enabled = await style(`${variant}${suffix} enabled`);
+            const disabled = await style(`${variant}${suffix} disabled`);
+            expect(alpha(disabled.border)).toBeLessThanOrEqual(alpha(enabled.border));
+            expect(disabled.cursor).toBe("not-allowed");
+          }
+        }
+      });
+    }
+  }
+});
+
+test.describe("header with an action", () => {
+  test("the action is level with the first line of the title, one line or wrapped", async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await openStory(page, "components-data-display-card--header-action-alignment");
+    const rows = await page.evaluate(() =>
+      [
+        ...document.querySelectorAll<HTMLElement>(
+          "[data-testid='header-alignment'] h2, [data-testid='header-alignment'] h3",
+        ),
+      ].map((heading) => {
+        let scope: HTMLElement = heading;
+        while (!scope.querySelector("button")) scope = scope.parentElement!;
+        const button = scope.querySelector("button")!;
+        const range = document.createRange();
+        range.setStart(heading.firstChild!, 0);
+        range.setEnd(heading.firstChild!, 1);
+        const first = range.getBoundingClientRect();
+        const box = button.getBoundingClientRect();
+        return { first: first.top + first.height / 2, button: box.top + box.height / 2 };
+      }),
+    );
+    expect(rows).toHaveLength(6);
+    for (const row of rows) expect(Math.abs(row.first - row.button)).toBeLessThanOrEqual(2);
+  });
+});
+
 test.describe("right-to-left", () => {
   // The connector line of a timeline node is placed with `inset-inline-start`, so it must sit on the opposite physical side.
   const connectorOffsets = (page: Page) =>
@@ -2201,6 +2264,32 @@ test.describe("floating bar scrim and the bar over the open menu", () => {
   }
 });
 
+test.describe("nav sheet footer", () => {
+  test.use({ viewport: { width: 390, height: 800 } });
+
+  test("four actions make a 2x2 grid with no truncated label and 44px targets", async ({ page }) => {
+    await openStory(page, "components-navigation-appshell-navsheet--footer-four-actions");
+    const items = page.locator('[data-lufia-part="nav-sheet"] [aria-label="Account and help"] > *');
+    await expect(items).toHaveCount(4);
+    const boxes = await items.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const rect = node.getBoundingClientRect();
+        const label = node.querySelector('[class*="label"]') ?? node;
+        return {
+          x: Math.round(rect.x),
+          height: rect.height,
+          clipped: label.scrollWidth > label.clientWidth + 1 || label.scrollHeight > label.clientHeight + 2,
+        };
+      }),
+    );
+    expect(new Set(boxes.map((box) => box.x)).size).toBe(2);
+    for (const box of boxes) {
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.clipped).toBe(false);
+    }
+  });
+});
+
 test.describe("phone targets and overflow", () => {
   const minTarget = async (page: Page, selector: string) => {
     // Polled: an overlay measures small while its entrance animation scales it.
@@ -2785,7 +2874,7 @@ test.describe("table", () => {
     await expect(page.getByText("Opened: Partner portal")).toBeVisible();
   });
 
-  test("under the stacking width (60rem) the rows are cards: the header row is clipped and each cell shows its column label", async ({
+  test("under the stacking width (40rem) the rows are cards: the header row is clipped and each cell shows its column label", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 800 });
@@ -2812,6 +2901,39 @@ test.describe("table", () => {
     expect(result.tableScrolls).toBe(false);
   });
 
+  test("in a card a multi-child cell is one value, and a lone actions menu sits in the card header", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await openStory(page, id("card-cell-content-and-actions"));
+    const result = await page.evaluate(() => {
+      const row = document.querySelector<HTMLElement>("#storybook-root tbody tr")!;
+      const message = row.querySelector<HTMLElement>("td[data-label='Message']")!;
+      const email = row.querySelector<HTMLElement>("td[data-label='E-mail']")!;
+      const actions = row.querySelector<HTMLElement>("td[data-actions]")!;
+      const title = row.querySelector<HTMLElement>("td[data-primary]")!;
+      const rowBox = row.getBoundingClientRect();
+      const actionsBox = actions.getBoundingClientRect();
+      const titleBox = title.getBoundingClientRect();
+      const messageBox = message.getBoundingClientRect();
+      return {
+        messageColumns: getComputedStyle(message).gridTemplateColumns.split(" ").length,
+        valueLeft: message.querySelector("strong")!.getBoundingClientRect().left,
+        snippetLeft: message.querySelector("span")!.getBoundingClientRect().left,
+        emailFits: email.scrollWidth <= email.clientWidth + 1,
+        actionsTopInHeader: actionsBox.top - rowBox.top < titleBox.height + 16,
+        actionsAtEnd: rowBox.right - actionsBox.right < 24,
+        actionsPosition: getComputedStyle(actions).position,
+        messageHeight: messageBox.height,
+      };
+    });
+    expect(Math.abs(result.valueLeft - result.snippetLeft)).toBeLessThan(1);
+    expect(result.emailFits).toBe(true);
+    expect(result.actionsPosition).toBe("absolute");
+    expect(result.actionsTopInHeader).toBe(true);
+    expect(result.actionsAtEnd).toBe(true);
+  });
+
   test("above the stacking width it is a table", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await openStory(page, id("default"));
@@ -2821,16 +2943,16 @@ test.describe("table", () => {
     expect(display).toBe("table-row");
   });
 
-  test("cardsBelow moves the stacking width: 50rem stacks by default and stays a table at cardsBelow 40", async ({
+  test("cardsBelow moves the stacking width: 50rem stays a table by default and stacks at cardsBelow 60", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     const rowDisplay = () =>
       page.evaluate(() => getComputedStyle(document.querySelector("#storybook-root tbody tr")!).display);
     await openStory(page, id("cards-below-default"));
-    expect(await rowDisplay()).toBe("flex");
-    await openStory(page, id("cards-below-lowered"));
     expect(await rowDisplay()).toBe("table-row");
+    await openStory(page, id("cards-below-raised"));
+    expect(await rowDisplay()).toBe("flex");
   });
 
   test("the table keeps the inherited text size although its container measures in em", async ({ page }) => {
@@ -3058,7 +3180,7 @@ test.describe("table", () => {
       await openStory(page, id("card-long-labels-and-badges"));
       const result = await page.evaluate(() => {
         const root = document.querySelector("#storybook-root")!;
-        const badges = [...root.querySelectorAll<HTMLElement>("tbody td[data-label='Status'] > span")];
+        const badges = [...root.querySelectorAll<HTMLElement>("tbody td[data-label='Status'] > div > span")];
         const cell = root.querySelector<HTMLElement>("tbody td[data-label='Contributions']")!;
         // Measure the label's longest word against the width the label really has.
         const probe = document.createElement("span");
@@ -3126,9 +3248,10 @@ test.describe("table", () => {
           expect(result.cellWidth, dir).toBeLessThan(result.buttonWidth + 80);
           expect(Math.abs(result.gap - result.padding), dir).toBeLessThanOrEqual(2);
         } else {
-          // Card mode is unchanged: the actions cell spans the card.
+          // Card mode: a lone control sits in the card header at the end edge, not in a row of its own.
           expect(result.table, dir).toBe(false);
-          expect(result.cellWidth, dir).toBeGreaterThan(result.buttonWidth + 80);
+          expect(result.cellWidth, dir).toBeLessThan(result.buttonWidth + 80);
+          expect(result.gap, dir).toBeLessThan(16);
         }
       }
     });

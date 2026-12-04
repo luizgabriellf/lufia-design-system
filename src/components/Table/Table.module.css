@@ -9,7 +9,7 @@
    --lufia-table-cell-color (body cells that are not primary) and --lufia-table-primary-color (the primary cell),
    --lufia-table-emphasis-bg, -color and -font-weight (a column marked with `emphasis` on its `Th` and `Td`; default the accent
    subtle background, the inherited colour and weight; forced colours drop the tint and set the cell bold instead),
-   --lufia-table-cards-below (the container width under which rows stack into cards, default 60rem; the `cardsBelow` prop
+   --lufia-table-cards-below (the container width under which rows stack into cards, default 40rem; the `cardsBelow` prop
    sets it per table),
    --lufia-table-row-scroll-margin (the room kept around a focused row control or action control when the browser scrolls it
    into view, default 0: set it to the height of a sticky header or fixed bar).
@@ -46,13 +46,13 @@
 }
 
 /* The table reacts to its own width, not the window's, so one in a narrow panel turns into cards too. The container's font
-   size is the width under which rows stack (60rem by default, the `cardsBelow` prop sets it): a container query reads em
+   size is the width under which rows stack (40rem by default, the `cardsBelow` prop sets it): a container query reads em
    against the container, so `(width < 1em)` is "narrower than the stacking width" and the threshold is configurable
    without script or duplicated rules. The frame restores the inherited text size. */
 .sizer {
   container: lufia-table / inline-size;
   min-inline-size: 0;
-  font-size: var(--table-cards-below, var(--lufia-table-cards-below, 60rem));
+  font-size: var(--table-cards-below, var(--lufia-table-cards-below, 40rem));
 }
 
 .root[data-density="compact"] {
@@ -314,6 +314,12 @@
   inline-size: auto;
 }
 
+/* The content of a cell, in one box. In table layout it takes no part in the layout; in card mode it is the value under the
+   column label, so several children (a subject line and a snippet) stay one value instead of spreading over the grid. */
+.cellValue {
+  display: contents;
+}
+
 .actionsRow {
   display: flex;
   flex-wrap: wrap;
@@ -510,7 +516,7 @@
   vertical-align: bottom;
 }
 
-/* Cards: the table's own width is under the stacking width (60rem by default). Rows become cards, the header row is hidden visually but kept for assistive
+/* Cards: the table's own width is under the stacking width (40rem by default). Rows become cards, the header row is hidden visually but kept for assistive
    technology, and the first cell is the title. There is nothing wide left to scroll. */
 @container lufia-table (width < 1em) {
   .root[data-responsive="cards"] .frame {
@@ -689,6 +695,16 @@
     column-gap: var(--lufia-space-3);
   }
 
+  .root[data-responsive="cards"]
+    .table
+    :is(td, th[scope="row"])[data-label]:not([data-primary])
+    > .cellValue {
+    display: block;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    hyphens: manual;
+  }
+
   .root[data-responsive="cards"] .table :is(td, th[scope="row"])[data-label]::before {
     content: attr(data-label);
     content: attr(data-label) / "";
@@ -802,6 +818,26 @@
 
   .root[data-responsive="cards"] .table td[data-actions] > * + * {
     margin-inline-start: 0;
+  }
+
+  /* A row whose actions cell holds one control (a menu) in a card that has a title: the control sits in the card header, at
+     the top end corner, instead of a row of its own with dead space beside it. Several controls, a cell with `after`
+     content, or a row that already has a corner cell keep their own row. */
+  .root[data-responsive="cards"]
+    .table
+    tr:has(> [data-primary]):not(:has(> [data-card-slot="corner"]))
+    > td[data-actions]:not([data-wrap], :has(> * + *)) {
+    position: absolute;
+    inset-block-start: var(--lufia-space-2);
+    inset-inline-end: var(--lufia-space-2);
+    padding: 0;
+  }
+
+  .root[data-responsive="cards"]
+    .table
+    tr:has(> td[data-actions]:not([data-wrap], :has(> * + *))):not(:has(> [data-card-slot="corner"]))
+    > [data-primary] {
+    padding-inline-end: var(--table-corner-reserve);
   }
 
   .root[data-responsive="cards"] .table :is(th, td)[data-numeric] {

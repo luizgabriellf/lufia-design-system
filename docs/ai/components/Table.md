@@ -12,7 +12,7 @@
 ## Purpose
 
 A data table built from native table elements, styled with CSS only. It scrolls sideways with a shadow on each edge that
-has more to see, sets its headers in small monospace capitals and, when its own width is under 60rem (`cardsBelow`), becomes a list
+has more to see, sets its headers in small monospace capitals and, when its own width is under 40rem (`cardsBelow`), becomes a list
 of cards. It holds no state: sorting, filtering and paging stay with the app, which hands in the rows.
 
 ## When to use
@@ -49,8 +49,8 @@ of cards. It holds no state: sorting, filtering and paging stay with the app, wh
 | `aria-label` | `string` | no |  | Names the table and its scroll region without a `<caption>`. |
 | `aria-labelledby` | `string` | no |  | Names the table and its scroll region by the id of an element the page already shows (a heading). |
 | `children` | `ReactNode` | yes |  | `TableHead`, `TableBody` and, for a total row, `TableFoot`. |
-| `responsive` | `"scroll" \| "cards"` | no | `"cards"` | What the table does when its own width is under `cardsBelow` (60rem, 960px, by default). `cards` (default) turns every row into a card: the header row is hidden visually, the `primary` cell becomes the title (first, wherever its column is) and each other cell shows its `label`. `scroll` keeps the table and scrolls it sideways, with a shadow on each edge that has more to see; give the columns a `minWidth` so they never collapse below a readable width. `scroll` is also how to turn the stacked layout off. |
-| `cardsBelow` | `number` | no |  | The width of the table's own container, in rem, under which `responsive="cards"` stacks each row into a card. Default 60 (960px). The container is the table, not the window, so a table in a narrow panel stacks on a wide screen. It is CSS only (a container query), so server rendering shows the right layout with no script. A table with few columns can lower it (40 was the old default); a wide one can raise it. Stacking is off with `responsive="scroll"`. |
+| `responsive` | `"scroll" \| "cards"` | no | `"cards"` | What the table does when its own width is under `cardsBelow` (40rem, 640px, by default). `cards` (default) turns every row into a card: the header row is hidden visually, the `primary` cell becomes the title (first, wherever its column is) and each other cell shows its `label`. `scroll` keeps the table and scrolls it sideways, with a shadow on each edge that has more to see; give the columns a `minWidth` so they never collapse below a readable width. `scroll` is also how to turn the stacked layout off. |
+| `cardsBelow` | `number` | no |  | The width of the table's own container, in rem, under which `responsive="cards"` stacks each row into a card. Default 40 (640px). The container is the table, not the window, so a table in a narrow panel stacks on a wide screen. It is CSS only (a container query), so server rendering shows the right layout with no script. A wide table (many columns, long values) opts in with `cardsBelow={60}`; a short numeric one can lower it. Stacking is off with `responsive="scroll"`. |
 | `frame` | `"flush" \| "framed"` | no | `"framed"` | `framed` (default) draws the table's own border, radius and background. `flush` drops them so the table sits edge to edge inside a container that already has a frame (a card or panel); the header rule and row separators stay. In card mode each card keeps its own border either way. |
 | `cardLayout` | `"grid" \| "stack"` | no | `"stack"` | How a card lays out its labelled cells in card mode (under `cardsBelow`). `stack` (default) is one cell per line. `grid` sets labelled cells in two columns of label-over-value pairs, which makes a many-column row far shorter; it falls back to one column when the table is under 20rem wide. The title, the actions and unlabelled cells always take the full width, and a wide value can ask for it with `Td cardSpan="full"`. No effect in `responsive="scroll"` or above the stacking width. |
 | `cardColumns` | `2 \| 3 \| 4` | no | `2` | With `cardLayout="grid"`: how many labelled cells share a line of the card, 2 (default), 3 or 4, for a comparison row (one title and a value per option). A pair never gets narrower than its own content: when the cells do not fit they wrap onto the next line, so a narrow card does not overflow. With 2 a container under 20rem is one column; with 3 or 4 it keeps the columns and relies on that wrapping. `Td cardSpan="full"` still takes the whole line. |
@@ -279,7 +279,7 @@ buttons that wrap well.
 - `components-data-display-table--long-content-on-phone`
 - `components-data-display-table--narrow-container`
 - `components-data-display-table--cards-below-default`
-- `components-data-display-table--cards-below-lowered`
+- `components-data-display-table--cards-below-raised`
 - `components-data-display-table--column-min-width`
 - `components-data-display-table--all-themes`
 - `components-data-display-table--flush-in-panel`
@@ -331,3 +331,4 @@ buttons that wrap well.
 - `components-data-display-table--dimmer-cells`
 - `components-data-display-table--dimmer-cells-on-phone`
 - `components-data-display-table--flush-translucent-idle`
+- `components-data-display-table--card-cell-content-and-actions`

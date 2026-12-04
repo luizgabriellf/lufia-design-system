@@ -414,11 +414,21 @@ describe("Button control height and disabled look (stylesheet)", () => {
     expect(css).toMatch(/\.root\[data-size="sm"\] \{ min-block-size: var\(--lufia-control-height-sm\);/);
   });
 
-  it("drops the brand fill when disabled instead of fading it with opacity", () => {
-    expect(css).toMatch(
-      /\.root\[data-variant\]:is\(:disabled, \[aria-disabled="true"\]:not\(\[data-loading\]\)\) \{ border-color: var\(--lufia-color-border-disabled\); background: var\(--lufia-color-bg-disabled\); box-shadow: none; color: var\(--lufia-color-text-disabled\);/,
-    );
-    expect(css).toContain("cursor: not-allowed;");
+  it("keeps each variant's shape when disabled, without fading it with opacity", () => {
+    const rule = (selector: string) => {
+      const start = css.indexOf(selector);
+      expect(start).toBeGreaterThan(-1);
+      return css.slice(start, css.indexOf("}", start));
+    };
+    const off = ':is(:disabled, [aria-disabled="true"]:not([data-loading]))';
+    expect(rule(`.root[data-variant]${off}`)).toContain("cursor: not-allowed;");
+    expect(rule(`.root[data-variant]${off}`)).toContain("box-shadow: none;");
+    const primary = rule(`.root[data-variant="primary"]${off}`);
+    expect(primary).toContain("background: color-mix(in srgb, var(--lufia-color-accent-default)");
+    expect(primary).toContain("color: color-mix(in srgb, var(--lufia-color-text-on-accent)");
+    const secondary = rule(`.root[data-variant="secondary"]${off}`);
+    expect(secondary).toContain("var(--lufia-color-border-strong)) 45%, transparent");
+    expect(secondary).not.toContain("var(--lufia-color-border-disabled)");
     expect(css).not.toMatch(/opacity: var\(--lufia-opacity-disabled\)/);
   });
 

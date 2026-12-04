@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ThemeMatrix } from "../../docs/ThemeMatrix";
 import { Badge, type BadgeTone } from "../Badge";
 import { Button } from "../Button";
+import { IconButton } from "../IconButton";
 import { PlusIcon } from "../Icon/icons";
 import { ProgressBar } from "../ProgressBar";
 import { Pagination, type PaginationLabels } from "../Pagination";
@@ -129,7 +130,7 @@ export const Compact: Story = { args: { density: "compact" } };
 
 export const VisibleCaption: Story = { args: { showCaption: true } };
 
-/** Below `cardsBelow` (60rem by default) of its own width each row is a card: the first cell is the title and the other cells show their label. */
+/** Below `cardsBelow` (40rem by default) of its own width each row is a card: the first cell is the title and the other cells show their label. */
 export const PhoneCards: Story = {
   globals: { viewport: { value: "w390", isRotated: false } },
 };
@@ -324,8 +325,8 @@ export const NarrowContainer: Story = {
 };
 
 /**
- * `cardsBelow` moves the stacking width, in rem of the table's own width. This 50rem wrapper is under the 60rem default, so
- * the rows are cards; `cardsBelow={40}` keeps the table layout in the same space (the pre-0.80 behaviour).
+ * `cardsBelow` moves the stacking width, in rem of the table's own width. This 50rem wrapper is over the 40rem default, so
+ * the table keeps its layout; `cardsBelow={60}` stacks it into cards in the same space, which is what a wide table wants.
  */
 export const CardsBelowDefault: Story = {
   render: (args) => (
@@ -338,10 +339,10 @@ export const CardsBelowDefault: Story = {
   ),
 };
 
-export const CardsBelowLowered: Story = {
+export const CardsBelowRaised: Story = {
   render: (args) => (
     <div style={{ inlineSize: "50rem", maxInlineSize: "100%" }}>
-      <Table {...args} cardsBelow={40}>
+      <Table {...args} cardsBelow={60}>
         <Header />
         <Rows />
       </Table>
@@ -1647,4 +1648,42 @@ export const FlushTranslucentIdle: Story = {
     </div>
   ),
   globals: { viewport: { value: "w1440", isRotated: false } },
+};
+
+/**
+ * In a card, a cell with several children (a subject line and a snippet) stays one value under its label, a long e-mail
+ * breaks anywhere instead of overflowing, and a row whose actions cell holds one menu shows it in the card header.
+ */
+export const CardCellContentAndActions: Story = {
+  render: (args) => (
+    <div style={{ inlineSize: "24rem", maxInlineSize: "100%" }}>
+      <Table {...args}>
+        <TableHead>
+          <TableRow>
+            <Th>Sender</Th>
+            <Th>Message</Th>
+            <Th>E-mail</Th>
+            <Th actions label="Actions" />
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          <TableRow>
+            <Td primary label="Sender">
+              Harbour team
+            </Td>
+            <Td label="Message">
+              <strong>Quarterly review moved to Thursday</strong>
+              <span style={{ display: "block", color: "var(--lufia-color-text-muted)" }}>
+                Please confirm that the new slot works for your team before the end of the week.
+              </span>
+            </Td>
+            <Td label="E-mail">operations-and-compliance-team@a-very-long-company-domain.example.com</Td>
+            <Td actions>
+              <IconButton aria-label="Row actions" icon={<PlusIcon />} />
+            </Td>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </div>
+  ),
 };

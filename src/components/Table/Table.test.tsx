@@ -1340,12 +1340,55 @@ describe("Table stacking width and column minimums", () => {
     expect(screen.getByTestId("table").style.getPropertyValue("--table-cards-below")).toBe("");
   });
 
-  it("reads the stacking width as the measuring container's font size, 60rem by default", () => {
+  it("reads the stacking width as the measuring container's font size, 40rem by default", () => {
     expect(css).toMatch(
-      /\.sizer \{ container: lufia-table \/ inline-size;[^}]*font-size: var\(--table-cards-below, var\(--lufia-table-cards-below, 60rem\)\)/,
+      /\.sizer \{ container: lufia-table \/ inline-size;[^}]*font-size: var\(--table-cards-below, var\(--lufia-table-cards-below, 40rem\)\)/,
     );
     expect(css).toContain("@container lufia-table (width < 1em)");
     expect(css).not.toContain("(width < 40rem)");
+  });
+
+  it("keeps the several children of a cell in one value box, and the actions cell out of it", () => {
+    render(
+      <Table caption="Mail">
+        <TableHead>
+          <TableRow>
+            <Th>Sender</Th>
+            <Th>Message</Th>
+            <Th actions label="Actions" />
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          <TableRow>
+            <Td primary label="Sender">
+              Ana
+            </Td>
+            <Td label="Message">
+              <strong>Subject</strong>
+              <span>Snippet</span>
+            </Td>
+            <Td actions>
+              <button type="button">Open</button>
+            </Td>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+    const message = screen.getByText("Subject").closest("td")!;
+    expect(message.children).toHaveLength(1);
+    expect(message.firstElementChild!.children).toHaveLength(2);
+    const actions = screen.getByRole("button", { name: "Open" }).closest("td")!;
+    expect(actions.firstElementChild).toBe(screen.getByRole("button", { name: "Open" }));
+  });
+
+  it("moves a lone actions control into the card header, and breaks long values anywhere", () => {
+    const flat = css.replace(/\s+/g, " ");
+    expect(flat).toMatch(
+      /tr:has\(> \[data-primary\]\):not\(:has\(> \[data-card-slot="corner"\]\)\) > td\[data-actions\]:not\(\[data-wrap\], :has\(> \* \+ \*\)\) \{ position: absolute; inset-block-start: var\(--lufia-space-2\); inset-inline-end: var\(--lufia-space-2\);/,
+    );
+    expect(flat).toMatch(
+      /> \.cellValue \{ display: block; min-inline-size: 0; overflow-wrap: anywhere; hyphens: manual;/,
+    );
   });
 
   it("applies a column minimum in table layout and drops it in card mode", () => {

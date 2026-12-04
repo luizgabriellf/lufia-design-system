@@ -1381,9 +1381,12 @@ describe("AppShell phone navigation sheet and toasts (stylesheet)", () => {
     );
   });
 
-  it("packs the sheet footer into as few rows as fit and lets a tall one scroll by itself", () => {
-    expect(flat("ShellFooter.module.css")).toContain(
-      "grid-template-columns: repeat(auto-fit, minmax(5.25rem, 1fr));",
+  it("sets the sheet footer in two columns at most, never truncates a label, and lets a tall one scroll by itself", () => {
+    const footer = flat("ShellFooter.module.css");
+    expect(footer).toContain("grid-template-columns: repeat(2, minmax(0, 1fr));");
+    expect(footer).not.toContain("auto-fit");
+    expect(footer).toMatch(
+      /\.footer\[data-surface="sheet"\] \.label \{ overflow: visible; text-overflow: clip; white-space: normal;/,
     );
     expect(flat("NavSheet.module.css")).toMatch(
       /\.foot \{ flex: none; [^}]*max-block-size: 30dvh; overflow-y: auto;/,

@@ -46,6 +46,12 @@
   overflow-wrap: anywhere;
 }
 
+/* Where the header has an action, the title is padded so that its first line is centred on the action's control height:
+   one line sits level with the action, and a wrapped title keeps the action beside its first line instead of its middle. */
+.sectionHeader:has(> .sectionAction) .title {
+  padding-block: max(0px, calc((var(--lufia-control-height) - 1lh) / 2));
+}
+
 .description {
   margin: 0.2rem 0 0;
   color: var(--lufia-color-text-muted);
@@ -54,6 +60,9 @@
 }
 
 .sectionAction {
+  display: flex;
+  min-block-size: var(--lufia-control-height);
+  align-items: center;
   flex: 0 0 auto;
   max-width: 100%;
 }

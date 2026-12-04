@@ -303,7 +303,7 @@ export const CalmGrid: Story = {
     </div>
   ),
 };
-/** Two narrow columns on a phone: long words in an uppercase label hyphenate (in the page's `lang`) instead of breaking at the last letter that fits. */
+/** Two narrow columns on a phone: a long word in an uppercase label is not hyphenated by the browser; the label wraps over at most three lines. */
 export const NarrowLabelsPhone320: Story = {
   decorators: [
     (Story) => (
@@ -328,9 +328,9 @@ export const NarrowLabelsPhone320: Story = {
   ),
 };
 /**
- * A row of tiles where one has a hint: the others keep the height of their own content and do not stretch to it, and every
+ * A row of tiles where one has a hint: every tile takes the height of the row, so the figures sit at one height, and every
  * tile's content starts at the top with the same padding. In a narrow tile a long uppercase label is balanced over at most
- * two lines with tighter tracking. Set `--lufia-stat-tile-align-self: stretch` on the grid for equal-height tiles.
+ * three lines with tighter tracking. Set `--lufia-stat-tile-align-self: start` on the grid for tiles at the height of their content.
  */
 export const RowWithFootnote: Story = {
   globals: { viewport: { value: "w390", isRotated: false } },
@@ -384,5 +384,25 @@ export const AllThemes: Story = {
         <StatTile label="Due this week" value="9" tone="warning" />
       </div>
     </ThemeMatrix>
+  ),
+};
+
+/** An auto-fill grid keeps leftover tiles at the start edge: three and two, or one alone, never centred. */
+export const LeftoverTilesStartAligned: Story = {
+  render: () => (
+    <div
+      data-testid="tile-grid"
+      style={{
+        display: "grid",
+        gap: "0.75rem",
+        gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 10rem), 1fr))",
+      }}
+    >
+      <StatTile label="Open" value="12" hint="3 due this week" />
+      <StatTile label="Overdue" value="4" tone="danger" />
+      <StatTile label="Escalated" value="0" quiet />
+      <StatTile label="Archived" value="31" />
+      <StatTile label="Drafts" value="2" />
+    </div>
   ),
 };

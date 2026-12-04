@@ -1,7 +1,7 @@
 .root {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 0.5rem 1rem;
   margin-block-end: 0.75rem;
@@ -22,6 +22,12 @@
   overflow-wrap: anywhere;
 }
 
+/* Where the header has an action, the title is padded so that its first line is centred on the action's control height:
+   one line sits level with the action, and a wrapped title keeps the action beside its first line instead of its middle. */
+.root:has(> .actions) .title {
+  padding-block: max(0px, calc((var(--lufia-control-height) - 1lh) / 2));
+}
+
 .description {
   margin: 0.25rem 0 0;
   color: var(--lufia-color-text-muted);
@@ -33,6 +39,7 @@
   display: flex;
   min-inline-size: 0;
   max-inline-size: 100%;
+  min-block-size: var(--lufia-control-height);
   flex: none;
   flex-wrap: wrap;
   align-items: center;

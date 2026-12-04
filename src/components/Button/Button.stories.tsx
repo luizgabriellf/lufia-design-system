@@ -262,3 +262,29 @@ function DisabledGrid() {
 
 /** Disabled buttons in both colour modes: a flat grey fill and dimmed text, never a faded copy of the enabled look. */
 export const DisabledInBothModes: Story = { render: () => <DisabledGrid /> };
+
+function EnabledBesideDisabled() {
+  return (
+    <div style={{ display: "grid", gap: "1rem" }} data-testid="enabled-beside-disabled">
+      {(["primary", "secondary", "ghost", "danger"] as const).map((variant) => (
+        <div key={variant} style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+          <Button variant={variant}>{`${variant} enabled`}</Button>
+          <Button variant={variant} disabled>{`${variant} disabled`}</Button>
+          <IconButton aria-label={`${variant} icon enabled`} icon={<PlusIcon />} variant={variant} />
+          <IconButton
+            aria-label={`${variant} icon disabled`}
+            icon={<PlusIcon />}
+            variant={variant}
+            disabled
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Every variant with an enabled and a disabled control side by side. A disabled primary keeps a muted fill of its tone, a
+ * disabled secondary or ghost keeps a border that is lighter than the enabled one, never darker.
+ */
+export const EnabledBesideDisabledControls: Story = { render: () => <EnabledBesideDisabled /> };

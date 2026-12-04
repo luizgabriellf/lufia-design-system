@@ -69,6 +69,12 @@
   min-inline-size: var(--lufia-card-heading-min-inline-size, 0);
 }
 
+/* Where the header has an action, the title is padded so that its first line is centred on the action's control height:
+   one line sits level with the action, and a wrapped title keeps the action beside its first line instead of its middle. */
+.header:has(> .action) .title {
+  padding-block: max(0px, calc((var(--lufia-control-height) - 1lh) / 2));
+}
+
 .description {
   margin: 0.25rem 0 0;
   color: var(--lufia-color-text-muted);
@@ -77,6 +83,9 @@
 }
 
 .action {
+  display: flex;
+  min-block-size: var(--lufia-control-height);
+  align-items: center;
   position: relative;
   z-index: 1;
   flex: none;

@@ -161,16 +161,43 @@
   }
 }
 
-/* A disabled button is flat and drops its brand colour: a flat grey fill, dimmed text and a faint border, not a faded copy
-   of the enabled look (a faded accent fill still reads as enabled on a dark surface, and a faded outline reads as a text
-   field). Elevation says "can be pressed", so the shadow goes too. Disabled controls are exempt from the contrast minimum
-   (WCAG 1.4.3), so the text token is deliberately quiet. A ghost button and a link have no fill to drop. */
+/* A disabled button reads as "this variant, switched off", not as a different control. Elevation says "can be pressed", so
+   the shadow goes and the cursor is not-allowed. Disabled controls are exempt from the contrast minimum (WCAG 1.4.3), so
+   text may be quiet, but each variant keeps its own shape:
+   - primary and danger keep a muted fill of their tone (the tone mixed into the surface, so it is desaturated) with text
+     at reduced contrast, so a disabled primary still outweighs an enabled secondary beside it;
+   - secondary keeps its field fill and a border that is the enabled border at lower strength, never a darker one;
+   - ghost and link have no fill and no border to keep. */
 .root[data-variant]:is(:disabled, [aria-disabled="true"]:not([data-loading])) {
-  border-color: var(--lufia-color-border-disabled);
-  background: var(--lufia-color-bg-disabled);
   box-shadow: none;
-  color: var(--lufia-color-text-disabled);
+  cursor: not-allowed;
   filter: none;
+}
+
+.root[data-variant="primary"]:is(:disabled, [aria-disabled="true"]:not([data-loading])) {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--lufia-color-accent-default) 34%, var(--lufia-color-bg-surface-solid));
+  color: color-mix(in srgb, var(--lufia-color-text-on-accent) 78%, transparent);
+}
+
+.root[data-variant="danger"]:is(:disabled, [aria-disabled="true"]:not([data-loading])) {
+  border-color: transparent;
+  background: color-mix(
+    in srgb,
+    var(--lufia-color-status-danger-solid) 34%,
+    var(--lufia-color-bg-surface-solid)
+  );
+  color: color-mix(in srgb, var(--lufia-color-text-on-accent) 78%, transparent);
+}
+
+.root[data-variant="secondary"]:is(:disabled, [aria-disabled="true"]:not([data-loading])) {
+  border-color: color-mix(
+    in srgb,
+    var(--lufia-button-secondary-border, var(--lufia-color-border-strong)) 45%,
+    transparent
+  );
+  background: var(--lufia-color-bg-disabled);
+  color: var(--lufia-color-text-disabled);
 }
 
 .root:is([data-variant="ghost"], [data-variant="link"]):is(
@@ -179,13 +206,7 @@
   ) {
   border-color: transparent;
   background: transparent;
-}
-
-.root:is([data-variant="primary"], [data-variant="danger"]):is(
-    :disabled,
-    [aria-disabled="true"]:not([data-loading])
-  ) {
-  border-color: transparent;
+  color: var(--lufia-color-text-disabled);
 }
 
 .icon {
