@@ -2271,22 +2271,27 @@ test.describe("nav sheet footer", () => {
     await openStory(page, "components-navigation-appshell-navsheet--footer-four-actions");
     const items = page.locator('[data-lufia-part="nav-sheet"] [aria-label="Account and help"] > *');
     await expect(items).toHaveCount(4);
-    const boxes = await items.evaluateAll((nodes) =>
-      nodes.map((node) => {
-        const rect = node.getBoundingClientRect();
-        const label = node.querySelector('[class*="label"]') ?? node;
-        return {
-          x: Math.round(rect.x),
-          height: rect.height,
-          clipped: label.scrollWidth > label.clientWidth + 1 || label.scrollHeight > label.clientHeight + 2,
-        };
-      }),
-    );
-    expect(new Set(boxes.map((box) => box.x)).size).toBe(2);
-    for (const box of boxes) {
-      expect(box.height).toBeGreaterThanOrEqual(44);
-      expect(box.clipped).toBe(false);
-    }
+    // Polled: the sheet measures small while its entrance animation scales it.
+    await expect
+      .poll(async () => {
+        const boxes = await items.evaluateAll((nodes) =>
+          nodes.map((node) => {
+            const rect = node.getBoundingClientRect();
+            const label = node.querySelector('[class*="label"]') ?? node;
+            return {
+              x: Math.round(rect.x),
+              height: rect.height,
+              clipped:
+                label.scrollWidth > label.clientWidth + 1 || label.scrollHeight > label.clientHeight + 2,
+            };
+          }),
+        );
+        return (
+          new Set(boxes.map((box) => box.x)).size === 2 &&
+          boxes.every((box) => box.height >= 44 && !box.clipped)
+        );
+      })
+      .toBe(true);
   });
 });
 
