@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ThemeMatrix } from "../../docs/ThemeMatrix";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
+import { DetailSectionCard } from "../DetailSectionCard";
+import { SectionHeader } from "../SectionHeader";
 import { Table, TableBody, TableHead, TableRow, Td, Th } from "../Table";
 import { Card, CardInset } from "./Card";
 
@@ -219,4 +221,35 @@ export const AllThemes: Story = {
       </div>
     </ThemeMatrix>
   ),
+};
+
+/**
+ * A header with an action: the title's first line is centred on the action, whether the title fits on one line or wraps.
+ * `Card`, `SectionHeader` and `DetailSectionCard` align the same way.
+ */
+export const HeaderActionAlignment: Story = {
+  render: () => {
+    const short = "Contact";
+    const long = "A header title long enough that it wraps onto several lines in a narrow column";
+    return (
+      <div
+        data-testid="header-alignment"
+        style={{ display: "grid", gap: "1rem", inlineSize: "22rem", maxInlineSize: "100%" }}
+      >
+        {[short, long].map((title) => (
+          <Card key={`card-${title}`} title={title} headerAction={<Button size="sm">Edit</Button>}>
+            Body
+          </Card>
+        ))}
+        {[short, long].map((title) => (
+          <SectionHeader key={`section-${title}`} title={title} actions={<Button size="sm">Edit</Button>} />
+        ))}
+        {[short, long].map((title) => (
+          <DetailSectionCard key={`detail-${title}`} title={title} action={<Button size="sm">Edit</Button>}>
+            Body
+          </DetailSectionCard>
+        ))}
+      </div>
+    );
+  },
 };
