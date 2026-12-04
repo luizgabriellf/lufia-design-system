@@ -1,5 +1,21 @@
 # @lufia/design-system
 
+## 0.93.1
+
+### Patch Changes
+
+- [#333](https://github.com/luizgabriellf/lufia-design-system/pull/333) [`ce65712`](https://github.com/luizgabriellf/lufia-design-system/commit/ce65712cb7ed3a94f6ffd65a34e0dd654804966d) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - Card, SectionHeader, DetailSectionCard: where the header has an action, the title's first line is centred on the action, on one line and when the title wraps.
+
+- [#333](https://github.com/luizgabriellf/lufia-design-system/pull/333) [`ce65712`](https://github.com/luizgabriellf/lufia-design-system/commit/ce65712cb7ed3a94f6ffd65a34e0dd654804966d) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - Button, IconButton: a disabled control reads as its own variant switched off. Primary and danger keep a muted fill of their tone with reduced-contrast text; secondary and ghost get a border lighter than the enabled one, never darker; the cursor is not-allowed.
+
+- [#333](https://github.com/luizgabriellf/lufia-design-system/pull/333) [`ce65712`](https://github.com/luizgabriellf/lufia-design-system/commit/ce65712cb7ed3a94f6ffd65a34e0dd654804966d) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - AppShell: the phone navigation sheet footer is two columns at most (2x2 for four actions) and its labels wrap instead of truncating. Touch targets stay 44px and the footer keeps its 30dvh scroll cap.
+
+- [#333](https://github.com/luizgabriellf/lufia-design-system/pull/333) [`ce65712`](https://github.com/luizgabriellf/lufia-design-system/commit/ce65712cb7ed3a94f6ffd65a34e0dd654804966d) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - StatTile: tiles stretch to the height of their row again by default (`--lufia-stat-tile-align-self` still overrides), labels are never auto-hyphenated and may take three lines in a narrow tile. Docs recommend an auto-fill grid so leftover tiles stay at the start edge.
+
+- [#333](https://github.com/luizgabriellf/lufia-design-system/pull/333) [`ce65712`](https://github.com/luizgabriellf/lufia-design-system/commit/ce65712cb7ed3a94f6ffd65a34e0dd654804966d) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - Table: in card mode a cell's content is one value under its label (several children no longer split over the label and value columns), a row whose actions cell holds a single control shows it in the card header at the top end, and long values break with `overflow-wrap: anywhere`. A `Td` now wraps its content in one element.
+
+- [#333](https://github.com/luizgabriellf/lufia-design-system/pull/333) [`ce65712`](https://github.com/luizgabriellf/lufia-design-system/commit/ce65712cb7ed3a94f6ffd65a34e0dd654804966d) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - Table: the default `cardsBelow` is back to 40rem (the pre-0.93 behaviour), so short tables stay tables at tablet width. A wide table opts in with `cardsBelow={60}`.
+
 ## 0.93.0
 
 ### Minor Changes
