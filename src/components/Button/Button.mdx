@@ -118,8 +118,7 @@ words inside a sentence or a short "show more" under a list.
 the height of the same controls with `size="sm"` (`--lufia-control-height-sm`, 2rem). Put a button beside a field at the
 same size name and the two share one box height, on every theme that overrides those tokens. Use `md` for forms and
 dialogs, `sm` for toolbars and filter rows built from `size="sm"` fields, and `lg` for a standalone call to action. An
-`IconButton` follows the same two heights. A disabled button drops its brand fill for a flat grey one with dimmed text and
-a `not-allowed` cursor (`--lufia-color-bg-disabled`, `-text-disabled`, `-border-disabled`), so it reads as off in light and dark.
+`IconButton` follows the same two heights. A disabled button keeps its variant and reads as switched off: primary and danger keep a muted fill of their tone with reduced-contrast text, secondary and ghost get a border lighter than the enabled one (never darker), the shadow goes and the cursor is `not-allowed`. It holds in light and dark and in every theme.
 
 ### Loading
 
