@@ -396,13 +396,12 @@ describe("StatTile", () => {
       expect(outside).not.toMatch(/:hover \.link/);
     });
 
-    it("label wraps between words, hyphenating only long words in a narrow tile", () => {
+    it("label wraps between words and is never hyphenated by the browser", () => {
       const label = css.match(/\n\.label \{([^}]*)\}/)![1]!;
+      expect(label).toMatch(/hyphens: manual/);
       expect(label).toMatch(/overflow-wrap: break-word/);
       expect(label).not.toMatch(/anywhere/);
-      expect(css).toMatch(
-        /@container \(inline-size < 12rem\) \{\s*(\/\*[\s\S]*?\*\/\s*)?\.label \{[^}]*hyphens: auto/,
-      );
+      expect(css).not.toMatch(/hyphens: auto/);
     });
 
     it("has no axe violations with the new options", async () => {
@@ -420,19 +419,19 @@ describe("StatTile", () => {
 describe("StatTile row alignment and narrow labels (stylesheet)", () => {
   const flat = css.replace(/\s+/g, " ");
 
-  it("keeps a tile at the height of its content in a row, with the content at the top", () => {
-    expect(flat).toContain("align-self: var(--lufia-stat-tile-align-self, start);");
+  it("stretches a tile to the height of its row by default, with the content at the top", () => {
+    expect(flat).toContain("align-self: var(--lufia-stat-tile-align-self, stretch);");
     expect(flat).toMatch(/\.body \{[^}]*justify-content: flex-start;/);
     expect(flat).toMatch(/\.root\[data-layout="row"\] \{ display: flex; align-self: stretch;/);
   });
 
-  it("balances the label and holds a narrow tile's label to two lines with tighter tracking", () => {
+  it("balances the label and holds a narrow tile's label to three lines with tighter tracking", () => {
     expect(flat).toMatch(/\.label \{[^}]*text-wrap: balance;/);
     const narrow = flat.slice(flat.indexOf("@container (inline-size < 12rem)"));
     expect(narrow).toContain(
       "letter-spacing: var(--lufia-stat-tile-label-tracking-narrow, var(--lufia-letter-spacing-caps));",
     );
-    expect(narrow).toContain("-webkit-line-clamp: 2;");
+    expect(narrow).toContain("-webkit-line-clamp: 3;");
   });
 
   it("has no axe violations in a row where one tile has a hint", async () => {

@@ -13,10 +13,10 @@
   background: var(--lufia-color-bg-surface);
   color: var(--lufia-color-text-default);
 
-  /* In a row of tiles (a grid or a flex row) a tile keeps the height of its own content instead of stretching to the
-     tallest, so one with a hint does not leave its neighbours an empty band. A grid that wants equal-height tiles sets
-     --lufia-stat-tile-align-self: stretch; the content stays at the top either way. The row layout sets its own height. */
-  align-self: var(--lufia-stat-tile-align-self, start);
+  /* In a row of tiles (a grid or a flex row) every tile takes the height of the tallest, so the figures of a row start at
+     the same height; the content stays at the top (see .body). A grid that wants tiles at the height of their own content
+     sets --lufia-stat-tile-align-self: start. The row layout sets its own height. */
+  align-self: var(--lufia-stat-tile-align-self, stretch);
 }
 
 /* The container for the narrow-tile query lives on this inner wrapper, not on the root: size containment on the root
@@ -85,8 +85,9 @@
      custom property) keeps the figures on one line. */
   min-block-size: calc(var(--lufia-stat-tile-label-lines, 0) * var(--lufia-font-line-height-normal) * 1em);
 
-  /* Wrap between words; a single word wider than the tile breaks rather than spilling out (hyphenated in a narrow tile,
-     see the container query below). */
+  /* Wrap between words; a single word wider than the tile breaks rather than spilling out. Never hyphenated by the
+     browser ("Constata-ções"): only a hyphen in the text itself is a break. */
+  hyphens: manual;
   overflow-wrap: break-word;
   text-transform: uppercase;
 
@@ -188,22 +189,16 @@
 }
 
 @container (inline-size < 12rem) {
-  /* A narrow tile (two columns on a phone) may not fit one long word of an uppercase label: hyphenate it in the
-     document's language rather than cutting it at the last letter that fits. Only long words, with four letters on
-     each side, so short words still move to the next line whole. Without a `lang` the browser falls back to the
-     break above. */
+  /* A narrow tile (two columns on a phone): tighter tracking, and at most three lines: a longer label is cut with an
+     ellipsis (the full text stays in the page for assistive technology) so tiles in a row do not differ by many lines of
+     capitals. */
   .label {
-    hyphenate-limit-chars: 10 4 4;
-    hyphens: auto;
     letter-spacing: var(--lufia-stat-tile-label-tracking-narrow, var(--lufia-letter-spacing-caps));
-
-    /* At most two lines: a longer label is cut with an ellipsis (the full text stays in the page for assistive
-       technology) so tiles in a row do not differ by three or four lines of capitals. */
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
   }
 
   .value {
