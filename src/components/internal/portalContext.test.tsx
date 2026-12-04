@@ -1,5 +1,5 @@
 import { render } from "@testing-library/react";
-import { isOpenModal, openAriaModals, portalHost } from "./portalContext";
+import { isOpenModal, openAriaModals, portalHost, sheetHost } from "./portalContext";
 
 const tree = (
   <>
@@ -46,6 +46,19 @@ describe("portalHost", () => {
       </div>,
     );
     expect(portalHost(at("deep"))).toBe(at("outer"));
+  });
+});
+
+describe("sheetHost", () => {
+  it("is the open native dialog around the element", () => {
+    render(tree);
+    expect(sheetHost(at("in-open-dialog"))).toBe(at("open-dialog"));
+  });
+
+  it("is the body for the page, a closed dialog and a portal modal panel", () => {
+    render(tree);
+    for (const id of ["on-page", "in-closed-dialog", "in-open-panel"])
+      expect(sheetHost(at(id))).toBe(document.body);
   });
 });
 

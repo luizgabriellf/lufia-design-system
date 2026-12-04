@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { Modal } from "../Modal";
 import { axe } from "../../test/axe";
+import { mockDialog } from "../../test/dialog";
 import { endAnimation, mockReducedMotion, stubExitAnimation } from "../../test/motion";
 import {
   NotificationCenter,
@@ -467,6 +468,23 @@ describe("NotificationCenter", () => {
       await user.keyboard("{Escape}");
       expect(trigger).toHaveFocus();
       await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    });
+
+    it("opens inside the native dialog the bell sits in, where the browser keeps it usable", async () => {
+      const dialogMock = mockDialog();
+      withLayout();
+      const user = userEvent.setup();
+      const view = render(
+        <Modal open renderAs="dialog" onClose={() => {}} title="Inbox">
+          <NotificationCenter {...base} presentation="sheet" />
+        </Modal>,
+      );
+      await user.click(screen.getByRole("button", { name: /^Notifications/ }));
+      const dialog = screen.getByRole("dialog", { name: "Notifications" });
+      expect(dialog.parentElement?.closest("dialog")).not.toBeNull();
+      expect(dialog).toHaveFocus();
+      view.unmount();
+      dialogMock.restore();
     });
 
     it("has a close button and closes on the backdrop", async () => {
