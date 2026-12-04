@@ -52,7 +52,7 @@ export type TableProps = Omit<ComponentProps<"div">, "children" | "aria-label" |
     /** `TableHead`, `TableBody` and, for a total row, `TableFoot`. */
     children: ReactNode;
     /**
-     * What the table does when its own width is under `cardsBelow` (60rem, 960px, by default). `cards` (default) turns every row into a card: the header row
+     * What the table does when its own width is under `cardsBelow` (40rem, 640px, by default). `cards` (default) turns every row into a card: the header row
      * is hidden visually, the `primary` cell becomes the title (first, wherever its column is) and each other cell shows its `label`. `scroll` keeps the table
      * and scrolls it sideways, with a shadow on each edge that has more to see; give the columns a `minWidth` so they never
      * collapse below a readable width. `scroll` is also how to turn the stacked layout off.
@@ -60,9 +60,9 @@ export type TableProps = Omit<ComponentProps<"div">, "children" | "aria-label" |
     responsive?: "cards" | "scroll";
     /**
      * The width of the table's own container, in rem, under which `responsive="cards"` stacks each row into a card. Default
-     * 60 (960px). The container is the table, not the window, so a table in a narrow panel stacks on a wide screen. It is
-     * CSS only (a container query), so server rendering shows the right layout with no script. A table with few columns
-     * can lower it (40 was the old default); a wide one can raise it. Stacking is off with `responsive="scroll"`.
+     * 40 (640px). The container is the table, not the window, so a table in a narrow panel stacks on a wide screen. It is
+     * CSS only (a container query), so server rendering shows the right layout with no script. A wide table (many columns, long
+     * values) opts in with `cardsBelow={60}`; a short numeric one can lower it. Stacking is off with `responsive="scroll"`.
      */
     cardsBelow?: number;
     /**
@@ -95,7 +95,7 @@ export type TableProps = Omit<ComponentProps<"div">, "children" | "aria-label" |
 
 /**
  * A data table: a surface that scrolls sideways with edge shadows, header cells in small monospace capitals, and under
- * `cardsBelow` (60rem by default) of its own width (`responsive="cards"`) a list of cards. It is CSS only: it holds no state and does not sort,
+ * `cardsBelow` (40rem by default) of its own width (`responsive="cards"`) a list of cards. It is CSS only: it holds no state and does not sort,
  * filter or page. Own those, and hand the result in as rows. Compose it from `TableHead`, `TableBody`, `TableRow`, `Th`,
  * `Td`, `TableFoot` and `TableEmpty`; `SortableTh` also works in a header row.
  */
@@ -565,7 +565,13 @@ export function Td({
       data-hide-in-cards={hideInCards ? "" : undefined}
       data-emphasis={emphasis ? "" : undefined}
     >
-      {actions && wrap ? <div className={styles.actionsRow}>{target}</div> : target}
+      {actions && wrap ? (
+        <div className={styles.actionsRow}>{target}</div>
+      ) : actions ? (
+        target
+      ) : (
+        <div className={styles.cellValue}>{target}</div>
+      )}
       {after ? <div className={styles.after}>{after}</div> : null}
     </Cell>
   );
