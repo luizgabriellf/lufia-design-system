@@ -4072,6 +4072,10 @@
           {
             "export": "DisabledInBothModes",
             "id": "components-actions-button--disabled-in-both-modes"
+          },
+          {
+            "export": "EnabledBesideDisabledControls",
+            "id": "components-actions-button--enabled-beside-disabled-controls"
           }
         ]
       },
@@ -4155,7 +4159,7 @@
         "--lufia-color-bg-disabled",
         "--lufia-color-bg-field",
         "--lufia-color-bg-surface-raised",
-        "--lufia-color-border-disabled",
+        "--lufia-color-bg-surface-solid",
         "--lufia-color-border-strong",
         "--lufia-color-focus-ring",
         "--lufia-color-status-danger-on-solid",
@@ -4423,6 +4427,10 @@
           {
             "export": "AllThemes",
             "id": "components-data-display-card--all-themes"
+          },
+          {
+            "export": "HeaderActionAlignment",
+            "id": "components-data-display-card--header-action-alignment"
           }
         ]
       },
@@ -4491,6 +4499,7 @@
         "--lufia-color-focus-ring",
         "--lufia-color-text-default",
         "--lufia-color-text-muted",
+        "--lufia-control-height",
         "--lufia-font-family-display",
         "--lufia-font-line-height-normal",
         "--lufia-font-line-height-tight",
@@ -17743,6 +17752,7 @@
       "tokens": [
         "--lufia-color-text-default",
         "--lufia-color-text-muted",
+        "--lufia-control-height",
         "--lufia-font-family-display",
         "--lufia-font-line-height-normal",
         "--lufia-font-line-height-tight",
@@ -20758,6 +20768,10 @@
           {
             "export": "AllThemes",
             "id": "components-data-display-stattile--all-themes"
+          },
+          {
+            "export": "LeftoverTilesStartAligned",
+            "id": "components-data-display-stattile--leftover-tiles-start-aligned"
           }
         ]
       },
@@ -21721,7 +21735,7 @@
         {
           "name": "Table",
           "kind": "component",
-          "description": "A data table: a surface that scrolls sideways with edge shadows, header cells in small monospace capitals, and under `cardsBelow` (60rem by default) of its own width (`responsive=\"cards\"`) a list of cards. It is CSS only: it holds no state and does not sort, filter or page. Own those, and hand the result in as rows. Compose it from `TableHead`, `TableBody`, `TableRow`, `Th`, `Td`, `TableFoot` and `TableEmpty`; `SortableTh` also works in a header row.",
+          "description": "A data table: a surface that scrolls sideways with edge shadows, header cells in small monospace capitals, and under `cardsBelow` (40rem by default) of its own width (`responsive=\"cards\"`) a list of cards. It is CSS only: it holds no state and does not sort, filter or page. Own those, and hand the result in as rows. Compose it from `TableHead`, `TableBody`, `TableRow`, `Th`, `Td`, `TableFoot` and `TableEmpty`; `SortableTh` also works in a header row.",
           "props": [
             {
               "name": "caption",
@@ -21770,14 +21784,14 @@
               "type": "\"scroll\" | \"cards\"",
               "required": false,
               "default": "\"cards\"",
-              "description": "What the table does when its own width is under `cardsBelow` (60rem, 960px, by default). `cards` (default) turns every row into a card: the header row is hidden visually, the `primary` cell becomes the title (first, wherever its column is) and each other cell shows its `label`. `scroll` keeps the table and scrolls it sideways, with a shadow on each edge that has more to see; give the columns a `minWidth` so they never collapse below a readable width. `scroll` is also how to turn the stacked layout off."
+              "description": "What the table does when its own width is under `cardsBelow` (40rem, 640px, by default). `cards` (default) turns every row into a card: the header row is hidden visually, the `primary` cell becomes the title (first, wherever its column is) and each other cell shows its `label`. `scroll` keeps the table and scrolls it sideways, with a shadow on each edge that has more to see; give the columns a `minWidth` so they never collapse below a readable width. `scroll` is also how to turn the stacked layout off."
             },
             {
               "name": "cardsBelow",
               "type": "number",
               "required": false,
               "default": null,
-              "description": "The width of the table's own container, in rem, under which `responsive=\"cards\"` stacks each row into a card. Default 60 (960px). The container is the table, not the window, so a table in a narrow panel stacks on a wide screen. It is CSS only (a container query), so server rendering shows the right layout with no script. A table with few columns can lower it (40 was the old default); a wide one can raise it. Stacking is off with `responsive=\"scroll\"`."
+              "description": "The width of the table's own container, in rem, under which `responsive=\"cards\"` stacks each row into a card. Default 40 (640px). The container is the table, not the window, so a table in a narrow panel stacks on a wide screen. It is CSS only (a container query), so server rendering shows the right layout with no script. A wide table (many columns, long values) opts in with `cardsBelow={60}`; a short numeric one can lower it. Stacking is off with `responsive=\"scroll\"`."
             },
             {
               "name": "frame",
@@ -22496,8 +22510,8 @@
             "id": "components-data-display-table--cards-below-default"
           },
           {
-            "export": "CardsBelowLowered",
-            "id": "components-data-display-table--cards-below-lowered"
+            "export": "CardsBelowRaised",
+            "id": "components-data-display-table--cards-below-raised"
           },
           {
             "export": "ColumnMinWidth",
@@ -22702,12 +22716,16 @@
           {
             "export": "FlushTranslucentIdle",
             "id": "components-data-display-table--flush-translucent-idle"
+          },
+          {
+            "export": "CardCellContentAndActions",
+            "id": "components-data-display-table--card-cell-content-and-actions"
           }
         ]
       },
       "docs": {
         "mdx": "src/components/Table/Table.mdx",
-        "overview": "A data table built from native table elements, styled with CSS only. It scrolls sideways with a shadow on each edge that\nhas more to see, sets its headers in small monospace capitals and, when its own width is under 60rem (`cardsBelow`), becomes a list\nof cards. It holds no state: sorting, filtering and paging stay with the app, which hands in the rows.",
+        "overview": "A data table built from native table elements, styled with CSS only. It scrolls sideways with a shadow on each edge that\nhas more to see, sets its headers in small monospace capitals and, when its own width is under 40rem (`cardsBelow`), becomes a list\nof cards. It holds no state: sorting, filtering and paging stay with the app, which hands in the rows.",
         "usage": {
           "language": "tsx",
           "code": "import {\n  Table,\n  TableHead,\n  TableBody,\n  TableFoot,\n  TableRow,\n  Th,\n  Td,\n} from \"@lufia/design-system/components/Table\";\n\n<Table caption=\"Projects\">\n  <TableHead>\n    <TableRow>\n      <Th>Project</Th>\n      <Th>Status</Th>\n      <Th numeric>Budget</Th>\n    </TableRow>\n  </TableHead>\n  <TableBody>\n    <TableRow>\n      <Td primary label=\"Project\" href=\"/projects/1\">\n        Harbour redesign\n      </Td>\n      <Td label=\"Status\">Active</Td>\n      <Td label=\"Budget\" numeric>\n        12,400\n      </Td>\n    </TableRow>\n  </TableBody>\n</Table>;"

@@ -156,3 +156,4 @@ Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width
 - `components-data-display-stattile--phone-320`
 - `components-data-display-stattile--right-to-left`
 - `components-data-display-stattile--all-themes`
+- `components-data-display-stattile--leftover-tiles-start-aligned`
