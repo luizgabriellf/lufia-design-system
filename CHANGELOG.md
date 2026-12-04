@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.93.2
+
+### Patch Changes
+
+- [#335](https://github.com/luizgabriellf/lufia-design-system/pull/335) [`9f79e70`](https://github.com/luizgabriellf/lufia-design-system/commit/9f79e70b0ca8a10138669b87249f249263133917) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - MoreActions: the sheet title keeps the case of the label instead of upper-casing it, so an identifier such as a model id reads as written.
+
 ## 0.93.1
 
 ### Patch Changes
