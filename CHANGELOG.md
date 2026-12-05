@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.93.3
+
+### Patch Changes
+
+- [#337](https://github.com/luizgabriellf/lufia-design-system/pull/337) [`65ec487`](https://github.com/luizgabriellf/lufia-design-system/commit/65ec4879c3d84baa139c42a4d2d0970175818c08) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - Fix `MoreActions` and `NotificationCenter` sheets opened from inside a native `<dialog>` modal (`Modal` with `renderAs="dialog"`). The sheet was portalled to the body, which the browser keeps inert while a modal dialog is open, so it could not take focus (keyboard) or a press. It now renders inside the open dialog; outside one, and inside a portal `Modal`, it still renders on the body.
+
 ## 0.93.2
 
 ### Patch Changes
