@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useRef, useState } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { axe } from "../../test/axe";
 import { mockDialog } from "../../test/dialog";
 import { mockReducedMotion } from "../../test/motion";
@@ -666,3 +668,23 @@ it("scrolls a focused item to above the dock, not under it", () => {
 });
 
 const dockCss = readFileSync("src/components/AppShell/NavSheet.module.css", "utf8");
+
+describe("NavSheet Escape from the first moment", () => {
+  it("closes on Escape when it was already open while the page hydrated", async () => {
+    const onOpenChange = vi.fn();
+    const host = document.createElement("div");
+    document.body.append(host);
+    host.innerHTML = renderToString(<div />);
+    await act(async () => {
+      hydrateRoot(
+        host,
+        <NavSheet open onOpenChange={onOpenChange} label="Menu">
+          <a href="/one">One</a>
+        </NavSheet>,
+      );
+    });
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    host.remove();
+  });
+});

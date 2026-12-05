@@ -234,8 +234,11 @@ export function CommandPalette({
   const activeId = flat[activeIndex] ? optionIdOf(flat[activeIndex]) : undefined;
 
   const close = () => onOpenChange(false);
+  const target = container ?? (client ? document.body : null);
   const overridden = bodyOverride !== undefined && bodyOverride !== null && bodyOverride !== false;
-  useFocusTrap(phase === "open", panel, {
+  // The panel only exists once the portal target does (not during hydration), so the trap waits for it: a trap that started
+  // earlier would find no panel, and never start again while `open` stays true.
+  useFocusTrap(phase === "open" && target !== null, panel, {
     onEscape: () => {
       if (onEscape?.() === true) return;
       if (escapeClearsQuery && query !== "") {
@@ -329,7 +332,6 @@ export function CommandPalette({
     }
   };
 
-  const target = container ?? (client ? document.body : null);
   if (phase === "unmounted" || !target) return null;
 
   const listId = `${id}-list`;

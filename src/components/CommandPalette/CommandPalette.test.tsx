@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { axe } from "../../test/axe";
 import { mockReducedMotion } from "../../test/motion";
 import { CommandPalette, filterCommands, type CommandItem, type CommandPaletteProps } from "./CommandPalette";
@@ -744,5 +746,30 @@ describe("CommandPalette extension points", () => {
       render(<Harness commands={[{ key: "a", label: "Ask", onSelect: () => {} }]} />);
       expect(screen.getByRole("dialog").style.getPropertyValue("--palette-visible-block-size")).toBe("");
     });
+  });
+});
+
+describe("CommandPalette Escape from the first moment", () => {
+  it("closes on an Escape pressed right after the opener is clicked", async () => {
+    render(<Harness initial={false} />);
+    const opener = screen.getByRole("button", { name: "Open" });
+    opener.focus();
+    fireEvent.click(opener);
+    fireEvent.keyDown(document, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.getByRole("button", { name: "Open" })).toHaveFocus();
+  });
+
+  it("closes on Escape when it was already open while the page hydrated", async () => {
+    const onOpenChange = vi.fn();
+    const host = document.createElement("div");
+    document.body.append(host);
+    host.innerHTML = renderToString(<div />);
+    await act(async () => {
+      hydrateRoot(host, <CommandPalette open onOpenChange={onOpenChange} items={items()} labels={labels} />);
+    });
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    host.remove();
   });
 });
