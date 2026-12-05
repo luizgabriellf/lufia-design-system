@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.93.5
+
+### Patch Changes
+
+- [#341](https://github.com/luizgabriellf/lufia-design-system/pull/341) [`4206d53`](https://github.com/luizgabriellf/lufia-design-system/commit/4206d5337faec9d1dd2a5b92a55c3bf5e03d2e34) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - Fix CommandPalette and NavSheet ignoring Escape when they were already open as the page hydrated: the focus trap started before the portal existed and never started again.
+
 ## 0.93.4
 
 ### Patch Changes
