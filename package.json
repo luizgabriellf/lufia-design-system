@@ -1,6 +1,6 @@
 {
   "name": "@lufia/design-system",
-  "version": "0.93.4",
+  "version": "0.93.5",
   "description": "Accessible, themeable React components and design tokens shared by several products.",
   "type": "module",
   "sideEffects": [
