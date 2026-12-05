@@ -401,11 +401,13 @@ export function AppShell({
     defaultOpenGroups,
   );
 
-  // The item a click is heading to looks current at once; it expires when the path changes.
-  const [pending, setPending] = useState<{ key: string; from: string | undefined } | null>(null);
-  const pendingKey = pending && pending.from === currentPath ? pending.key : undefined;
+  // The item a click is heading to looks current at once; it expires as soon as the path changes, so
+  // coming back to the original path later (Back) never revives it.
+  const [pending, setPending] = useState<{ key: string; path: string | undefined } | null>(null);
+  if (pending && pending.path !== currentPath) setPending(null);
+  const pendingKey = pending && pending.path === currentPath ? pending.key : undefined;
   const choose = (item: ShellNavItem) => {
-    if (item.href && item.key !== activeKey) setPending({ key: item.key, from: currentPath });
+    if (item.href && item.key !== activeKey) setPending({ key: item.key, path: currentPath });
     setSheetOpen(false);
   };
 

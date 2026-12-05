@@ -1234,6 +1234,85 @@ describe("AppShell slots", () => {
     });
   });
 
+  describe("pending item after a click", () => {
+    const flat: ShellNavGroup[] = [
+      {
+        key: "main",
+        items: [
+          { key: "a", label: "Alpha", href: "/a" },
+          { key: "b", label: "Beta", href: "/b" },
+        ],
+      },
+    ];
+    const nestedGroups: ShellNavGroup[] = [
+      {
+        key: "main",
+        items: [
+          { key: "a", label: "Alpha", href: "/a" },
+          {
+            key: "p",
+            label: "Parent",
+            href: "/p",
+            items: [{ key: "c", label: "Child", href: "/p/c" }],
+          },
+        ],
+      },
+    ];
+    const tree = (g: ShellNavGroup[], path: string) => (
+      <AppShell groups={g} labels={labels} currentPath={path}>
+        <h1>Page</h1>
+      </AppShell>
+    );
+    const link = (name: string) =>
+      within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("link", { name });
+
+    it("looks current at once, never takes aria-current, and is gone after going back", () => {
+      const { rerender } = render(tree(flat, "/a"));
+      const preventNav = (e: Event) => e.preventDefault();
+      document.addEventListener("click", preventNav);
+      fireEvent.click(link("Beta"));
+      document.removeEventListener("click", preventNav);
+      expect(link("Beta")).toHaveAttribute("data-active");
+      expect(link("Beta")).not.toHaveAttribute("aria-current");
+      expect(link("Alpha")).toHaveAttribute("aria-current", "page");
+      rerender(tree(flat, "/b"));
+      expect(link("Beta")).toHaveAttribute("aria-current", "page");
+      rerender(tree(flat, "/a"));
+      expect(link("Alpha")).toHaveAttribute("aria-current", "page");
+      expect(link("Alpha")).toHaveAttribute("data-active");
+      expect(link("Beta")).not.toHaveAttribute("data-active");
+      expect(link("Beta")).not.toHaveAttribute("aria-current");
+    });
+
+    it("restores the parent's branch styling after going back from a clicked sub-item", () => {
+      const { rerender } = render(tree(nestedGroups, "/a"));
+      const preventNav = (e: Event) => e.preventDefault();
+      document.addEventListener("click", preventNav);
+      fireEvent.click(link("Parent"));
+      document.removeEventListener("click", preventNav);
+      rerender(tree(nestedGroups, "/p"));
+      rerender(tree(nestedGroups, "/a"));
+      expect(link("Alpha")).toHaveAttribute("aria-current", "page");
+      expect(link("Alpha")).toHaveAttribute("data-active");
+      expect(link("Parent")).not.toHaveAttribute("data-active");
+      expect(link("Parent")).not.toHaveAttribute("data-branch");
+    });
+
+    it("keeps the branch styling of the real current branch once a sibling click has expired", () => {
+      const { rerender } = render(tree(nestedGroups, "/p/c"));
+      const preventNav = (e: Event) => e.preventDefault();
+      document.addEventListener("click", preventNav);
+      fireEvent.click(link("Alpha"));
+      document.removeEventListener("click", preventNav);
+      expect(link("Parent")).not.toHaveAttribute("data-branch");
+      rerender(tree(nestedGroups, "/a"));
+      rerender(tree(nestedGroups, "/p/c"));
+      expect(link("Child")).toHaveAttribute("aria-current", "page");
+      expect(link("Parent")).toHaveAttribute("data-branch");
+      expect(link("Alpha")).not.toHaveAttribute("data-active");
+    });
+  });
+
   describe("sub-items", () => {
     const nested: ShellNavGroup[] = [
       {
