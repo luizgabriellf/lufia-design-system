@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.93.4
+
+### Patch Changes
+
+- [#339](https://github.com/luizgabriellf/lufia-design-system/pull/339) [`101a32a`](https://github.com/luizgabriellf/lufia-design-system/commit/101a32ac4604a001abdf08979d27850d31845be3) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - Fix `AppShell` navigation highlighting after Back. A clicked sidebar item looks current at once, but that state was kept after `currentPath` moved on, so returning to the original path made the previously clicked item (and its branch styling) look current again while the real current item lost its highlight. The pending state now clears as soon as `currentPath` changes.
+
 ## 0.93.3
 
 ### Patch Changes
