@@ -163,9 +163,12 @@ export function NavSheet({
   const { phase, finish } = usePresence(open, panel);
 
   const close = () => onOpenChange(false);
+  const target = container ?? (client ? document.body : null);
   // A native dialog is shown for exactly as long as `open`; a portal sheet also stays for its exit animation.
   const shown = native ? open : phase !== "unmounted";
-  const trapped = native ? open : phase === "open";
+  // The sheet only exists once the portal target does (not during hydration): a trap that started earlier would find no
+  // element, and never start again while `open` stays true.
+  const trapped = target !== null && (native ? open : phase === "open");
   const nativeDialog = useNativeDialog(dialog, native && open && client, {
     onCloseRequest: close,
     // Docked, the sheet's own props go to the inner panel, which handles them itself.
@@ -208,7 +211,6 @@ export function NavSheet({
     copy("data-lufia-mode", layerMode);
   }, [shown, native, dialog, inheritThemeFrom, layerTheme, layerMode]);
 
-  const target = container ?? (client ? document.body : null);
   const { className: layerClassName, ...layerData } = layerProps ?? {};
   if (!shown || !target) return null;
 
