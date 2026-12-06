@@ -1,5 +1,19 @@
 # @lufia/design-system
 
+## 0.94.0
+
+### Minor Changes
+
+- [#343](https://github.com/luizgabriellf/lufia-design-system/pull/343) [`58f2961`](https://github.com/luizgabriellf/lufia-design-system/commit/58f2961c3324ad726a666cf4fc816dbb10575a8d) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - New `StatStrip`: a horizontally scrolling strip of compact stat tiles for a phone, so 3 to 8 key figures no longer stack above the content. `StatTile` gains `layout="compact"` (a small label-over-figure tile as wide as its content) with the `--lufia-stat-tile-compact-min-size`, `-max-size` and `-value-size` tokens; `StatStrip` has `--lufia-stat-strip-gap`.
+
+- [#343](https://github.com/luizgabriellf/lufia-design-system/pull/343) [`58f2961`](https://github.com/luizgabriellf/lufia-design-system/commit/58f2961c3324ad726a666cf4fc816dbb10575a8d) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - `Stepper` steps take an optional `status` (`complete`, `incomplete` or `error`), so a visited step the user left unfinished no longer reads as done. Each status has its own mark and outline and is read out after the step's name through the new `LufiaProvider` labels `stepComplete`, `stepIncomplete` and `stepError`. Without a `status` nothing changes. `Stepper` is now a client component because it reads the provider labels.
+
+- [#343](https://github.com/luizgabriellf/lufia-design-system/pull/343) [`58f2961`](https://github.com/luizgabriellf/lufia-design-system/commit/58f2961c3324ad726a666cf4fc816dbb10575a8d) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - `Table` exposes `--lufia-table-cell-padding-inline` and `--lufia-table-cell-padding-block` for the padding of header, body and empty-row cells, so an app no longer overrides the internal `--table-pad-x`. Defaults are unchanged.
+
+### Patch Changes
+
+- [#343](https://github.com/luizgabriellf/lufia-design-system/pull/343) [`58f2961`](https://github.com/luizgabriellf/lufia-design-system/commit/58f2961c3324ad726a666cf4fc816dbb10575a8d) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - `Tabs` documents and tests the accent-tinted selected label: `--lufia-tabs-selected-color: var(--lufia-color-text-accent)` meets 4.5:1 in every theme and mode, while `--lufia-color-accent-default` (a fill colour) does not. A new `AccentSelected` story and a light and dark axe contrast test cover it.
+
 ## 0.93.5
 
 ### Patch Changes
