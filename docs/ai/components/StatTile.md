@@ -41,8 +41,8 @@ A key figure with its label, an optional change and hint, and a slot for a small
 | `value` | `ReactNode` | yes |  | The figure, already formatted. Pass an `AnimatedNumber` to count it up. |
 | `tone` | `"neutral" \| "success" \| "warning" \| "danger"` | no | `"neutral"` | `warning` and `danger` tint the whole tile for a figure that needs attention. The label always says why. In the `row` layout only the start edge and the figure take the tone, so a column of rows does not turn into a block of colour. |
 | `toneSurface` | `"fill" \| "none"` | no | `"fill"` | Where a `warning` or `danger` tone shows. `fill` (default) tints the whole tile. `none` keeps the plain card and puts the tone only on the accent dash and the figure, for a calm grid where a filled card would shout. |
-| `layout` | `"tile" \| "row"` | no | `"tile"` | `tile` (default) stacks label, figure and hint. `row` puts the label and hint at the start and the figure at the end, one line high, for a dense list of figures on a phone; a link or button row also shows a trailing chevron. |
-| `labelLines` | `number` | no |  | Lines of label height to hold, so the figures of a row of tiles sit on one line when their labels wrap differently. Set it to the most lines a label takes in the row. The same can be set per breakpoint with the `--lufia-stat-tile-label-lines` custom property on the grid. Ignored by the `row` layout. |
+| `layout` | `"tile" \| "row" \| "compact"` | no | `"tile"` | `tile` (default) stacks label, figure and hint. `row` puts the label and hint at the start and the figure at the end, one line high, for a dense list of figures on a phone; a link or button row also shows a trailing chevron. `compact` is a small label-over-figure tile that is as wide as its content, for a `StatStrip` (a scrolling row) on a phone; it leaves out the sparkline and the hint, and the accent dash. |
+| `labelLines` | `number` | no |  | Lines of label height to hold, so the figures of a row of tiles sit on one line when their labels wrap differently. Set it to the most lines a label takes in the row. The same can be set per breakpoint with the `--lufia-stat-tile-label-lines` custom property on the grid. Ignored by the `row` and `compact` layouts. |
 | `quiet` | `boolean` | no | `false` | Steps the figure back, for a value with nothing to act on (usually zero): it takes the muted text colour, which keeps at least 4.5:1 on the surface, and the tone no longer colours it. Pair it with the `neutral` tone. |
 | `delta` | `ReactNode` | no |  | The change, already formatted ("+12% vs last week"). |
 | `trend` | `"up" \| "down" \| "flat"` | no |  | Direction arrow shown before `delta`. The arrow is decorative: say the direction in `trendLabel` or in `delta`. |
@@ -71,7 +71,7 @@ computeStatDelta(input: StatDeltaInput): StatDelta | null
 - `StatDelta`: `{ delta: string; trend: StatTileTrend; trendLabel: string; deltaTone: StatTileTone; }`
 - `StatDeltaGoodDirection`: `"up" | "down" | "neutral"`
 - `StatDeltaLabels`: `{ up: string; down: string; flat: string; comparison: string | ((change: string) => string); }`
-- `StatTileLayout`: `"tile" | "row"`
+- `StatTileLayout`: `"tile" | "row" | "compact"`
 - `StatTileTone`: `"neutral" | "success" | "warning" | "danger"`
 - `StatTileToneSurface`: `"fill" | "none"`
 - `StatTileTrend`: `"up" | "down" | "flat"`
@@ -122,7 +122,7 @@ Its stylesheet has a `prefers-reduced-motion` branch.
 
 ## Tokens
 
-Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-accent-default`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-bg`, `--lufia-color-status-danger-border`, `--lufia-color-status-danger-fg`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-border`, `--lufia-color-status-warning-fg`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-family-display`, `--lufia-font-family-mono`, `--lufia-font-line-height-normal`, `--lufia-font-numeric-tabular`, `--lufia-font-size-2xl`, `--lufia-font-size-2xs`, `--lufia-font-size-3xl`, `--lufia-font-size-sm`, `--lufia-font-size-xl`, `--lufia-font-size-xs`, `--lufia-font-weight-bold`, `--lufia-font-weight-semibold`, `--lufia-letter-spacing-caps`, `--lufia-letter-spacing-tight`, `--lufia-letter-spacing-wide`, `--lufia-motion-distance-nudge`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press-subtle`, `--lufia-radius-md`, `--lufia-shadow-md`, `--lufia-shadow-sm`, `--lufia-stat-tile-align-self`, `--lufia-stat-tile-label-color`, `--lufia-stat-tile-label-font`, `--lufia-stat-tile-label-lines`, `--lufia-stat-tile-label-size`, `--lufia-stat-tile-label-tracking`, `--lufia-stat-tile-label-tracking-narrow`, `--lufia-stat-tile-link-hover-decoration`, `--lufia-stat-tile-row-value-size`, `--lufia-stat-tile-value-size`, `--lufia-stat-tile-value-size-narrow`, `--lufia-target-touch`.
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-accent-default`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-bg`, `--lufia-color-status-danger-border`, `--lufia-color-status-danger-fg`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-border`, `--lufia-color-status-warning-fg`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-family-display`, `--lufia-font-family-mono`, `--lufia-font-line-height-normal`, `--lufia-font-numeric-tabular`, `--lufia-font-size-2xl`, `--lufia-font-size-2xs`, `--lufia-font-size-3xl`, `--lufia-font-size-sm`, `--lufia-font-size-xl`, `--lufia-font-size-xs`, `--lufia-font-weight-bold`, `--lufia-font-weight-semibold`, `--lufia-letter-spacing-caps`, `--lufia-letter-spacing-tight`, `--lufia-letter-spacing-wide`, `--lufia-motion-distance-nudge`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press-subtle`, `--lufia-radius-md`, `--lufia-shadow-md`, `--lufia-shadow-sm`, `--lufia-stat-tile-align-self`, `--lufia-stat-tile-compact-max-size`, `--lufia-stat-tile-compact-min-size`, `--lufia-stat-tile-compact-value-size`, `--lufia-stat-tile-label-color`, `--lufia-stat-tile-label-font`, `--lufia-stat-tile-label-lines`, `--lufia-stat-tile-label-size`, `--lufia-stat-tile-label-tracking`, `--lufia-stat-tile-label-tracking-narrow`, `--lufia-stat-tile-link-hover-decoration`, `--lufia-stat-tile-row-value-size`, `--lufia-stat-tile-value-size`, `--lufia-stat-tile-value-size-narrow`, `--lufia-target-touch`.
 
 ## Stories
 
@@ -137,6 +137,7 @@ Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width
 - `components-data-display-stattile--computed-no-history`
 - `components-data-display-stattile--flat`
 - `components-data-display-stattile--with-sparkline`
+- `components-data-display-stattile--compact`
 - `components-data-display-stattile--warning`
 - `components-data-display-stattile--danger`
 - `components-data-display-stattile--success`

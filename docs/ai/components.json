@@ -12021,7 +12021,7 @@
           "name": "LufiaLabels",
           "kind": "type",
           "description": "Text that only assistive technology reads. Visible copy never lives here: it arrives through each component's props. Every key has a neutral English default, so a missing provider is harmless; override them for the app's language.",
-          "definition": "{ clear: string; clearSearch: string; close: string; dismiss: string; notifications: string; moveItem: string; required: string; showOptions: string; }"
+          "definition": "{ clear: string; clearSearch: string; close: string; dismiss: string; notifications: string; moveItem: string; required: string; showOptions: string; stepComplete: string; stepIncomplete: string; stepError: string; }"
         },
         {
           "name": "LufiaLink",
@@ -12107,7 +12107,7 @@
         "LinkComponent": "ComponentClass<LinkComponentProps, any> | FunctionComponent<LinkComponentProps>",
         "LinkComponentProps": "AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; ref?: Ref<HTMLAnchorElement> | undefined; }",
         "LufiaContextValue": "{ linkComponent: LinkComponent; labels: LufiaLabels; }",
-        "LufiaLabels": "{ clear: string; clearSearch: string; close: string; dismiss: string; notifications: string; moveItem: string; required: string; showOptions: string; }",
+        "LufiaLabels": "{ clear: string; clearSearch: string; close: string; dismiss: string; notifications: string; moveItem: string; required: string; showOptions: string; stepComplete: string; stepIncomplete: string; stepError: string; }",
         "LufiaProviderProps": "{ linkComponent?: LinkComponent | undefined; labels?: Partial<LufiaLabels> | undefined; children: ReactNode; }"
       },
       "story": {
@@ -20439,6 +20439,121 @@
       ]
     },
     {
+      "name": "StatStrip",
+      "category": "Data display",
+      "summary": "A horizontally scrolling strip of compact stat tiles for a phone, instead of a tall stack.",
+      "status": "beta",
+      "source": "src/components/StatStrip",
+      "entry": {
+        "subpath": "@lufia/design-system/components/StatStrip",
+        "root": "@lufia/design-system"
+      },
+      "exports": [
+        {
+          "name": "StatStrip",
+          "kind": "component",
+          "description": "A horizontal strip of compact `StatTile`s for a phone, where a stack of 3 to 8 tiles would push the content off the first screen. It scrolls sideways with snap points, and the next tile peeks in at the edge to show there is more. The strip is a focusable group, so the arrow keys scroll it without a pointer. Render it below your breakpoint and a grid of tiles above it; the strip itself does not switch.",
+          "props": [
+            {
+              "name": "aria-label",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Defines a string value that labels the current element. Names the strip for assistive technology (\"Key figures\"). Without it the group has no name; a keyboard user still reaches the strip to scroll it."
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": true,
+              "default": null,
+              "description": "The tiles, normally `StatTile` with `layout=\"compact\"`. They keep their own width and the strip scrolls sideways when they do not fit."
+            }
+          ],
+          "nativeProps": true
+        },
+        {
+          "name": "StatStripProps",
+          "kind": "type",
+          "description": "",
+          "definition": "HTMLAttributes<HTMLDivElement> & { children: ReactNode; \"aria-label\"?: string | undefined; }"
+        }
+      ],
+      "aliases": {
+        "StatStripProps": "HTMLAttributes<HTMLDivElement> & { children: ReactNode; \"aria-label\"?: string | undefined; }"
+      },
+      "story": {
+        "docsId": "components-data-display-statstrip--docs",
+        "stories": [
+          {
+            "export": "Default",
+            "id": "components-data-display-statstrip--default"
+          },
+          {
+            "export": "FewTiles",
+            "id": "components-data-display-statstrip--few-tiles"
+          },
+          {
+            "export": "Phone320",
+            "id": "components-data-display-statstrip--phone-320"
+          },
+          {
+            "export": "RightToLeft",
+            "id": "components-data-display-statstrip--right-to-left"
+          },
+          {
+            "export": "AllThemes",
+            "id": "components-data-display-statstrip--all-themes"
+          }
+        ]
+      },
+      "docs": {
+        "mdx": "src/components/StatStrip/StatStrip.mdx",
+        "overview": "A horizontal strip of compact `StatTile`s for a phone. A dashboard with 3 to 8 key figures would otherwise stack them\nand push the content below the first screen; the strip keeps them in one row that scrolls sideways, with snap points and\nthe next tile peeking in at the edge.",
+        "usage": {
+          "language": "tsx",
+          "code": "import { StatStrip } from \"@lufia/design-system/components/StatStrip\";\nimport { StatTile } from \"@lufia/design-system/components/StatTile\";\n\n<StatStrip aria-label=\"Key figures\">\n  <StatTile layout=\"compact\" label=\"Open items\" value=\"128\" />\n  <StatTile layout=\"compact\" label=\"Overdue\" value=\"4\" tone=\"danger\" />\n</StatStrip>;"
+        },
+        "whenToUse": [
+          "Three to eight key figures on a phone, where stacking them would push the content off the first screen."
+        ],
+        "whenNotToUse": [
+          "On a wide page, where a grid of full tiles shows every figure at once.",
+          "One or two figures: a stack of two tiles is short enough.",
+          "Figures that each need a sparkline or a hint: use `StatTile` `layout=\"row\"` in a list instead."
+        ],
+        "contentGuidelines": null
+      },
+      "a11y": {
+        "pattern": null,
+        "keyboard": [
+          {
+            "keys": "Tab",
+            "action": "Moves focus to the strip, then to any link or button tile in it."
+          },
+          {
+            "keys": "Arrow keys",
+            "action": "Scroll the focused strip sideways."
+          }
+        ],
+        "keyboardNotes": null,
+        "notes": [
+          "The strip is a `role=\"group\"`; give it an `aria-label` (\"Key figures\") so it has a name.",
+          "A scrollable region has to be reachable without a pointer, so the strip is a tab stop with a visible focus ring.",
+          "Each tile keeps its own semantics: a plain tile is text, a link or button tile is one link or button.",
+          "Layout uses logical properties: in right-to-left text the strip starts at the right edge."
+        ]
+      },
+      "motion": {
+        "respectsReducedMotion": false,
+        "notes": null
+      },
+      "tokens": [
+        "--lufia-border-width-thick",
+        "--lufia-color-focus-ring",
+        "--lufia-stat-strip-gap"
+      ]
+    },
+    {
       "name": "StatTile",
       "category": "Data display",
       "summary": "A key figure with its label, change and hint, optionally a link to its detail.",
@@ -20508,17 +20623,17 @@
             },
             {
               "name": "layout",
-              "type": "\"tile\" | \"row\"",
+              "type": "\"tile\" | \"row\" | \"compact\"",
               "required": false,
               "default": "\"tile\"",
-              "description": "`tile` (default) stacks label, figure and hint. `row` puts the label and hint at the start and the figure at the end, one line high, for a dense list of figures on a phone; a link or button row also shows a trailing chevron."
+              "description": "`tile` (default) stacks label, figure and hint. `row` puts the label and hint at the start and the figure at the end, one line high, for a dense list of figures on a phone; a link or button row also shows a trailing chevron. `compact` is a small label-over-figure tile that is as wide as its content, for a `StatStrip` (a scrolling row) on a phone; it leaves out the sparkline and the hint, and the accent dash."
             },
             {
               "name": "labelLines",
               "type": "number",
               "required": false,
               "default": null,
-              "description": "Lines of label height to hold, so the figures of a row of tiles sit on one line when their labels wrap differently. Set it to the most lines a label takes in the row. The same can be set per breakpoint with the `--lufia-stat-tile-label-lines` custom property on the grid. Ignored by the `row` layout."
+              "description": "Lines of label height to hold, so the figures of a row of tiles sit on one line when their labels wrap differently. Set it to the most lines a label takes in the row. The same can be set per breakpoint with the `--lufia-stat-tile-label-lines` custom property on the grid. Ignored by the `row` and `compact` layouts."
             },
             {
               "name": "quiet",
@@ -20611,7 +20726,7 @@
           "name": "StatTileLayout",
           "kind": "type",
           "description": "",
-          "definition": "\"tile\" | \"row\""
+          "definition": "\"tile\" | \"row\" | \"compact\""
         },
         {
           "name": "StatTileProps",
@@ -20648,7 +20763,7 @@
         "StatDelta": "{ delta: string; trend: StatTileTrend; trendLabel: string; deltaTone: StatTileTone; }",
         "StatDeltaGoodDirection": "\"up\" | \"down\" | \"neutral\"",
         "StatDeltaLabels": "{ up: string; down: string; flat: string; comparison: string | ((change: string) => string); }",
-        "StatTileLayout": "\"tile\" | \"row\"",
+        "StatTileLayout": "\"tile\" | \"row\" | \"compact\"",
         "StatTileTone": "\"neutral\" | \"success\" | \"warning\" | \"danger\"",
         "StatTileToneSurface": "\"fill\" | \"none\"",
         "StatTileTrend": "\"up\" | \"down\" | \"flat\""
@@ -20699,6 +20814,10 @@
           {
             "export": "WithSparkline",
             "id": "components-data-display-stattile--with-sparkline"
+          },
+          {
+            "export": "Compact",
+            "id": "components-data-display-stattile--compact"
           },
           {
             "export": "Warning",
@@ -20873,6 +20992,9 @@
         "--lufia-shadow-md",
         "--lufia-shadow-sm",
         "--lufia-stat-tile-align-self",
+        "--lufia-stat-tile-compact-max-size",
+        "--lufia-stat-tile-compact-min-size",
+        "--lufia-stat-tile-compact-value-size",
         "--lufia-stat-tile-label-color",
         "--lufia-stat-tile-label-font",
         "--lufia-stat-tile-label-lines",
@@ -21192,7 +21314,7 @@
           "name": "StepDef",
           "kind": "type",
           "description": "",
-          "definition": "{ key: string; label: string; }"
+          "definition": "{ key: string; label: string; status?: StepStatus | undefined; }"
         },
         {
           "name": "Stepper",
@@ -21231,7 +21353,7 @@
         }
       ],
       "aliases": {
-        "StepDef": "{ key: string; label: string; }",
+        "StepDef": "{ key: string; label: string; status?: StepStatus | undefined; }",
         "StepperProps": "Omit<HTMLAttributes<HTMLDivElement>, \"children\"> & { steps: StepDef[]; current: number; onStepClick?: ((index: number) => void) | undefined; }"
       },
       "story": {
@@ -21256,6 +21378,10 @@
           {
             "export": "LongLabels",
             "id": "components-navigation-stepper--long-labels"
+          },
+          {
+            "export": "WithStatus",
+            "id": "components-navigation-stepper--with-status"
           },
           {
             "export": "Mobile",
@@ -21307,6 +21433,7 @@
           "A visually hidden `role=\"status\"` live region announces \"2 / 4: Review\" when `current` changes, at every viewport.",
           "The active step's list item has `aria-current=\"step\"`; every step exposes the name \"2. Review\" (visually hidden text, or the button's `aria-label`).",
           "Only already-visited steps are rendered as buttons, and only when `onStepClick` is given. Upcoming and current steps are plain text, so there are no disabled controls to Tab past. Without a handler the component is purely informational.",
+          "A step with a `status` is announced as \"2. People, incomplete\". Complete, incomplete and error also differ by mark (check, exclamation, cross) and outline (solid or dashed), so colour is never the only cue.",
           "Dots are 32px; focus shows a 2px ring. The connector fill is a transform transition and stops under `prefers-reduced-motion`. In forced-colors mode connectors use `CanvasText`."
         ]
       },
@@ -21320,6 +21447,12 @@
         "--lufia-color-bg-surface-solid",
         "--lufia-color-border-subtle",
         "--lufia-color-focus-ring",
+        "--lufia-color-status-danger-bg",
+        "--lufia-color-status-danger-border",
+        "--lufia-color-status-danger-fg",
+        "--lufia-color-status-warning-bg",
+        "--lufia-color-status-warning-border",
+        "--lufia-color-status-warning-fg",
         "--lufia-color-text-accent",
         "--lufia-color-text-default",
         "--lufia-color-text-muted",
@@ -22449,6 +22582,10 @@
             "id": "components-data-display-table--compact"
           },
           {
+            "export": "CellPadding",
+            "id": "components-data-display-table--cell-padding"
+          },
+          {
             "export": "VisibleCaption",
             "id": "components-data-display-table--visible-caption"
           },
@@ -22817,6 +22954,8 @@
         "--lufia-table-card-inset",
         "--lufia-table-cards-below",
         "--lufia-table-cell-color",
+        "--lufia-table-cell-padding-block",
+        "--lufia-table-cell-padding-inline",
         "--lufia-table-cell-vertical-align",
         "--lufia-table-cover-bg",
         "--lufia-table-emphasis-bg",
@@ -23210,6 +23349,10 @@
           {
             "export": "RightToLeft",
             "id": "components-navigation-tabs--right-to-left"
+          },
+          {
+            "export": "AccentSelected",
+            "id": "components-navigation-tabs--accent-selected"
           },
           {
             "export": "AllThemes",
