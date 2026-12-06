@@ -1,0 +1,91 @@
+import { Meta, Canvas, Controls } from "@storybook/addon-docs/blocks";
+import { DocHeader, Section } from "../../docs/blocks/page";
+import * as Stories from "./StatStrip.stories";
+
+<Meta of={Stories} />
+
+<DocHeader
+  name="StatStrip"
+  status="beta"
+  sections={["overview", "examples", "props", "accessibility", "guidelines"]}
+/>
+
+<Section id="overview">
+
+A horizontal strip of compact `StatTile`s for a phone. A dashboard with 3 to 8 key figures would otherwise stack them
+and push the content below the first screen; the strip keeps them in one row that scrolls sideways, with snap points and
+the next tile peeking in at the edge.
+
+<Canvas of={Stories.Default} />
+
+### Usage
+
+```tsx
+import { StatStrip } from "@lufia/design-system/components/StatStrip";
+import { StatTile } from "@lufia/design-system/components/StatTile";
+
+<StatStrip aria-label="Key figures">
+  <StatTile layout="compact" label="Open items" value="128" />
+  <StatTile layout="compact" label="Overdue" value="4" tone="danger" />
+</StatStrip>;
+```
+
+The strip does not switch layouts by itself. Render it below your phone breakpoint and a grid of full `StatTile`s above it
+(for example with `useMediaQuery`, or by hiding one of the two with CSS). The `compact` tile leaves out the sparkline, the
+hint and the accent dash, so keep those for the grid. Tiles keep their own width: `--lufia-stat-tile-compact-min-size`
+(default `6.5rem`) and `--lufia-stat-tile-compact-max-size` (`11rem`) bound it, `--lufia-stat-tile-compact-value-size` sets
+the figure, and `--lufia-stat-strip-gap` the space between tiles.
+
+</Section>
+
+<Section id="examples">
+
+### Few tiles
+
+<Canvas of={Stories.FewTiles} />
+
+### Narrow phone
+
+<Canvas of={Stories.Phone320} />
+
+### All themes
+
+<Canvas of={Stories.AllThemes} />
+
+</Section>
+
+<Section id="props">
+
+<Controls of={Stories.Default} />
+
+</Section>
+
+<Section id="accessibility">
+
+### Accessibility
+
+| Key        | Action                                                           |
+| ---------- | ---------------------------------------------------------------- |
+| Tab        | Moves focus to the strip, then to any link or button tile in it. |
+| Arrow keys | Scroll the focused strip sideways.                               |
+
+- The strip is a `role="group"`; give it an `aria-label` ("Key figures") so it has a name.
+- A scrollable region has to be reachable without a pointer, so the strip is a tab stop with a visible focus ring.
+- Each tile keeps its own semantics: a plain tile is text, a link or button tile is one link or button.
+- Layout uses logical properties: in right-to-left text the strip starts at the right edge.
+
+</Section>
+
+<Section id="guidelines">
+
+### When to use
+
+- Three to eight key figures on a phone, where stacking them would push the content off the first screen.
+
+### When not to use
+
+- On a wide page, where a grid of full tiles shows every figure at once.
+- One or two figures: a stack of two tiles is short enough.
+- Figures that each need a sparkline or a hint: use `StatTile` `layout="row"` in a list instead.
+
+</Section>

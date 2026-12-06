@@ -140,6 +140,11 @@ export const WithSparkline: Story = {
     trendLabel: "Up",
   },
 };
+/** `layout="compact"`: label over figure, as wide as its content; meant for a `StatStrip` on a phone. */
+export const Compact: Story = {
+  args: { layout: "compact", hint: undefined },
+  decorators: [(Story) => <Story />],
+};
 export const Warning: Story = {
   args: { label: "Due this week", value: "9", tone: "warning", hint: "2 are unassigned" },
 };

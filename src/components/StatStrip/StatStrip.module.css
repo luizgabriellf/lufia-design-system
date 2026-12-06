@@ -1,0 +1,25 @@
+.strip {
+  display: flex;
+  box-sizing: border-box;
+  align-items: stretch;
+  gap: var(--lufia-stat-strip-gap, 0.5rem);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding-block: 0.25rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 0.25rem;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.strip > * {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.strip:focus-visible {
+  outline: var(--lufia-border-width-thick) solid var(--lufia-color-focus-ring);
+  outline-offset: 2px;
+}

@@ -11,6 +11,25 @@ import { computeStatDelta } from "./statDelta";
 
 const css = readFileSync("src/components/StatTile/StatTile.module.css", "utf8");
 
+describe("StatTile compact layout", () => {
+  it("marks the root and keeps label and figure", () => {
+    const { container } = render(<StatTile layout="compact" label="Open items" value="12" hint="3 due" />);
+    expect(container.firstElementChild).toHaveAttribute("data-layout", "compact");
+    expect(screen.getByText("Open items")).toBeInTheDocument();
+    expect(screen.getByText("12")).toBeInTheDocument();
+  });
+
+  it("sizes to its content and drops the dash, sparkline and hint in CSS", () => {
+    expect(css).toMatch(/\[data-layout="compact"\]\s*{[^}]*inline-size:\s*auto/);
+    expect(css).toMatch(/\[data-layout="compact"\] \.hint\s*{[^}]*display:\s*none/);
+  });
+
+  it("has no axe violations as a link", async () => {
+    const { container } = render(<StatTile layout="compact" label="Open" value="12" href="#x" />);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
 describe("StatTile", () => {
   it("renders the label, the figure and the hint", () => {
     render(<StatTile label="Open items" value="12" hint="3 due today" />);

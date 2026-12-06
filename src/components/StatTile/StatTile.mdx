@@ -51,6 +51,10 @@ The standard trade-off of the pattern: text in the tile cannot be selected with 
 
 ### As a filter
 
+For a phone with several figures, `layout="compact"` makes a small tile as wide as its content (no sparkline, hint or accent dash). Put compact tiles in a [`StatStrip`](?path=/docs/components-data-display-statstrip--docs) so they scroll sideways in one row instead of stacking. `--lufia-stat-tile-compact-min-size`, `--lufia-stat-tile-compact-max-size` and `--lufia-stat-tile-compact-value-size` size them.
+
+<Canvas of={Stories.Compact} />
+
 A row of tiles can filter a list. Give each button tile `pressed` and keep the active key in your own state: the button exposes `aria-pressed`, and the pressed tile gets an accent border and background, a doubled inset border and a check mark, so the state never rests on colour. `pressed` is ignored on link tiles and on plain tiles.
 
 ```tsx

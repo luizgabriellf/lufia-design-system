@@ -290,6 +290,34 @@
   }
 }
 
+/* compact: a small label-over-figure tile as wide as its content, for a StatStrip. No dash, sparkline or hint. */
+.root[data-layout="compact"] {
+  inline-size: auto;
+  min-inline-size: var(--lufia-stat-tile-compact-min-size, 6.5rem);
+  max-inline-size: var(--lufia-stat-tile-compact-max-size, 11rem);
+  align-self: stretch;
+  padding-block: 0.625rem;
+  padding-inline: 0.875rem;
+}
+
+.root[data-layout="compact"] .body {
+  gap: 0.25rem;
+}
+
+.root[data-layout="compact"] .body::before,
+.root[data-layout="compact"] .spark,
+.root[data-layout="compact"] .hint {
+  display: none;
+}
+
+.root[data-layout="compact"] .label {
+  min-block-size: 0;
+}
+
+.root[data-layout="compact"] .value {
+  font-size: var(--lufia-stat-tile-compact-value-size, var(--lufia-font-size-xl));
+}
+
 .chevron {
   position: relative;
   flex: none;

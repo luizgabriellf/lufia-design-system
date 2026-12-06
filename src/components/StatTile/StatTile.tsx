@@ -14,7 +14,7 @@ import styles from "./StatTile.module.css";
 
 export type StatTileTone = "neutral" | "success" | "warning" | "danger";
 export type StatTileTrend = "up" | "down" | "flat";
-export type StatTileLayout = "tile" | "row";
+export type StatTileLayout = "tile" | "row" | "compact";
 export type StatTileToneSurface = "fill" | "none";
 
 export type StatTileProps = Omit<HTMLAttributes<HTMLDivElement>, "onClick"> & {
@@ -34,13 +34,15 @@ export type StatTileProps = Omit<HTMLAttributes<HTMLDivElement>, "onClick"> & {
   toneSurface?: StatTileToneSurface;
   /**
    * `tile` (default) stacks label, figure and hint. `row` puts the label and hint at the start and the figure at the end,
-   * one line high, for a dense list of figures on a phone; a link or button row also shows a trailing chevron.
+   * one line high, for a dense list of figures on a phone; a link or button row also shows a trailing chevron. `compact` is a
+   * small label-over-figure tile that is as wide as its content, for a `StatStrip` (a scrolling row) on a phone; it leaves out
+   * the sparkline and the hint, and the accent dash.
    */
   layout?: StatTileLayout;
   /**
    * Lines of label height to hold, so the figures of a row of tiles sit on one line when their labels wrap differently.
    * Set it to the most lines a label takes in the row. The same can be set per breakpoint with the
-   * `--lufia-stat-tile-label-lines` custom property on the grid. Ignored by the `row` layout.
+   * `--lufia-stat-tile-label-lines` custom property on the grid. Ignored by the `row` and `compact` layouts.
    */
   labelLines?: number;
   /**
