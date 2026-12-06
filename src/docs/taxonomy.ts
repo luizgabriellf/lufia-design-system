@@ -235,6 +235,11 @@ export const ENTRIES: Entry[] = [
     "A high-signal card for deadlines and risk, with a tone mark and an optional action.",
   ),
   c(
+    "StatStrip",
+    "Data display",
+    "A horizontally scrolling strip of compact stat tiles for a phone, instead of a tall stack.",
+  ),
+  c(
     "StatTile",
     "Data display",
     "A key figure with its label, change and hint, optionally a link to its detail.",

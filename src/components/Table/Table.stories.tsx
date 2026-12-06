@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { ThemeMatrix } from "../../docs/ThemeMatrix";
 import { Badge, type BadgeTone } from "../Badge";
 import { Button } from "../Button";
@@ -127,6 +127,24 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const Compact: Story = { args: { density: "compact" } };
+
+/** `--lufia-table-cell-padding-inline` and `-block` set the cell padding from a container, with no override of an internal property. */
+export const CellPadding: Story = {
+  decorators: [
+    (Story) => (
+      <div
+        style={
+          {
+            "--lufia-table-cell-padding-inline": "var(--lufia-space-2)",
+            "--lufia-table-cell-padding-block": "var(--lufia-space-2)",
+          } as CSSProperties
+        }
+      >
+        <Story />
+      </div>
+    ),
+  ],
+};
 
 export const VisibleCaption: Story = { args: { showCaption: true } };
 

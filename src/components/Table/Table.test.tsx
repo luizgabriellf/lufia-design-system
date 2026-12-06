@@ -93,6 +93,19 @@ describe("Table", () => {
     expect(container.firstElementChild).toHaveAttribute("data-density", "compact");
   });
 
+  it("reads cell padding from the public --lufia-table-cell-padding-* tokens, not an internal override", () => {
+    const tableCss = readFileSync("src/components/Table/Table.module.css", "utf8");
+    expect(tableCss).toMatch(
+      /--table-pad-x:\s*var\(--lufia-table-cell-padding-inline,\s*var\(--lufia-space-4\)\)/,
+    );
+    expect(tableCss).toMatch(
+      /--table-pad-y:\s*var\(--lufia-table-cell-padding-block,\s*var\(--lufia-space-3\)\)/,
+    );
+    expect(tableCss).toMatch(
+      /data-density="compact"\]\s*{\s*--table-pad-y:\s*var\(--lufia-table-cell-padding-block,\s*var\(--lufia-space-1\)\)/,
+    );
+  });
+
   it("passes className and rest props to the wrapper and tableClassName to the table", () => {
     const { container } = render(
       <Table caption="Projects" className="outer" tableClassName="inner" data-testid="t">

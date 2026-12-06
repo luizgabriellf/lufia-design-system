@@ -32,10 +32,10 @@ import { SkeletonTable as SkeletonTable_SkeletonTable } from "@lufia/design-syst
 import { Sparkline as Sparkline_Sparkline } from "@lufia/design-system/components/Sparkline";
 import { Spinner as Spinner_Spinner } from "@lufia/design-system/components/Spinner";
 import { StackedBar as StackedBar_StackedBar } from "@lufia/design-system/components/StackedBar";
+import { StatStrip as StatStrip_StatStrip } from "@lufia/design-system/components/StatStrip";
 import { StatTile as StatTile_StatTile } from "@lufia/design-system/components/StatTile";
 import { StatusIcon as StatusIcon_StatusIcon } from "@lufia/design-system/components/StatusIcon";
 import { StatusTimeline as StatusTimeline_StatusTimeline } from "@lufia/design-system/components/StatusTimeline";
-import { Stepper as Stepper_Stepper } from "@lufia/design-system/components/Stepper";
 import { SuccessCheck as SuccessCheck_SuccessCheck } from "@lufia/design-system/components/SuccessCheck";
 import { Table as Table_Table, TableBody as Table_TableBody, TableEmpty as Table_TableEmpty, TableFoot as Table_TableFoot, TableHead as Table_TableHead, TableRow as Table_TableRow, Td as Table_Td, Th as Table_Th } from "@lufia/design-system/components/Table";
 import { VisuallyHidden as VisuallyHidden_VisuallyHidden } from "@lufia/design-system/components/VisuallyHidden";
@@ -140,10 +140,10 @@ export default function SmokePage() {
       <section data-smoke="Sparkline"><Sparkline_Sparkline values={[1, 3, 2]} label={"x"} /></section>
       <section data-smoke="Spinner"><Spinner_Spinner /></section>
       <section data-smoke="StackedBar"><StackedBar_StackedBar segments={[{ key: "a", label: "A", value: 1 }]} label={"x"} /></section>
+      <section data-smoke="StatStrip"><StatStrip_StatStrip>{"x"}</StatStrip_StatStrip></section>
       <section data-smoke="StatTile"><StatTile_StatTile label={"x"} value={"x"} /></section>
       <section data-smoke="StatusIcon"><StatusIcon_StatusIcon tone={"success"} /></section>
       <section data-smoke="StatusTimeline"><StatusTimeline_StatusTimeline tracks={[{ id: "t", title: "Track", nodes: [{ id: "n", label: "Step", state: "done", stateLabel: "Done" }] }]} /></section>
-      <section data-smoke="Stepper"><Stepper_Stepper steps={[{ key: "a", label: "A" }, { key: "b", label: "B" }]} current={1} /></section>
       <section data-smoke="SuccessCheck"><SuccessCheck_SuccessCheck /></section>
       <section data-smoke="Table"><Table_Table caption={"x"}>{<tbody><tr><td>Cell</td></tr></tbody>}</Table_Table></section>
       <section data-smoke="Table/TableBody"><Table_TableBody /></section>

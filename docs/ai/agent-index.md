@@ -89,6 +89,7 @@ Shared UI comes from `@lufia/design-system`. Use a component listed here before 
 - SortableTh: dir* label* active* onSort* abbr wrap minWidth
 - Sparkline: values* label* variant tone
 - StackedBar: segments* label* formatValue formatPercent legend showPercent
+- StatStrip: aria-label
 - StatTile: label* value* tone toneSurface layout labelLines quiet +11
 - StatusTimeline: tracks*
 - Table: caption showCaption captionTone aria-label aria-labelledby responsive cardsBelow +6 | also TableBody TableEmpty TableFoot +4

@@ -113,4 +113,5 @@ Labels are one or two words, in sentence case, and stay on one line.
 - `components-navigation-tabs--active-late-tabs`
 - `components-navigation-tabs--phone-320`
 - `components-navigation-tabs--right-to-left`
+- `components-navigation-tabs--accent-selected`
 - `components-navigation-tabs--all-themes`

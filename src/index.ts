@@ -67,6 +67,7 @@ export * from "./components/SortableTh";
 export * from "./components/Sparkline";
 export * from "./components/Spinner";
 export * from "./components/StackedBar";
+export * from "./components/StatStrip";
 export * from "./components/StatTile";
 export * from "./components/StatusIcon";
 export * from "./components/StatusTimeline";

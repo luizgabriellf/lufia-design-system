@@ -209,13 +209,14 @@ For a table placed in prose, a container can restyle the table without redefinin
 today's value, so nothing changes until one is set. Set them to a concrete value: a custom property set to the keyword
 `inherit` does not inherit the font, so name a token such as `var(--lufia-font-family-body)`.
 
-| Hook                                                                                                   | Applies to                                                | Default                                                         |
-| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- | --------------------------------------------------------------- |
-| `--lufia-table-header-font-family`, `-font-size`, `-font-weight`, `-letter-spacing`, `-text-transform` | column headers and, in card mode, the labels              | mono, 2xs, medium, 0.06em, uppercase (labels: weight inherited) |
-| `--lufia-table-caption-color`, `-font-size`, `-font-weight`                                            | the visible caption (`showCaption`)                       | default text, inherited, semibold                               |
-| `--lufia-table-cell-vertical-align`                                                                    | body cells and row headers                                | `middle`                                                        |
-| `--lufia-table-cell-color`                                                                             | body cells that are not `primary`, in table and card mode | inherited text colour                                           |
-| `--lufia-table-primary-color`                                                                          | the `primary` cell                                        | default text colour                                             |
+| Hook                                                                                                   | Applies to                                                | Default                                                                              |
+| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `--lufia-table-header-font-family`, `-font-size`, `-font-weight`, `-letter-spacing`, `-text-transform` | column headers and, in card mode, the labels              | mono, 2xs, medium, 0.06em, uppercase (labels: weight inherited)                      |
+| `--lufia-table-caption-color`, `-font-size`, `-font-weight`                                            | the visible caption (`showCaption`)                       | default text, inherited, semibold                                                    |
+| `--lufia-table-cell-padding-inline`, `--lufia-table-cell-padding-block`                                | header, body and empty-row cell padding                   | `--lufia-space-4` and `--lufia-space-3` (`--lufia-space-1` when `density="compact"`) |
+| `--lufia-table-cell-vertical-align`                                                                    | body cells and row headers                                | `middle`                                                                             |
+| `--lufia-table-cell-color`                                                                             | body cells that are not `primary`, in table and card mode | inherited text colour                                                                |
+| `--lufia-table-primary-color`                                                                          | the `primary` cell                                        | default text colour                                                                  |
 
 `captionTone="muted"` sets the visible caption in the muted text colour; `--lufia-table-caption-color` overrides either tone.
 The colour hooks apply with no specificity, so a colour a consumer sets on a cell or its content still wins. Set

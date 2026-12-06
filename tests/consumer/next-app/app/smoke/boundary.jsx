@@ -39,6 +39,7 @@ import { Select as Select_Select } from "@lufia/design-system/components/Select"
 import { SetupGuide as SetupGuide_SetupGuide } from "@lufia/design-system/components/SetupGuide";
 import { SetupGuideDock as SetupGuideDock_SetupGuideDock } from "@lufia/design-system/components/SetupGuideDock";
 import { SortableTh as SortableTh_SortableTh } from "@lufia/design-system/components/SortableTh";
+import { Stepper as Stepper_Stepper } from "@lufia/design-system/components/Stepper";
 import { Switch as Switch_Switch } from "@lufia/design-system/components/Switch";
 import { TableToolbar as TableToolbar_TableToolbar } from "@lufia/design-system/components/TableToolbar";
 import { Tabs as Tabs_Tabs } from "@lufia/design-system/components/Tabs";
@@ -121,6 +122,7 @@ export default function ClientSmoke() {
       <section data-smoke="SetupGuideDock"><SetupGuideDock_SetupGuideDock label={"x"} done={1} total={1} panelLabel={"x"} closeLabel={"x"}>{"x"}</SetupGuideDock_SetupGuideDock></section>
       <section data-smoke="SortableTh"><SortableTh_SortableTh dir={"asc"} label={"x"} active={false} onSort={() => {}} /></section>
       <section data-smoke="Stagger"><Stagger_Stagger /></section>
+      <section data-smoke="Stepper"><Stepper_Stepper steps={[{ key: "a", label: "A" }, { key: "b", label: "B" }]} current={1} /></section>
       <section data-smoke="Switch"><Switch_Switch label={"x"} /></section>
       <section data-smoke="TableToolbar"><TableToolbar_TableToolbar /></section>
       <section data-smoke="Tabs"><Tabs_Tabs items={[{ key: "a", label: "A", panel: "Panel" }]} /></section>

@@ -6,6 +6,8 @@
    card-mode labels; default the monospace 2xs medium uppercase look; a container sets them to restyle both),
    --lufia-table-caption-color, -font-size and -font-weight (the visible caption),
    --lufia-table-cell-vertical-align (body cells, default middle),
+   --lufia-table-cell-padding-inline and --lufia-table-cell-padding-block (the padding of header, body and empty-row cells:
+   defaults --lufia-space-4 and --lufia-space-3, or --lufia-space-1 under density="compact"),
    --lufia-table-cell-color (body cells that are not primary) and --lufia-table-primary-color (the primary cell),
    --lufia-table-emphasis-bg, -color and -font-weight (a column marked with `emphasis` on its `Th` and `Td`; default the accent
    subtle background, the inherited colour and weight; forced colours drop the tint and set the cell bold instead),
@@ -24,8 +26,8 @@
     color-mix(in srgb, var(--lufia-color-border-strong) 85%, transparent)
   );
   --table-scroll-margin: var(--lufia-table-row-scroll-margin, 0px);
-  --table-pad-y: var(--lufia-space-3);
-  --table-pad-x: var(--lufia-space-4);
+  --table-pad-y: var(--lufia-table-cell-padding-block, var(--lufia-space-3));
+  --table-pad-x: var(--lufia-table-cell-padding-inline, var(--lufia-space-4));
 
   /* The room a `cardSlot="corner"` cell takes at the end of the title. */
   --table-corner-reserve: var(--lufia-space-8);
@@ -56,7 +58,7 @@
 }
 
 .root[data-density="compact"] {
-  --table-pad-y: var(--lufia-space-1);
+  --table-pad-y: var(--lufia-table-cell-padding-block, var(--lufia-space-1));
 }
 
 /* The surface. In card mode it disappears and each row carries its own. */

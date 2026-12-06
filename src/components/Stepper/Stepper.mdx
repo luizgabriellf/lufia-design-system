@@ -25,6 +25,24 @@ import { Stepper } from "@lufia/design-system/components/Stepper";
 <Stepper steps={steps} current={index} onStepClick={setIndex} />;
 ```
 
+Without a `status` a step before `current` reads as complete. When a user can pass a step without finishing it, give each
+step a `status` (`"complete"`, `"incomplete"` or `"error"`) so a visited but empty step does not look done:
+
+```tsx
+<Stepper
+  steps={[
+    { key: "details", label: "Details", status: "complete" },
+    { key: "people", label: "People", status: "incomplete" },
+    { key: "review", label: "Review" },
+  ]}
+  current={2}
+/>
+```
+
+The status words read out come from the `LufiaProvider` labels `stepComplete`, `stepIncomplete` and `stepError`.
+
+<Canvas of={Stories.WithStatus} />
+
 The parent owns navigation: `current` is controlled, and `onStepClick` is called only for already-visited steps.
 
 </Section>
@@ -57,6 +75,8 @@ The parent owns navigation: `current` is controlled, and `onStepClick` is called
   the button's `aria-label`).
 - Only already-visited steps are rendered as buttons, and only when `onStepClick` is given. Upcoming and current steps are
   plain text, so there are no disabled controls to Tab past. Without a handler the component is purely informational.
+- A step with a `status` is announced as "2. People, incomplete". Complete, incomplete and error also differ by mark (check,
+  exclamation, cross) and outline (solid or dashed), so colour is never the only cue.
 - Dots are 32px; focus shows a 2px ring. The connector fill is a transform transition and stops under
   `prefers-reduced-motion`. In forced-colors mode connectors use `CanvasText`.
 

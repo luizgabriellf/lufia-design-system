@@ -93,6 +93,13 @@ At 390px with the sixth of nine pages current, in links mode and in tabs mode:
 All optional `--lufia-tabs-*` custom properties: `gap`, `tab-padding-block`, `tab-padding-inline`, `tab-min-block-size`,
 `indicator-size`, `indicator-color`, `selected-color`, `focus-width`, `disabled-opacity`, `panel-padding` and `panel-gap`.
 
+The selected label is `--lufia-color-text-default` unless `selected-color` says otherwise. To tint it with the accent, set
+`--lufia-tabs-selected-color: var(--lufia-color-text-accent)`: that token is checked at 4.5:1 on every surface in every
+theme and mode. Do not use `--lufia-color-accent-default` for it: it is a fill colour, and as text on a dark surface it falls
+below WCAG AA.
+
+<Canvas of={Stories.AccentSelected} />
+
 ### All themes
 
 <Canvas of={Stories.AllThemes} />
