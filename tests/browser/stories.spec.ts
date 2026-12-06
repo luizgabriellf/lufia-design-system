@@ -5096,3 +5096,16 @@ test.describe("setup guide dock", () => {
     await expect(launcher).toBeFocused();
   });
 });
+
+test.describe("tabs selected label contrast", () => {
+  for (const story of ["default", "accent-selected"]) {
+    for (const mode of ["light", "dark"] as const) {
+      test(`the selected label of ${story} passes axe colour contrast (${mode})`, async ({ page }) => {
+        await openStory(page, `components-navigation-tabs--${story}`, "default", mode);
+        await expect(page.getByRole("tab", { selected: true })).toBeVisible();
+        const violations = await runAxe(page, '[role="tablist"]', { runOnly: ["color-contrast"] });
+        expect(violations).toEqual([]);
+      });
+    }
+  }
+});

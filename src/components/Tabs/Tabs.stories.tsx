@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { ThemeMatrix } from "../../docs/ThemeMatrix";
 import { GridIcon, InboxIcon, UsersIcon } from "../../docs/demo";
 import { Tabs, type TabsItem, type TabsProps } from "./Tabs";
@@ -129,6 +129,19 @@ export const RightToLeft: Story = {
   decorators: [
     (Story) => (
       <div dir="rtl">
+        <Story />
+      </div>
+    ),
+  ],
+};
+/**
+ * An accent-coloured selected label. Use `--lufia-color-text-accent` (checked at 4.5:1 on every surface, in every theme and
+ * mode), never `--lufia-color-accent-default`, which is a fill colour and falls below AA as text on a dark surface.
+ */
+export const AccentSelected: Story = {
+  decorators: [
+    (Story) => (
+      <div style={{ "--lufia-tabs-selected-color": "var(--lufia-color-text-accent)" } as CSSProperties}>
         <Story />
       </div>
     ),
