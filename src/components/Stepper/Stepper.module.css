@@ -124,6 +124,27 @@ button.dot {
   color: var(--lufia-color-text-on-accent);
 }
 
+/* Marked complete ahead of the current step: a filled dot, like a passed one. */
+.complete .dot {
+  border-color: var(--lufia-color-accent-default);
+  background: var(--lufia-color-accent-default);
+  color: var(--lufia-color-text-on-accent);
+}
+
+/* Visited but unfinished: a dashed outline and a warning mark, so it differs from complete by shape, not only colour. */
+.incomplete .dot {
+  border-style: dashed;
+  border-color: var(--lufia-color-status-warning-border);
+  background: var(--lufia-color-status-warning-bg);
+  color: var(--lufia-color-status-warning-fg);
+}
+
+.error .dot {
+  border-color: var(--lufia-color-status-danger-border);
+  background: var(--lufia-color-status-danger-bg);
+  color: var(--lufia-color-status-danger-fg);
+}
+
 .active .dot {
   border-color: var(--lufia-color-accent-default);
   color: var(--lufia-color-text-accent);

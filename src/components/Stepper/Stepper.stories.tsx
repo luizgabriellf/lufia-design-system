@@ -37,6 +37,18 @@ export const ReadOnly: Story = { args: { onStepClick: undefined } };
 export const LongLabels: Story = {
   args: { steps: steps.map((s) => ({ ...s, label: `${s.label} with a considerably longer label` })) },
 };
+/** A wizard whose visited steps are not all finished: complete, incomplete (dashed, "!") and error (cross) differ by shape. */
+export const WithStatus: Story = {
+  args: {
+    current: 3,
+    steps: [
+      { key: "details", label: "Details", status: "complete" },
+      { key: "people", label: "People", status: "incomplete" },
+      { key: "review", label: "Review", status: "error" },
+      { key: "confirm", label: "Confirm" },
+    ],
+  },
+};
 export const Mobile: Story = { globals: { viewport: { value: "w320", isRotated: false } } };
 
 function Flow() {

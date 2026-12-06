@@ -41,6 +41,12 @@ export type LufiaLabels = {
   required: string;
   /** Accessible name of the button that opens a combobox's list. */
   showOptions: string;
+  /** Text read after the name of a stepper step marked `complete` ("complete"). */
+  stepComplete: string;
+  /** Text read after the name of a stepper step marked `incomplete` ("incomplete"). */
+  stepIncomplete: string;
+  /** Text read after the name of a stepper step marked `error` ("has errors"). */
+  stepError: string;
 };
 
 export const DEFAULT_LABELS: LufiaLabels = {
@@ -52,6 +58,9 @@ export const DEFAULT_LABELS: LufiaLabels = {
   moveItem: "Move",
   required: "required",
   showOptions: "Show options",
+  stepComplete: "complete",
+  stepIncomplete: "incomplete",
+  stepError: "has errors",
 };
 
 const DefaultLink: LinkComponent = ({ children, ...rest }) => <a {...rest}>{children}</a>;
