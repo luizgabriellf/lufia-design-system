@@ -10878,6 +10878,7 @@ buttons that wrap well.
 - `components-data-display-table--scroll-margin`
 - `components-data-display-table--scroll-margin-on-phone`
 - `components-data-display-table--card-long-labels-and-badges`
+- `components-data-display-table--card-corner-icon-action`
 - `components-data-display-table--few-columns-actions`
 - `components-data-display-table--flush-translucent-surface`
 - `components-data-display-table--numeric-and-wrapping-actions`

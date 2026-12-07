@@ -22743,6 +22743,10 @@
             "id": "components-data-display-table--card-long-labels-and-badges"
           },
           {
+            "export": "CardCornerIconAction",
+            "id": "components-data-display-table--card-corner-icon-action"
+          },
+          {
             "export": "FewColumnsActions",
             "id": "components-data-display-table--few-columns-actions"
           },
