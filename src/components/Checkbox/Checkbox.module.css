@@ -1,6 +1,11 @@
+/* A column flex box (row, then hint and error). Inside a flex parent that sets `align-items: center` the whole box is centred
+   on the parent's cross axis; `--lufia-checkbox-align-self: flex-start` (or `start` in a grid) puts it back at the edge.
+   Not defaulted to `flex-start`: in a row toolbar that would pin the box to the top instead of centring it with its
+   neighbours, and in a column form it would stop the row from filling the width. */
 .root {
   display: flex;
   flex-direction: column;
+  align-self: var(--lufia-checkbox-align-self, auto);
   gap: var(--lufia-space-1);
   min-inline-size: 0;
 }

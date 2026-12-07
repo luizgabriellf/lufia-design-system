@@ -78,6 +78,7 @@ Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-color-focus-
 
 - `components-data-display-statstrip--default`
 - `components-data-display-statstrip--few-tiles`
+- `components-data-display-statstrip--long-words`
 - `components-data-display-statstrip--phone-320`
 - `components-data-display-statstrip--right-to-left`
 - `components-data-display-statstrip--all-themes`

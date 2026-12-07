@@ -179,7 +179,12 @@ export function StatTile({
     >
       {isPressed !== undefined ? <CheckIcon className={styles.check} size="sm" /> : null}
       <div className={styles.body}>
-        <span className={styles.label}>{labelNode}</span>
+        <span
+          className={styles.label}
+          title={layout === "compact" && typeof label === "string" ? label : undefined}
+        >
+          {labelNode}
+        </span>
         <span className={styles.valueRow}>
           <span id={valueId} className={styles.value}>
             {loading ? (

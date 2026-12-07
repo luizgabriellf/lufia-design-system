@@ -74,6 +74,22 @@ export const LongText: Story = {
 export const Small: Story = {
   args: { size: "sm", hint: "Sent on Mondays at 8:00." },
 };
+/**
+ * In a column toolbar that centres its items, the checkbox is centred as a whole. `--lufia-checkbox-align-self: flex-start`
+ * on the checkbox (here through `style`) keeps it at the start edge.
+ */
+export const InCentredToolbar: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "1rem" }}>
+      <Checkbox {...args} label="Centred with its toolbar" />
+      <Checkbox
+        {...args}
+        label="Kept at the start edge"
+        style={{ "--lufia-checkbox-align-self": "flex-start" } as React.CSSProperties}
+      />
+    </div>
+  ),
+};
 export const Phone320: Story = {
   args: { required: true, error: "Accept the terms to continue." },
   globals: { viewport: { value: "w320", isRotated: false } },

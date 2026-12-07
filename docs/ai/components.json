@@ -4762,6 +4762,10 @@
             "id": "components-forms-checkbox--small"
           },
           {
+            "export": "InCentredToolbar",
+            "id": "components-forms-checkbox--in-centred-toolbar"
+          },
+          {
             "export": "Phone320",
             "id": "components-forms-checkbox--phone-320"
           },
@@ -4826,6 +4830,7 @@
       },
       "tokens": [
         "--lufia-border-width-thick",
+        "--lufia-checkbox-align-self",
         "--lufia-color-accent-default",
         "--lufia-color-bg-field",
         "--lufia-color-border-strong",
@@ -20493,6 +20498,10 @@
             "id": "components-data-display-statstrip--few-tiles"
           },
           {
+            "export": "LongWords",
+            "id": "components-data-display-statstrip--long-words"
+          },
+          {
             "export": "Phone320",
             "id": "components-data-display-statstrip--phone-320"
           },
@@ -22269,7 +22278,7 @@
               "type": "boolean",
               "required": false,
               "default": null,
-              "description": "The row's buttons and links, laid out in a wrapping row. Never activates the row."
+              "description": "The row's buttons and links, laid out in a wrapping row. Never activates the row. In card mode a lone icon-only control (`IconButton`, or a wrapper holding one) is pinned to the card's top end corner; a labelled control flows in the card body."
             },
             {
               "name": "wrap",

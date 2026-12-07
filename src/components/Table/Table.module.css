@@ -822,13 +822,15 @@
     margin-inline-start: 0;
   }
 
-  /* A row whose actions cell holds one control (a menu) in a card that has a title: the control sits in the card header, at
-     the top end corner, instead of a row of its own with dead space beside it. Several controls, a cell with `after`
-     content, or a row that already has a corner cell keep their own row. */
+  /* A row whose actions cell holds one icon-only control (an IconButton, or a menu trigger that wraps one) in a card that
+     has a title: the control sits in the card header, at the top end corner, instead of a row of its own with dead space
+     beside it. A labelled control is too wide for the corner and would cover the title, so it flows in the card body, as
+     do several controls, a cell with `after` content, or a row that already has a corner cell. A custom icon-only control
+     opts in with `data-icon-only`. */
   .root[data-responsive="cards"]
     .table
     tr:has(> [data-primary]):not(:has(> [data-card-slot="corner"]))
-    > td[data-actions]:not([data-wrap], :has(> * + *)) {
+    > td[data-actions]:not([data-wrap], :has(> * + *)):has(> [data-icon-only], > * > [data-icon-only]) {
     position: absolute;
     inset-block-start: var(--lufia-space-2);
     inset-inline-end: var(--lufia-space-2);
@@ -837,7 +839,9 @@
 
   .root[data-responsive="cards"]
     .table
-    tr:has(> td[data-actions]:not([data-wrap], :has(> * + *))):not(:has(> [data-card-slot="corner"]))
+    tr:has(
+      > td[data-actions]:not([data-wrap], :has(> * + *)):has(> [data-icon-only], > * > [data-icon-only])
+    ):not(:has(> [data-card-slot="corner"]))
     > [data-primary] {
     padding-inline-end: var(--table-corner-reserve);
   }

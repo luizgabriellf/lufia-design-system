@@ -24,6 +24,20 @@ describe("StatTile compact layout", () => {
     expect(css).toMatch(/\[data-layout="compact"\] \.hint\s*{[^}]*display:\s*none/);
   });
 
+  it("wraps the label only between words and keeps the full text in the title", () => {
+    const label = css.match(/\[data-layout="compact"\] \.label\s*{[^}]*}/)![0];
+    expect(label).toMatch(/overflow-wrap:\s*normal/);
+    expect(label).toMatch(/text-overflow:\s*ellipsis/);
+    expect(label).not.toMatch(/anywhere|break-all|break-word/);
+    render(<StatTile layout="compact" label="Employees" value="12" />);
+    expect(screen.getByText("Employees")).toHaveAttribute("title", "Employees");
+  });
+
+  it("sets no title outside the compact layout", () => {
+    render(<StatTile label="Employees" value="12" />);
+    expect(screen.getByText("Employees")).not.toHaveAttribute("title");
+  });
+
   it("has no axe violations as a link", async () => {
     const { container } = render(<StatTile layout="compact" label="Open" value="12" href="#x" />);
     expect(await axe(container)).toHaveNoViolations();

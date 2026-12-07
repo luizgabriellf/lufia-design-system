@@ -5109,3 +5109,35 @@ test.describe("tabs selected label contrast", () => {
     }
   }
 });
+
+test.describe("stat tile compact label", () => {
+  test("a long single-word label never breaks inside the word and stays within the tile", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await openStory(page, "components-data-display-statstrip--long-words");
+    const labels = page.locator('[data-layout="compact"] > div > span:first-child');
+    await expect(labels).toHaveCount(3);
+    for (let i = 0; i < 3; i++) {
+      const label = labels.nth(i);
+      const lines = await label.evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+      });
+      expect(lines).toBe(1);
+      const { scroll, client, tile, labelWidth } = await label.evaluate((el) => ({
+        scroll: el.scrollWidth,
+        client: el.clientWidth,
+        tile: el.closest<HTMLElement>('[data-layout="compact"]')!.getBoundingClientRect().width,
+        labelWidth: el.getBoundingClientRect().width,
+      }));
+      expect(labelWidth).toBeLessThanOrEqual(tile);
+      // Only the word longer than the max tile size is cut, and it keeps the full text in the title.
+      if (scroll > client) await expect(label).toHaveAttribute("title", /\w{10}/);
+    }
+    // "Employees" fits by growing the tile: its text is whole.
+    const first = labels.first();
+    expect(await first.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  });
+});

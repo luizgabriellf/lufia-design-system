@@ -43,6 +43,16 @@ export const FewTiles: Story = {
     </StatStrip>
   ),
 };
+/** Long single-word labels never break inside the word: the tile grows up to its max size, and a longer word is cut with an ellipsis. */
+export const LongWords: Story = {
+  render: (args) => (
+    <StatStrip {...args}>
+      <StatTile layout="compact" label="Employees" value="128" />
+      <StatTile layout="compact" label="Establishments" value="14" />
+      <StatTile layout="compact" label="Internationalisation" value="3" />
+    </StatStrip>
+  ),
+};
 export const Phone320: Story = {
   render: (args) => <StatStrip {...args}>{tiles}</StatStrip>,
   globals: { viewport: { value: "w320", isRotated: false } },

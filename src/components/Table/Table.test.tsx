@@ -3,6 +3,8 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef, type ReactNode } from "react";
 import { axe } from "../../test/axe";
+import { PlusIcon } from "../Icon/icons";
+import { IconButton } from "../IconButton";
 import { LufiaProvider, type LinkComponent } from "../LufiaProvider";
 import { Pagination } from "../Pagination";
 import { SortableTh } from "../SortableTh";
@@ -1397,11 +1399,52 @@ describe("Table stacking width and column minimums", () => {
   it("moves a lone actions control into the card header, and breaks long values anywhere", () => {
     const flat = css.replace(/\s+/g, " ");
     expect(flat).toMatch(
-      /tr:has\(> \[data-primary\]\):not\(:has\(> \[data-card-slot="corner"\]\)\) > td\[data-actions\]:not\(\[data-wrap\], :has\(> \* \+ \*\)\) \{ position: absolute; inset-block-start: var\(--lufia-space-2\); inset-inline-end: var\(--lufia-space-2\);/,
+      /tr:has\(> \[data-primary\]\):not\(:has\(> \[data-card-slot="corner"\]\)\) > td\[data-actions\]:not\(\[data-wrap\], :has\(> \* \+ \*\)\):has\(> \[data-icon-only\], > \* > \[data-icon-only\]\) \{ position: absolute; inset-block-start: var\(--lufia-space-2\); inset-inline-end: var\(--lufia-space-2\);/,
     );
     expect(flat).toMatch(
       /> \.cellValue \{ display: block; min-inline-size: 0; overflow-wrap: anywhere; hyphens: manual;/,
     );
+  });
+
+  it("pins only an icon-only lone actions control to the card corner, not a labelled one", () => {
+    const flat = css.replace(/\s+/g, " ");
+    // The corner rule and the title's reserve rule both carry the icon-only condition.
+    const loneIconOnly = ":has(> * + *)):has(> [data-icon-only], > * > [data-icon-only])";
+    expect(flat.split(loneIconOnly).length - 1).toBe(2);
+    expect(flat).not.toMatch(
+      /td\[data-actions\]:not\(\[data-wrap\], :has\(> \* \+ \*\)\) \{ position: absolute/,
+    );
+
+    render(
+      <Table caption="Projects" responsive="cards">
+        <TableHead>
+          <TableRow>
+            <Th>Project</Th>
+            <Th actions label="Actions" />
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          <TableRow>
+            <Td primary label="Project">
+              Harbour redesign
+            </Td>
+            <Td actions data-testid="icon">
+              <IconButton icon={<PlusIcon />} aria-label="More" />
+            </Td>
+          </TableRow>
+          <TableRow>
+            <Td primary label="Project">
+              Quay
+            </Td>
+            <Td actions data-testid="labelled">
+              <button type="button">Request approval</button>
+            </Td>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+    expect(screen.getByTestId("icon").querySelector("[data-icon-only]")).not.toBeNull();
+    expect(screen.getByTestId("labelled").querySelector("[data-icon-only]")).toBeNull();
   });
 
   it("applies a column minimum in table layout and drops it in card mode", () => {
