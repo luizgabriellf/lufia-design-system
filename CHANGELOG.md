@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.94.1
+
+### Patch Changes
+
+- [#345](https://github.com/luizgabriellf/lufia-design-system/pull/345) [`c7c05be`](https://github.com/luizgabriellf/lufia-design-system/commit/c7c05beda6f67a5aeb0c00ad6e54e8bcd1a55559) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - Fix three layout gaps. `StatTile layout="compact"` wraps its label only between words: a long single word grows the tile up to `--lufia-stat-tile-compact-max-size`, then is cut with an ellipsis, and a string label is also set as the `title`. In the card layout of `Table`, only a lone icon-only `Td actions` control (an `IconButton`, or a wrapper holding one) is pinned to the card corner, so a labelled button no longer covers the title. `Checkbox` reads `--lufia-checkbox-align-self` for its placement in a centring flex parent, and a story shows it.
+
 ## 0.94.0
 
 ### Minor Changes
