@@ -105,6 +105,10 @@ All of these apply in card mode only; table layout and `responsive="scroll"` ign
   one line in this layout, so a long pill (a date, a status) takes a line of its own instead of wrapping onto two, while
   short pills and text still pair up. This needs no prop. A pill longer than the whole card still overflows; give that one
   `Badge wrap`, which opts it back in to wrapping.
+- **A lone icon-only `Td actions` control.** In a card with a `primary` cell, a lone `IconButton` (or a menu trigger that wraps
+  one, such as `MoreActions`) moves to the top end corner. A labelled control, several controls, a cell with `after` content or
+  a `wrap` cell flow in the card body, so a wide button never covers the title. A custom icon-only control opts in to the corner
+  by carrying `data-icon-only`.
 - **`cardSlot="corner"` on `Td`.** The cell leaves the flow and is pinned to the card's top end corner (a drag handle or an
   overflow menu), so it adds no line of its own and a cell with no `label` leaves no gap. It uses logical properties and
   mirrors in right-to-left. The `primary` cell reserves room beside it (`--table-corner-reserve`, default 2rem, wide enough for

@@ -310,8 +310,16 @@
   display: none;
 }
 
+/* The label wraps only between words, never inside one ("EMPLOYEE" + "S"). Its longest word sets the tile's min-content width,
+   so a long single word grows the tile up to the max size above; past that the word is cut with an ellipsis (the full
+   label stays in the DOM and in the title). */
 .root[data-layout="compact"] .label {
   min-block-size: 0;
+  min-inline-size: 0;
+  overflow: hidden;
+  overflow-wrap: normal;
+  text-overflow: ellipsis;
+  word-break: normal;
 }
 
 .root[data-layout="compact"] .value {

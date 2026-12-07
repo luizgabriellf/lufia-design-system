@@ -760,6 +760,33 @@ export const CardLongLabelsAndBadges: Story = {
 };
 
 /** A wide table with few columns: the actions column is as wide as its buttons and sits at the end edge. */
+/** A lone icon-only control (here an `IconButton`) in a card is pinned to the top end corner; a labelled button is not. */
+export const CardCornerIconAction: Story = {
+  render: (args) => (
+    <Table {...args}>
+      <TableHead>
+        <TableRow>
+          <Th>Project</Th>
+          <Th>Owner</Th>
+          <Th actions label="Actions" />
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        {projects.slice(0, 3).map((project) => (
+          <TableRow key={project.id}>
+            <Td primary label="Project">
+              {project.name}
+            </Td>
+            <Td label="Owner">{project.owner}</Td>
+            <Td actions>
+              <IconButton icon={<PlusIcon />} aria-label={`More for ${project.name}`} />
+            </Td>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  ),
+};
 export const FewColumnsActions: Story = {
   render: (args) => (
     <Table {...args}>

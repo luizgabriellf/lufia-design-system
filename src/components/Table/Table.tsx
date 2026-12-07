@@ -369,7 +369,10 @@ export type TdProps = Omit<ComponentProps<"td">, "role"> & {
    * the cell that identifies the row, usually the first.
    */
   rowHeader?: boolean;
-  /** The row's buttons and links, laid out in a wrapping row. Never activates the row. */
+  /**
+   * The row's buttons and links, laid out in a wrapping row. Never activates the row. In card mode a lone icon-only control
+   * (`IconButton`, or a wrapper holding one) is pinned to the card's top end corner; a labelled control flows in the card body.
+   */
   actions?: boolean;
   /**
    * With `actions`: in table layout, lets the controls wrap onto a second line (end-aligned, with a gap) instead of

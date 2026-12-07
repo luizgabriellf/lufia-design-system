@@ -129,7 +129,7 @@ Other native element attributes pass through to the root element.
 | `minWidth` | `string \| number` | no |  | The narrowest this cell's column may get in table layout (a number is pixels, a string any CSS length). See `Th`. |
 | `primary` | `boolean` | no |  | The row's identity: bolder, and the title of the card. Usually the first cell. |
 | `rowHeader` | `boolean` | no |  | Renders the cell as the row's header (`<th scope="row">`, `role="rowheader"`) instead of a `<td>`, so assistive technology announces it as the name of every other cell in the row. It keeps the look of a body cell (not the column-header capitals) and every other prop works as on a plain `Td`; with `primary` it is the card's title. Use it on the cell that identifies the row, usually the first. |
-| `actions` | `boolean` | no |  | The row's buttons and links, laid out in a wrapping row. Never activates the row. |
+| `actions` | `boolean` | no |  | The row's buttons and links, laid out in a wrapping row. Never activates the row. In card mode a lone icon-only control (`IconButton`, or a wrapper holding one) is pinned to the card's top end corner; a labelled control flows in the card body. |
 | `wrap` | `boolean` | no |  | With `actions`: in table layout, lets the controls wrap onto a second line (end-aligned, with a gap) instead of keeping one line that can force a sideways scroll at mid widths. With room the controls still share one line; they wrap only when the table would overflow. Default off: the cell shrinks to its buttons. Use it for up to two or three short actions; for more than two text actions prefer one overflow menu in the cell. Card mode already wraps. |
 | `stretch` | `boolean` | no |  | Card mode only: lets block content take the whole width of the value slot (a progress bar, a `flex: 1` child). By default the value is start-aligned and as wide as its content, which keeps a `Badge` or short text at its natural size but shrinks a block child that relies on stretching to its minimum width. Set it on cells whose content is block-level; leave it off for badges and text. Needs a `label`. |
 | `cardSpan` | `"full"` | no |  | Card mode only, with `cardLayout="grid"`: `full` makes the cell span every column, for a wide value. Without the grid layout every cell already has the full width. |
@@ -300,6 +300,7 @@ buttons that wrap well.
 - `components-data-display-table--scroll-margin`
 - `components-data-display-table--scroll-margin-on-phone`
 - `components-data-display-table--card-long-labels-and-badges`
+- `components-data-display-table--card-corner-icon-action`
 - `components-data-display-table--few-columns-actions`
 - `components-data-display-table--flush-translucent-surface`
 - `components-data-display-table--numeric-and-wrapping-actions`

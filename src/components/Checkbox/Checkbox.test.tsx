@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
@@ -60,5 +61,12 @@ describe("Checkbox", () => {
   it("has no axe violations", async () => {
     const { container } = render(<Checkbox label="I agree" hint="Hint" error="Error" required />);
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("Checkbox placement", () => {
+  it("lets a container move the root with --lufia-checkbox-align-self, auto by default", () => {
+    const css = readFileSync("src/components/Checkbox/Checkbox.module.css", "utf8");
+    expect(css).toMatch(/\.root\s*{[^}]*align-self:\s*var\(--lufia-checkbox-align-self, auto\)/);
   });
 });

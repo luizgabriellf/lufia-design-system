@@ -51,7 +51,7 @@ The standard trade-off of the pattern: text in the tile cannot be selected with 
 
 ### As a filter
 
-For a phone with several figures, `layout="compact"` makes a small tile as wide as its content (no sparkline, hint or accent dash). Put compact tiles in a [`StatStrip`](?path=/docs/components-data-display-statstrip--docs) so they scroll sideways in one row instead of stacking. `--lufia-stat-tile-compact-min-size`, `--lufia-stat-tile-compact-max-size` and `--lufia-stat-tile-compact-value-size` size them.
+For a phone with several figures, `layout="compact"` makes a small tile as wide as its content (no sparkline, hint or accent dash). Put compact tiles in a [`StatStrip`](?path=/docs/components-data-display-statstrip--docs) so they scroll sideways in one row instead of stacking. `--lufia-stat-tile-compact-min-size`, `--lufia-stat-tile-compact-max-size` and `--lufia-stat-tile-compact-value-size` size them. The label wraps only between words, never inside one: a long single word grows the tile up to the max size, and a longer word is cut with an ellipsis (the full text stays in the page and, for a string label, in the `title`).
 
 <Canvas of={Stories.Compact} />
 

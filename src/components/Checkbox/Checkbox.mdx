@@ -57,6 +57,15 @@ of the click target.
 
 An invalid checkbox has a red border, and the message below has an icon and text, so the state never relies on colour alone.
 
+### Placement in a centring container
+
+The root is a column flex box (row, hint, error). A flex parent with `align-items: center` centres that whole box on its cross
+axis, as it does any item. To keep it at the start edge set `--lufia-checkbox-align-self: flex-start` (or `start` in a grid) on
+the checkbox. It is not the default: in a row toolbar `flex-start` would pin the box to the top instead of centring it with its
+neighbours, and in a column form it would stop the row from filling the width.
+
+<Canvas of={Stories.InCentredToolbar} />
+
 ### All themes
 
 <Canvas of={Stories.AllThemes} />

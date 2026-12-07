@@ -3280,7 +3280,10 @@ test.describe("table", () => {
           const button = cell.querySelector("button")!.getBoundingClientRect();
           const rtl = getComputedStyle(cell).direction === "rtl";
           const padding = parseFloat(getComputedStyle(cell).paddingInlineEnd);
+          const title = cell.parentElement!.querySelector("[data-primary]")!.getBoundingClientRect();
           return {
+            position: getComputedStyle(cell).position,
+            overlapsTitle: button.top < title.bottom && button.bottom > title.top,
             table: getComputedStyle(cell.parentElement!).display === "table-row",
             cellWidth: cellBox.width,
             buttonWidth: button.width,
@@ -3294,10 +3297,11 @@ test.describe("table", () => {
           expect(result.cellWidth, dir).toBeLessThan(result.buttonWidth + 80);
           expect(Math.abs(result.gap - result.padding), dir).toBeLessThanOrEqual(2);
         } else {
-          // Card mode: a lone control sits in the card header at the end edge, not in a row of its own.
+          // Card mode: a lone labelled control flows in the card body (it is not pinned to the corner, so it cannot
+          // cover the title).
           expect(result.table, dir).toBe(false);
-          expect(result.cellWidth, dir).toBeLessThan(result.buttonWidth + 80);
-          expect(result.gap, dir).toBeLessThan(16);
+          expect(result.position, dir).not.toBe("absolute");
+          expect(result.overlapsTitle, dir).toBe(false);
         }
       }
     });
@@ -5107,5 +5111,59 @@ test.describe("tabs selected label contrast", () => {
         expect(violations).toEqual([]);
       });
     }
+  }
+});
+
+test.describe("stat tile compact label", () => {
+  test("a long single-word label never breaks inside the word and stays within the tile", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await openStory(page, "components-data-display-statstrip--long-words");
+    const labels = page.locator('[data-layout="compact"] > div > span:first-child');
+    await expect(labels).toHaveCount(3);
+    for (let i = 0; i < 3; i++) {
+      const label = labels.nth(i);
+      const lines = await label.evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+      });
+      expect(lines).toBe(1);
+      const { scroll, client, tile, labelWidth } = await label.evaluate((el) => ({
+        scroll: el.scrollWidth,
+        client: el.clientWidth,
+        tile: el.closest<HTMLElement>('[data-layout="compact"]')!.getBoundingClientRect().width,
+        labelWidth: el.getBoundingClientRect().width,
+      }));
+      expect(labelWidth).toBeLessThanOrEqual(tile);
+      // Only the word longer than the max tile size is cut, and it keeps the full text in the title.
+      if (scroll > client) await expect(label).toHaveAttribute("title", /\w{10}/);
+    }
+    // "Employees" fits by growing the tile: its text is whole.
+    const first = labels.first();
+    expect(await first.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  });
+});
+
+test.describe("table card corner action", () => {
+  for (const dir of ["ltr", "rtl"] as const) {
+    test(`at 390px a lone icon-only actions control is pinned to the card corner (${dir})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 900 });
+      await openStory(
+        page,
+        "components-data-display-table--card-corner-icon-action",
+        "default",
+        "light",
+        dir,
+      );
+      const result = await page.evaluate(() => {
+        const cell = document.querySelector<HTMLElement>("#storybook-root tbody td[data-actions]")!;
+        return { position: getComputedStyle(cell).position };
+      });
+      expect(result.position).toBe("absolute");
+    });
   }
 });
