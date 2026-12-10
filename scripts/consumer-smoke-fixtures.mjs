@@ -111,7 +111,7 @@ export const FIXTURES = {
     daysLabel: `"x"`,
     slotsLabel: `"x"`,
     emptyDayLabel: `"x"`,
-    noSlotsLabel: `"x"`,
+    noDaysLabel: `"x"`,
   },
   Sparkline: { values: `[1, 3, 2]` },
   Table: { children: `<tbody><tr><td>Cell</td></tr></tbody>`, caption: `"x"` },

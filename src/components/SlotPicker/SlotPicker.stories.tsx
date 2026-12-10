@@ -42,7 +42,7 @@ const meta = {
     slotsLabel: "Available times",
     timezoneLabel: "Times shown in your time zone (UTC+1)",
     emptyDayLabel: "No times are free on this day.",
-    noSlotsLabel: "There are no times to book right now.",
+    noDaysLabel: "There are no times to book right now.",
   },
 } satisfies Meta<typeof SlotPicker>;
 
@@ -95,6 +95,37 @@ export const InsideForm: Story = {
 export const Phone320: Story = {
   args: { defaultValue: "2030-03-14T10:00" },
   globals: { viewport: { value: "w320", isRotated: false } },
+};
+/** Flush against the viewport edges, with no padding around it: the picker must not make the page overflow. */
+export const FullBleed: Story = {
+  args: { defaultValue: "2030-03-14T10:00" },
+  parameters: { layout: "fullscreen" },
+  globals: { viewport: { value: "w320", isRotated: false } },
+  // The preview surface pads every story: cancel it so the picker really touches the viewport edges.
+  decorators: [
+    (Story) => (
+      <div style={{ margin: "calc(var(--lufia-space-4) * -1)" }}>
+        <Story />
+      </div>
+    ),
+  ],
+};
+/** Required, with a hint, inside a form: submitting with nothing chosen shows the message. */
+export const RequiredWithHint: Story = {
+  args: {
+    name: "slot",
+    required: true,
+    requiredMessage: "Choose a time to continue.",
+    hint: "You can change it later.",
+  },
+  render: (args) => (
+    <form onSubmit={(event) => event.preventDefault()} style={{ display: "grid", gap: "1rem" }}>
+      <SlotPicker {...args} />
+      <div>
+        <button type="submit">Book</button>
+      </div>
+    </form>
+  ),
 };
 export const RightToLeft: Story = {
   decorators: [

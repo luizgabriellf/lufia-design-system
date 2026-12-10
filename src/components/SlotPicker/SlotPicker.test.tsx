@@ -24,7 +24,7 @@ const props = {
   slotsLabel: "Available times",
   timezoneLabel: "Times in Lisbon",
   emptyDayLabel: "Nothing free",
-  noSlotsLabel: "Nothing to book",
+  noDaysLabel: "Nothing to book",
 };
 
 describe("SlotPicker", () => {
@@ -190,6 +190,174 @@ describe("SlotPicker", () => {
     expect(group()).not.toHaveAttribute("data-entering");
     fireEvent.click(screen.getByRole("radio", { name: "Wed 13" }));
     expect(group()).toHaveAttribute("data-entering");
+  });
+
+  it("does not submit a chosen key that is no longer an enabled slot of days", () => {
+    const { container, rerender } = render(
+      <form>
+        <SlotPicker {...props} name="slot" defaultValue="d1-1000" />
+      </form>,
+    );
+    const form = container.querySelector("form")!;
+    expect(new FormData(form).get("slot")).toBe("d1-1000");
+    const taken = days.map((d) => ({
+      ...d,
+      slots: d.slots.map((s) => (s.key === "d1-1000" ? { ...s, disabled: true } : s)),
+    }));
+    rerender(
+      <form>
+        <SlotPicker {...props} days={taken} name="slot" defaultValue="d1-1000" />
+      </form>,
+    );
+    expect(new FormData(form).has("slot")).toBe(false);
+    const dropped = days.map((d) => ({ ...d, slots: d.slots.filter((s) => s.key !== "d1-1000") }));
+    rerender(
+      <form>
+        <SlotPicker {...props} days={dropped} name="slot" defaultValue="d1-1000" />
+      </form>,
+    );
+    expect(new FormData(form).has("slot")).toBe(false);
+  });
+
+  it("never reports an empty day key on a form reset, and reports a real defaultDay once", async () => {
+    const user = userEvent.setup();
+    const onDayChange = vi.fn();
+    const { container, rerender } = render(
+      <form>
+        <SlotPicker {...props} onDayChange={onDayChange} />
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    await user.click(screen.getByRole("radio", { name: "Wed 13" }));
+    onDayChange.mockClear();
+    await user.click(screen.getByRole("button", { name: "Reset" }));
+    expect(onDayChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("radio", { name: "Mon 11" })).toHaveAttribute("aria-checked", "true");
+    rerender(
+      <form>
+        <SlotPicker {...props} defaultDay="d3" onDayChange={onDayChange} />
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    await user.click(screen.getByRole("radio", { name: "Mon 11" }));
+    onDayChange.mockClear();
+    await user.click(screen.getByRole("button", { name: "Reset" }));
+    expect(onDayChange).toHaveBeenCalledExactlyOnceWith("d3");
+    expect(container.querySelector('[aria-checked="true"]')).toHaveTextContent("Wed 13");
+  });
+
+  it("animates only the day change the user made, not one the parent makes afterwards", async () => {
+    const user = userEvent.setup();
+    function Harness() {
+      const [day, setDay] = useState("d1");
+      return (
+        <>
+          <SlotPicker {...props} day={day} onDayChange={setDay} />
+          <button onClick={() => setDay("d3")}>Parent</button>
+        </>
+      );
+    }
+    render(<Harness />);
+    const group = () => screen.getByRole("radiogroup", { name: "Available times" });
+    await user.click(screen.getByRole("radio", { name: "Tue 12" }));
+    await user.click(screen.getByRole("radio", { name: "Mon 11" }));
+    expect(group()).toHaveAttribute("data-entering");
+    await user.click(screen.getByRole("button", { name: "Parent" }));
+    expect(screen.getByRole("radio", { name: "Wed 13" })).toHaveAttribute("aria-checked", "true");
+    expect(group()).not.toHaveAttribute("data-entering");
+  });
+
+  it("keeps the shown day when a re-fetch takes its free slots, until the user changes it", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<SlotPicker {...props} />);
+    expect(screen.getByRole("radio", { name: "Mon 11" })).toHaveAttribute("aria-checked", "true");
+    const refetched = days.map((d) =>
+      d.key === "d1" ? { ...d, slots: d.slots.map((s) => ({ ...s, disabled: true })) } : d,
+    );
+    rerender(<SlotPicker {...props} days={refetched} />);
+    expect(screen.getByRole("radio", { name: "Mon 11" })).toHaveAttribute("aria-checked", "true");
+    await user.click(screen.getByRole("radio", { name: "Wed 13" }));
+    rerender(<SlotPicker {...props} days={refetched.map((d) => ({ ...d }))} />);
+    expect(screen.getByRole("radio", { name: "Wed 13" })).toHaveAttribute("aria-checked", "true");
+    // The shown day disappears from days: another one is shown.
+    rerender(<SlotPicker {...props} days={days.filter((d) => d.key !== "d3")} />);
+    expect(screen.getByRole("radio", { name: "Mon 11" })).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("marks the day that holds the chosen slot while another day is shown", async () => {
+    const user = userEvent.setup();
+    render(<SlotPicker {...props} defaultValue="d1-1000" />);
+    expect(screen.getByRole("radio", { name: "Mon 11" })).toHaveAttribute("data-has-value");
+    await user.click(screen.getByRole("radio", { name: "Wed 13" }));
+    expect(screen.getByRole("radio", { name: "Mon 11" })).toHaveAttribute("data-has-value");
+    expect(screen.getByRole("radio", { name: "Wed 13" })).not.toHaveAttribute("data-has-value");
+    await user.click(screen.getByRole("radio", { name: "14:00" }));
+    expect(screen.getByRole("radio", { name: "Mon 11" })).not.toHaveAttribute("data-has-value");
+    expect(screen.getByRole("radio", { name: "Wed 13" })).toHaveAttribute("data-has-value");
+  });
+
+  it("follows a controlled day: a parent that refuses or overrides it wins", async () => {
+    const user = userEvent.setup();
+    const onDayChange = vi.fn();
+    const { rerender } = render(<SlotPicker {...props} day="d1" onDayChange={onDayChange} />);
+    await user.click(screen.getByRole("radio", { name: "Wed 13" }));
+    expect(onDayChange).toHaveBeenCalledWith("d3");
+    expect(screen.getByRole("radio", { name: "Mon 11" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.queryByRole("radio", { name: "14:00" })).not.toBeInTheDocument();
+    rerender(<SlotPicker {...props} day="d3" onDayChange={onDayChange} />);
+    expect(screen.getByRole("radio", { name: "14:00" })).toBeInTheDocument();
+  });
+
+  it("keeps one status region mounted and changes its text", async () => {
+    const user = userEvent.setup();
+    render(<SlotPicker {...props} />);
+    const status = screen.getByRole("status");
+    expect(status).toBeEmptyDOMElement();
+    await user.click(screen.getByRole("radio", { name: "Tue 12" }));
+    expect(screen.getByRole("status")).toBe(status);
+    expect(status).toHaveTextContent("Nothing free");
+    await user.click(screen.getByRole("radio", { name: "Mon 11" }));
+    expect(status).toBeEmptyDOMElement();
+  });
+
+  it("refuses a required form until an enabled slot is chosen, and shows the message", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <form>
+        <SlotPicker {...props} required requiredMessage="Pick a time" name="slot" />
+      </form>,
+    );
+    const form = container.querySelector("form")!;
+    expect(screen.getByRole("radiogroup", { name: "Available times" })).toHaveAttribute(
+      "aria-required",
+      "true",
+    );
+    expect(form.checkValidity()).toBe(false);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Pick a time");
+    expect(screen.getByRole("radiogroup", { name: "Available times" })).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    await user.click(screen.getByRole("radio", { name: "10:00" }));
+    expect(form.checkValidity()).toBe(true);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("does not count a stale chosen key as satisfying required", () => {
+    const taken = days.map((d) => ({ ...d, slots: d.slots.map((s) => ({ ...s, disabled: true })) }));
+    const { container } = render(
+      <form>
+        <SlotPicker {...props} days={taken} required defaultValue="d1-1000" />
+      </form>,
+    );
+    expect(container.querySelector("form")!.checkValidity()).toBe(false);
+  });
+
+  it("links hint and error to the slots", () => {
+    render(<SlotPicker {...props} hint="Pick one" error="Not available" />);
+    const group = screen.getByRole("radiogroup", { name: "Available times" });
+    expect(group).toHaveAccessibleDescription("Times in Lisbon Pick one Not available");
+    expect(group).toHaveAttribute("aria-invalid", "true");
   });
 
   it("has no axe violations", async () => {

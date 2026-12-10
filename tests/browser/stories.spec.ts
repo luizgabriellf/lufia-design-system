@@ -1523,6 +1523,32 @@ test.describe("slot picker", () => {
     });
   }
 
+  test("flush against the viewport at 320px the page does not overflow", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await openStory(page, "components-forms-slotpicker--full-bleed");
+    await expect(page.getByRole("radiogroup", { name: "Available times" })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test("under forced colors the chosen slot keeps its focus outline", async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await openStory(page, "components-forms-slotpicker--preselected");
+    const chosen = page.getByRole("radio", { name: "10:00" });
+    await chosen.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(chosen).toBeFocused();
+    const outline = await chosen.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { style: style.outlineStyle, width: parseFloat(style.outlineWidth) };
+    });
+    expect(outline.style).not.toBe("none");
+    expect(outline.width).toBeGreaterThanOrEqual(2);
+  });
+
   test("at 320px the row of days scrolls inside the component and the arrows keep focus on a visible day", async ({
     page,
   }) => {

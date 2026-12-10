@@ -39,7 +39,7 @@ import { SlotPicker } from "@lufia/design-system/components/SlotPicker";
   slotsLabel="Available times"
   timezoneLabel="Times shown in your time zone"
   emptyDayLabel="No times are free on this day."
-  noSlotsLabel="There are no times to book right now."
+  noDaysLabel="There are no times to book right now."
   value={slot}
   onValueChange={setSlot}
 />;
@@ -68,7 +68,32 @@ the chosen slot (a slot is shown as chosen only on its own day). Clear it in `on
 
 ### Inside a form
 
+With `name`, the chosen slot key is submitted. Only an enabled slot that is still in `days` counts: if a re-fetch drops the
+chosen slot or marks it taken, nothing is submitted and `required` is no longer satisfied. A form reset goes back to
+`defaultValue` and `defaultDay`; it reports `defaultDay` through `onDayChange` only when it is a day in `days`.
+
 <Canvas of={Stories.InsideForm} />
+
+### Required, hint and error
+
+`required` makes a form refuse to submit while no enabled slot is chosen and shows `requiredMessage` (or the browser's own);
+it sets `aria-required` on the slots. There is no visible label for a required glyph, so mark the field in the surrounding form.
+`hint` and `error` sit under the picker and are linked to the slots with `aria-describedby`.
+
+<Canvas of={Stories.RequiredWithHint} />
+
+### Messages
+
+`emptyDayLabel` replaces the slot grid when the shown day has no slots (a day whose slots are all taken still shows them,
+struck through). `noDaysLabel` replaces the whole picker when `days` is empty. Both are written into one `role="status"`
+region that stays mounted, so a change of text is announced.
+
+### The shown day
+
+Without `day`, the picker shows the day of the chosen slot, else the first day with a free slot, and then keeps that day
+while it is in `days`, even if a re-fetch takes its free slots. A slot the parent sets on another day does not move the shown
+day: control `day` for that. The day that holds the chosen slot carries `data-has-value` and a dot, so the choice stays
+visible while another day is browsed. Only a day the user chose animates the slots in.
 
 ### Narrow screens
 
@@ -110,6 +135,7 @@ each named by a required prop (`daysLabel`, `slotsLabel`).
   and the arrow keys skip it. It is also struck through, so the state is not only a lower opacity.
 - `timezoneLabel` is visible text above the slots and the slot group's description, so it is read with the group.
 - The empty and no-slots messages are `role="status"`, so they are announced when they replace the grid.
+- The dot on the day that holds the chosen slot is decorative; assistive technology finds the choice by opening that day.
 - Days and slots are at least `--lufia-target-touch` tall; days are at least that wide. Focus is a visible ring; under
   `forced-colors` the chosen item keeps a `Highlight` border.
 - The slots of a day the user just chose rise in (opacity and a small `transform`, `--lufia-motion-duration-enter`). Nothing

@@ -121,7 +121,7 @@ export default function ClientSmoke() {
       <section data-smoke="Select"><Select_Select /></section>
       <section data-smoke="SetupGuide"><SetupGuide_SetupGuide steps={[{ key: "a", title: "Step", status: "todo" }]} formatProgress={(done, total) => done + " of " + total} statusLabels={{ todo: "To do", done: "Done", pending: "Waiting", unavailable: "Unavailable" }} title={"x"} progressLabel={"x"} /></section>
       <section data-smoke="SetupGuideDock"><SetupGuideDock_SetupGuideDock label={"x"} done={1} total={1} panelLabel={"x"} closeLabel={"x"}>{"x"}</SetupGuideDock_SetupGuideDock></section>
-      <section data-smoke="SlotPicker"><SlotPicker_SlotPicker days={[{ key: "d", label: "D", slots: [{ key: "s", label: "S" }] }]} daysLabel={"x"} slotsLabel={"x"} emptyDayLabel={"x"} noSlotsLabel={"x"} /></section>
+      <section data-smoke="SlotPicker"><SlotPicker_SlotPicker days={[{ key: "d", label: "D", slots: [{ key: "s", label: "S" }] }]} daysLabel={"x"} slotsLabel={"x"} emptyDayLabel={"x"} noDaysLabel={"x"} /></section>
       <section data-smoke="SortableTh"><SortableTh_SortableTh dir={"asc"} label={"x"} active={false} onSort={() => {}} /></section>
       <section data-smoke="Stagger"><Stagger_Stagger /></section>
       <section data-smoke="Stepper"><Stepper_Stepper steps={[{ key: "a", label: "A" }, { key: "b", label: "B" }]} current={1} /></section>
