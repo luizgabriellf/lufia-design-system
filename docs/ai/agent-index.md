@@ -35,6 +35,7 @@ Shared UI comes from `@lufia/design-system`. Use a component listed here before 
 - SearchInput: onChange value defaultValue onValueChange onSearch debounceMs clearLabel +5
 - SegmentedToggle: label* options* value defaultValue onValueChange allowDeselect onDeselect +4
 - Select: size variant options groups placeholder allowEmpty invalid
+- SlotPicker: days* daysLabel* slotsLabel* emptyDayLabel* noSlotsLabel* value defaultValue +7
 - Switch: label* name defaultChecked hint error checked onCheckedChange +1 | also SwitchInput
 - TextInput: size prefix suffix invalid
 - Textarea: invalid showCount formatCount formatCountAnnouncement autoSize maxRows rootClassName

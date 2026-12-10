@@ -1,0 +1,138 @@
+import { Meta, Canvas, Controls } from "@storybook/addon-docs/blocks";
+import { DocHeader, Section } from "../../docs/blocks/page";
+import * as Stories from "./SlotPicker.stories";
+
+<Meta of={Stories} />
+
+<DocHeader
+  name="SlotPicker"
+  status="beta"
+  sections={["overview", "examples", "props", "accessibility", "guidelines"]}
+/>
+
+<Section id="overview">
+
+Pick a day, then one of that day's time slots. A scrollable row of day buttons sits above a grid of the chosen day's slots,
+with a caption that names the time zone. The app computes the days and slots and formats every label; the component only
+renders and selects, and does no date, time or time zone math.
+
+<Canvas of={Stories.Default} />
+
+### Usage
+
+```tsx
+import { SlotPicker } from "@lufia/design-system/components/SlotPicker";
+
+<SlotPicker
+  days={[
+    {
+      key: "2030-03-11",
+      label: "Mon 11",
+      slots: [
+        { key: "2030-03-11T09:00", label: "09:00" },
+        { key: "2030-03-11T09:30", label: "09:30", disabled: true },
+      ],
+    },
+    { key: "2030-03-12", label: "Tue 12", slots: [] },
+  ]}
+  daysLabel="Choose a day"
+  slotsLabel="Available times"
+  timezoneLabel="Times shown in your time zone"
+  emptyDayLabel="No times are free on this day."
+  noSlotsLabel="There are no times to book right now."
+  value={slot}
+  onValueChange={setSlot}
+/>;
+```
+
+Strings in the snippet are plain literals. In your app they arrive through props from whatever copy or i18n layer you use.
+With `name`, the chosen slot key is submitted with a plain form.
+
+</Section>
+
+<Section id="examples">
+
+### Preselected, empty day and taken slots
+
+<Canvas of={Stories.Preselected} />
+<Canvas of={Stories.EmptyDay} />
+<Canvas of={Stories.TakenSlots} />
+<Canvas of={Stories.NothingToBook} />
+
+### Controlled
+
+`value` and `onValueChange` hold the chosen slot key; `day` and `onDayChange` hold the shown day. Choosing a day never changes
+the chosen slot (a slot is shown as chosen only on its own day). Clear it in `onDayChange` if the app wants one slot at a time.
+
+<Canvas of={Stories.Controlled} />
+
+### Inside a form
+
+<Canvas of={Stories.InsideForm} />
+
+### Narrow screens
+
+The row of days scrolls inside the component and the slot grid drops to fewer columns, so the page never overflows at 320 px.
+
+<Canvas of={Stories.Phone320} />
+
+### All themes
+
+<Canvas of={Stories.AllThemes} />
+
+</Section>
+
+<Section id="props">
+
+<Controls of={Stories.Default} />
+
+</Section>
+
+<Section id="accessibility">
+
+### Form events
+
+When the user chooses a slot (a click or an arrow key), a bubbling `input` Event and then a bubbling `change` Event are dispatched from the hidden input (from the root when there is no `name`), after the new value is in the DOM. A native listener on the `<form>` or a React `onInput` sees it, as with native radios. A React `onChange` on the form does not fire: React ignores hidden inputs for `onChange`. Nothing is dispatched for a `value` set by the parent, a form reset, or choosing what is already chosen.
+
+### Accessibility
+
+Two WAI-ARIA APG [Radio Group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) patterns, one for the days and one for the slots,
+each named by a required prop (`daysLabel`, `slotsLabel`).
+
+| Key / action       | Behaviour                                                                                |
+| ------------------ | ---------------------------------------------------------------------------------------- |
+| Tab / Shift+Tab    | Enters a group at its chosen item (the first enabled one when none is); leaves it.       |
+| Right / Down arrow | Moves to the next enabled day or slot and chooses it. Wraps. Left and Right swap in RTL. |
+| Left / Up arrow    | Moves to the previous enabled day or slot and chooses it. Wraps.                         |
+| Space / click      | Chooses the focused day or slot.                                                         |
+
+- The chosen item has `aria-checked="true"`. A taken slot is a disabled radio: assistive technology announces it as unavailable
+  and the arrow keys skip it. It is also struck through, so the state is not only a lower opacity.
+- `timezoneLabel` is visible text above the slots and the slot group's description, so it is read with the group.
+- The empty and no-slots messages are `role="status"`, so they are announced when they replace the grid.
+- Days and slots are at least `--lufia-target-touch` tall; days are at least that wide. Focus is a visible ring; under
+  `forced-colors` the chosen item keeps a `Highlight` border.
+- The slots of a day the user just chose rise in (opacity and a small `transform`, `--lufia-motion-duration-enter`). Nothing
+  animates on first paint or for a day set by the parent, and the animation is removed under `prefers-reduced-motion`.
+
+</Section>
+
+<Section id="guidelines">
+
+### When to use
+
+- A visitor books a time: choose a day, then one of its free slots.
+
+### When not to use
+
+- Choosing a date or a time as free input: use `DateField`.
+- A few unrelated choices: use `RadioGroup` or `SegmentedToggle`.
+- A month calendar or a date range: there is no calendar component yet.
+
+### Content guidelines
+
+Day labels are short and parallel ("Mon 11"). Slot labels are the time only ("09:00"), in the visitor's time zone, formatted by
+the app. Say the zone once in `timezoneLabel` ("Times shown in Lisbon (WET)") rather than on every slot. Write the empty
+label as what to do next ("No times are free on this day. Try another day.").
+
+</Section>

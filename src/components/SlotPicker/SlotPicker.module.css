@@ -1,0 +1,157 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lufia-space-3);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* The row of days scrolls inside the component, so the page never overflows at 320px. */
+.days {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--lufia-space-2);
+  min-inline-size: 0;
+  padding: var(--lufia-space-1);
+  margin: calc(var(--lufia-space-1) * -1);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.day,
+.slot {
+  box-sizing: border-box;
+  min-block-size: var(--lufia-target-touch, 2.75rem);
+  margin: 0;
+  padding-block: var(--lufia-space-2);
+  padding-inline: var(--lufia-space-4);
+  color: var(--lufia-color-text-default);
+  background: var(--lufia-color-bg-surface);
+  border: var(--lufia-border-width-thin) solid var(--lufia-color-border-strong);
+  border-radius: var(--lufia-radius-control);
+  font: inherit;
+  font-size: var(--lufia-font-size-sm);
+  font-weight: var(--lufia-font-weight-semibold);
+  line-height: var(--lufia-font-line-height-tight);
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--lufia-motion-duration-instant) var(--lufia-motion-easing-out),
+    border-color var(--lufia-motion-duration-instant) var(--lufia-motion-easing-out),
+    transform var(--lufia-motion-duration-instant) var(--lufia-motion-easing-out);
+}
+
+.day {
+  flex: 0 0 auto;
+  min-inline-size: var(--lufia-target-touch, 2.75rem);
+  scroll-snap-align: start;
+  scroll-margin-inline: var(--lufia-space-4);
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(5.5rem, 100%), 1fr));
+  gap: var(--lufia-space-2);
+  min-inline-size: 0;
+}
+
+.slot {
+  min-inline-size: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.day[aria-checked="true"],
+.slot[aria-checked="true"] {
+  color: var(--lufia-color-text-accent);
+  background: var(--lufia-color-accent-subtle);
+  border-color: var(--lufia-color-accent-border);
+}
+
+.day:focus-visible,
+.slot:focus-visible {
+  outline: var(--lufia-border-width-thick) solid var(--lufia-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.day:disabled,
+.slot:disabled {
+  opacity: var(--lufia-opacity-disabled);
+  cursor: not-allowed;
+}
+
+/* A taken slot stays readable but is struck through, so the unavailable state is not only a lower opacity. */
+.slot:disabled {
+  color: var(--lufia-color-text-muted);
+  text-decoration: line-through;
+}
+
+.day:active:not(:disabled),
+.slot:active:not(:disabled) {
+  transform: scale(var(--lufia-motion-scale-press-subtle));
+}
+
+@media (hover: hover) {
+  .day:hover:not(:disabled, [aria-checked="true"]),
+  .slot:hover:not(:disabled, [aria-checked="true"]) {
+    border-color: var(--lufia-color-accent-border);
+  }
+}
+
+.zone {
+  margin: 0;
+  color: var(--lufia-color-text-default);
+  font-size: var(--lufia-font-size-sm);
+  font-weight: var(--lufia-font-weight-semibold);
+  line-height: var(--lufia-font-line-height-tight);
+}
+
+.empty {
+  margin: 0;
+  padding-block: var(--lufia-space-4);
+  color: var(--lufia-color-text-muted);
+  font-size: var(--lufia-font-size-sm);
+  line-height: var(--lufia-font-line-height-tight);
+}
+
+/* The slots of a day the user just chose rise in; the first paint does not animate. */
+.slots[data-entering] {
+  animation: slots-in var(--lufia-motion-duration-enter) var(--lufia-motion-easing-out);
+}
+
+/* The keyframes animate one end only, so the resting state is the end state. */
+@keyframes slots-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--lufia-motion-distance-nudge));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slots[data-entering] {
+    animation: none;
+  }
+
+  .day,
+  .slot {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .day[aria-checked="true"],
+  .slot[aria-checked="true"] {
+    border-color: Highlight;
+    outline: var(--lufia-border-width-thin) solid Highlight;
+  }
+
+  .slot:disabled {
+    color: GrayText;
+    border-color: GrayText;
+    opacity: 1;
+  }
+}

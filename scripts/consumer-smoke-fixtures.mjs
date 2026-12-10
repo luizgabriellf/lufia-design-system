@@ -106,6 +106,13 @@ export const FIXTURES = {
   },
   RadioGroup: { options: `[{ value: "a", label: "A" }]`, "aria-label": `"x"` },
   SegmentedToggle: { options: `[{ value: "a", label: "A" }]` },
+  SlotPicker: {
+    days: `[{ key: "d", label: "D", slots: [{ key: "s", label: "S" }] }]`,
+    daysLabel: `"x"`,
+    slotsLabel: `"x"`,
+    emptyDayLabel: `"x"`,
+    noSlotsLabel: `"x"`,
+  },
   Sparkline: { values: `[1, 3, 2]` },
   Table: { children: `<tbody><tr><td>Cell</td></tr></tbody>`, caption: `"x"` },
   StackedBar: { segments: `[{ key: "a", label: "A", value: 1 }]` },

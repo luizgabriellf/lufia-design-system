@@ -1505,6 +1505,42 @@ test.describe("segmented toggle narrow container", () => {
   });
 });
 
+test.describe("slot picker", () => {
+  for (const width of [320, 390, 1440] as const) {
+    test(`the page does not overflow and every target is touch-sized at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await openStory(page, "components-forms-slotpicker--default");
+      await expect(page.getByRole("radiogroup", { name: "Available times" })).toBeVisible();
+      const metrics = await page.evaluate(() => {
+        const radios = [...document.querySelectorAll<HTMLElement>('#storybook-root [role="radio"]')];
+        return {
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          smallest: Math.min(...radios.map((radio) => radio.getBoundingClientRect().height)),
+        };
+      });
+      expect(metrics.overflow).toBeLessThanOrEqual(0);
+      expect(metrics.smallest).toBeGreaterThanOrEqual(44);
+    });
+  }
+
+  test("at 320px the row of days scrolls inside the component and the arrows keep focus on a visible day", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await openStory(page, "components-forms-slotpicker--default");
+    const days = page.getByRole("radiogroup", { name: "Choose a day" });
+    expect(await days.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await page.getByRole("radio", { name: "Mon 11" }).focus();
+    for (let i = 0; i < 7; i++) await page.keyboard.press("ArrowRight");
+    const last = page.getByRole("radio", { name: "Wed 20" });
+    await expect(last).toBeFocused();
+    await expect(last).toHaveAttribute("aria-checked", "true");
+    await expect(last).toBeInViewport();
+    const outline = await last.evaluate((el) => getComputedStyle(el).outlineStyle);
+    expect(outline).not.toBe("none");
+  });
+});
+
 test.describe("command palette server search", () => {
   test("shows the searching row while loading and keeps the arrows working beside a notice", async ({
     page,

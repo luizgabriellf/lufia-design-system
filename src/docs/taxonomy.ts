@@ -111,6 +111,12 @@ export const ENTRIES: Entry[] = [
     "A compact single-choice control for switching between a few views or modes.",
     apg("Radio group", "radio"),
   ),
+  c(
+    "SlotPicker",
+    "Forms",
+    "Pick a day, then one of its time slots, from days and slots the app has already computed and formatted.",
+    apg("Radio group", "radio"),
+  ),
   c("SearchInput", "Forms", "A search field with a clear button, optional debounce and a shortcut hint."),
   c(
     "ListField",

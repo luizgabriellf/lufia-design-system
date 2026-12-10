@@ -59,6 +59,7 @@ export * from "./components/Select";
 export * from "./components/SetupGuide";
 export * from "./components/SetupGuideDock";
 export * from "./components/SetupGuideLauncher";
+export * from "./components/SlotPicker";
 export * from "./components/SkeletonCard";
 export * from "./components/SkeletonPageHeader";
 export * from "./components/SkeletonRegion";
