@@ -5247,3 +5247,38 @@ test.describe("table card corner action", () => {
     });
   }
 });
+
+test.describe("native modal dialog moved in the DOM", () => {
+  test("stays modal, centred and with a backdrop when its list item is reordered", async ({ page }) => {
+    await openStory(page, "components-overlays-modal--native-in-keyed-list-item");
+    const dialog = page.getByRole("dialog", { name: "Moved with its list item" });
+    await expect(dialog).toBeVisible();
+    await expect.poll(() => dialog.evaluate((node) => node.matches(":modal"))).toBe(true);
+
+    // React moves the dialog's ancestor with insertBefore; the browser's removal steps drop the dialog from the top layer.
+    await page
+      .getByRole("button", { name: "Reorder", includeHidden: true })
+      .evaluate((button) => (button as HTMLElement).click());
+
+    await expect.poll(() => dialog.evaluate((node) => node.matches(":modal"))).toBe(true);
+    // The move itself restarts the entrance animation, so wait for the dialog to settle in the middle of the viewport.
+    const viewport = page.viewportSize()!;
+    await expect
+      .poll(async () => {
+        const box = await dialog.boundingBox();
+        return box
+          ? Math.max(
+              Math.abs(box.x + box.width / 2 - viewport.width / 2),
+              Math.abs(box.y + box.height / 2 - viewport.height / 2),
+            )
+          : Infinity;
+      })
+      .toBeLessThan(2);
+    const backdrop = await dialog.evaluate((node) => {
+      const style = getComputedStyle(node, "::backdrop");
+      return { display: style.display, position: getComputedStyle(node).position };
+    });
+    expect(backdrop.position).toBe("fixed");
+    expect(backdrop.display).not.toBe("none");
+  });
+});
