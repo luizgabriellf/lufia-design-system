@@ -176,6 +176,12 @@ fixed layer. Focus containment, Escape, scroll lock and the shared layer stack w
 A portal modal opened while a native modal dialog is open renders inside that dialog automatically (unless you pass
 `container`), and the dialog itself is not made inert. Escape closes the inner layer first.
 
+A browser drops a native dialog out of the top layer when an ancestor of it is moved in the DOM (a keyed list reorder, an
+`insertBefore`): it stays `open` but is no longer modal, so it loses its centring, backdrop and inert page. While a
+`renderAs="dialog"` modal is open the package notices this and opens it as a modal again, without calling `onClose`.
+Entrance motion plays again, because the browser restarts animations of a moved element. Engines without the `:modal`
+selector skip the check.
+
 <Canvas of={Stories.NativeTopLayer} />
 <Canvas of={Stories.KeepMounted} />
 
