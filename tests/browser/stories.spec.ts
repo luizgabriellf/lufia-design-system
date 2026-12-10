@@ -1533,6 +1533,24 @@ test.describe("slot picker", () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test("the invisible validity input of a required picker stays inside it without a border-box reset", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await openStory(page, "components-forms-slotpicker--full-bleed");
+    await expect(page.getByRole("radiogroup", { name: "Available times" })).toBeVisible();
+    // The preview surface resets box-sizing for every descendant; an app may not.
+    await page.evaluate(() => {
+      document.querySelector(".sb-surface")?.classList.remove("sb-surface");
+    });
+    const metrics = await page.evaluate(() => {
+      const input = document.querySelector<HTMLElement>("#storybook-root input[required]")!;
+      const root = input.parentElement!.getBoundingClientRect();
+      return { inputRight: input.getBoundingClientRect().right, rootRight: root.right };
+    });
+    expect(metrics.inputRight).toBeLessThanOrEqual(metrics.rootRight + 0.5);
+  });
+
   test("under forced colors the chosen slot keeps its focus outline", async ({ page }) => {
     await page.emulateMedia({ forcedColors: "active" });
     await openStory(page, "components-forms-slotpicker--preselected");

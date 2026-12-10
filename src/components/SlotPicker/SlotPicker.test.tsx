@@ -360,6 +360,28 @@ describe("SlotPicker", () => {
     expect(group).toHaveAttribute("aria-invalid", "true");
   });
 
+  it("does not show a chosen slot that was taken since as chosen, nor mark its day", () => {
+    const taken = days.map((d) => ({
+      ...d,
+      slots: d.slots.map((s) => (s.key === "d1-1000" ? { ...s, disabled: true } : s)),
+    }));
+    render(<SlotPicker {...props} days={taken} defaultValue="d1-1000" />);
+    expect(screen.getByRole("radio", { name: "10:00" })).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByRole("radio", { name: "Mon 11" })).not.toHaveAttribute("data-has-value");
+  });
+
+  it("moves focus to the slots, not the days, after a refused required submit", async () => {
+    const user = userEvent.setup();
+    render(
+      <form>
+        <SlotPicker {...props} required />
+        <button type="submit">Book</button>
+      </form>,
+    );
+    await user.click(screen.getByRole("button", { name: "Book" }));
+    expect(screen.getByRole("radio", { name: "09:00" })).toHaveFocus();
+  });
+
   it("has no axe violations", async () => {
     const { container } = render(<SlotPicker {...props} defaultValue="d1-0900" name="slot" />);
     expect(await axe(container)).toHaveNoViolations();

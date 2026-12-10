@@ -98,7 +98,7 @@ export const Phone320: Story = {
 };
 /** Flush against the viewport edges, with no padding around it: the picker must not make the page overflow. */
 export const FullBleed: Story = {
-  args: { defaultValue: "2030-03-14T10:00" },
+  args: { defaultValue: "2030-03-14T10:00", required: true },
   parameters: { layout: "fullscreen" },
   globals: { viewport: { value: "w320", isRotated: false } },
   // The preview surface pads every story: cancel it so the picker really touches the viewport edges.

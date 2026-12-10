@@ -134,10 +134,10 @@ each named by a required prop (`daysLabel`, `slotsLabel`).
 - The chosen item has `aria-checked="true"`. A taken slot is a disabled radio: assistive technology announces it as unavailable
   and the arrow keys skip it. It is also struck through, so the state is not only a lower opacity.
 - `timezoneLabel` is visible text above the slots and the slot group's description, so it is read with the group.
-- The empty and no-slots messages are `role="status"`, so they are announced when they replace the grid.
+- The empty-day and no-days messages are written into one `role="status"` region that stays mounted, so they are announced when the text changes.
 - The dot on the day that holds the chosen slot is decorative; assistive technology finds the choice by opening that day.
 - Days and slots are at least `--lufia-target-touch` tall; days are at least that wide. Focus is a visible ring; under
-  `forced-colors` the chosen item keeps a `Highlight` border.
+  `forced-colors` the chosen item gets a `Highlight` fill, and the focus outline stays.
 - The slots of a day the user just chose rise in (opacity and a small `transform`, `--lufia-motion-duration-enter`). Nothing
   animates on first paint or for a day set by the parent, and the animation is removed under `prefers-reduced-motion`.
 

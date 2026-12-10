@@ -20,7 +20,7 @@
   flex-wrap: nowrap;
   gap: var(--lufia-space-2);
   min-inline-size: 0;
-  padding: var(--lufia-space-1);
+  padding-block: var(--lufia-space-1);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
@@ -85,6 +85,11 @@
   outline-offset: 2px;
 }
 
+/* The row of days scrolls and clips at its edges, so its ring sits inside the button instead of being cut off. */
+.day:focus-visible {
+  outline-offset: calc(var(--lufia-border-width-thick) * -1);
+}
+
 .day:disabled,
 .slot:disabled {
   opacity: var(--lufia-opacity-disabled);
@@ -139,8 +144,11 @@
 .validity {
   position: absolute;
   inset: 0;
+  box-sizing: border-box;
   inline-size: 100%;
   block-size: 100%;
+  padding: 0;
+  border: 0;
   opacity: 0;
   pointer-events: none;
 }

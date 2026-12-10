@@ -128,6 +128,7 @@ export function SlotPicker({
   const zoneId = `${baseId}-zone`;
   const root = useRef<HTMLDivElement | null>(null);
   const field = useRef<HTMLInputElement>(null);
+  const slotsGroup = useRef<HTMLDivElement>(null);
   const [value, setValue] = useControllableState(valueProp, defaultValue, onValueChange);
   const [dayInner, setDayInner] = useState(defaultDay);
   // The slot the user picked and the day that just got shown by the user: only that change animates.
@@ -151,7 +152,9 @@ export function SlotPicker({
   const submittable = days.some((d) => d.slots.some((slot) => slot.key === value && !slot.disabled))
     ? value
     : "";
-  const holdsValue = (d: SlotPickerDay) => d.slots.some((slot) => slot.key === value);
+  // The chosen state follows what the form would submit: a chosen slot that was taken since is not shown as chosen.
+  const holdsValue = (d: SlotPickerDay) =>
+    submittable !== "" && d.slots.some((slot) => slot.key === submittable);
 
   const shownError = error ?? (missing && !submittable ? missing.message : null);
   const hintId = hint ? `${baseId}-hint` : undefined;
@@ -189,7 +192,7 @@ export function SlotPicker({
   const dayItems = days.map((d) => ({ value: d.key, disabled }));
   const slotItems = slots.map((slot) => ({ value: slot.key, disabled: disabled || slot.disabled }));
   const dayKeys = useRadioKeys(dayItems, activeKey, chooseDay);
-  const slotKeys = useRadioKeys(slotItems, value, chooseSlot);
+  const slotKeys = useRadioKeys(slotItems, submittable, chooseSlot);
 
   return (
     <div
@@ -243,6 +246,7 @@ export function SlotPicker({
             // eslint-disable-next-line jsx-a11y/interactive-supports-focus
             <div
               key={activeKey}
+              ref={slotsGroup}
               role="radiogroup"
               aria-label={slotsLabel}
               aria-describedby={describedBy}
@@ -258,7 +262,7 @@ export function SlotPicker({
                   key={slot.key}
                   type="button"
                   role="radio"
-                  aria-checked={slot.key === value}
+                  aria-checked={submittable !== "" && slot.key === submittable}
                   data-radio-index={index}
                   disabled={slotItems[index]?.disabled}
                   tabIndex={slot.key === slotKeys.tabbable ? 0 : -1}
@@ -306,7 +310,7 @@ export function SlotPicker({
                 (el) => !(el instanceof HTMLFieldSetElement) && !(el as HTMLInputElement).validity.valid,
               );
             if (submitting.current && first === mirror) {
-              root.current?.querySelector<HTMLElement>('[role="radio"][tabindex="0"]')?.focus();
+              slotsGroup.current?.querySelector<HTMLElement>('[role="radio"][tabindex="0"]')?.focus();
             }
           }}
         />
