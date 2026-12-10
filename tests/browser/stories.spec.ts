@@ -1505,6 +1505,86 @@ test.describe("segmented toggle narrow container", () => {
   });
 });
 
+test.describe("slot picker", () => {
+  for (const width of [320, 390, 1440] as const) {
+    test(`the page does not overflow and every target is touch-sized at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await openStory(page, "components-forms-slotpicker--default");
+      await expect(page.getByRole("radiogroup", { name: "Available times" })).toBeVisible();
+      const metrics = await page.evaluate(() => {
+        const radios = [...document.querySelectorAll<HTMLElement>('#storybook-root [role="radio"]')];
+        return {
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          smallest: Math.min(...radios.map((radio) => radio.getBoundingClientRect().height)),
+        };
+      });
+      expect(metrics.overflow).toBeLessThanOrEqual(0);
+      expect(metrics.smallest).toBeGreaterThanOrEqual(44);
+    });
+  }
+
+  test("flush against the viewport at 320px the page does not overflow", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await openStory(page, "components-forms-slotpicker--full-bleed");
+    await expect(page.getByRole("radiogroup", { name: "Available times" })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test("the invisible validity input of a required picker stays inside it without a border-box reset", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await openStory(page, "components-forms-slotpicker--full-bleed");
+    await expect(page.getByRole("radiogroup", { name: "Available times" })).toBeVisible();
+    // The preview surface resets box-sizing for every descendant; an app may not.
+    await page.evaluate(() => {
+      document.querySelector(".sb-surface")?.classList.remove("sb-surface");
+    });
+    const metrics = await page.evaluate(() => {
+      const input = document.querySelector<HTMLElement>("#storybook-root input[required]")!;
+      const root = input.parentElement!.getBoundingClientRect();
+      return { inputRight: input.getBoundingClientRect().right, rootRight: root.right };
+    });
+    expect(metrics.inputRight).toBeLessThanOrEqual(metrics.rootRight + 0.5);
+  });
+
+  test("under forced colors the chosen slot keeps its focus outline", async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await openStory(page, "components-forms-slotpicker--preselected");
+    const chosen = page.getByRole("radio", { name: "10:00" });
+    await chosen.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(chosen).toBeFocused();
+    const outline = await chosen.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { style: style.outlineStyle, width: parseFloat(style.outlineWidth) };
+    });
+    expect(outline.style).not.toBe("none");
+    expect(outline.width).toBeGreaterThanOrEqual(2);
+  });
+
+  test("at 320px the row of days scrolls inside the component and the arrows keep focus on a visible day", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await openStory(page, "components-forms-slotpicker--default");
+    const days = page.getByRole("radiogroup", { name: "Choose a day" });
+    expect(await days.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await page.getByRole("radio", { name: "Mon 11" }).focus();
+    for (let i = 0; i < 7; i++) await page.keyboard.press("ArrowRight");
+    const last = page.getByRole("radio", { name: "Wed 20" });
+    await expect(last).toBeFocused();
+    await expect(last).toHaveAttribute("aria-checked", "true");
+    await expect(last).toBeInViewport();
+    const outline = await last.evaluate((el) => getComputedStyle(el).outlineStyle);
+    expect(outline).not.toBe("none");
+  });
+});
+
 test.describe("command palette server search", () => {
   test("shows the searching row while loading and keeps the arrows working beside a notice", async ({
     page,

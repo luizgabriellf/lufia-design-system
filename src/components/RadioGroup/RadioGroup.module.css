@@ -126,8 +126,11 @@
 .validity {
   position: absolute;
   inset: 0;
+  box-sizing: border-box;
   inline-size: 100%;
   block-size: 100%;
+  padding: 0;
+  border: 0;
   opacity: 0;
   pointer-events: none;
 }

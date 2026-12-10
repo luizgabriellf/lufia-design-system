@@ -19705,6 +19705,320 @@
       ]
     },
     {
+      "name": "SlotPicker",
+      "category": "Forms",
+      "summary": "Pick a day, then one of its time slots, from days and slots the app has already computed and formatted.",
+      "status": "beta",
+      "source": "src/components/SlotPicker",
+      "entry": {
+        "subpath": "@lufia/design-system/components/SlotPicker",
+        "root": "@lufia/design-system"
+      },
+      "exports": [
+        {
+          "name": "SlotPicker",
+          "kind": "component",
+          "description": "Pick a day, then one of that day's time slots, as two WAI-ARIA radio groups with roving arrow keys: a scrollable row of days and a grid of the chosen day's slots. The app computes the days and slots and passes every label already formatted (for the visitor's time zone); the component only renders and selects. `timezoneLabel` states the zone next to the slots, and `name` submits the chosen slot key with a plain form. The day that holds the chosen slot carries `data-has-value` and a dot, so the choice stays visible while another day is browsed. When the user chooses a slot (a click or an arrow key), a bubbling `input` and then `change` Event is dispatched from the hidden input (from the root when there is no `name`), so a native `addEventListener(\"change\")` on the form, or a React `onInput`, sees it as it would a native radio. A React `onChange` on the form does not: React ignores hidden inputs there. A `value` set by the parent, a form reset and choosing the slot already chosen dispatch nothing.",
+          "props": [
+            {
+              "name": "days",
+              "type": "readonly SlotPickerDay[]",
+              "required": true,
+              "default": null,
+              "description": "The days on offer, in order. The component renders and selects; it does no date, time or time zone math."
+            },
+            {
+              "name": "daysLabel",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "Accessible name of the row of days (\"Choose a day\")."
+            },
+            {
+              "name": "slotsLabel",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "Accessible name of the group of slots (\"Available times\")."
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Controlled key of the chosen slot. `\"\"` means nothing chosen."
+            },
+            {
+              "name": "defaultValue",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": "Initial key of the chosen slot when `value` is not given. Default `\"\"`; a form reset restores it."
+            },
+            {
+              "name": "onValueChange",
+              "type": "(value: string) => void",
+              "required": false,
+              "default": null,
+              "description": "Called with the key of the slot the user chooses (a click or an arrow key), controlled or not. A form reset calls it with `defaultValue`."
+            },
+            {
+              "name": "day",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Controlled key of the shown day. When it is not a key in `days` (or not given), the day of the chosen slot is shown, else the first day with a free slot, else the first day. Without `day`, the shown day stays put while it is in `days`, even when a re-fetch takes its free slots, until the user chooses another."
+            },
+            {
+              "name": "defaultDay",
+              "type": "string",
+              "required": false,
+              "default": "\"\"",
+              "description": "Initial key of the shown day when `day` is not given."
+            },
+            {
+              "name": "onDayChange",
+              "type": "(day: string) => void",
+              "required": false,
+              "default": null,
+              "description": "Called with the key of the day the user chooses (and by a form reset, with `defaultDay`, only when that is a day in `days` and not the shown one). Choosing a day never changes the chosen slot: clear it here if the app wants to."
+            },
+            {
+              "name": "timezoneLabel",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Names the time zone the slots are shown in (\"Times in Lisbon (WET)\"). Shown as a caption right above the slots and linked to them with `aria-describedby`. The app writes it: the component has no copy of its own."
+            },
+            {
+              "name": "emptyDayLabel",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "Shown, in place of the slot grid, when the shown day has no slots (a day with every slot taken still shows its slots)."
+            },
+            {
+              "name": "noDaysLabel",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "Shown, in place of the whole picker, when `days` is empty (nothing to book at all)."
+            },
+            {
+              "name": "hint",
+              "type": "ReactNode",
+              "required": false,
+              "default": null,
+              "description": "Help text under the picker, linked to the slots with `aria-describedby`."
+            },
+            {
+              "name": "error",
+              "type": "ReactNode",
+              "required": false,
+              "default": null,
+              "description": "Error message under the picker. Marks the slots invalid (`aria-invalid`) and is linked with `aria-describedby`; it takes precedence over the message of a refused required submission."
+            },
+            {
+              "name": "required",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "Makes a form refuse to submit while no enabled slot is chosen, unless the picker is disabled, and sets `aria-required` on the slots. There is no visible label to carry a required glyph, so mark the field in the surrounding form. Default `false`."
+            },
+            {
+              "name": "requiredMessage",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Shown when a required picker is submitted with nothing chosen. Defaults to the browser's own message."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "Disables every day and slot. Default `false`."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Submits the chosen slot key with the form as `name=key`. Nothing is submitted while no slot is chosen, or when the chosen key is not an enabled slot of `days` any more (a re-fetch dropped or took it)."
+            },
+            {
+              "name": "ref",
+              "type": "Ref<HTMLDivElement>",
+              "required": false,
+              "default": null,
+              "description": "Ref to the root element."
+            }
+          ],
+          "nativeProps": true
+        },
+        {
+          "name": "SlotPickerDay",
+          "kind": "type",
+          "description": "",
+          "definition": "{ key: string; label: string; slots: readonly SlotPickerSlot[]; }"
+        },
+        {
+          "name": "SlotPickerProps",
+          "kind": "type",
+          "description": "",
+          "definition": null
+        },
+        {
+          "name": "SlotPickerSlot",
+          "kind": "type",
+          "description": "",
+          "definition": "{ key: string; label: string; disabled?: boolean | undefined; }"
+        }
+      ],
+      "aliases": {
+        "SlotPickerDay": "{ key: string; label: string; slots: readonly SlotPickerSlot[]; }",
+        "SlotPickerSlot": "{ key: string; label: string; disabled?: boolean | undefined; }"
+      },
+      "story": {
+        "docsId": "components-forms-slotpicker--docs",
+        "stories": [
+          {
+            "export": "Default",
+            "id": "components-forms-slotpicker--default"
+          },
+          {
+            "export": "Preselected",
+            "id": "components-forms-slotpicker--preselected"
+          },
+          {
+            "export": "EmptyDay",
+            "id": "components-forms-slotpicker--empty-day"
+          },
+          {
+            "export": "TakenSlots",
+            "id": "components-forms-slotpicker--taken-slots"
+          },
+          {
+            "export": "NothingToBook",
+            "id": "components-forms-slotpicker--nothing-to-book"
+          },
+          {
+            "export": "Disabled",
+            "id": "components-forms-slotpicker--disabled"
+          },
+          {
+            "export": "Controlled",
+            "id": "components-forms-slotpicker--controlled"
+          },
+          {
+            "export": "InsideForm",
+            "id": "components-forms-slotpicker--inside-form"
+          },
+          {
+            "export": "Phone320",
+            "id": "components-forms-slotpicker--phone-320"
+          },
+          {
+            "export": "FullBleed",
+            "id": "components-forms-slotpicker--full-bleed"
+          },
+          {
+            "export": "RequiredWithHint",
+            "id": "components-forms-slotpicker--required-with-hint"
+          },
+          {
+            "export": "RightToLeft",
+            "id": "components-forms-slotpicker--right-to-left"
+          },
+          {
+            "export": "AllThemes",
+            "id": "components-forms-slotpicker--all-themes"
+          }
+        ]
+      },
+      "docs": {
+        "mdx": "src/components/SlotPicker/SlotPicker.mdx",
+        "overview": "Pick a day, then one of that day's time slots. A scrollable row of day buttons sits above a grid of the chosen day's slots,\nwith a caption that names the time zone. The app computes the days and slots and formats every label; the component only\nrenders and selects, and does no date, time or time zone math.",
+        "usage": {
+          "language": "tsx",
+          "code": "import { SlotPicker } from \"@lufia/design-system/components/SlotPicker\";\n\n<SlotPicker\n  days={[\n    {\n      key: \"2030-03-11\",\n      label: \"Mon 11\",\n      slots: [\n        { key: \"2030-03-11T09:00\", label: \"09:00\" },\n        { key: \"2030-03-11T09:30\", label: \"09:30\", disabled: true },\n      ],\n    },\n    { key: \"2030-03-12\", label: \"Tue 12\", slots: [] },\n  ]}\n  daysLabel=\"Choose a day\"\n  slotsLabel=\"Available times\"\n  timezoneLabel=\"Times shown in your time zone\"\n  emptyDayLabel=\"No times are free on this day.\"\n  noDaysLabel=\"There are no times to book right now.\"\n  value={slot}\n  onValueChange={setSlot}\n/>;"
+        },
+        "whenToUse": [
+          "A visitor books a time: choose a day, then one of its free slots."
+        ],
+        "whenNotToUse": [
+          "Choosing a date or a time as free input: use `DateField`.",
+          "A few unrelated choices: use `RadioGroup` or `SegmentedToggle`.",
+          "A month calendar or a date range: there is no calendar component yet."
+        ],
+        "contentGuidelines": "Day labels are short and parallel (\"Mon 11\"). Slot labels are the time only (\"09:00\"), in the visitor's time zone, formatted by\nthe app. Say the zone once in `timezoneLabel` (\"Times shown in Lisbon (WET)\") rather than on every slot. Write the empty\nlabel as what to do next (\"No times are free on this day. Try another day.\")."
+      },
+      "a11y": {
+        "pattern": {
+          "label": "Radio group",
+          "url": "https://www.w3.org/WAI/ARIA/apg/patterns/radio/"
+        },
+        "keyboard": [
+          {
+            "keys": "Tab / Shift+Tab",
+            "action": "Enters a group at its chosen item (the first enabled one when none is); leaves it."
+          },
+          {
+            "keys": "Right / Down arrow",
+            "action": "Moves to the next enabled day or slot and chooses it. Wraps. Left and Right swap in RTL."
+          },
+          {
+            "keys": "Left / Up arrow",
+            "action": "Moves to the previous enabled day or slot and chooses it. Wraps."
+          },
+          {
+            "keys": "Space / click",
+            "action": "Chooses the focused day or slot."
+          }
+        ],
+        "keyboardNotes": null,
+        "notes": [
+          "The chosen item has `aria-checked=\"true\"`. A taken slot is a disabled radio: assistive technology announces it as unavailable and the arrow keys skip it. It is also struck through, so the state is not only a lower opacity.",
+          "`timezoneLabel` is visible text above the slots and the slot group's description, so it is read with the group.",
+          "The empty-day and no-days messages are written into one `role=\"status\"` region that stays mounted, so they are announced when the text changes.",
+          "The dot on the day that holds the chosen slot is decorative; assistive technology finds the choice by opening that day.",
+          "Days and slots are at least `--lufia-target-touch` tall; days are at least that wide. Focus is a visible ring; under `forced-colors` the chosen item gets a `Highlight` fill, and the focus outline stays.",
+          "The slots of a day the user just chose rise in (opacity and a small `transform`, `--lufia-motion-duration-enter`). Nothing animates on first paint or for a day set by the parent, and the animation is removed under `prefers-reduced-motion`."
+        ]
+      },
+      "motion": {
+        "respectsReducedMotion": true,
+        "notes": null
+      },
+      "tokens": [
+        "--lufia-border-width-thick",
+        "--lufia-border-width-thin",
+        "--lufia-color-accent-border",
+        "--lufia-color-accent-subtle",
+        "--lufia-color-bg-surface",
+        "--lufia-color-border-strong",
+        "--lufia-color-focus-ring",
+        "--lufia-color-text-accent",
+        "--lufia-color-text-default",
+        "--lufia-color-text-muted",
+        "--lufia-font-line-height-tight",
+        "--lufia-font-size-sm",
+        "--lufia-font-weight-semibold",
+        "--lufia-motion-distance-nudge",
+        "--lufia-motion-duration-enter",
+        "--lufia-motion-duration-instant",
+        "--lufia-motion-easing-out",
+        "--lufia-motion-scale-press-subtle",
+        "--lufia-opacity-disabled",
+        "--lufia-radius-control",
+        "--lufia-space-1",
+        "--lufia-space-2",
+        "--lufia-space-3",
+        "--lufia-space-4",
+        "--lufia-target-touch"
+      ]
+    },
+    {
       "name": "SortableTh",
       "category": "Data display",
       "summary": "A table header cell that sorts a column and announces the order.",

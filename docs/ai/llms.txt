@@ -39,6 +39,7 @@ The package is pre-1.0 and not on npm yet: consuming apps install from a git tag
 - [SearchInput](https://luizgabriellf.github.io/lufia-design-system/ai/components/SearchInput.md): A search field with a clear button, optional debounce and a shortcut hint. (beta)
 - [SegmentedToggle](https://luizgabriellf.github.io/lufia-design-system/ai/components/SegmentedToggle.md): A compact single-choice control for switching between a few views or modes. (beta)
 - [Select](https://luizgabriellf.github.io/lufia-design-system/ai/components/Select.md): A native select (dropdown) styled with tokens, for choosing one option from a short list. (beta)
+- [SlotPicker](https://luizgabriellf.github.io/lufia-design-system/ai/components/SlotPicker.md): Pick a day, then one of its time slots, from days and slots the app has already computed and formatted. (beta)
 - [Switch](https://luizgabriellf.github.io/lufia-design-system/ai/components/Switch.md): An on/off control whose change takes effect immediately. (beta)
 - [TextInput](https://luizgabriellf.github.io/lufia-design-system/ai/components/TextInput.md): A single-line text field with optional prefix and suffix. (beta)
 - [Textarea](https://luizgabriellf.github.io/lufia-design-system/ai/components/Textarea.md): A multi-line text field that can show a character count. (beta)
@@ -146,7 +147,7 @@ The package is pre-1.0 and not on npm yet: consuming apps install from a git tag
 ## Smaller files
 
 - [Actions](https://luizgabriellf.github.io/lufia-design-system/llms-actions.txt): the 7 Actions specs, inline.
-- [Forms](https://luizgabriellf.github.io/lufia-design-system/llms-forms.txt): the 17 Forms specs, inline.
+- [Forms](https://luizgabriellf.github.io/lufia-design-system/llms-forms.txt): the 18 Forms specs, inline.
 - [Overlays](https://luizgabriellf.github.io/lufia-design-system/llms-overlays.txt): the 9 Overlays specs, inline.
 - [Navigation](https://luizgabriellf.github.io/lufia-design-system/llms-navigation.txt): the 11 Navigation specs, inline.
 - [Data display](https://luizgabriellf.github.io/lufia-design-system/llms-data-display.txt): the 27 Data display specs, inline.

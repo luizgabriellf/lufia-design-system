@@ -63,6 +63,7 @@ export * from "./components/SkeletonCard";
 export * from "./components/SkeletonPageHeader";
 export * from "./components/SkeletonRegion";
 export * from "./components/SkeletonTable";
+export * from "./components/SlotPicker";
 export * from "./components/SortableTh";
 export * from "./components/Sparkline";
 export * from "./components/Spinner";
