@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.95.2
+
+### Patch Changes
+
+- [#352](https://github.com/luizgabriellf/lufia-design-system/pull/352) [`9ace6fa`](https://github.com/luizgabriellf/lufia-design-system/commit/9ace6faa071a84e1f3f74c1732a691f841188df1) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - `ColumnChart`: key the tooltip bodies of an `interactive` chart by column key. Rendered from a Server Component, the unkeyed array passed to the client plot made React log "Each child in a list should have a unique key".
+
 ## 0.95.1
 
 ### Patch Changes
