@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "../../test/axe";
@@ -424,5 +425,13 @@ describe("Pagination", () => {
       );
       expect(await axe(container)).toHaveNoViolations();
     });
+  });
+
+  it("takes a touch-sized target on coarse pointers and keeps the dense one otherwise", () => {
+    const css = readFileSync("src/components/Pagination/Pagination.module.css", "utf8").replace(/\s+/g, " ");
+    expect(css).toMatch(/\.control \{[^}]*min-inline-size: 2\.5rem; min-block-size: 2\.5rem;/);
+    expect(css).toMatch(
+      /@media \(pointer: coarse\) \{ \.control \{ min-inline-size: var\(--lufia-target-touch, 2\.75rem\); min-block-size: var\(--lufia-target-touch, 2\.75rem\); \} \}/,
+    );
   });
 });

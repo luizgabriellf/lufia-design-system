@@ -62,6 +62,11 @@ class on every control and leaves out the built-in control look, for an app that
 <Canvas of={Stories.Compact} />
 <Canvas of={Stories.CustomButtonClass} />
 
+### Touch targets
+
+Controls are 2.5rem square, which keeps a dense table footer compact. On a coarse pointer (a touch screen) they grow to
+`--lufia-target-touch` (2.75rem, 44px), the same token Button and Select use, so one override moves every component.
+
 ### Icons on previous and next
 
 `previousIcon` and `nextIcon` add an icon inside the control, before the previous text and after the next text. The icon is

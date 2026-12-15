@@ -47,6 +47,14 @@
     transform var(--lufia-motion-duration-instant) var(--lufia-motion-easing-out);
 }
 
+/* Finger-sized on touch screens, as Button and Select do; a mouse keeps the dense 2.5rem. */
+@media (pointer: coarse) {
+  .control {
+    min-inline-size: var(--lufia-target-touch, 2.75rem);
+    min-block-size: var(--lufia-target-touch, 2.75rem);
+  }
+}
+
 /* With a `buttonClassName` the app supplies the look; only what the states need stays. */
 .bare {
   text-decoration: none;
