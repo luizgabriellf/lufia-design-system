@@ -350,3 +350,123 @@ describe("PeerNav groups", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("PeerNav phoneGroups", () => {
+  const groups = [
+    { key: "daily", label: "Daily" },
+    { key: "compliance", label: "Compliance" },
+    { key: "purchasing", label: "Purchasing" },
+  ];
+  const grouped = [
+    { ...links[0]!, group: "daily" },
+    { ...links[1]!, group: "daily" },
+    { ...links[3]!, group: "compliance" },
+    { key: "e", label: "Orders", href: "/e", group: "purchasing" },
+  ];
+  const toggle = (name: string) => screen.getByRole("button", { name: new RegExp(name) });
+
+  it("renders the same markup as before without the prop", () => {
+    const { container, rerender } = render(
+      <PeerNav label="Views" items={grouped} groups={groups} value="a" />,
+    );
+    const stacked = container.innerHTML;
+    expect(container.querySelector("button")).toBeNull();
+    expect(container.querySelector("[data-phone-groups]")).toBeNull();
+    rerender(<PeerNav label="Views" items={grouped} groups={groups} value="a" phoneGroups="stack" />);
+    expect(container.innerHTML).toBe(stacked);
+  });
+
+  it("ignores the prop without groups and for tabs", () => {
+    const { container, rerender } = render(
+      <PeerNav label="Views" items={links} value="a" phoneGroups="collapse" />,
+    );
+    expect(container.querySelector("button")).toBeNull();
+    rerender(<PeerNav label="Views" items={tabs} groups={groups} phoneGroups="collapse" />);
+    expect(container.querySelector("[data-phone-groups]")).toBeNull();
+  });
+
+  it("opens only the group of the current item, collapsing the rest with a count", () => {
+    render(<PeerNav label="Views" items={grouped} groups={groups} value="d" phoneGroups="collapse" />);
+    expect(screen.getAllByRole("navigation")).toHaveLength(1);
+    expect(screen.getByRole("navigation")).toHaveAttribute("data-phone-groups", "collapse");
+    expect(toggle("Compliance")).toHaveAttribute("aria-expanded", "true");
+    expect(toggle("Daily")).toHaveAttribute("aria-expanded", "false");
+    expect(toggle("Purchasing")).toHaveAttribute("aria-expanded", "false");
+    expect(toggle("Daily")).toHaveAccessibleName("Daily 2 items");
+    expect(toggle("Purchasing")).toHaveAccessibleName("Purchasing 1 item");
+    expect(screen.getByRole("group", { name: "Daily" })).toHaveAttribute("data-collapsed");
+    expect(screen.getByRole("group", { name: "Compliance" })).not.toHaveAttribute("data-collapsed");
+  });
+
+  it("starts with only the first group open when no item is current", () => {
+    render(<PeerNav label="Views" items={grouped} groups={groups} phoneGroups="collapse" />);
+    expect(toggle("Daily")).toHaveAttribute("aria-expanded", "true");
+    expect(toggle("Compliance")).toHaveAttribute("aria-expanded", "false");
+    expect(toggle("Purchasing")).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("expands and collapses with the button, by keyboard too, and wires aria-controls", async () => {
+    const user = userEvent.setup();
+    render(<PeerNav label="Views" items={grouped} groups={groups} value="a" phoneGroups="collapse" />);
+    const button = toggle("Compliance");
+    const panel = document.getElementById(button.getAttribute("aria-controls")!)!;
+    expect(within(panel).getByRole("link", { name: /Reports/ })).toBeInTheDocument();
+    button.focus();
+    await user.keyboard("{Enter}");
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("group", { name: "Compliance" })).not.toHaveAttribute("data-collapsed");
+    await user.keyboard(" ");
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("group", { name: "Compliance" })).toHaveAttribute("data-collapsed");
+  });
+
+  it("lets the person close the current group", async () => {
+    const user = userEvent.setup();
+    render(<PeerNav label="Views" items={grouped} groups={groups} value="a" phoneGroups="collapse" />);
+    await user.click(toggle("Daily"));
+    expect(toggle("Daily")).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getAllByRole("link").filter((link) => link.hasAttribute("aria-current"))).toHaveLength(1);
+  });
+
+  it("opens the group of the new page when the current item changes, dropping manual choices", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <PeerNav label="Views" items={grouped} groups={groups} value="a" phoneGroups="collapse" />,
+    );
+    await user.click(toggle("Purchasing"));
+    rerender(<PeerNav label="Views" items={grouped} groups={groups} value="d" phoneGroups="collapse" />);
+    expect(toggle("Compliance")).toHaveAttribute("aria-expanded", "true");
+    expect(toggle("Daily")).toHaveAttribute("aria-expanded", "false");
+    expect(toggle("Purchasing")).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("opens the first group when the current item has no group", () => {
+    const items = [{ key: "z", label: "Loose", href: "/z" }, ...grouped];
+    render(<PeerNav label="Views" items={items} groups={groups} value="z" phoneGroups="collapse" />);
+    expect(toggle("Daily")).toHaveAttribute("aria-expanded", "true");
+    expect(toggle("Compliance")).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("takes the count text from groupCountLabel", () => {
+    render(
+      <PeerNav
+        label="Views"
+        items={grouped}
+        groups={groups}
+        value="a"
+        phoneGroups="collapse"
+        groupCountLabel={(count) => `${count} itens`}
+      />,
+    );
+    expect(toggle("Compliance")).toHaveAccessibleName("Compliance 1 itens");
+  });
+
+  it("has no axe violations with groups open and collapsed", async () => {
+    const { container } = render(
+      <PeerNav label="Views" items={grouped} groups={groups} value="a" phoneGroups="collapse" />,
+    );
+    expect(await axe(container)).toHaveNoViolations();
+    await userEvent.setup().click(toggle("Daily"));
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});

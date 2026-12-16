@@ -227,3 +227,34 @@ export const GroupedPhone320: Story = {
   args: { groups, items: groupedItems },
   globals: { viewport: { value: "w320", isRotated: false } },
 };
+
+const compactGroups: PeerNavGroup[] = [...groups, { key: "people", label: "People" }];
+const compactItems: PeerNavItem[] = [
+  ...groupedItems,
+  { key: "people-a", label: "Visitors", href: "#people-a", group: "people", icon: <UsersIcon size={18} /> },
+  {
+    key: "people-b",
+    label: "Contractors",
+    href: "#people-b",
+    group: "people",
+    icon: <UsersIcon size={18} />,
+  },
+  { key: "people-c", label: "Staff", href: "#people-c", group: "people", icon: <UsersIcon size={18} /> },
+  {
+    key: "daily-extra",
+    label: "Handover",
+    href: "#daily-extra",
+    group: "daily",
+    icon: <InboxIcon size={18} />,
+  },
+];
+
+/** `phoneGroups="collapse"`: below 35rem only the group of the current item is open; the others are one row with a count. */
+export const GroupedCompactPhone390: Story = {
+  args: { groups: compactGroups, items: compactItems, phoneGroups: "collapse", value: "people-b" },
+  globals: { viewport: { value: "w390", isRotated: false } },
+};
+export const GroupedCompactPhone320: Story = {
+  args: { groups: compactGroups, items: compactItems, phoneGroups: "collapse", value: "settings" },
+  globals: { viewport: { value: "w320", isRotated: false } },
+};

@@ -92,6 +92,19 @@ that, so nothing scrolls sideways at 320px. A grouped nav never scrolls and igno
 <Canvas of={Stories.Grouped} />
 <Canvas of={Stories.GroupedPhone320} />
 
+#### Compact groups on a phone
+
+Many groups stack into a long list on a phone. Set `phoneGroups="collapse"` to keep only the group that holds the current
+item open below 35rem (the breakpoint `phoneGrid` uses); every other group becomes one row with its label and item count,
+a button with `aria-expanded` that shows its links when pressed. When no group holds the current item the first group starts
+open. Opening or closing a group by hand lasts until the current item changes, then the new page's group opens. From 35rem up
+the layout is the grouped layout above, unchanged, and without the prop the markup is unchanged. The count is shown as a
+number and read through `groupCountLabel(count)`, whose English default (`"3 items"`) is meant to be replaced in other
+languages. Opening and closing is instant; only the chevron turns, on `transform`, and not under reduced motion.
+
+<Canvas of={Stories.GroupedCompactPhone390} />
+<Canvas of={Stories.GroupedCompactPhone320} />
+
 ### Theming hooks
 
 All optional `--lufia-peer-nav-*` custom properties, set in your theme or on the nav: `radius`, `item-radius`,
@@ -118,12 +131,13 @@ navigation (links).
 
 ### Keyboard
 
-| Key                | Links                    | Tabs                                           |
-| ------------------ | ------------------------ | ---------------------------------------------- |
-| Tab / Shift+Tab    | Moves between links      | Enters and leaves the tablist (one stop)       |
-| Enter              | Follows the focused link | Selects the focused tab (it is a button)       |
-| Left / Right arrow | Not used                 | Previous / next tab, wrapping; reversed in RTL |
-| Home / End         | Not used                 | First / last tab                               |
+| Key                          | Links                                                       | Tabs                                           |
+| ---------------------------- | ----------------------------------------------------------- | ---------------------------------------------- |
+| Tab / Shift+Tab              | Moves between links                                         | Enters and leaves the tablist (one stop)       |
+| Enter                        | Follows the focused link                                    | Selects the focused tab (it is a button)       |
+| Left / Right arrow           | Not used                                                    | Previous / next tab, wrapping; reversed in RTL |
+| Home / End                   | Not used                                                    | First / last tab                               |
+| Space / Enter on a group row | Opens or closes the group (`phoneGroups="collapse"`, phone) | Not used                                       |
 
 Tabs use automatic activation: the arrow key focuses and selects, which suits views that render without a wait. Disabled
 tabs are skipped.
