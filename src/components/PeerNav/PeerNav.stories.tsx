@@ -3,7 +3,7 @@ import { useState, type CSSProperties } from "react";
 import { ThemeMatrix } from "../../docs/ThemeMatrix";
 import { ChartIcon, GridIcon, InboxIcon, SettingsIcon, UsersIcon } from "../../docs/demo";
 import { LufiaProvider } from "../LufiaProvider";
-import { PeerNav, type PeerNavItem, type PeerNavProps } from "./PeerNav";
+import { PeerNav, type PeerNavGroup, type PeerNavItem, type PeerNavProps } from "./PeerNav";
 
 const tabItems: PeerNavItem[] = [
   {
@@ -34,6 +34,20 @@ const manyItems: PeerNavItem[] = [
     icon: <SettingsIcon size={18} />,
     href: "#settings",
   },
+];
+
+const groups: PeerNavGroup[] = [
+  { key: "daily", label: "Daily", description: "What happens every day" },
+  { key: "compliance", label: "Compliance", description: "Records and checks" },
+  { key: "purchasing", label: "Purchasing" },
+];
+
+const groupedItems: PeerNavItem[] = [
+  { ...linkItems[0]!, group: "daily" },
+  { ...linkItems[1]!, group: "daily" },
+  { ...linkItems[2]!, group: "compliance" },
+  { ...manyItems[3]!, group: "compliance" },
+  { ...manyItems[4]!, group: "purchasing" },
 ];
 
 /** Keeps the chosen key in state so the stories behave like a router would. */
@@ -205,4 +219,11 @@ export const AllThemes: Story = {
 export const AllThemesTabs: Story = {
   args: { items: tabItems },
   render: AllThemes.render,
+};
+
+/** Links under short headings, inside one navigation landmark. Groups stack where they do not fit side by side. */
+export const Grouped: Story = { args: { groups, items: groupedItems } };
+export const GroupedPhone320: Story = {
+  args: { groups, items: groupedItems },
+  globals: { viewport: { value: "w320", isRotated: false } },
 };

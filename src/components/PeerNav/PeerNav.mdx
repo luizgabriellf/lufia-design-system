@@ -79,6 +79,19 @@ A mix is not offered on purpose: a tablist promises arrow keys that links do not
 
 <Canvas of={Stories.AllThemes} />
 
+### Groups
+
+Items can sit under short headings inside the one navigation landmark, which keeps its single `label`. Pass `groups`
+(`{ key, label, description? }`) and name a group on each item with `group`. Groups show in the order of `groups`, an empty
+group is not rendered, and an item without a known group comes first, under no heading. Each group is a `role="group"`
+named by its heading and described by its description; the heading is plain text, not a link and not a tab stop, and
+`aria-current` and the link behaviour are unchanged. Groups sit side by side while each keeps 14rem and stack below
+that, so nothing scrolls sideways at 320px. A grouped nav never scrolls and ignores `layout` and `phoneGrid`. Tabs ignore
+`groups`: a tablist cannot hold headings. Without `groups` the output is the plain strip.
+
+<Canvas of={Stories.Grouped} />
+<Canvas of={Stories.GroupedPhone320} />
+
 ### Theming hooks
 
 All optional `--lufia-peer-nav-*` custom properties, set in your theme or on the nav: `radius`, `item-radius`,

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { axe } from "../../test/axe";
@@ -293,5 +293,60 @@ describe("PeerNav href values", () => {
   it("leaves a fit label without a tooltip", () => {
     render(<PeerNav label="Views" layout="fit" items={[{ key: "a", label: "Short", href: "/a" }]} />);
     expect(screen.getByText("Short")).not.toHaveAttribute("title");
+  });
+});
+
+describe("PeerNav groups", () => {
+  const groups = [
+    { key: "daily", label: "Daily", description: "Every day" },
+    { key: "compliance", label: "Compliance" },
+    { key: "empty", label: "Nothing here" },
+  ];
+  const grouped = links.map((item) => ({ ...item, group: item.key === "d" ? "compliance" : "daily" }));
+
+  it("keeps one landmark and one accessible name, with a labelled group per heading", () => {
+    render(<PeerNav label="Views" items={grouped} groups={groups} value="b" />);
+    expect(screen.getAllByRole("navigation")).toHaveLength(1);
+    expect(screen.getByRole("navigation", { name: "Views" })).toHaveAttribute("data-layout", "groups");
+    const daily = screen.getByRole("group", { name: "Daily" });
+    expect(daily).toHaveAccessibleDescription("Every day");
+    expect(within(daily).getAllByRole("link")).toHaveLength(3);
+    expect(within(screen.getByRole("group", { name: "Compliance" })).getAllByRole("link")).toHaveLength(1);
+    expect(screen.queryByRole("group", { name: "Nothing here" })).not.toBeInTheDocument();
+  });
+
+  it("renders headings as plain text: not links, not tab stops, current page unchanged", async () => {
+    const user = userEvent.setup();
+    render(<PeerNav label="Views" items={grouped} groups={groups} value="b" />);
+    expect(screen.getByText("Daily")).not.toHaveAttribute("tabindex");
+    expect(screen.getByText("Daily").closest("a")).toBeNull();
+    expect(screen.getAllByRole("link").filter((l) => l.hasAttribute("aria-current"))).toHaveLength(1);
+    await user.tab();
+    expect(screen.getByRole("link", { name: /Overview/ })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("link", { name: /Work/ })).toHaveFocus();
+  });
+
+  it("puts items without a known group first, under no heading", () => {
+    const items = [{ ...links[0]!, group: "nope" }, { ...links[1]!, group: "daily" }, links[3]!];
+    render(<PeerNav label="Views" items={items} groups={groups} />);
+    const all = screen.getAllByRole("link");
+    expect(all[0]!).toHaveTextContent("Overview");
+    expect(screen.getAllByRole("group")).toHaveLength(1);
+  });
+
+  it("is the plain strip without groups, and tabs ignore groups", () => {
+    const { container, rerender } = render(<PeerNav label="Views" items={links} value="a" />);
+    const plain = container.innerHTML;
+    rerender(<PeerNav label="Views" items={links} value="a" groups={[]} />);
+    expect(container.innerHTML).toBe(plain);
+    rerender(<PeerNav label="Views" items={tabs} groups={groups} />);
+    expect(screen.queryByRole("group")).not.toBeInTheDocument();
+    expect(screen.getByRole("tablist")).toHaveAttribute("data-layout", "fit");
+  });
+
+  it("has no axe violations", async () => {
+    const { container } = render(<PeerNav label="Views" items={grouped} groups={groups} value="a" />);
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

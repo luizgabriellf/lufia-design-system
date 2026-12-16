@@ -57,6 +57,28 @@ describe("MoreActions", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 
+  it("is icon-only by default, with no visible label text", () => {
+    const { trigger } = setup();
+    expect(trigger).toHaveAttribute("aria-label", "More actions");
+    expect(trigger).toHaveTextContent("");
+  });
+
+  it("shows the label next to the icon with showLabel, named once, and still opens the menu", async () => {
+    withLayout();
+    const user = userEvent.setup();
+    const { container } = render(<MoreActions label="More actions" items={items} showLabel />);
+    const trigger = screen.getByRole("button", { name: "More actions" });
+    expect(trigger).toHaveTextContent("More actions");
+    expect(trigger).not.toHaveAttribute("aria-label");
+    expect(trigger.querySelector("svg")?.closest("[aria-hidden='true']")).not.toBeNull();
+    expect(screen.getAllByText("More actions")).toHaveLength(1);
+    expect(trigger).toHaveAttribute("aria-haspopup", "menu");
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("menu", { name: "More actions" })).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it("opens on click, names the menu, focuses the first item and links trigger to menu", async () => {
     const { user, trigger } = setup();
     await user.click(trigger);

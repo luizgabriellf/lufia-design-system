@@ -1,1 +1,1 @@
-export { PeerNav, type PeerNavItem, type PeerNavProps } from "./PeerNav";
+export { PeerNav, type PeerNavGroup, type PeerNavItem, type PeerNavProps } from "./PeerNav";

@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { Button } from "../Button";
 import { IconButton } from "../IconButton";
 import { LufiaLink } from "../LufiaProvider";
 import { useDismiss } from "../useDismiss";
@@ -68,6 +69,12 @@ export type MoreActionsProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> 
   variant?: ButtonVariant;
   /** Replaces the default three-dot icon. */
   icon?: ReactNode;
+  /**
+   * Shows `label` as text next to the icon on the trigger, so it reads "More actions" with the icon, and drops the tooltip
+   * (the text is the name). Default `false`: the trigger is icon-only and `label` is its accessible name and tooltip. The
+   * accessible name is `label` either way; the icon stays decorative.
+   */
+  showLabel?: boolean;
   /**
    * How the open menu is shown. `"popover"` (default) hangs it from the button. `"sheet"` shows it as a full-width sheet
    * anchored to the bottom of the viewport, over a backdrop that covers the whole page, with the page behind made inert.
@@ -193,6 +200,7 @@ export function MoreActions({
   size = "md",
   variant = "ghost",
   icon,
+  showLabel = false,
   presentation = "popover",
   defaultOpen = false,
   narrowOnlyScope = "viewport",
@@ -533,19 +541,35 @@ export function MoreActions({
       data-narrow-only={items.every((item) => item.narrowOnly) || undefined}
       data-narrow-scope={narrowOnlyScope}
     >
-      <IconButton
-        ref={triggerRef}
-        icon={icon ?? <MoreIcon />}
-        aria-label={label}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls={open ? menuId : undefined}
-        tooltip={!open}
-        variant={variant}
-        size={size}
-        onClick={() => (open ? close() : openAt("first"))}
-        onKeyDown={onTriggerKeyDown}
-      />
+      {showLabel ? (
+        <Button
+          ref={triggerRef}
+          iconStart={icon ?? <MoreIcon />}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-controls={open ? menuId : undefined}
+          variant={variant}
+          size={size}
+          onClick={() => (open ? close() : openAt("first"))}
+          onKeyDown={onTriggerKeyDown}
+        >
+          {label}
+        </Button>
+      ) : (
+        <IconButton
+          ref={triggerRef}
+          icon={icon ?? <MoreIcon />}
+          aria-label={label}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-controls={open ? menuId : undefined}
+          tooltip={!open}
+          variant={variant}
+          size={size}
+          onClick={() => (open ? close() : openAt("first"))}
+          onKeyDown={onTriggerKeyDown}
+        />
+      )}
       {open && !sheet && !mounted ? list(styles.menu) : null}
       {floating && host
         ? createPortal(

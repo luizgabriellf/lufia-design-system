@@ -192,6 +192,55 @@
   mask-image: linear-gradient(to right, var(--lufia-color-text-default) calc(100% - 2.5rem), transparent);
 }
 
+/* Grouped links: each group is a column with a short heading over its items. Groups sit side by side while each keeps 14rem
+   and stack below that, so nothing scrolls sideways at 320px. The groups are not positioned: the indicator still measures
+   against the root. */
+.root[data-layout="groups"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--lufia-space-4);
+}
+
+.groupItems {
+  display: grid;
+  gap: var(--lufia-space-2);
+}
+
+.group,
+.root[data-layout="groups"] > .groupItems {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+  align-content: start;
+}
+
+.group {
+  display: grid;
+  gap: var(--lufia-space-2);
+}
+
+.groupHeading,
+.groupDescription {
+  margin: 0;
+  padding-inline: 0.25rem;
+}
+
+.groupHeading {
+  color: var(--lufia-color-text-default);
+  font-size: var(--lufia-font-size-xs);
+  font-weight: var(--lufia-font-weight-bold);
+  line-height: var(--lufia-font-line-height-tight);
+  overflow-wrap: break-word;
+}
+
+.groupDescription {
+  margin-block-start: -0.35rem;
+  color: var(--lufia-color-text-subtle);
+  font-size: var(--lufia-font-size-xs);
+  line-height: var(--lufia-font-line-height-tight);
+  overflow-wrap: break-word;
+}
+
 /* One line each, ending in an ellipsis at the item's cap, so every tab in the strip has the same height. */
 .root[data-layout="scroll"] .label,
 .root[data-layout="scroll"] .description {

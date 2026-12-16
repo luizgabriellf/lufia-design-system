@@ -49,6 +49,8 @@ export const AlignedToStart: Story = {
     ),
   ],
 };
+/** `showLabel` writes the label next to the icon; the accessible name is still `label`. */
+export const WithVisibleLabel: Story = { args: { showLabel: true, variant: "secondary" } };
 export const Secondary: Story = { args: { variant: "secondary", size: "sm" } };
 export const LongLabels: Story = {
   args: {
