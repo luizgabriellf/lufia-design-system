@@ -64,6 +64,14 @@ page with a sticky or fixed layer above it (the menu is on the body, outside tha
 <Canvas of={Stories.InClippingCardNearBottom} story={{ inline: false, height: "24rem" }} />
 <Canvas of={Stories.InClippingCardNearTop} story={{ inline: false, height: "24rem" }} />
 
+### Visible label
+
+By default the trigger is icon-only and `label` is its accessible name and tooltip. `showLabel` renders `label` as text next
+to the icon, for a header menu that should read "More actions" with the icon. The tooltip is dropped, since the text is the
+name.
+
+<Canvas of={Stories.WithVisibleLabel} />
+
 ### Sheet presentation
 
 `presentation` chooses how the open menu is shown. `"popover"` (the default) hangs it from the button. `"sheet"` shows a
@@ -166,7 +174,7 @@ has closed, so a dialog it opens returns focus to the button when it closes.
 
 ### Accessibility
 
-- The trigger is an `IconButton` named by `label`, with `aria-haspopup="menu"`, `aria-expanded` and `aria-controls`.
+- The trigger is an `IconButton` named by `label`, or a `Button` whose visible text is `label` when `showLabel` is set (the icon stays decorative, so the name is announced once), with `aria-haspopup="menu"`, `aria-expanded` and `aria-controls`.
 - The list is `role="menu"` with `role="menuitem"` entries; focus moves between items (roving focus) and returns to the
   trigger on close or selection.
 - Disabled items are `aria-disabled`: they stay focusable and readable (APG) but cannot be activated.

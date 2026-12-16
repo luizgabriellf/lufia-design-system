@@ -13194,6 +13194,13 @@
               "description": "Replaces the default three-dot icon."
             },
             {
+              "name": "showLabel",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "Shows `label` as text next to the icon on the trigger, so it reads \"More actions\" with the icon, and drops the tooltip (the text is the name). Default `false`: the trigger is icon-only and `label` is its accessible name and tooltip. The accessible name is `label` either way; the icon stays decorative."
+            },
+            {
               "name": "presentation",
               "type": "\"popover\" | \"sheet\" | \"auto\"",
               "required": false,
@@ -13239,6 +13246,10 @@
           {
             "export": "AlignedToStart",
             "id": "components-actions-moreactions--aligned-to-start"
+          },
+          {
+            "export": "WithVisibleLabel",
+            "id": "components-actions-moreactions--with-visible-label"
           },
           {
             "export": "Secondary",
@@ -13382,7 +13393,7 @@
         ],
         "keyboardNotes": null,
         "notes": [
-          "The trigger is an `IconButton` named by `label`, with `aria-haspopup=\"menu\"`, `aria-expanded` and `aria-controls`.",
+          "The trigger is an `IconButton` named by `label`, or a `Button` whose visible text is `label` when `showLabel` is set (the icon stays decorative, so the name is announced once), with `aria-haspopup=\"menu\"`, `aria-expanded` and `aria-controls`.",
           "The list is `role=\"menu\"` with `role=\"menuitem\"` entries; focus moves between items (roving focus) and returns to the trigger on close or selection.",
           "Disabled items are `aria-disabled`: they stay focusable and readable (APG) but cannot be activated.",
           "Choosing a link item also returns focus to the button. The popover flips to the other edge of the button when it would run past the viewport, and opens upward when there is no room below. With no items, no button is rendered.",
@@ -15454,15 +15465,28 @@
               "required": false,
               "default": "\"row\"",
               "description": "What four items do on a phone (narrower than 35rem, `fit` layout). `\"row\"` (default) keeps them in one row with the icon above the label; `\"2x2\"` wraps them into two rows of two so each label keeps its width."
+            },
+            {
+              "name": "groups",
+              "type": "readonly PeerNavGroup[]",
+              "required": false,
+              "default": null,
+              "description": "Headings that split the items into groups, inside the one navigation landmark and its single `label`. Items join a group with their `group` key; groups show in this order and an empty group is not rendered. Links only: a tablist cannot hold headings, so tabs ignore it. A grouped nav never scrolls: groups sit side by side where there is room and stack on a phone. Omit it for the plain strip."
             }
           ],
           "nativeProps": true
         },
         {
+          "name": "PeerNavGroup",
+          "kind": "type",
+          "description": "",
+          "definition": "{ key: string; label: string; description?: string | undefined; }"
+        },
+        {
           "name": "PeerNavItem",
           "kind": "type",
           "description": "",
-          "definition": "{ key: string; label: string; description?: string | undefined; icon?: ReactNode; href?: Href | undefined; controls?: string | undefined; disabled?: boolean | undefined; }"
+          "definition": "{ key: string; label: string; description?: string | undefined; icon?: ReactNode; href?: Href | undefined; controls?: string | undefined; disabled?: boolean | undefined; group?: string | undefined; }"
         },
         {
           "name": "PeerNavProps",
@@ -15472,7 +15496,8 @@
         }
       ],
       "aliases": {
-        "PeerNavItem": "{ key: string; label: string; description?: string | undefined; icon?: ReactNode; href?: Href | undefined; controls?: string | undefined; disabled?: boolean | undefined; }"
+        "PeerNavGroup": "{ key: string; label: string; description?: string | undefined; }",
+        "PeerNavItem": "{ key: string; label: string; description?: string | undefined; icon?: ReactNode; href?: Href | undefined; controls?: string | undefined; disabled?: boolean | undefined; group?: string | undefined; }"
       },
       "story": {
         "docsId": "components-navigation-peernav--docs",
@@ -15552,6 +15577,14 @@
           {
             "export": "AllThemesTabs",
             "id": "components-navigation-peernav--all-themes-tabs"
+          },
+          {
+            "export": "Grouped",
+            "id": "components-navigation-peernav--grouped"
+          },
+          {
+            "export": "GroupedPhone320",
+            "id": "components-navigation-peernav--grouped-phone-320"
           }
         ]
       },
@@ -15647,7 +15680,8 @@
         "--lufia-radius-control",
         "--lufia-radius-md",
         "--lufia-shadow-md",
-        "--lufia-space-2"
+        "--lufia-space-2",
+        "--lufia-space-4"
       ]
     },
     {

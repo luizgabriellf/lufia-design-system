@@ -31,6 +31,17 @@ export type PeerNavItem<Href = string> = {
   /** Id of the panel this tab controls (tabs only). */
   controls?: string;
   disabled?: boolean;
+  /** Key of the `PeerNavGroup` this item sits under (links only). An item without one, or with an unknown key, comes first, under no heading. */
+  group?: string;
+};
+
+export type PeerNavGroup = {
+  /** Stable key that items name in `group`. */
+  key: string;
+  /** Short heading of the group. Plain text: it is not a link and not a tab stop. */
+  label: string;
+  /** One line under the heading. */
+  description?: string;
 };
 
 export type PeerNavProps<Href = string> = Omit<
@@ -69,6 +80,13 @@ export type PeerNavProps<Href = string> = Omit<
    * above the label; `"2x2"` wraps them into two rows of two so each label keeps its width.
    */
   phoneGrid?: "row" | "2x2";
+  /**
+   * Headings that split the items into groups, inside the one navigation landmark and its single `label`. Items join a group
+   * with their `group` key; groups show in this order and an empty group is not rendered. Links only: a tablist cannot hold
+   * headings, so tabs ignore it. A grouped nav never scrolls: groups sit side by side where there is room and stack on a
+   * phone. Omit it for the plain strip.
+   */
+  groups?: readonly PeerNavGroup[];
 };
 
 const SCROLL_FROM = 5;
@@ -97,6 +115,7 @@ export function PeerNav<Href = string>({
   layout = "auto",
   onItemClick,
   phoneGrid = "row",
+  groups,
   className,
   id,
   ...rest
@@ -115,7 +134,8 @@ export function PeerNav<Href = string>({
   const [pending, setPending] = useState<{ key: string; from: string | undefined } | null>(null);
   const target = pending && pending.from === current ? pending.key : current;
   const indicator = useSlidingIndicator(navRef, `[data-peer-key="${target}"]`, target);
-  const scrolls = layout === "scroll" || (layout === "auto" && items.length >= SCROLL_FROM);
+  const grouped = asLinks && groups !== undefined && groups.length > 0;
+  const scrolls = !grouped && (layout === "scroll" || (layout === "auto" && items.length >= SCROLL_FROM));
 
   // A scrolling nav brings the current item into sight and fades the edge that has more items behind it.
   useEffect(() => {
@@ -167,44 +187,79 @@ export function PeerNav<Href = string>({
     id,
     ref: navRef,
     className: [styles.root, className].filter(Boolean).join(" "),
-    "data-layout": scrolls ? "scroll" : "fit",
-    "data-phone-grid": phoneGrid === "2x2" && !scrolls && items.length === 4 ? "2x2" : undefined,
+    "data-layout": grouped ? "groups" : scrolls ? "scroll" : "fit",
+    "data-phone-grid": phoneGrid === "2x2" && !scrolls && !grouped && items.length === 4 ? "2x2" : undefined,
     "data-mode": asLinks ? "links" : "tabs",
   };
   const mark = <span ref={indicator} className={styles.indicator} hidden aria-hidden="true" />;
 
   if (asLinks) {
+    const link = (item: PeerNavItem<Href>) => {
+      const isCurrent = item.key === current;
+      return (
+        <Link
+          key={item.key}
+          // The provider's link type says `string`; an app that passes another `Href` supplies a link component that takes it.
+          href={item.href as string}
+          data-peer-key={item.key}
+          data-active={item.key === target || undefined}
+          className={styles.item}
+          aria-current={isCurrent ? "page" : undefined}
+          aria-disabled={item.disabled || undefined}
+          tabIndex={item.disabled ? -1 : undefined}
+          onClick={(event) => {
+            if (item.disabled) {
+              event.preventDefault();
+              return;
+            }
+            onItemClick?.(item.key, event);
+            if (event.defaultPrevented) return;
+            if (isCurrent || !isPlainClick(event)) return;
+            onValueChange?.(item.key, event);
+            if (!event.defaultPrevented) setPending({ key: item.key, from: current });
+          }}
+        >
+          {content(item)}
+        </Link>
+      );
+    };
+    if (grouped) {
+      const known = new Set(groups.map((group) => group.key));
+      const loose = items.filter((item) => item.group === undefined || !known.has(item.group));
+      return (
+        <nav {...rootProps} aria-label={label}>
+          {loose.length > 0 ? <div className={styles.groupItems}>{loose.map(link)}</div> : null}
+          {groups.map((group) => {
+            const members = items.filter((item) => item.group === group.key);
+            if (members.length === 0) return null;
+            const headingId = `${baseId}-group-${group.key}`;
+            return (
+              <div
+                key={group.key}
+                role="group"
+                className={styles.group}
+                aria-labelledby={headingId}
+                aria-describedby={group.description ? `${headingId}-description` : undefined}
+              >
+                <p id={headingId} className={styles.groupHeading}>
+                  {group.label}
+                </p>
+                {group.description ? (
+                  <p id={`${headingId}-description`} className={styles.groupDescription}>
+                    {group.description}
+                  </p>
+                ) : null}
+                <div className={styles.groupItems}>{members.map(link)}</div>
+              </div>
+            );
+          })}
+          {mark}
+        </nav>
+      );
+    }
     return (
       <nav {...rootProps} aria-label={label}>
-        {items.map((item) => {
-          const isCurrent = item.key === current;
-          return (
-            <Link
-              key={item.key}
-              // The provider's link type says `string`; an app that passes another `Href` supplies a link component that takes it.
-              href={item.href as string}
-              data-peer-key={item.key}
-              data-active={item.key === target || undefined}
-              className={styles.item}
-              aria-current={isCurrent ? "page" : undefined}
-              aria-disabled={item.disabled || undefined}
-              tabIndex={item.disabled ? -1 : undefined}
-              onClick={(event) => {
-                if (item.disabled) {
-                  event.preventDefault();
-                  return;
-                }
-                onItemClick?.(item.key, event);
-                if (event.defaultPrevented) return;
-                if (isCurrent || !isPlainClick(event)) return;
-                onValueChange?.(item.key, event);
-                if (!event.defaultPrevented) setPending({ key: item.key, from: current });
-              }}
-            >
-              {content(item)}
-            </Link>
-          );
-        })}
+        {items.map(link)}
         {mark}
       </nav>
     );

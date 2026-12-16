@@ -16,7 +16,7 @@ Shared UI comes from `@lufia/design-system`. Use a component listed here before 
 - Chip: iconStart size tone disabled onClick selected onRemove +1
 - IconButton: aria-label* icon* href title variant loading render +5
 - Link: href* externalLabel variant iconStart iconEnd
-- MoreActions: label* items* align size variant icon presentation +2
+- MoreActions: label* items* align size variant icon showLabel +3
 - PageActions: moreLabel* primary secondary overflow size collapse hideBelow +1
 
 ### Forms
@@ -59,7 +59,7 @@ Shared UI comes from `@lufia/design-system`. Use a component listed here before 
 - NavRow: title* description meta badge icon href onClick +1
 - PageHeader: title* eyebrow headingLevel description actions
 - Pagination: page* onPageChange* labels* totalPages hasNext total hrefFor +6
-- PeerNav: label* items* value defaultValue onValueChange layout onItemClick +1
+- PeerNav: label* items* value defaultValue onValueChange layout onItemClick +2
 - SectionHeader: title* headingLevel description actions titleId
 - SetupGuideDock: label* done* total* panelLabel* closeLabel* valueText attention +4
 - SetupGuideLauncher: label* done* total* href valueText onClick attention +1
