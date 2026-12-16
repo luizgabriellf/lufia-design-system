@@ -15473,6 +15473,20 @@
               "required": false,
               "default": null,
               "description": "Headings that split the items into groups, inside the one navigation landmark and its single `label`. Items join a group with their `group` key; groups show in this order and an empty group is not rendered. Links only: a tablist cannot hold headings, so tabs ignore it. A grouped nav never scrolls: groups sit side by side where there is room and stack on a phone. Omit it for the plain strip."
+            },
+            {
+              "name": "phoneGroups",
+              "type": "\"stack\" | \"collapse\"",
+              "required": false,
+              "default": "\"stack\"",
+              "description": "What a grouped nav does on a phone (narrower than 35rem, the breakpoint of `phoneGrid`). `\"stack\"` (default) lists every group with its items. `\"collapse\"` shows only the group that holds the current item open; each other group is a single row with its label and item count that expands on press (a button with `aria-expanded`). With no current item in any group, the first group starts open. Wider screens keep the full grouped layout. Needs `groups`; ignored otherwise."
+            },
+            {
+              "name": "groupCountLabel",
+              "type": "(count: number) => string",
+              "required": false,
+              "default": "defaultGroupCountLabel",
+              "description": "Text read to assistive technology after a collapsed group's label, next to the visible count. Receives the number of items in the group. Default is English (`\"3 items\"`); pass your own for other languages."
             }
           ],
           "nativeProps": true
@@ -15586,6 +15600,14 @@
           {
             "export": "GroupedPhone320",
             "id": "components-navigation-peernav--grouped-phone-320"
+          },
+          {
+            "export": "GroupedCompactPhone390",
+            "id": "components-navigation-peernav--grouped-compact-phone-390"
+          },
+          {
+            "export": "GroupedCompactPhone320",
+            "id": "components-navigation-peernav--grouped-compact-phone-320"
           }
         ]
       },
@@ -15625,6 +15647,10 @@
           {
             "keys": "Home / End",
             "action": "Not used | First / last tab"
+          },
+          {
+            "keys": "Space / Enter on a group row",
+            "action": "Opens or closes the group (`phoneGroups=\"collapse\"`, phone) | Not used"
           }
         ],
         "keyboardNotes": null,

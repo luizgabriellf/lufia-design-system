@@ -10,8 +10,10 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
+import { ChevronDownIcon } from "../Icon/icons";
 import { useLufia } from "../LufiaProvider";
 import { useSlidingIndicator } from "../useSlidingIndicator";
+import { VisuallyHidden } from "../VisuallyHidden";
 import styles from "./PeerNav.module.css";
 
 export type PeerNavItem<Href = string> = {
@@ -87,7 +89,21 @@ export type PeerNavProps<Href = string> = Omit<
    * phone. Omit it for the plain strip.
    */
   groups?: readonly PeerNavGroup[];
+  /**
+   * What a grouped nav does on a phone (narrower than 35rem, the breakpoint of `phoneGrid`). `"stack"` (default) lists every
+   * group with its items. `"collapse"` shows only the group that holds the current item open; each other group is a single
+   * row with its label and item count that expands on press (a button with `aria-expanded`). With no current item in any
+   * group, the first group starts open. Wider screens keep the full grouped layout. Needs `groups`; ignored otherwise.
+   */
+  phoneGroups?: "stack" | "collapse";
+  /**
+   * Text read to assistive technology after a collapsed group's label, next to the visible count. Receives the number of
+   * items in the group. Default is English (`"3 items"`); pass your own for other languages.
+   */
+  groupCountLabel?: (count: number) => string;
 };
+
+const defaultGroupCountLabel = (count: number) => `${count} ${count === 1 ? "item" : "items"}`;
 
 const SCROLL_FROM = 5;
 
@@ -116,6 +132,8 @@ export function PeerNav<Href = string>({
   onItemClick,
   phoneGrid = "row",
   groups,
+  phoneGroups = "stack",
+  groupCountLabel = defaultGroupCountLabel,
   className,
   id,
   ...rest
@@ -135,6 +153,12 @@ export function PeerNav<Href = string>({
   const target = pending && pending.from === current ? pending.key : current;
   const indicator = useSlidingIndicator(navRef, `[data-peer-key="${target}"]`, target);
   const grouped = asLinks && groups !== undefined && groups.length > 0;
+  const collapses = grouped && phoneGroups === "collapse";
+  // Groups the person opened or closed by hand. They are forgotten when the page changes, so the new page's group opens.
+  const [toggled, setToggled] = useState<{ at: string | undefined; open: Record<string, boolean> }>({
+    at: current,
+    open: {},
+  });
   const scrolls = !grouped && (layout === "scroll" || (layout === "auto" && items.length >= SCROLL_FROM));
 
   // A scrolling nav brings the current item into sight and fades the edge that has more items behind it.
@@ -189,6 +213,7 @@ export function PeerNav<Href = string>({
     className: [styles.root, className].filter(Boolean).join(" "),
     "data-layout": grouped ? "groups" : scrolls ? "scroll" : "fit",
     "data-phone-grid": phoneGrid === "2x2" && !scrolls && !grouped && items.length === 4 ? "2x2" : undefined,
+    "data-phone-groups": collapses ? "collapse" : undefined,
     "data-mode": asLinks ? "links" : "tabs",
   };
   const mark = <span ref={indicator} className={styles.indicator} hidden aria-hidden="true" />;
@@ -226,6 +251,11 @@ export function PeerNav<Href = string>({
     if (grouped) {
       const known = new Set(groups.map((group) => group.key));
       const loose = items.filter((item) => item.group === undefined || !known.has(item.group));
+      const filled = groups.filter((group) => items.some((item) => item.group === group.key));
+      const currentGroup = items.find((item) => item.key === current)?.group;
+      const startOpen = filled.find((group) => group.key === currentGroup) ?? filled[0];
+      const overrides = toggled.at === current ? toggled.open : {};
+      const isOpen = (key: string) => overrides[key] ?? key === startOpen?.key;
       return (
         <nav {...rootProps} aria-label={label}>
           {loose.length > 0 ? <div className={styles.groupItems}>{loose.map(link)}</div> : null}
@@ -233,14 +263,35 @@ export function PeerNav<Href = string>({
             const members = items.filter((item) => item.group === group.key);
             if (members.length === 0) return null;
             const headingId = `${baseId}-group-${group.key}`;
+            const itemsId = `${headingId}-items`;
+            const open = isOpen(group.key);
             return (
               <div
                 key={group.key}
                 role="group"
                 className={styles.group}
+                data-collapsed={collapses && !open ? "" : undefined}
                 aria-labelledby={headingId}
                 aria-describedby={group.description ? `${headingId}-description` : undefined}
               >
+                {collapses ? (
+                  <button
+                    type="button"
+                    className={styles.groupToggle}
+                    aria-expanded={open}
+                    aria-controls={itemsId}
+                    onClick={() => setToggled({ at: current, open: { ...overrides, [group.key]: !open } })}
+                  >
+                    <span className={styles.groupToggleLabel}>{group.label}</span>{" "}
+                    <span className={styles.groupCount}>
+                      <span aria-hidden="true">{members.length}</span>
+                      <VisuallyHidden>{groupCountLabel(members.length)}</VisuallyHidden>
+                    </span>
+                    <span className={styles.groupChevron} aria-hidden="true">
+                      <ChevronDownIcon size="sm" />
+                    </span>
+                  </button>
+                ) : null}
                 <p id={headingId} className={styles.groupHeading}>
                   {group.label}
                 </p>
@@ -249,7 +300,9 @@ export function PeerNav<Href = string>({
                     {group.description}
                   </p>
                 ) : null}
-                <div className={styles.groupItems}>{members.map(link)}</div>
+                <div id={collapses ? itemsId : undefined} className={styles.groupItems}>
+                  {members.map(link)}
+                </div>
               </div>
             );
           })}

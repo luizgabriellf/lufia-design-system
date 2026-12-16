@@ -241,6 +241,58 @@
   overflow-wrap: break-word;
 }
 
+/* Compact groups (`phoneGroups="collapse"`): the toggle exists in the markup but only shows on a phone (see the media query
+   below); wider screens keep the heading and the open list. */
+.groupToggle {
+  display: none;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  align-items: center;
+  gap: var(--lufia-space-2);
+  padding: 0.5rem 0.75rem;
+  border: var(--lufia-border-width-thin) solid var(--lufia-color-border-subtle);
+  border-radius: var(--lufia-peer-nav-item-radius, var(--lufia-radius-control));
+  background: var(--lufia-color-bg-surface-raised);
+  color: var(--lufia-color-text-default);
+  font: inherit;
+  font-size: var(--lufia-font-size-sm);
+  font-weight: var(--lufia-font-weight-bold);
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-sizing: border-box;
+}
+
+.groupToggle:focus-visible {
+  outline: var(--lufia-peer-nav-focus-width, var(--lufia-border-width-thick)) solid
+    var(--lufia-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.groupToggleLabel {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  overflow-wrap: break-word;
+}
+
+.groupCount {
+  flex: 0 0 auto;
+  color: var(--lufia-color-text-muted);
+  font-size: var(--lufia-font-size-xs);
+}
+
+.groupChevron {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--lufia-color-text-muted);
+  transition: transform var(--lufia-motion-duration-instant) var(--lufia-motion-easing-out);
+}
+
+.groupToggle[aria-expanded="true"] .groupChevron {
+  transform: rotate(180deg);
+}
+
 /* One line each, ending in an ellipsis at the item's cap, so every tab in the strip has the same height. */
 .root[data-layout="scroll"] .label,
 .root[data-layout="scroll"] .description {
@@ -271,6 +323,30 @@
   }
 
   .description {
+    display: none;
+  }
+}
+
+@media (width < 35rem) {
+  .root[data-phone-groups="collapse"] .groupToggle {
+    display: flex;
+  }
+
+  .root[data-phone-groups="collapse"] .groupHeading {
+    display: none;
+  }
+
+  .root[data-phone-groups="collapse"] .groupDescription {
+    margin-block-start: 0;
+  }
+
+  .root[data-phone-groups="collapse"] .group[data-collapsed] > .groupDescription,
+  .root[data-phone-groups="collapse"] .group[data-collapsed] > .groupItems {
+    display: none;
+  }
+
+  /* The active item sits in a closed group: it has no box, so the indicator has nowhere to be. */
+  .root[data-phone-groups="collapse"]:has(.group[data-collapsed] .item[data-active]) > .indicator {
     display: none;
   }
 }
@@ -324,7 +400,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .indicator[data-ready] {
+  .indicator[data-ready],
+  .groupChevron {
     transition: none;
   }
 }
