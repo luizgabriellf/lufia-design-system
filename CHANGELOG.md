@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.97.0
+
+### Minor Changes
+
+- [#357](https://github.com/luizgabriellf/lufia-design-system/pull/357) [`00e66b2`](https://github.com/luizgabriellf/lufia-design-system/commit/00e66b2e5fc823a779e404be9c91bada926891b5) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - `PeerNav` with `groups` can collapse on a phone: `phoneGroups="collapse"` keeps only the group of the current item open below 35rem and shows each other group as a disclosure row with its label and item count. `groupCountLabel` sets the text read for the count. Optional; without the prop the output is unchanged.
+
 ## 0.96.0
 
 ### Minor Changes
