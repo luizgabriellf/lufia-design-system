@@ -1,4 +1,4 @@
-import { useId, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
+import { Fragment, useId, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
 import type { ChartTone } from "../ChartKit";
 import styles from "./ColumnChart.module.css";
 import { ColumnChartPlot } from "./ColumnChartPlot";
@@ -229,11 +229,11 @@ export function ColumnChart({
   });
   const tips = interactive
     ? columns.map((column, columnIndex) => (
-        <>
+        <Fragment key={column.key}>
           <strong className={styles.tipTitle}>{column.label}</strong>
           <span>{valuesText(column, columnIndex)}</span>
           {column.detail ? <span className={styles.tipDetail}>{column.detail}</span> : null}
-        </>
+        </Fragment>
       ))
     : [];
   const plotProps = {

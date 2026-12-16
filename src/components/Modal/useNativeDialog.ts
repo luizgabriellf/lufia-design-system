@@ -18,6 +18,16 @@ import {
 } from "../internal/leavingDialogs";
 import { notifyTopModalDialogChanged } from "./topModalDialog";
 
+/** `:modal` is unsupported in older engines, where `matches` throws on it. */
+function supportsModalPseudo(dialog: HTMLDialogElement): boolean {
+  try {
+    dialog.matches(":modal");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export type UseNativeDialogOptions = {
   /** The person asked to close: a platform close request, or a press on the backdrop. The owner decides (busy, guards). */
   onCloseRequest: () => void;
@@ -104,6 +114,37 @@ export function useNativeDialog(
       const back = resolveReturnFocus(previous);
       if (back && (!focused || focused === document.body || dialog.contains(focused)))
         back.focus({ preventScroll: true });
+    };
+  }, [ref, active]);
+
+  // Moving an ancestor of an open dialog in the DOM (a keyed list reorder, `insertBefore`) runs the browser's removal steps: the
+  // dialog leaves the top layer and stops being modal, but keeps its `open` attribute. Nothing re-renders for that, so watch the
+  // document: any child-list change is one `matches(":modal")` call to check, and a repair only when a dialog lost modality.
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    if (!active || !dialog || !supportsModalPseudo(dialog)) return;
+    let lastFocused: HTMLElement | null = null;
+    const rememberFocus = (event: FocusEvent) => {
+      lastFocused = event.target as HTMLElement;
+    };
+    dialog.addEventListener("focusin", rememberFocus);
+    const observer = new MutationObserver(() => {
+      if (!dialog.isConnected || !dialog.open || dialog.matches(":modal")) return;
+      const { scrollTop } = dialog;
+      // Our own close: the owner's `onClose` must not hear it, and `cancel` never fires for a script close.
+      pendingOwnCloses.current += 1;
+      dialog.close();
+      dialog.showModal();
+      dialog.scrollTop = scrollTop;
+      // The move dropped focus to the body (or showModal chose the first control): put it back where it was.
+      if (lastFocused?.isConnected && dialog.contains(lastFocused) && document.activeElement !== lastFocused)
+        lastFocused.focus({ preventScroll: true });
+      notifyTopModalDialogChanged();
+    });
+    observer.observe(dialog.ownerDocument, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      dialog.removeEventListener("focusin", rememberFocus);
     };
   }, [ref, active]);
 

@@ -69,3 +69,4 @@ Everything runs in Chromium and WebKit. Failing tests upload screenshots and tra
   Add screenshot baselines only if they are generated in CI itself.
 - Locally the suite runs against `storybook dev`, with a 15 s expect timeout for the cold start. CI and `PW_STATIC=1` use the
   built Storybook, which has no cold compile, so the expect timeout is 5 s.
+- Native modal moved in the DOM: a `renderAs="dialog"` modal portalled into a keyed list item stays `:modal`, centred in the viewport with a fixed position and a backdrop after the list is reordered (the browser drops a moved dialog out of the top layer).

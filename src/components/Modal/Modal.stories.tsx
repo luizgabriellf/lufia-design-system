@@ -382,6 +382,39 @@ function StackedNative() {
 
 export const StackedNativeModals: Story = { render: () => <StackedNative /> };
 
+/** A native dialog portalled into a keyed list item: moving the item in the DOM must not leave the dialog open but not modal. */
+function NativeInKeyedList() {
+  const [order, setOrder] = useState(["a", "b", "c"]);
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  return (
+    <>
+      <Button onClick={() => setOrder((current) => [...current.slice(1), ...current.slice(0, 1)])}>
+        Reorder
+      </Button>
+      <ul>
+        {order.map((id) => (
+          <li key={id} ref={id === "a" ? setHost : undefined}>
+            Item {id}
+          </li>
+        ))}
+      </ul>
+      {host ? (
+        <Modal
+          open
+          renderAs="dialog"
+          container={host}
+          onClose={() => undefined}
+          title="Moved with its list item"
+        >
+          The list item that holds this dialog is moved to the end of the list.
+        </Modal>
+      ) : null}
+    </>
+  );
+}
+
+export const NativeInKeyedListItem: Story = { render: () => <NativeInKeyedList /> };
+
 /** Each cell portals its own modal into itself (`container`), so the four theme and mode combinations can be compared. */
 function ThemeCell() {
   return (
