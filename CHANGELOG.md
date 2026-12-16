@@ -1,5 +1,15 @@
 # @lufia/design-system
 
+## 0.96.0
+
+### Minor Changes
+
+- [#355](https://github.com/luizgabriellf/lufia-design-system/pull/355) [`a7d4002`](https://github.com/luizgabriellf/lufia-design-system/commit/a7d40029bc8609f8dc0b567375ac52976de064c3) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - `PeerNav` can group link items under short headings inside one navigation landmark (`groups` prop and `group` on each item), and `MoreActions` can show its label next to the icon (`showLabel`). Both are optional; without them the output is unchanged.
+
+### Patch Changes
+
+- [#354](https://github.com/luizgabriellf/lufia-design-system/pull/354) [`b243285`](https://github.com/luizgabriellf/lufia-design-system/commit/b2432855d11ff13dea1c99a77f26e9ca3c482215) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - `Pagination`: on a coarse pointer the controls grow to `--lufia-target-touch` (2.75rem, 44px) in both directions, meeting the touch target size guidance. A mouse keeps the dense 2.5rem.
+
 ## 0.95.2
 
 ### Patch Changes
