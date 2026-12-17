@@ -22,7 +22,7 @@ export type ChoiceTileProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "chi
    * emphasised surface.
    */
   emphasis?: ChoiceTileEmphasis;
-  /** `md` (default) is at least `--lufia-target-touch` tall. `sm` is 36px on a fine pointer and regains the touch floor on a coarse one. */
+  /** `md` (default) is at least `--lufia-target-touch` tall. `sm` is 36px on a wide fine-pointer layout and regains the touch floor on a coarse pointer or a narrow viewport. */
   size?: ChoiceTileSize;
   /** Stretches the tile to the width of its container, for a grid column or a stacked list. */
   fullWidth?: boolean;

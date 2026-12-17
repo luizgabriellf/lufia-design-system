@@ -38,7 +38,7 @@ eyebrow and a description.
 | `description` | `ReactNode` | no |  | Small muted line below the label. |
 | `selected` | `boolean` | no |  | Marks the tile as the chosen one and exposes it as `aria-pressed`. Tiles are toggle buttons: put the set in a labelled `role="group"` and keep exactly one `selected`. |
 | `emphasis` | `"solid" \| "subtle"` | no | `"solid"` | How the selected tile reads. `solid` (default) is the accent fill with the on-accent text, the strongest element of its set. `subtle` is the accent subtle fill with the accent border and text, for a set that sits inside an already emphasised surface. |
-| `size` | `"sm" \| "md"` | no | `"md"` | `md` (default) is at least `--lufia-target-touch` tall. `sm` is 36px on a fine pointer and regains the touch floor on a coarse one. |
+| `size` | `"sm" \| "md"` | no | `"md"` | `md` (default) is at least `--lufia-target-touch` tall. `sm` is 36px on a wide fine-pointer layout and regains the touch floor on a coarse pointer or a narrow viewport. |
 | `fullWidth` | `boolean` | no | `false` | Stretches the tile to the width of its container, for a grid column or a stacked list. |
 | `ref` | `Ref<HTMLButtonElement>` | no |  | Ref to the tile's `<button>`. |
 

@@ -84,7 +84,7 @@ Keyboard:
 - The panel is focusable (`tabindex="0"`), so a panel with no focusable content is still reachable by keyboard.
 - The chosen tab has a bar on the edge next to the panel as well as stronger text, so it reads without colour. The focus ring is visible, uses the focus-ring token and is kept in `forced-colors` mode.
 - Colour changes are a transition, and a panel that appears because another tab was chosen fades in (opacity only, not on the first render). Both are instant under `prefers-reduced-motion`, and so is the scroll that brings a tab into view.
-- Tabs are at least 2.5rem tall, and 2.75rem under a coarse pointer.
+- Tabs are at least 2.5rem tall, and 2.75rem under a coarse pointer or a narrow viewport.
 
 ## Motion
 

@@ -183,7 +183,7 @@
   align-items: center;
 }
 
-@media (pointer: coarse) {
+@media (pointer: coarse), (width < 40rem) {
   .tab {
     min-block-size: max(var(--lufia-tabs-tab-min-block-size, 2.5rem), var(--lufia-target-touch, 2.75rem));
   }

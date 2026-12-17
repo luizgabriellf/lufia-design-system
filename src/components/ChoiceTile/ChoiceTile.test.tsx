@@ -88,7 +88,9 @@ describe("ChoiceTile", () => {
 
     it("keeps the touch floor on md and restores it on sm under a coarse pointer", () => {
       expect(css).toMatch(/--choice-tile-height: var\(--lufia-target-touch/);
-      expect(css).toMatch(/@media \(pointer: coarse\) \{[^}]*data-size="sm"\][^}]*--lufia-target-touch/);
+      expect(css).toMatch(
+        /@media \(pointer: coarse\), \(width < 40rem\) \{[^}]*data-size="sm"\][^}]*--lufia-target-touch/,
+      );
     });
 
     it("applies hover only where hover exists and never to a selected tile", () => {

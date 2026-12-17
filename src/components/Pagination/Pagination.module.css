@@ -47,8 +47,8 @@
     transform var(--lufia-motion-duration-instant) var(--lufia-motion-easing-out);
 }
 
-/* Finger-sized on touch screens, as Button and Select do; a mouse keeps the dense 2.5rem. */
-@media (pointer: coarse) {
+/* Finger-sized on touch screens and narrow viewports, as Button and Select do; a wide mouse layout keeps the dense 2.5rem. */
+@media (pointer: coarse), (width < 40rem) {
   .control {
     min-inline-size: var(--lufia-target-touch, 2.75rem);
     min-block-size: var(--lufia-target-touch, 2.75rem);
