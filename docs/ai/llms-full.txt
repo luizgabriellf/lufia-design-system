@@ -3261,7 +3261,7 @@ eyebrow and a description.
 | `description` | `ReactNode` | no |  | Small muted line below the label. |
 | `selected` | `boolean` | no |  | Marks the tile as the chosen one and exposes it as `aria-pressed`. Tiles are toggle buttons: put the set in a labelled `role="group"` and keep exactly one `selected`. |
 | `emphasis` | `"solid" \| "subtle"` | no | `"solid"` | How the selected tile reads. `solid` (default) is the accent fill with the on-accent text, the strongest element of its set. `subtle` is the accent subtle fill with the accent border and text, for a set that sits inside an already emphasised surface. |
-| `size` | `"sm" \| "md"` | no | `"md"` | `md` (default) is at least `--lufia-target-touch` tall. `sm` is 36px on a fine pointer and regains the touch floor on a coarse one. |
+| `size` | `"sm" \| "md"` | no | `"md"` | `md` (default) is at least `--lufia-target-touch` tall. `sm` is 36px on a wide fine-pointer layout and regains the touch floor on a coarse pointer or a narrow viewport. |
 | `fullWidth` | `boolean` | no | `false` | Stretches the tile to the width of its container, for a grid column or a stacked list. |
 | `ref` | `Ref<HTMLButtonElement>` | no |  | Ref to the tile's `<button>`. |
 
@@ -4982,7 +4982,7 @@ Keyboard:
 
 - A `<nav>` with the `label` as its name, around a list of links. Give a `label` that says what is filtered.
 - The current filter has `aria-current="true"`, not `"page"`: the page is the same, only the filter changes. It also differs by weight and border, so it reads without colour. The focus ring is visible and kept in `forced-colors` mode.
-- Chips are at least 2rem tall, and 2.75rem (`--lufia-target-touch`) under a coarse pointer.
+- Chips are at least 2rem tall, and 2.75rem (`--lufia-target-touch`) under a coarse pointer or a narrow viewport.
 - Colour changes are the only transition and are removed under `prefers-reduced-motion`.
 
 ### Motion
@@ -11254,7 +11254,7 @@ Keyboard:
 - The panel is focusable (`tabindex="0"`), so a panel with no focusable content is still reachable by keyboard.
 - The chosen tab has a bar on the edge next to the panel as well as stronger text, so it reads without colour. The focus ring is visible, uses the focus-ring token and is kept in `forced-colors` mode.
 - Colour changes are a transition, and a panel that appears because another tab was chosen fades in (opacity only, not on the first render). Both are instant under `prefers-reduced-motion`, and so is the scroll that brings a tab into view.
-- Tabs are at least 2.5rem tall, and 2.75rem under a coarse pointer.
+- Tabs are at least 2.5rem tall, and 2.75rem under a coarse pointer or a narrow viewport.
 
 ### Motion
 

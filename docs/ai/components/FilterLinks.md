@@ -70,7 +70,7 @@ Keyboard:
 
 - A `<nav>` with the `label` as its name, around a list of links. Give a `label` that says what is filtered.
 - The current filter has `aria-current="true"`, not `"page"`: the page is the same, only the filter changes. It also differs by weight and border, so it reads without colour. The focus ring is visible and kept in `forced-colors` mode.
-- Chips are at least 2rem tall, and 2.75rem (`--lufia-target-touch`) under a coarse pointer.
+- Chips are at least 2rem tall, and 2.75rem (`--lufia-target-touch`) under a coarse pointer or a narrow viewport.
 - Colour changes are the only transition and are removed under `prefers-reduced-motion`.
 
 ## Motion

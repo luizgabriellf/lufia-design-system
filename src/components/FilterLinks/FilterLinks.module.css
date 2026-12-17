@@ -102,7 +102,7 @@
   text-align: start;
 }
 
-@media (pointer: coarse) {
+@media (pointer: coarse), (width < 40rem) {
   .chip {
     min-block-size: var(--lufia-target-touch, 2.75rem);
   }

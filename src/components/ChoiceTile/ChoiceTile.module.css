@@ -41,8 +41,8 @@
   inline-size: 100%;
 }
 
-/* A coarse pointer restores the touch floor on the small size. */
-@media (pointer: coarse) {
+/* A coarse pointer or narrow viewport restores the touch floor on the small size. */
+@media (pointer: coarse), (width < 40rem) {
   .root[data-size="sm"] {
     --choice-tile-height: var(--lufia-target-touch, 2.75rem);
   }
