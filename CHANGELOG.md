@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.97.1
+
+### Patch Changes
+
+- [#360](https://github.com/luizgabriellf/lufia-design-system/pull/360) [`61dbefd`](https://github.com/luizgabriellf/lufia-design-system/commit/61dbefdbddf379ae521dd7013ca5233121b1a98f) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - Pagination, Tabs, FilterLinks, ChoiceTile (`sm`) and the SkeletonPageHeader action placeholder now reach the touch target on narrow viewports (under 40rem) as well as coarse pointers, matching Button.
+
 ## 0.97.0
 
 ### Minor Changes
