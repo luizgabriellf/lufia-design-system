@@ -15,11 +15,11 @@
 .eyebrow {
   margin: 0 0 0.25rem;
   color: var(--lufia-page-header-eyebrow-color, var(--lufia-color-text-subtle));
-  font-family: var(--lufia-font-family-mono);
-  font-size: var(--lufia-font-size-xs);
+  font-family: var(--lufia-page-header-eyebrow-font-family, var(--lufia-font-family-mono));
+  font-size: var(--lufia-page-header-eyebrow-size, var(--lufia-font-size-xs));
   font-weight: var(--lufia-page-header-eyebrow-weight, var(--lufia-font-weight-semibold));
   letter-spacing: var(--lufia-page-header-eyebrow-tracking, var(--lufia-letter-spacing-wide));
-  text-transform: uppercase;
+  text-transform: var(--lufia-page-header-eyebrow-transform, uppercase);
 }
 
 /* The leading dash is off by default: its width is zero until a theme sets `--lufia-page-header-eyebrow-dash-size`. */
