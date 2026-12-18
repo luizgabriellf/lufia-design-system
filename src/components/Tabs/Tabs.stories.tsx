@@ -104,7 +104,7 @@ export const LinksVertical: Story = {
   args: { items: linkItems, value: "work", orientation: "vertical" },
   render: (args) => <Linked {...args} />,
 };
-/** Nine tabs on a phone with the sixth current: the strip opens scrolled so it is in view, and fades the edges that hide more. */
+/** Nine tabs on a phone with the sixth current: the strip opens scrolled so it is in view, fades the edges that hide more, and a swipe snaps a link to the start edge clear of the fade. */
 export const ActiveLateLinks: Story = {
   args: {
     items: Array.from({ length: 9 }, (_, index) => ({

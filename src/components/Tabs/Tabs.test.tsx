@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
+import { renderToString } from "react-dom/server";
 import { axe } from "../../test/axe";
 import { LufiaProvider, type LinkComponent } from "../LufiaProvider";
 import { Tabs, type TabsItem } from "./Tabs";
@@ -257,6 +258,26 @@ describe("Tabs as links", () => {
     await user.click(people);
     document.removeEventListener("click", clicked);
     expect(clicked).toHaveReturnedWith(true);
+  });
+
+  it("server-renders real anchors with their hrefs, so it works without JavaScript", () => {
+    const html = renderToString(<Tabs label="Sections" items={links} value="b" />);
+    const host = document.createElement("div");
+    host.innerHTML = html;
+    const anchors = Array.from(host.querySelectorAll("nav a"));
+    expect(anchors.map((a) => a.getAttribute("href"))).toEqual(links.map((l) => l.href));
+    expect(anchors[1]).toHaveAttribute("aria-current", "page");
+    expect(host.querySelector("[role=tablist], button")).toBeNull();
+  });
+
+  it("snaps the strip in links mode only, with padding that clears the fade", () => {
+    const css = readFileSync(resolve(__dirname, "Tabs.module.css"), "utf8").replace(/\s+/g, " ");
+    expect(css).toMatch(/\.root\[data-mode="links"\] > \.list \{[^}]*scroll-snap-type: x proximity/);
+    expect(css).toMatch(
+      /\.root\[data-mode="links"\] > \.list \{[^}]*scroll-padding-inline: var\(--lufia-tabs-fade-size, 2rem\)/,
+    );
+    expect(css).toMatch(/\.root\[data-mode="links"\] > \.list > \.tab \{[^}]*scroll-snap-align: start/);
+    expect(css.replace(/\.root\[data-mode="links"\][^{]*\{[^}]*\}/g, "")).not.toContain("scroll-snap-type");
   });
 
   it("becomes a tablist when one item has no href", () => {

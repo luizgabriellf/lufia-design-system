@@ -183,6 +183,24 @@
   align-items: center;
 }
 
+/* Links mode only: a swipe settles with a tab at the start edge, clear of the fade. `proximity` never fights a deliberate
+   scroll, and the mask is only drawn while tabs are hidden, but the padding is harmless when it is not. Tabs mode keeps free
+   scrolling, because arrow keys and the roving focus already place its tabs. */
+.root[data-mode="links"] > .list {
+  scroll-padding-inline: var(--lufia-tabs-fade-size, 2rem);
+  scroll-snap-type: x proximity;
+}
+
+.root[data-mode="links"] > .list[data-orientation="vertical"] {
+  scroll-padding-inline: 0;
+  scroll-padding-block: var(--lufia-tabs-fade-size, 2rem);
+  scroll-snap-type: y proximity;
+}
+
+.root[data-mode="links"] > .list > .tab {
+  scroll-snap-align: start;
+}
+
 @media (pointer: coarse), (width < 40rem) {
   .tab {
     min-block-size: max(var(--lufia-tabs-tab-min-block-size, 2.5rem), var(--lufia-target-touch, 2.75rem));
@@ -201,6 +219,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* No CSS smooth scrolling is declared; the hook's own animated reveals already fall back to a jump under this query. */
+  .list {
+    scroll-behavior: auto;
+  }
+
   .tab {
     transition: none;
   }
