@@ -2,6 +2,7 @@
 
 import type { HTMLAttributes, MouseEventHandler, ReactNode, Ref } from "react";
 import { CloseIcon } from "../Icon/icons";
+import { LufiaLink } from "../LufiaProvider";
 import styles from "./Chip.module.css";
 
 export type ChipSize = "sm" | "md";
@@ -39,25 +40,43 @@ type ChipPressable = ChipBaseProps & {
    */
   selected?: boolean;
   onRemove?: undefined;
+  removeHref?: undefined;
   removeLabel?: undefined;
 };
 
 /** A removable chip: the label is static text and the remove button is the only interactive part. */
 type ChipRemovable = ChipBaseProps & {
-  /** Called when the remove button is activated. Makes the chip removable. */
+  /** Called when the remove button is activated. Makes the chip removable. Cannot be combined with `removeHref`. */
   onRemove: MouseEventHandler<HTMLButtonElement>;
   /** Accessible name of the remove button, such as "Remove Draft". Required with `onRemove`. */
   removeLabel: string;
+  removeHref?: undefined;
   onClick?: undefined;
   selected?: undefined;
 };
 
-export type ChipProps = ChipPressable | ChipRemovable;
+/** A removable chip whose remove control is a link: removing is a navigation, so it works in server-rendered markup without JavaScript. */
+type ChipRemovableLink = ChipBaseProps & {
+  /**
+   * Makes the chip removable through a link: the remove control is an `<a href>` (through the `LufiaProvider` link
+   * adapter) with the same look as the button, for filter chips whose removal is a URL. Cannot be combined with `onRemove`.
+   * With `disabled` the link stays in the page but is `aria-disabled` and inert.
+   */
+  removeHref: string;
+  /** Accessible name of the remove link, such as "Remove filter Draft". Required with `removeHref`; include the chip's label. */
+  removeLabel: string;
+  onRemove?: undefined;
+  onClick?: undefined;
+  selected?: undefined;
+};
+
+export type ChipProps = ChipPressable | ChipRemovable | ChipRemovableLink;
 
 /**
  * A compact pill control. With `onClick` it is an action chip (a suggestion the user applies), with `selected` a toggle
  * chip (`aria-pressed`), and with `onRemove` a removable chip whose label is static text next to a remove button. With
- * none of them it is a plain `<span>`. A button is never nested in another button.
+ * `removeHref` instead of `onRemove` the remove control is a link, so a server-rendered filter chip is removable without
+ * JavaScript. With none of them it is a plain `<span>`. A button is never nested in another button.
  */
 export function Chip({
   children,
@@ -68,6 +87,7 @@ export function Chip({
   onClick,
   selected,
   onRemove,
+  removeHref,
   removeLabel,
   className,
   ref,
@@ -92,6 +112,26 @@ export function Chip({
       <span className={styles.label}>{children}</span>
     </>
   );
+
+  if (removeHref !== undefined) {
+    return (
+      <span {...state} ref={ref} data-removable="">
+        {content}
+        <LufiaLink
+          href={removeHref}
+          className={styles.remove}
+          aria-label={removeLabel}
+          aria-disabled={disabled || undefined}
+          tabIndex={disabled ? -1 : undefined}
+          onClick={(event) => {
+            if (disabled) event.preventDefault();
+          }}
+        >
+          <CloseIcon size="1em" />
+        </LufiaLink>
+      </span>
+    );
+  }
 
   if (onRemove) {
     return (

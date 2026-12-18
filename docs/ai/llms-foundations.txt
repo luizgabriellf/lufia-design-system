@@ -415,6 +415,9 @@ PageHeader tokens:
 | `--lufia-page-header-eyebrow-dash-gap` | `0` | Space between the dash and the eyebrow text |
 | `--lufia-page-header-eyebrow-dash-thickness` | `--lufia-border-width-thin` | Thickness of the eyebrow dash |
 | `--lufia-page-header-eyebrow-weight` | `--lufia-font-weight-semibold` | Eyebrow font weight |
+| `--lufia-page-header-eyebrow-font-family` | `--lufia-font-family-mono` | Eyebrow font family. Point it at the body or display family for a quieter eyebrow |
+| `--lufia-page-header-eyebrow-transform` | `uppercase` | Eyebrow text-transform, such as `none` or `capitalize` |
+| `--lufia-page-header-eyebrow-size` | `--lufia-font-size-xs` | Eyebrow font size |
 | `--lufia-page-header-title-size` | `2xl`, `3xl` from 48rem | Title font size at every width |
 | `--lufia-page-header-title-tracking` | `normal` | Title letter-spacing |
 

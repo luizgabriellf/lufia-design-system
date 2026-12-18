@@ -28,6 +28,13 @@ export const Removable: Story = {
 export const RemovableDisabled: Story = {
   args: { onRemove: () => {}, removeLabel: "Remove Draft", children: "Draft", disabled: true },
 };
+/** The remove control is a link, so a server-rendered filter chip is removable without JavaScript. */
+export const RemovableLink: Story = {
+  args: { removeHref: "/reports", removeLabel: "Remove filter Draft", children: "Draft" },
+};
+export const RemovableLinkDisabled: Story = {
+  args: { removeHref: "/reports", removeLabel: "Remove filter Draft", children: "Draft", disabled: true },
+};
 export const LongLabel: Story = {
   args: {
     onClick: () => {},
@@ -99,6 +106,9 @@ function Grid() {
           </Chip>
           <Chip size={size} onRemove={() => {}} removeLabel="Remove">
             Removable
+          </Chip>
+          <Chip size={size} removeHref="#removed" removeLabel="Remove filter Link">
+            Removable link
           </Chip>
           <Chip size={size}>Static</Chip>
         </div>
