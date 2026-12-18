@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.99.1
+
+### Patch Changes
+
+- [#366](https://github.com/luizgabriellf/lufia-design-system/pull/366) [`92d1ebd`](https://github.com/luizgabriellf/lufia-design-system/commit/92d1ebd0c3749e22fce45a0fe0e742731d68a2a1) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - Tabs (links mode): a strip that mounts or comes back from a router's hidden cache drops a press mark left from before, so Back no longer leaves the previously pressed link bold with the indicator on it.
+
 ## 0.99.0
 
 ### Minor Changes
