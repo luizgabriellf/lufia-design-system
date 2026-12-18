@@ -79,6 +79,8 @@ page but `aria-disabled` and inert.
 
 <Canvas of={Stories.RemovableLink} />
 
+<Canvas of={Stories.RemovableLinkDelayedNavigation} />
+
 ### States
 
 <Canvas of={Stories.Default} />
@@ -123,8 +125,10 @@ A static chip and the label of a removable chip take no focus.
   selected is never only a colour.
 - A removable chip never nests buttons: the label is text, and the remove control (button, or link with `removeHref`) carries
   its own name from `removeLabel` ("Remove Draft"), which should name the thing removed.
-- Visual height is 24px (`sm`) or 28px (`md`). Under a coarse pointer the chip keeps its size and a pseudo-element extends
+- Visual height is 24px (`sm`) or 28px (`md`). Under a coarse pointer or a narrow viewport (under 40rem) the chip keeps its size and a pseudo-element extends
   the hit area to `--lufia-target-touch` (44px by default), so neighbours do not grow.
+- A chip eases in when it is created (fade and a slight scale). Pressing the remove link (`removeHref`) fades the chip
+  (`data-removing`) while the page navigates; the button form keeps the press scale and leaves removal to its owner. All of it is off under `prefers-reduced-motion`.
 - Focus shows the shared focus ring; the press scale and transitions are off under `prefers-reduced-motion`.
 - In forced-colors mode the selected chip takes a thicker `Highlight` border, so the state stays visible without colour.
 
