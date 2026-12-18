@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToString } from "react-dom/server";
 import { axe } from "../../test/axe";
 import { Chip } from "./Chip";
 
@@ -129,6 +130,62 @@ describe("Chip", () => {
       expect(remove).toBeDisabled();
       await user.click(remove);
       expect(onRemove).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("removable chip with a link", () => {
+    it("renders the label as text and one named remove link", async () => {
+      render(
+        <Chip removeHref="/reports?status=none" removeLabel="Remove filter Draft" data-testid="c">
+          Draft
+        </Chip>,
+      );
+      expect(screen.getByTestId("c").tagName).toBe("SPAN");
+      expect(screen.queryByRole("button")).toBeNull();
+      const link = screen.getByRole("link", { name: "Remove filter Draft" });
+      expect(link).toHaveAttribute("href", "/reports?status=none");
+      expect(link).toHaveClass(/remove/);
+    });
+
+    it("server-renders a real anchor, so it removes without JavaScript", () => {
+      const host = document.createElement("div");
+      host.innerHTML = renderToString(
+        <Chip removeHref="/reports" removeLabel="Remove filter Draft">
+          Draft
+        </Chip>,
+      );
+      const anchor = host.querySelector("a");
+      expect(anchor).toHaveAttribute("href", "/reports");
+      expect(anchor).toHaveAttribute("aria-label", "Remove filter Draft");
+      expect(host.querySelector("button")).toBeNull();
+    });
+
+    it("is inert but stays in the page when disabled", async () => {
+      const user = userEvent.setup();
+      const onNavigate = vi.fn((event: MouseEvent) => event.defaultPrevented);
+      render(
+        <Chip removeHref="/reports" removeLabel="Remove filter Draft" disabled>
+          Draft
+        </Chip>,
+      );
+      const link = screen.getByRole("link", { name: "Remove filter Draft" });
+      expect(link).toHaveAttribute("aria-disabled", "true");
+      expect(link).toHaveAttribute("tabindex", "-1");
+      document.addEventListener("click", onNavigate);
+      await user.click(link);
+      document.removeEventListener("click", onNavigate);
+      expect(onNavigate).toHaveReturnedWith(true);
+    });
+
+    it("is a tab stop", async () => {
+      const user = userEvent.setup();
+      render(
+        <Chip removeHref="#gone" removeLabel="Remove filter Draft">
+          Draft
+        </Chip>,
+      );
+      await user.tab();
+      expect(screen.getByRole("link")).toHaveFocus();
     });
   });
 
@@ -265,6 +322,12 @@ describe("Chip", () => {
           Disabled
         </Chip>
         <Chip onRemove={() => {}} removeLabel="Remove Draft">
+          Draft
+        </Chip>
+        <Chip removeHref="/reports" removeLabel="Remove filter Draft">
+          Draft
+        </Chip>
+        <Chip removeHref="/reports" removeLabel="Remove filter Draft" disabled>
           Draft
         </Chip>
       </div>,

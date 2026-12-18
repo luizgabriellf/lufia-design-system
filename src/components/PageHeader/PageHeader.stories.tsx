@@ -41,7 +41,7 @@ export const LongText: Story = {
       "A description that runs on for a while so that the text column has to wrap and the actions move below it when there is no more room to keep them on the same row.",
   },
 };
-/** Eyebrow colour, tracking, a leading dash and the title's size and tracking are component tokens. */
+/** Eyebrow colour, font family, case, size, tracking, a leading dash and the title's size and tracking are component tokens. */
 export const ThemedByTokens: Story = {
   decorators: [
     (Story) => (
@@ -54,6 +54,9 @@ export const ThemedByTokens: Story = {
             "--lufia-page-header-eyebrow-dash-gap": "0.5rem",
             "--lufia-page-header-eyebrow-dash-thickness": "2px",
             "--lufia-page-header-eyebrow-weight": "var(--lufia-font-weight-bold)",
+            "--lufia-page-header-eyebrow-font-family": "var(--lufia-font-family-body)",
+            "--lufia-page-header-eyebrow-transform": "none",
+            "--lufia-page-header-eyebrow-size": "var(--lufia-font-size-sm)",
             "--lufia-page-header-title-tracking": "-0.02em",
             "--lufia-page-header-title-size": "2.5rem",
           } as React.CSSProperties

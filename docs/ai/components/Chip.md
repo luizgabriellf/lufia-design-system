@@ -12,7 +12,7 @@
 ## Purpose
 
 A compact pill control with three uses in one API: an action chip the user applies, a toggle chip that is on or off, and a
-removable chip whose only interactive part is its remove button.
+removable chip whose only interactive part is its remove button, or its remove link.
 
 ## When to use
 
@@ -40,7 +40,8 @@ removable chip whose only interactive part is its remove button.
 | `ref` | `Ref<HTMLElement>` | no |  | Ref to the chip's element: the `<button>` when it can be activated, otherwise a `<span>`. |
 | `onClick` | `MouseEventHandler<HTMLButtonElement>` | no |  | Makes the chip a button that applies a suggestion or a filter. `aria-expanded`, `aria-haspopup` and `aria-controls` reach the button, so a chip can open a popover or a menu. |
 | `selected` | `boolean` | no |  | Makes the chip a toggle: `true` or `false` is exposed as `aria-pressed`, and selected looks like the accent subtle fill with the accent border and text. Leave it out for an action chip, which has no pressed state. |
-| `onRemove` | `MouseEventHandler<HTMLButtonElement>` | no |  | Called when the remove button is activated. Makes the chip removable. |
+| `onRemove` | `MouseEventHandler<HTMLButtonElement>` | no |  | Called when the remove button is activated. Makes the chip removable. Cannot be combined with `removeHref`. |
+| `removeHref` | `string` | no |  | Makes the chip removable through a link: the remove control is an `<a href>` (through the `LufiaProvider` link adapter) with the same look as the button, for filter chips whose removal is a URL. Cannot be combined with `onRemove`. With `disabled` the link stays in the page but is `aria-disabled` and inert. |
 | `removeLabel` | `string` | no |  | Accessible name of the remove button, such as "Remove Draft". Required with `onRemove`. |
 
 Other native element attributes pass through to the root element.
@@ -55,6 +56,7 @@ The props are a union of forms; `onClick` selects the form. Only the props that 
 | --- | --- | --- | --- |
 | `onClick` | `MouseEventHandler<HTMLButtonElement>` | no | Makes the chip a button that applies a suggestion or a filter. `aria-expanded`, `aria-haspopup` and `aria-controls` reach the button, so a chip can open a popover or a menu. In every form; only its type differs. |
 | `onRemove` | `undefined` | no |  |
+| `removeHref` | `undefined` | no |  |
 | `removeLabel` | `undefined` | no |  |
 | `selected` | `boolean` | no | Makes the chip a toggle: `true` or `false` is exposed as `aria-pressed`, and selected looks like the accent subtle fill with the accent border and text. Leave it out for an action chip, which has no pressed state. In every form; only its type differs. |
 
@@ -63,13 +65,24 @@ The props are a union of forms; `onClick` selects the form. Only the props that 
 | Prop | Type | Required | Description |
 | --- | --- | --- | --- |
 | `onClick` | `undefined` | no | In every form; only its type differs. |
-| `onRemove` | `MouseEventHandler<HTMLButtonElement>` | yes | Called when the remove button is activated. Makes the chip removable. |
+| `onRemove` | `MouseEventHandler<HTMLButtonElement>` | yes | Called when the remove button is activated. Makes the chip removable. Cannot be combined with `removeHref`. |
+| `removeHref` | `undefined` | no |  |
 | `removeLabel` | `string` | yes | Accessible name of the remove button, such as "Remove Draft". Required with `onRemove`. |
+| `selected` | `undefined` | no | In every form; only its type differs. |
+
+##### `ChipRemovableLink`
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `onClick` | `undefined` | no | In every form; only its type differs. |
+| `onRemove` | `undefined` | no |  |
+| `removeHref` | `string` | yes | Makes the chip removable through a link: the remove control is an `<a href>` (through the `LufiaProvider` link adapter) with the same look as the button, for filter chips whose removal is a URL. Cannot be combined with `onRemove`. With `disabled` the link stays in the page but is `aria-disabled` and inert. |
+| `removeLabel` | `string` | yes | Accessible name of the remove link, such as "Remove filter Draft". Required with `removeHref`; include the chip's label. |
 | `selected` | `undefined` | no | In every form; only its type differs. |
 
 ## Types
 
-- `ChipProps`: `ChipPressable | ChipRemovable`
+- `ChipProps`: `ChipPressable | ChipRemovable | ChipRemovableLink`
 - `ChipSize`: `"sm" | "md"`
 
 ## Example
@@ -90,11 +103,11 @@ Keyboard:
 
 | Key | Action |
 | --- | --- |
-| `Tab` | Moves to the chip button, or to the remove button of a removable chip |
-| `Enter` / `Space` | Activates the focused button |
+| `Tab` | Moves to the chip button, or to the remove button or link of a removable chip |
+| `Enter` / `Space` | Activates the focused button (`Enter` follows a remove link) |
 
 - The chip is a native `<button type="button">` when it acts. A toggle chip reports its state with `aria-pressed`, so selected is never only a colour.
-- A removable chip never nests buttons: the label is text, and the remove button carries its own name from `removeLabel` ("Remove Draft"), which should name the thing removed.
+- A removable chip never nests buttons: the label is text, and the remove control (button, or link with `removeHref`) carries its own name from `removeLabel` ("Remove Draft"), which should name the thing removed.
 - Visual height is 24px (`sm`) or 28px (`md`). Under a coarse pointer the chip keeps its size and a pseudo-element extends the hit area to `--lufia-target-touch` (44px by default), so neighbours do not grow.
 - Focus shows the shared focus ring; the press scale and transitions are off under `prefers-reduced-motion`.
 - In forced-colors mode the selected chip takes a thicker `Highlight` border, so the state stays visible without colour.
@@ -121,6 +134,8 @@ One to three words, sentence case. Give `removeLabel` a verb and the item name s
 - `components-actions-chip--static`
 - `components-actions-chip--removable`
 - `components-actions-chip--removable-disabled`
+- `components-actions-chip--removable-link`
+- `components-actions-chip--removable-link-disabled`
 - `components-actions-chip--long-label`
 - `components-actions-chip--toggle-group`
 - `components-actions-chip--removable-list`

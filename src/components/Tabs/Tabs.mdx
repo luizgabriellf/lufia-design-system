@@ -46,6 +46,11 @@ When **every** item has an `href`, the component renders a `<nav>` of links thro
 an ordinary tab stop. The page owns the state, so `value` follows the route and `onValueChange` is not used. A single item
 without an `href` makes all of them tabs and the `href`s are ignored.
 
+The links are real `<a href>` elements in the server-rendered HTML, so the strip navigates without JavaScript. Scripting only
+adds the scroll cue (the edge fade) and keeps the current link in view. A strip that scrolls sideways uses
+`scroll-snap-type: x proximity` with `scroll-snap-align: start` on each link and `scroll-padding` equal to the fade width
+(`--lufia-tabs-fade-size`), so a swipe settles with a link clear of the fade. Tabs mode does not snap.
+
 <Canvas of={Stories.Links} />
 
 ### Activation

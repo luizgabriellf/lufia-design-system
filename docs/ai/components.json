@@ -5024,7 +5024,7 @@
         {
           "name": "Chip",
           "kind": "component",
-          "description": "A compact pill control. With `onClick` it is an action chip (a suggestion the user applies), with `selected` a toggle chip (`aria-pressed`), and with `onRemove` a removable chip whose label is static text next to a remove button. With none of them it is a plain `<span>`. A button is never nested in another button.",
+          "description": "A compact pill control. With `onClick` it is an action chip (a suggestion the user applies), with `selected` a toggle chip (`aria-pressed`), and with `onRemove` a removable chip whose label is static text next to a remove button. With `removeHref` instead of `onRemove` the remove control is a link, so a server-rendered filter chip is removable without JavaScript. With none of them it is a plain `<span>`. A button is never nested in another button.",
           "props": [
             {
               "name": "children",
@@ -5087,7 +5087,14 @@
               "type": "MouseEventHandler<HTMLButtonElement>",
               "required": false,
               "default": null,
-              "description": "Called when the remove button is activated. Makes the chip removable."
+              "description": "Called when the remove button is activated. Makes the chip removable. Cannot be combined with `removeHref`."
+            },
+            {
+              "name": "removeHref",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Makes the chip removable through a link: the remove control is an `<a href>` (through the `LufiaProvider` link adapter) with the same look as the button, for filter chips whose removal is a URL. Cannot be combined with `onRemove`. With `disabled` the link stays in the page but is `aria-disabled` and inert."
             },
             {
               "name": "removeLabel",
@@ -5114,6 +5121,12 @@
                   },
                   {
                     "name": "onRemove",
+                    "type": "undefined",
+                    "required": false,
+                    "description": ""
+                  },
+                  {
+                    "name": "removeHref",
                     "type": "undefined",
                     "required": false,
                     "description": ""
@@ -5147,13 +5160,56 @@
                     "name": "onRemove",
                     "type": "MouseEventHandler<HTMLButtonElement>",
                     "required": true,
-                    "description": "Called when the remove button is activated. Makes the chip removable."
+                    "description": "Called when the remove button is activated. Makes the chip removable. Cannot be combined with `removeHref`."
+                  },
+                  {
+                    "name": "removeHref",
+                    "type": "undefined",
+                    "required": false,
+                    "description": ""
                   },
                   {
                     "name": "removeLabel",
                     "type": "string",
                     "required": true,
                     "description": "Accessible name of the remove button, such as \"Remove Draft\". Required with `onRemove`."
+                  },
+                  {
+                    "name": "selected",
+                    "type": "undefined",
+                    "required": false,
+                    "description": "",
+                    "onlyTypeDiffers": true
+                  }
+                ]
+              },
+              {
+                "name": "ChipRemovableLink",
+                "props": [
+                  {
+                    "name": "onClick",
+                    "type": "undefined",
+                    "required": false,
+                    "description": "",
+                    "onlyTypeDiffers": true
+                  },
+                  {
+                    "name": "onRemove",
+                    "type": "undefined",
+                    "required": false,
+                    "description": ""
+                  },
+                  {
+                    "name": "removeHref",
+                    "type": "string",
+                    "required": true,
+                    "description": "Makes the chip removable through a link: the remove control is an `<a href>` (through the `LufiaProvider` link adapter) with the same look as the button, for filter chips whose removal is a URL. Cannot be combined with `onRemove`. With `disabled` the link stays in the page but is `aria-disabled` and inert."
+                  },
+                  {
+                    "name": "removeLabel",
+                    "type": "string",
+                    "required": true,
+                    "description": "Accessible name of the remove link, such as \"Remove filter Draft\". Required with `removeHref`; include the chip's label."
                   },
                   {
                     "name": "selected",
@@ -5171,7 +5227,7 @@
           "name": "ChipProps",
           "kind": "type",
           "description": "",
-          "definition": "ChipPressable | ChipRemovable"
+          "definition": "ChipPressable | ChipRemovable | ChipRemovableLink"
         },
         {
           "name": "ChipSize",
@@ -5181,7 +5237,7 @@
         }
       ],
       "aliases": {
-        "ChipProps": "ChipPressable | ChipRemovable",
+        "ChipProps": "ChipPressable | ChipRemovable | ChipRemovableLink",
         "ChipSize": "\"sm\" | \"md\""
       },
       "story": {
@@ -5218,6 +5274,14 @@
           {
             "export": "RemovableDisabled",
             "id": "components-actions-chip--removable-disabled"
+          },
+          {
+            "export": "RemovableLink",
+            "id": "components-actions-chip--removable-link"
+          },
+          {
+            "export": "RemovableLinkDisabled",
+            "id": "components-actions-chip--removable-link-disabled"
           },
           {
             "export": "LongLabel",
@@ -5263,7 +5327,7 @@
       },
       "docs": {
         "mdx": "src/components/Chip/Chip.mdx",
-        "overview": "A compact pill control with three uses in one API: an action chip the user applies, a toggle chip that is on or off, and a\nremovable chip whose only interactive part is its remove button.",
+        "overview": "A compact pill control with three uses in one API: an action chip the user applies, a toggle chip that is on or off, and a\nremovable chip whose only interactive part is its remove button, or its remove link.",
         "usage": {
           "language": "tsx",
           "code": "import { Chip } from \"@lufia/design-system/components/Chip\";\n\n<Chip onClick={ask}>Summarise this report</Chip>\n<Chip selected={isOpen} onClick={toggleOpen}>Open</Chip>\n<Chip onRemove={drop} removeLabel=\"Remove Draft\">Draft</Chip>"
@@ -5288,17 +5352,17 @@
         "keyboard": [
           {
             "keys": "`Tab`",
-            "action": "Moves to the chip button, or to the remove button of a removable chip"
+            "action": "Moves to the chip button, or to the remove button or link of a removable chip"
           },
           {
             "keys": "`Enter` / `Space`",
-            "action": "Activates the focused button"
+            "action": "Activates the focused button (`Enter` follows a remove link)"
           }
         ],
         "keyboardNotes": null,
         "notes": [
           "The chip is a native `<button type=\"button\">` when it acts. A toggle chip reports its state with `aria-pressed`, so selected is never only a colour.",
-          "A removable chip never nests buttons: the label is text, and the remove button carries its own name from `removeLabel` (\"Remove Draft\"), which should name the thing removed.",
+          "A removable chip never nests buttons: the label is text, and the remove control (button, or link with `removeHref`) carries its own name from `removeLabel` (\"Remove Draft\"), which should name the thing removed.",
           "Visual height is 24px (`sm`) or 28px (`md`). Under a coarse pointer the chip keeps its size and a pseudo-element extends the hit area to `--lufia-target-touch` (44px by default), so neighbours do not grow.",
           "Focus shows the shared focus ring; the press scale and transitions are off under `prefers-reduced-motion`.",
           "In forced-colors mode the selected chip takes a thicker `Highlight` border, so the state stays visible without colour."
@@ -15125,7 +15189,10 @@
         "--lufia-page-header-eyebrow-dash-gap",
         "--lufia-page-header-eyebrow-dash-size",
         "--lufia-page-header-eyebrow-dash-thickness",
+        "--lufia-page-header-eyebrow-font-family",
+        "--lufia-page-header-eyebrow-size",
         "--lufia-page-header-eyebrow-tracking",
+        "--lufia-page-header-eyebrow-transform",
         "--lufia-page-header-eyebrow-weight",
         "--lufia-page-header-title-size",
         "--lufia-page-header-title-tracking"

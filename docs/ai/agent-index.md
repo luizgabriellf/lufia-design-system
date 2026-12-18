@@ -13,7 +13,7 @@ Shared UI comes from `@lufia/design-system`. Use a component listed here before 
 
 - ActionIcons (deprecated): <DeleteIcon> size title | also DuplicateIcon EditIcon OpenIcon +2
 - Button: variant size loading fullWidth iconStart iconEnd render +2
-- Chip: iconStart size tone disabled onClick selected onRemove +1
+- Chip: iconStart size tone disabled onClick selected onRemove +2
 - IconButton: aria-label* icon* href title variant loading render +5
 - Link: href* externalLabel variant iconStart iconEnd
 - MoreActions: label* items* align size variant icon showLabel +3

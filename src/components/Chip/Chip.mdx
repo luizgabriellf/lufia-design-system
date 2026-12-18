@@ -13,7 +13,7 @@ import * as Stories from "./Chip.stories";
 <Section id="overview">
 
 A compact pill control with three uses in one API: an action chip the user applies, a toggle chip that is on or off, and a
-removable chip whose only interactive part is its remove button.
+removable chip whose only interactive part is its remove button, or its remove link.
 
 <Canvas of={Stories.AllStatesAndSizes} />
 
@@ -36,10 +36,11 @@ Strings in the snippet are plain literals. In your app they arrive through props
 | `onClick`                              | `<button>`                                      | A suggestion or a quick action to apply  |
 | `selected` (with or without `onClick`) | `<button aria-pressed>`                         | A filter or option that is on or off     |
 | `onRemove` and `removeLabel`           | `<span>` with the label and a remove `<button>` | A value the user added and can take away |
+| `removeHref` and `removeLabel`         | `<span>` with the label and a remove `<a href>` | A removable value whose removal is a URL |
 | none                                   | `<span>`                                        | A read-only tag                          |
 
 `onRemove` cannot be combined with `onClick` or `selected`: the types refuse it, because the chip would need a button inside
-a button.
+a button. `removeHref` is the link form of `onRemove` and is mutually exclusive with it.
 
 </Section>
 
@@ -68,6 +69,15 @@ popover or a menu.
 ### Removable
 
 <Canvas of={Stories.RemovableList} />
+
+### Removable as a link
+
+`removeHref` renders the remove control as an `<a href>` with the same look, through the `linkComponent` set on
+`LufiaProvider`. Use it for filter chips in a server-rendered page: the link is in the HTML, so removing a filter works
+without JavaScript, and client-side routing still applies when the adapter provides it. `disabled` keeps the link in the
+page but `aria-disabled` and inert.
+
+<Canvas of={Stories.RemovableLink} />
 
 ### States
 
@@ -100,10 +110,10 @@ Theming components.
 
 ### Keyboard
 
-| Key               | Behaviour                                                             |
-| ----------------- | --------------------------------------------------------------------- |
-| `Tab`             | Moves to the chip button, or to the remove button of a removable chip |
-| `Enter` / `Space` | Activates the focused button                                          |
+| Key               | Behaviour                                                                     |
+| ----------------- | ----------------------------------------------------------------------------- |
+| `Tab`             | Moves to the chip button, or to the remove button or link of a removable chip |
+| `Enter` / `Space` | Activates the focused button (`Enter` follows a remove link)                  |
 
 A static chip and the label of a removable chip take no focus.
 
@@ -111,8 +121,8 @@ A static chip and the label of a removable chip take no focus.
 
 - The chip is a native `<button type="button">` when it acts. A toggle chip reports its state with `aria-pressed`, so
   selected is never only a colour.
-- A removable chip never nests buttons: the label is text, and the remove button carries its own name from `removeLabel`
-  ("Remove Draft"), which should name the thing removed.
+- A removable chip never nests buttons: the label is text, and the remove control (button, or link with `removeHref`) carries
+  its own name from `removeLabel` ("Remove Draft"), which should name the thing removed.
 - Visual height is 24px (`sm`) or 28px (`md`). Under a coarse pointer the chip keeps its size and a pseudo-element extends
   the hit area to `--lufia-target-touch` (44px by default), so neighbours do not grow.
 - Focus shows the shared focus ring; the press scale and transitions are off under `prefers-reduced-motion`.
