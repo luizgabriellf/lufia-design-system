@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useState } from "react";
+import { Activity, useState } from "react";
 import { renderToString } from "react-dom/server";
 import { axe } from "../../test/axe";
 import { LufiaProvider, type LinkComponent } from "../LufiaProvider";
@@ -327,6 +327,28 @@ describe("Tabs as links", () => {
       fireEvent.click(screen.getByRole("link", { name: "Reports" }));
       expect(document.querySelectorAll("[data-pending]")).toHaveLength(1);
       expect(screen.getByRole("link", { name: "Reports" })).toHaveAttribute("data-pending");
+    });
+
+    it("drops a press left over from before the strip was hidden (Back to a cached route)", () => {
+      const { rerender } = render(
+        <Activity mode="visible">
+          <Tabs label="Sections" items={links} value="a" />
+        </Activity>,
+      );
+      const work = screen.getByRole("link", { name: "Work" });
+      fireEvent.click(work);
+      expect(work).toHaveAttribute("data-pending");
+      rerender(
+        <Activity mode="hidden">
+          <Tabs label="Sections" items={links} value="a" />
+        </Activity>,
+      );
+      rerender(
+        <Activity mode="visible">
+          <Tabs label="Sections" items={links} value="a" />
+        </Activity>,
+      );
+      expect(screen.getByRole("link", { name: "Work" })).not.toHaveAttribute("data-pending");
     });
 
     it("ignores modified clicks, other buttons, the current link and disabled links", () => {

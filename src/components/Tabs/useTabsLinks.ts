@@ -52,6 +52,9 @@ export function useTabsLinks(
     const indicator = indicatorRef.current;
     if (!enabled || !list || !indicator) return;
     const vertical = orientation === "vertical";
+    // A strip that mounts, or comes back from a router's hidden cache on Back, cannot have a press in flight: a mark left
+    // from before it was hidden is stale and would keep the old target bold and the bar on it.
+    for (const link of list.querySelectorAll(`[${PENDING}]`)) link.removeAttribute(PENDING);
 
     place.current = (animate) => {
       const target =
