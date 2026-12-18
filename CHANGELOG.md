@@ -1,5 +1,15 @@
 # @lufia/design-system
 
+## 0.98.0
+
+### Minor Changes
+
+- [#362](https://github.com/luizgabriellf/lufia-design-system/pull/362) [`7ea330f`](https://github.com/luizgabriellf/lufia-design-system/commit/7ea330f7645e44e13bb2473b67b1d683c9dfb6f6) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - `Chip` takes `removeHref`, the link form of `onRemove`: the remove control is an `<a href>` (through the `LufiaProvider` link adapter) with the same look and the name from `removeLabel`, so a server-rendered filter chip is removable without JavaScript. `removeHref` and `onRemove` are mutually exclusive in the types. Optional; without the prop the output is unchanged.
+
+- [#362](https://github.com/luizgabriellf/lufia-design-system/pull/362) [`7ea330f`](https://github.com/luizgabriellf/lufia-design-system/commit/7ea330f7645e44e13bb2473b67b1d683c9dfb6f6) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - `PageHeader` exposes the eyebrow's font family, case and size as theme hooks: `--lufia-page-header-eyebrow-font-family` (default the mono family), `--lufia-page-header-eyebrow-transform` (default `uppercase`) and `--lufia-page-header-eyebrow-size` (default `--lufia-font-size-xs`). Unset, the output is unchanged.
+
+- [#362](https://github.com/luizgabriellf/lufia-design-system/pull/362) [`7ea330f`](https://github.com/luizgabriellf/lufia-design-system/commit/7ea330f7645e44e13bb2473b67b1d683c9dfb6f6) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - `Tabs` in links mode snaps a strip that scrolls sideways: `scroll-snap-type: x proximity` on the strip, `scroll-snap-align: start` on each link and `scroll-padding` equal to the fade width (`--lufia-tabs-fade-size`), so a snapped link clears the edge fade. Tabs mode and strips that fit are unchanged.
+
 ## 0.97.1
 
 ### Patch Changes
