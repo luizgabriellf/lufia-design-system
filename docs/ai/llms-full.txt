@@ -3200,7 +3200,8 @@ Keyboard:
 
 - The chip is a native `<button type="button">` when it acts. A toggle chip reports its state with `aria-pressed`, so selected is never only a colour.
 - A removable chip never nests buttons: the label is text, and the remove control (button, or link with `removeHref`) carries its own name from `removeLabel` ("Remove Draft"), which should name the thing removed.
-- Visual height is 24px (`sm`) or 28px (`md`). Under a coarse pointer the chip keeps its size and a pseudo-element extends the hit area to `--lufia-target-touch` (44px by default), so neighbours do not grow.
+- Visual height is 24px (`sm`) or 28px (`md`). Under a coarse pointer or a narrow viewport (under 40rem) the chip keeps its size and a pseudo-element extends the hit area to `--lufia-target-touch` (44px by default), so neighbours do not grow.
+- A chip eases in when it is created (fade and a slight scale). Pressing the remove link (`removeHref`) fades the chip (`data-removing`) while the page navigates; the button form keeps the press scale and leaves removal to its owner. All of it is off under `prefers-reduced-motion`.
 - Focus shows the shared focus ring; the press scale and transitions are off under `prefers-reduced-motion`.
 - In forced-colors mode the selected chip takes a thicker `Highlight` border, so the state stays visible without colour.
 
@@ -3210,7 +3211,7 @@ Its stylesheet has a `prefers-reduced-motion` branch.
 
 ### Tokens
 
-Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-chip-bg`, `--lufia-chip-bg-hover`, `--lufia-chip-border`, `--lufia-chip-fg`, `--lufia-chip-radius`, `--lufia-chip-selected-bg`, `--lufia-chip-selected-border`, `--lufia-chip-selected-fg`, `--lufia-color-accent-border`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-strong`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-bg`, `--lufia-color-status-danger-border`, `--lufia-color-status-danger-fg`, `--lufia-color-status-success-bg`, `--lufia-color-status-success-border`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-border`, `--lufia-color-status-warning-fg`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-font-family-body`, `--lufia-font-line-height-tight`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-medium`, `--lufia-motion-duration-fast`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press`, `--lufia-opacity-disabled`, `--lufia-radius-full`, `--lufia-target-touch`.
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-chip-bg`, `--lufia-chip-bg-hover`, `--lufia-chip-border`, `--lufia-chip-fg`, `--lufia-chip-radius`, `--lufia-chip-selected-bg`, `--lufia-chip-selected-border`, `--lufia-chip-selected-fg`, `--lufia-color-accent-border`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-strong`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-bg`, `--lufia-color-status-danger-border`, `--lufia-color-status-danger-fg`, `--lufia-color-status-success-bg`, `--lufia-color-status-success-border`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-border`, `--lufia-color-status-warning-fg`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-font-family-body`, `--lufia-font-line-height-tight`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-medium`, `--lufia-motion-duration-enter`, `--lufia-motion-duration-exit`, `--lufia-motion-duration-fast`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-in`, `--lufia-motion-easing-out`, `--lufia-motion-scale-enter-subtle`, `--lufia-motion-scale-exit`, `--lufia-motion-scale-press`, `--lufia-opacity-disabled`, `--lufia-radius-full`, `--lufia-target-touch`.
 
 ### Content guidelines
 
@@ -3231,6 +3232,7 @@ One to three words, sentence case. Give `removeLabel` a verb and the item name s
 - `components-actions-chip--long-label`
 - `components-actions-chip--toggle-group`
 - `components-actions-chip--removable-list`
+- `components-actions-chip--removable-link-delayed-navigation`
 - `components-actions-chip--all-tones`
 - `components-actions-chip--danger`
 - `components-actions-chip--popover-trigger`
@@ -11271,6 +11273,7 @@ Keyboard:
 - Roving tabindex: exactly one tab is in the tab order. With manual activation, after focus leaves the list it comes back to the chosen tab, not to the last one browsed.
 - The panel is focusable (`tabindex="0"`), so a panel with no focusable content is still reachable by keyboard.
 - The chosen tab has a bar on the edge next to the panel as well as stronger text, so it reads without colour. The focus ring is visible, uses the focus-ring token and is kept in `forced-colors` mode.
+- In links mode a press answers at once: the pressed link is marked `data-pending` (mouse and pen on pointer down, touch and keyboard on click), takes the selected colour, and the single indicator slides to it using `transform` only; it settles when `aria-current` moves, and the mark is cleared on `pageshow` and `popstate`. Navigation is never prevented, modified clicks are left to the browser, and without script the links are plain anchors with the current link's bar. The slide jumps under `prefers-reduced-motion`.
 - Colour changes are a transition, and a panel that appears because another tab was chosen fades in (opacity only, not on the first render). Both are instant under `prefers-reduced-motion`, and so is the scroll that brings a tab into view.
 - Tabs are at least 2.5rem tall, and 2.75rem under a coarse pointer or a narrow viewport.
 
@@ -11280,7 +11283,7 @@ Its stylesheet has a `prefers-reduced-motion` branch.
 
 ### Tokens
 
-Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-size-sm`, `--lufia-font-weight-bold`, `--lufia-font-weight-medium`, `--lufia-motion-duration-fast`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press-subtle`, `--lufia-opacity-disabled`, `--lufia-space-1`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-tabs-disabled-opacity`, `--lufia-tabs-fade-size`, `--lufia-tabs-focus-width`, `--lufia-tabs-gap`, `--lufia-tabs-indicator-color`, `--lufia-tabs-indicator-size`, `--lufia-tabs-panel-gap`, `--lufia-tabs-panel-padding`, `--lufia-tabs-selected-color`, `--lufia-tabs-tab-min-block-size`, `--lufia-tabs-tab-padding-block`, `--lufia-tabs-tab-padding-inline`, `--lufia-target-touch`.
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-font-size-sm`, `--lufia-font-weight-bold`, `--lufia-font-weight-medium`, `--lufia-motion-duration-fast`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-in-out`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press-subtle`, `--lufia-opacity-disabled`, `--lufia-space-1`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-tabs-disabled-opacity`, `--lufia-tabs-fade-size`, `--lufia-tabs-focus-width`, `--lufia-tabs-gap`, `--lufia-tabs-indicator-color`, `--lufia-tabs-indicator-size`, `--lufia-tabs-panel-gap`, `--lufia-tabs-panel-padding`, `--lufia-tabs-selected-color`, `--lufia-tabs-tab-min-block-size`, `--lufia-tabs-tab-padding-block`, `--lufia-tabs-tab-padding-inline`, `--lufia-target-touch`.
 
 ### Content guidelines
 
@@ -11296,6 +11299,8 @@ Labels are one or two words, in sentence case, and stay on one line.
 - `components-navigation-tabs--controlled`
 - `components-navigation-tabs--overflow`
 - `components-navigation-tabs--links`
+- `components-navigation-tabs--links-delayed-navigation`
+- `components-navigation-tabs--links-vertical-delayed-navigation`
 - `components-navigation-tabs--links-vertical`
 - `components-navigation-tabs--active-late-links`
 - `components-navigation-tabs--active-late-tabs`

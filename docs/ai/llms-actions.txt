@@ -371,7 +371,8 @@ Keyboard:
 
 - The chip is a native `<button type="button">` when it acts. A toggle chip reports its state with `aria-pressed`, so selected is never only a colour.
 - A removable chip never nests buttons: the label is text, and the remove control (button, or link with `removeHref`) carries its own name from `removeLabel` ("Remove Draft"), which should name the thing removed.
-- Visual height is 24px (`sm`) or 28px (`md`). Under a coarse pointer the chip keeps its size and a pseudo-element extends the hit area to `--lufia-target-touch` (44px by default), so neighbours do not grow.
+- Visual height is 24px (`sm`) or 28px (`md`). Under a coarse pointer or a narrow viewport (under 40rem) the chip keeps its size and a pseudo-element extends the hit area to `--lufia-target-touch` (44px by default), so neighbours do not grow.
+- A chip eases in when it is created (fade and a slight scale). Pressing the remove link (`removeHref`) fades the chip (`data-removing`) while the page navigates; the button form keeps the press scale and leaves removal to its owner. All of it is off under `prefers-reduced-motion`.
 - Focus shows the shared focus ring; the press scale and transitions are off under `prefers-reduced-motion`.
 - In forced-colors mode the selected chip takes a thicker `Highlight` border, so the state stays visible without colour.
 
@@ -381,7 +382,7 @@ Its stylesheet has a `prefers-reduced-motion` branch.
 
 ### Tokens
 
-Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-chip-bg`, `--lufia-chip-bg-hover`, `--lufia-chip-border`, `--lufia-chip-fg`, `--lufia-chip-radius`, `--lufia-chip-selected-bg`, `--lufia-chip-selected-border`, `--lufia-chip-selected-fg`, `--lufia-color-accent-border`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-strong`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-bg`, `--lufia-color-status-danger-border`, `--lufia-color-status-danger-fg`, `--lufia-color-status-success-bg`, `--lufia-color-status-success-border`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-border`, `--lufia-color-status-warning-fg`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-font-family-body`, `--lufia-font-line-height-tight`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-medium`, `--lufia-motion-duration-fast`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press`, `--lufia-opacity-disabled`, `--lufia-radius-full`, `--lufia-target-touch`.
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-chip-bg`, `--lufia-chip-bg-hover`, `--lufia-chip-border`, `--lufia-chip-fg`, `--lufia-chip-radius`, `--lufia-chip-selected-bg`, `--lufia-chip-selected-border`, `--lufia-chip-selected-fg`, `--lufia-color-accent-border`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-bg-surface-raised`, `--lufia-color-border-strong`, `--lufia-color-focus-ring`, `--lufia-color-status-danger-bg`, `--lufia-color-status-danger-border`, `--lufia-color-status-danger-fg`, `--lufia-color-status-success-bg`, `--lufia-color-status-success-border`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-border`, `--lufia-color-status-warning-fg`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-font-family-body`, `--lufia-font-line-height-tight`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-medium`, `--lufia-motion-duration-enter`, `--lufia-motion-duration-exit`, `--lufia-motion-duration-fast`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-in`, `--lufia-motion-easing-out`, `--lufia-motion-scale-enter-subtle`, `--lufia-motion-scale-exit`, `--lufia-motion-scale-press`, `--lufia-opacity-disabled`, `--lufia-radius-full`, `--lufia-target-touch`.
 
 ### Content guidelines
 
@@ -402,6 +403,7 @@ One to three words, sentence case. Give `removeLabel` a verb and the item name s
 - `components-actions-chip--long-label`
 - `components-actions-chip--toggle-group`
 - `components-actions-chip--removable-list`
+- `components-actions-chip--removable-link-delayed-navigation`
 - `components-actions-chip--all-tones`
 - `components-actions-chip--danger`
 - `components-actions-chip--popover-trigger`

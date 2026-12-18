@@ -286,6 +286,148 @@ describe("Tabs as links", () => {
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 
+  describe("press feedback", () => {
+    const stopNavigation = (event: Event) => event.preventDefault();
+    beforeEach(() => document.addEventListener("click", stopNavigation));
+    afterEach(() => {
+      document.removeEventListener("click", stopNavigation);
+      vi.unstubAllGlobals();
+    });
+
+    it("marks a link pending on click, before the route changes, and never prevents navigation", () => {
+      render(<Tabs label="Sections" items={links} value="a" />);
+      const work = screen.getByRole("link", { name: "Work" });
+      const seen = vi.fn((event: Event) => event.defaultPrevented);
+      screen.getByRole("navigation").addEventListener("click", seen, { once: true });
+      fireEvent.click(work);
+      expect(work).toHaveAttribute("data-pending");
+      expect(seen).toHaveReturnedWith(false);
+      expect(screen.getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "page");
+    });
+
+    it("marks a mouse press on pointerdown, so the answer comes before the click", () => {
+      render(<Tabs label="Sections" items={links} value="a" />);
+      const work = screen.getByRole("link", { name: "Work" });
+      fireEvent.pointerDown(work, { button: 0, pointerType: "mouse" });
+      expect(work).toHaveAttribute("data-pending");
+    });
+
+    it("lets a touch that may become a scroll wait for its click", () => {
+      render(<Tabs label="Sections" items={links} value="a" />);
+      const work = screen.getByRole("link", { name: "Work" });
+      fireEvent.pointerDown(work, { button: 0, pointerType: "touch" });
+      expect(work).not.toHaveAttribute("data-pending");
+      fireEvent.click(work);
+      expect(work).toHaveAttribute("data-pending");
+    });
+
+    it("keeps one pending link at a time", () => {
+      render(<Tabs label="Sections" items={links} value="a" />);
+      fireEvent.click(screen.getByRole("link", { name: "Work" }));
+      fireEvent.click(screen.getByRole("link", { name: "Reports" }));
+      expect(document.querySelectorAll("[data-pending]")).toHaveLength(1);
+      expect(screen.getByRole("link", { name: "Reports" })).toHaveAttribute("data-pending");
+    });
+
+    it("ignores modified clicks, other buttons, the current link and disabled links", () => {
+      render(<Tabs label="Sections" items={links} value="a" />);
+      const work = screen.getByRole("link", { name: "Work" });
+      for (const init of [
+        { ctrlKey: true },
+        { metaKey: true },
+        { shiftKey: true },
+        { altKey: true },
+        { button: 1 },
+      ]) {
+        fireEvent.click(work, init);
+        fireEvent.pointerDown(work, { pointerType: "mouse", ...init });
+        expect(work).not.toHaveAttribute("data-pending");
+      }
+      fireEvent.click(screen.getByRole("link", { name: "Overview" }));
+      fireEvent.click(screen.getByRole("link", { name: "People" }));
+      expect(document.querySelector("[data-pending]")).toBeNull();
+    });
+
+    it("clears pending when aria-current changes", () => {
+      const { rerender } = render(<Tabs label="Sections" items={links} value="a" />);
+      fireEvent.click(screen.getByRole("link", { name: "Work" }));
+      rerender(<Tabs label="Sections" items={links} value="b" />);
+      expect(document.querySelector("[data-pending]")).toBeNull();
+      expect(screen.getByRole("link", { name: "Work" })).toHaveAttribute("aria-current", "page");
+    });
+
+    it("clears pending on pageshow and on popstate", () => {
+      render(<Tabs label="Sections" items={links} value="a" />);
+      for (const type of ["pageshow", "popstate"]) {
+        fireEvent.click(screen.getByRole("link", { name: "Work" }));
+        expect(document.querySelector("[data-pending]")).not.toBeNull();
+        fireEvent(window, new Event(type));
+        expect(document.querySelector("[data-pending]")).toBeNull();
+      }
+    });
+
+    it("gives the press back when the pointer is released away from the link", () => {
+      render(<Tabs label="Sections" items={links} value="a" />);
+      fireEvent.pointerDown(screen.getByRole("link", { name: "Work" }), { pointerType: "mouse" });
+      fireEvent.pointerUp(document.body);
+      expect(document.querySelector("[data-pending]")).toBeNull();
+    });
+
+    it("moves the single indicator to the pressed link, animated, and settles it when the route arrives", () => {
+      const { rerender } = render(<Tabs label="Sections" items={links} value="a" />);
+      const nav = screen.getByRole("navigation");
+      expect(nav.querySelectorAll("[aria-hidden]")).toHaveLength(1);
+      expect(nav).toHaveAttribute("data-indicator", "ready");
+      fireEvent.click(screen.getByRole("link", { name: "Work" }));
+      expect(nav).toHaveAttribute("data-indicator", "animate");
+      rerender(<Tabs label="Sections" items={links} value="b" />);
+      expect(nav).toHaveAttribute("data-indicator", "animate");
+      expect(nav.querySelectorAll("[aria-hidden]")).toHaveLength(1);
+    });
+
+    it("jumps the indicator under reduced motion", () => {
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: query.includes("prefers-reduced-motion"),
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }));
+      render(<Tabs label="Sections" items={links} value="a" />);
+      fireEvent.click(screen.getByRole("link", { name: "Work" }));
+      expect(screen.getByRole("navigation")).toHaveAttribute("data-indicator", "ready");
+    });
+
+    it("works the same in a vertical strip", () => {
+      render(<Tabs label="Sections" items={links} value="a" orientation="vertical" />);
+      fireEvent.click(screen.getByRole("link", { name: "Work" }));
+      expect(screen.getByRole("link", { name: "Work" })).toHaveAttribute("data-pending");
+      expect(screen.getByRole("navigation")).toHaveAttribute("data-indicator", "animate");
+    });
+
+    it("does not touch tabs mode", () => {
+      render(<Tabs label="Sections" items={items} />);
+      fireEvent.click(screen.getByRole("tab", { name: "Work" }));
+      expect(document.querySelector("[data-pending], [data-indicator]")).toBeNull();
+    });
+
+    it("renders no pending state or placed indicator on the server", () => {
+      const html = renderToString(<Tabs label="Sections" items={links} value="a" />);
+      expect(html).not.toContain("data-pending");
+      expect(html).not.toContain("data-indicator");
+    });
+
+    it("animates the indicator with transform only, from motion tokens, and switches it off for reduced motion", () => {
+      const css = readFileSync(resolve(__dirname, "Tabs.module.css"), "utf8").replace(/\s+/g, " ");
+      expect(css).toMatch(
+        /\.list\[data-indicator="animate"\] > \.indicator \{ transition: transform var\(--lufia-motion-duration-fast\) var\(--lufia-motion-easing-in-out\); \}/,
+      );
+      expect(css).toMatch(
+        /prefers-reduced-motion: reduce\) \{[^@]*\.list\[data-indicator="animate"\] > \.indicator \{ transition: none/,
+      );
+      expect(css).toMatch(/\.tab\[data-selected\], \.tab\[data-pending\] \{ color/);
+    });
+  });
+
   it("has no axe violations", async () => {
     const { container } = render(<Tabs label="Sections" items={links} value="a" />);
     expect(await axe(container)).toHaveNoViolations();

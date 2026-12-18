@@ -53,6 +53,8 @@ adds the scroll cue (the edge fade) and keeps the current link in view. A strip 
 
 <Canvas of={Stories.Links} />
 
+<Canvas of={Stories.LinksDelayedNavigation} />
+
 ### Activation
 
 `activation="automatic"` (default) chooses the tab as soon as an arrow key focuses it. Use `"manual"` when showing a panel is
@@ -141,6 +143,7 @@ Disabled tabs are skipped.
 - The panel is focusable (`tabindex="0"`), so a panel with no focusable content is still reachable by keyboard.
 - The chosen tab has a bar on the edge next to the panel as well as stronger text, so it reads without colour. The focus ring
   is visible, uses the focus-ring token and is kept in `forced-colors` mode.
+- In links mode a press answers at once: the pressed link is marked `data-pending` (mouse and pen on pointer down, touch and keyboard on click), takes the selected colour, and the single indicator slides to it using `transform` only; it settles when `aria-current` moves, and the mark is cleared on `pageshow` and `popstate`. Navigation is never prevented, modified clicks are left to the browser, and without script the links are plain anchors with the current link's bar. The slide jumps under `prefers-reduced-motion`.
 - Colour changes are a transition, and a panel that appears because another tab was chosen fades in (opacity only, not on the first render). Both are instant under `prefers-reduced-motion`, and so is the scroll that brings a tab into view.
 - Tabs are at least 2.5rem tall, and 2.75rem under a coarse pointer or a narrow viewport.
 

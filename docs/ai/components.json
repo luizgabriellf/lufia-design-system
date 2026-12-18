@@ -5024,7 +5024,7 @@
         {
           "name": "Chip",
           "kind": "component",
-          "description": "A compact pill control. With `onClick` it is an action chip (a suggestion the user applies), with `selected` a toggle chip (`aria-pressed`), and with `onRemove` a removable chip whose label is static text next to a remove button. With `removeHref` instead of `onRemove` the remove control is a link, so a server-rendered filter chip is removable without JavaScript. With none of them it is a plain `<span>`. A button is never nested in another button.",
+          "description": "A compact pill control. With `onClick` it is an action chip (a suggestion the user applies), with `selected` a toggle chip (`aria-pressed`), and with `onRemove` a removable chip whose label is static text next to a remove button. With `removeHref` instead of `onRemove` the remove control is a link, so a server-rendered filter chip is removable without JavaScript; pressing it fades the chip (`data-removing`) while the page navigates. A chip eases in when it is created (not under reduced motion). With none of them it is a plain `<span>`. A button is never nested in another button.",
           "props": [
             {
               "name": "children",
@@ -5296,6 +5296,10 @@
             "id": "components-actions-chip--removable-list"
           },
           {
+            "export": "RemovableLinkDelayedNavigation",
+            "id": "components-actions-chip--removable-link-delayed-navigation"
+          },
+          {
             "export": "AllTones",
             "id": "components-actions-chip--all-tones"
           },
@@ -5363,7 +5367,8 @@
         "notes": [
           "The chip is a native `<button type=\"button\">` when it acts. A toggle chip reports its state with `aria-pressed`, so selected is never only a colour.",
           "A removable chip never nests buttons: the label is text, and the remove control (button, or link with `removeHref`) carries its own name from `removeLabel` (\"Remove Draft\"), which should name the thing removed.",
-          "Visual height is 24px (`sm`) or 28px (`md`). Under a coarse pointer the chip keeps its size and a pseudo-element extends the hit area to `--lufia-target-touch` (44px by default), so neighbours do not grow.",
+          "Visual height is 24px (`sm`) or 28px (`md`). Under a coarse pointer or a narrow viewport (under 40rem) the chip keeps its size and a pseudo-element extends the hit area to `--lufia-target-touch` (44px by default), so neighbours do not grow.",
+          "A chip eases in when it is created (fade and a slight scale). Pressing the remove link (`removeHref`) fades the chip (`data-removing`) while the page navigates; the button form keeps the press scale and leaves removal to its owner. All of it is off under `prefers-reduced-motion`.",
           "Focus shows the shared focus ring; the press scale and transitions are off under `prefers-reduced-motion`.",
           "In forced-colors mode the selected chip takes a thicker `Highlight` border, so the state stays visible without colour."
         ]
@@ -5405,9 +5410,14 @@
         "--lufia-font-size-sm",
         "--lufia-font-size-xs",
         "--lufia-font-weight-medium",
+        "--lufia-motion-duration-enter",
+        "--lufia-motion-duration-exit",
         "--lufia-motion-duration-fast",
         "--lufia-motion-duration-instant",
+        "--lufia-motion-easing-in",
         "--lufia-motion-easing-out",
+        "--lufia-motion-scale-enter-subtle",
+        "--lufia-motion-scale-exit",
         "--lufia-motion-scale-press",
         "--lufia-opacity-disabled",
         "--lufia-radius-full",
@@ -23663,7 +23673,7 @@
         {
           "name": "Tabs",
           "kind": "component",
-          "description": "A set of views of one page where one is shown at a time, as a WAI-ARIA tablist: `tablist`, `tab` and `tabpanel`, one tab in the tab order (roving tabindex), arrow keys, Home and End, wrapping and skipping disabled tabs. Left and Right swap in right-to-left layouts. Horizontal by default, `orientation=\"vertical\"` for a side list; a row that does not fit scrolls sideways without widening the page. Controlled (`value`, `onValueChange`) or uncontrolled (`defaultValue`). Choose `activation=\"manual\"` when showing a panel is slow, so arrow keys only browse. Panels are rendered only while chosen unless `keepMounted`. When every item has an `href` it renders a `<nav>` of links instead (URL-driven tabs): the current one gets `aria-current=\"page\"`, every link is a normal tab stop and there is no tablist, because a tablist would promise arrow-key behaviour that links do not have. The page owns the state there; `value` follows the route. For a visually richer set of sibling views with descriptions and an indicator use `PeerNav`.",
+          "description": "A set of views of one page where one is shown at a time, as a WAI-ARIA tablist: `tablist`, `tab` and `tabpanel`, one tab in the tab order (roving tabindex), arrow keys, Home and End, wrapping and skipping disabled tabs. Left and Right swap in right-to-left layouts. Horizontal by default, `orientation=\"vertical\"` for a side list; a row that does not fit scrolls sideways without widening the page. Controlled (`value`, `onValueChange`) or uncontrolled (`defaultValue`). Choose `activation=\"manual\"` when showing a panel is slow, so arrow keys only browse. Panels are rendered only while chosen unless `keepMounted`. When every item has an `href` it renders a `<nav>` of links instead (URL-driven tabs): the current one gets `aria-current=\"page\"`, every link is a normal tab stop and there is no tablist, because a tablist would promise arrow-key behaviour that links do not have. The page owns the state there; `value` follows the route. A press on a link that is not current marks it `data-pending` at once and slides the indicator to it, before the route renders; modified clicks are left alone and nothing is prevented, so without script the links are plain anchors. For a visually richer set of sibling views with descriptions and an indicator use `PeerNav`.",
           "props": [
             {
               "name": "items",
@@ -23790,6 +23800,14 @@
             "id": "components-navigation-tabs--links"
           },
           {
+            "export": "LinksDelayedNavigation",
+            "id": "components-navigation-tabs--links-delayed-navigation"
+          },
+          {
+            "export": "LinksVerticalDelayedNavigation",
+            "id": "components-navigation-tabs--links-vertical-delayed-navigation"
+          },
+          {
             "export": "LinksVertical",
             "id": "components-navigation-tabs--links-vertical"
           },
@@ -23871,6 +23889,7 @@
           "Roving tabindex: exactly one tab is in the tab order. With manual activation, after focus leaves the list it comes back to the chosen tab, not to the last one browsed.",
           "The panel is focusable (`tabindex=\"0\"`), so a panel with no focusable content is still reachable by keyboard.",
           "The chosen tab has a bar on the edge next to the panel as well as stronger text, so it reads without colour. The focus ring is visible, uses the focus-ring token and is kept in `forced-colors` mode.",
+          "In links mode a press answers at once: the pressed link is marked `data-pending` (mouse and pen on pointer down, touch and keyboard on click), takes the selected colour, and the single indicator slides to it using `transform` only; it settles when `aria-current` moves, and the mark is cleared on `pageshow` and `popstate`. Navigation is never prevented, modified clicks are left to the browser, and without script the links are plain anchors with the current link's bar. The slide jumps under `prefers-reduced-motion`.",
           "Colour changes are a transition, and a panel that appears because another tab was chosen fades in (opacity only, not on the first render). Both are instant under `prefers-reduced-motion`, and so is the scroll that brings a tab into view.",
           "Tabs are at least 2.5rem tall, and 2.75rem under a coarse pointer or a narrow viewport."
         ]
@@ -23892,6 +23911,7 @@
         "--lufia-font-weight-medium",
         "--lufia-motion-duration-fast",
         "--lufia-motion-duration-instant",
+        "--lufia-motion-easing-in-out",
         "--lufia-motion-easing-out",
         "--lufia-motion-scale-press-subtle",
         "--lufia-opacity-disabled",

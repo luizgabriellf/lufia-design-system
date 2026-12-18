@@ -112,13 +112,65 @@
   }
 }
 
-.tab[data-selected] {
+.tab[data-selected],
+.tab[data-pending] {
   color: var(--lufia-tabs-selected-color, var(--lufia-color-text-default));
   font-weight: var(--lufia-font-weight-bold);
 }
 
 .tab[data-selected]::after {
   background: var(--lufia-tabs-indicator-color, var(--lufia-color-accent-border));
+}
+
+/* Links mode, pressed but not yet arrived (`data-pending`, set by the client hook): the pressed link takes the selected look
+   at once and the current one gives it up, so the strip answers the press and not the response. */
+.list:has(> .tab[data-pending]) > .tab[data-selected]:not([data-pending]) {
+  color: var(--lufia-color-text-muted);
+  font-weight: var(--lufia-font-weight-medium);
+}
+
+.tab[data-pending]::after {
+  background: var(--lufia-tabs-indicator-color, var(--lufia-color-accent-border));
+}
+
+/* Links mode with script: one bar slides between the links (the hook sets the offset and scale; `translate` and `scale` only),
+   so the per-link bars step aside. Without script, or before the hook has placed it, the per-link bar above is the indicator. */
+.indicator {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  inline-size: 1rem;
+  block-size: var(--lufia-tabs-indicator-size, var(--lufia-border-width-thick));
+  background: var(--lufia-tabs-indicator-color, var(--lufia-color-accent-border));
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(var(--tabs-indicator-offset, 0)) scaleX(var(--tabs-indicator-scale, 0));
+  transform-origin: 0 50%;
+}
+
+.indicator:dir(rtl) {
+  transform-origin: 100% 50%;
+}
+
+.list[data-orientation="vertical"] > .indicator {
+  inset-block: 0 auto;
+  inset-inline: auto 0;
+  inline-size: var(--lufia-tabs-indicator-size, var(--lufia-border-width-thick));
+  block-size: 1rem;
+  transform: translateY(var(--tabs-indicator-offset, 0)) scaleY(var(--tabs-indicator-scale, 0));
+  transform-origin: 50% 0;
+}
+
+.list[data-indicator] > .indicator {
+  opacity: 1;
+}
+
+.list[data-indicator] > .tab::after {
+  background: transparent;
+}
+
+.list[data-indicator="animate"] > .indicator {
+  transition: transform var(--lufia-motion-duration-fast) var(--lufia-motion-easing-in-out);
 }
 
 .panel {
@@ -187,6 +239,7 @@
    scroll, and the mask is only drawn while tabs are hidden, but the padding is harmless when it is not. Tabs mode keeps free
    scrolling, because arrow keys and the roving focus already place its tabs. */
 .root[data-mode="links"] > .list {
+  position: relative;
   scroll-padding-inline: var(--lufia-tabs-fade-size, 2rem);
   scroll-snap-type: x proximity;
 }
@@ -208,7 +261,9 @@
 }
 
 @media (forced-colors: active) {
-  .tab[data-selected]::after {
+  .tab[data-selected]::after,
+  .tab[data-pending]::after,
+  .indicator {
     background: Highlight;
   }
 
@@ -224,7 +279,8 @@
     scroll-behavior: auto;
   }
 
-  .tab {
+  .tab,
+  .list[data-indicator="animate"] > .indicator {
     transition: none;
   }
 }
