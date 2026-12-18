@@ -13,6 +13,7 @@ import {
 import { useControllableState } from "../FormField/useControllableState";
 import { LufiaLink } from "../LufiaProvider";
 import styles from "./Tabs.module.css";
+import { useTabsLinks } from "./useTabsLinks";
 import { useTabsScroll } from "./useTabsScroll";
 
 export type TabsItem = {
@@ -73,7 +74,9 @@ const KEYS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"];
  *
  * When every item has an `href` it renders a `<nav>` of links instead (URL-driven tabs): the current one gets
  * `aria-current="page"`, every link is a normal tab stop and there is no tablist, because a tablist would promise arrow-key
- * behaviour that links do not have. The page owns the state there; `value` follows the route. For a visually richer
+ * behaviour that links do not have. The page owns the state there; `value` follows the route. A press on a link that is not
+ * current marks it `data-pending` at once and slides the indicator to it, before the route renders; modified clicks are left
+ * alone and nothing is prevented, so without script the links are plain anchors. For a visually richer
  * set of sibling views with descriptions and an indicator use `PeerNav`.
  */
 export function Tabs({
@@ -111,7 +114,9 @@ export function Tabs({
   // Where focus is inside the list (manual activation can focus a tab that is not the chosen one); null when it is outside.
   const [stop, setStop] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
   useTabsScroll(listRef, orientation, value);
+  useTabsLinks(listRef, indicatorRef, orientation, value, asLinks);
   const rootClass = [styles.root, className].filter(Boolean).join(" ");
 
   const content = (item: TabsItem) => (
@@ -151,6 +156,7 @@ export function Tabs({
               {content(item)}
             </LufiaLink>
           ))}
+          <span ref={indicatorRef} className={styles.indicator} aria-hidden="true" />
         </nav>
       </div>
     );

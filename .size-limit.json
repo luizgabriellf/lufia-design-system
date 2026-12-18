@@ -50,7 +50,7 @@
   {
     "name": "Tabs",
     "path": "dist/components/Tabs/**/*.{js,css}",
-    "limit": "5.3 kB",
+    "limit": "7.6 kB",
     "gzip": true
   },
   {

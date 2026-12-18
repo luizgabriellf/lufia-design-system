@@ -1,6 +1,13 @@
 "use client";
 
-import type { HTMLAttributes, MouseEventHandler, ReactNode, Ref } from "react";
+import {
+  useEffect,
+  useState,
+  type HTMLAttributes,
+  type MouseEventHandler,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { CloseIcon } from "../Icon/icons";
 import { LufiaLink } from "../LufiaProvider";
 import styles from "./Chip.module.css";
@@ -76,7 +83,8 @@ export type ChipProps = ChipPressable | ChipRemovable | ChipRemovableLink;
  * A compact pill control. With `onClick` it is an action chip (a suggestion the user applies), with `selected` a toggle
  * chip (`aria-pressed`), and with `onRemove` a removable chip whose label is static text next to a remove button. With
  * `removeHref` instead of `onRemove` the remove control is a link, so a server-rendered filter chip is removable without
- * JavaScript. With none of them it is a plain `<span>`. A button is never nested in another button.
+ * JavaScript; pressing it fades the chip (`data-removing`) while the page navigates. A chip eases in when it is created
+ * (not under reduced motion). With none of them it is a plain `<span>`. A button is never nested in another button.
  */
 export function Chip({
   children,
@@ -94,6 +102,13 @@ export function Chip({
   ...rest
 }: ChipProps) {
   const classes = [styles.root, className].filter(Boolean).join(" ");
+  // A removal link navigates away: the chip fades on the press, and comes back if the page is restored from the cache.
+  const [removing, setRemoving] = useState(false);
+  useEffect(() => {
+    const restore = () => setRemoving(false);
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, []);
   const state = {
     ...rest,
     className: classes,
@@ -101,6 +116,7 @@ export function Chip({
     "data-tone": tone === "neutral" ? undefined : tone,
     "data-selected": selected || undefined,
     "data-disabled": disabled || undefined,
+    "data-removing": removing || undefined,
   };
   const content = (
     <>
@@ -125,6 +141,14 @@ export function Chip({
           tabIndex={disabled ? -1 : undefined}
           onClick={(event) => {
             if (disabled) event.preventDefault();
+            else if (
+              event.button === 0 &&
+              !event.ctrlKey &&
+              !event.metaKey &&
+              !event.shiftKey &&
+              !event.altKey
+            )
+              setRemoving(true);
           }}
         >
           <CloseIcon size="1em" />

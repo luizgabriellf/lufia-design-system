@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { createRef } from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { axe } from "../../test/axe";
@@ -186,6 +186,90 @@ describe("Chip", () => {
       );
       await user.tab();
       expect(screen.getByRole("link")).toHaveFocus();
+    });
+  });
+
+  describe("motion", () => {
+    const stopNavigation = (event: Event) => event.preventDefault();
+    beforeEach(() => document.addEventListener("click", stopNavigation));
+    afterEach(() => document.removeEventListener("click", stopNavigation));
+
+    it("marks a link chip as removing when its remove link is pressed", () => {
+      render(
+        <Chip removeHref="/reports" removeLabel="Remove filter Draft" data-testid="c">
+          Draft
+        </Chip>,
+      );
+      expect(screen.getByTestId("c")).not.toHaveAttribute("data-removing");
+      fireEvent.click(screen.getByRole("link"));
+      expect(screen.getByTestId("c")).toHaveAttribute("data-removing");
+    });
+
+    it("leaves a modified click, a middle click and a disabled link alone", () => {
+      render(
+        <>
+          <Chip removeHref="/a" removeLabel="Remove A" data-testid="a">
+            A
+          </Chip>
+          <Chip removeHref="/b" removeLabel="Remove B" data-testid="b" disabled>
+            B
+          </Chip>
+        </>,
+      );
+      const [a, b] = screen.getAllByRole("link");
+      fireEvent.click(a!, { ctrlKey: true });
+      fireEvent.click(a!, { metaKey: true });
+      fireEvent.click(a!, { button: 1 });
+      fireEvent.click(b!);
+      expect(screen.getByTestId("a")).not.toHaveAttribute("data-removing");
+      expect(screen.getByTestId("b")).not.toHaveAttribute("data-removing");
+    });
+
+    it("comes back when the page is restored from the cache", () => {
+      render(
+        <Chip removeHref="/reports" removeLabel="Remove filter Draft" data-testid="c">
+          Draft
+        </Chip>,
+      );
+      fireEvent.click(screen.getByRole("link"));
+      fireEvent(window, new Event("pageshow"));
+      expect(screen.getByTestId("c")).not.toHaveAttribute("data-removing");
+    });
+
+    it("does not mark a button chip removing: its owner unmounts it", () => {
+      const onRemove = vi.fn();
+      render(
+        <Chip onRemove={onRemove} removeLabel="Remove Draft" data-testid="c">
+          Draft
+        </Chip>,
+      );
+      fireEvent.click(screen.getByRole("button"));
+      expect(onRemove).toHaveBeenCalledOnce();
+      expect(screen.getByTestId("c")).not.toHaveAttribute("data-removing");
+    });
+
+    it("eases in and out with tokens, only when motion is allowed, and stays off under reduced motion", () => {
+      const css = readFileSync("src/components/Chip/Chip.module.css", "utf8").replace(/\s+/g, " ");
+      const allowed =
+        /@media \(prefers-reduced-motion: no-preference\) \{(.*?)\} @keyframes chip-in/.exec(css)?.[1] ?? "";
+      expect(allowed).toMatch(
+        /animation: chip-in var\(--lufia-motion-duration-enter\) var\(--lufia-motion-easing-out\) backwards/,
+      );
+      expect(allowed).toMatch(
+        /\[data-removing\] \{ opacity: 0;[^}]*transform: scale\(var\(--lufia-motion-scale-exit\)\)/,
+      );
+      const frames = /@keyframes chip-in \{(.*?)\} \} /.exec(css)?.[1] ?? "";
+      expect(frames).toMatch(
+        /from \{ opacity: 0; transform: scale\(var\(--lufia-motion-scale-enter-subtle\)\)/,
+      );
+      expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.root \{ animation: none/);
+    });
+
+    it("gives the remove control a finger-sized target on coarse pointers and narrow viewports", () => {
+      const css = readFileSync("src/components/Chip/Chip.module.css", "utf8").replace(/\s+/g, " ");
+      expect(css).toMatch(
+        /@media \(pointer: coarse\), \(width < 40rem\) \{ button\.root::after, \.remove::after/,
+      );
     });
   });
 

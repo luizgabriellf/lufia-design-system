@@ -87,6 +87,31 @@ function Removables() {
 }
 export const RemovableList: Story = { render: () => <Removables /> };
 
+function LinkRemovables() {
+  const [tags, setTags] = useState(["Draft", "Urgent", "Needs review"]);
+  return (
+    <div
+      style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}
+      onClickCapture={(event) => {
+        const link = (event.target as HTMLElement).closest("a");
+        if (!link) return;
+        event.preventDefault();
+        const tag = link.getAttribute("href")!.slice(1);
+        // A delay stands in for a server-rendered route that takes a moment to arrive.
+        setTimeout(() => setTags((now) => now.filter((x) => x !== tag)), 1200);
+      }}
+    >
+      {tags.map((tag) => (
+        <Chip key={tag} removeLabel={`Remove filter ${tag}`} removeHref={`#${tag}`}>
+          {tag}
+        </Chip>
+      ))}
+    </div>
+  );
+}
+/** Pressing the remove link fades the chip at once (`data-removing`); the route, simulated here at 1.2 s, then drops it from the list. */
+export const RemovableLinkDelayedNavigation: Story = { render: () => <LinkRemovables /> };
+
 function Grid() {
   return (
     <div style={{ display: "grid", gap: "0.75rem" }}>

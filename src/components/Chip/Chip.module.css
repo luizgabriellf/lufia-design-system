@@ -172,7 +172,7 @@ button.root:active:not(:disabled) {
 }
 
 /* Finger-sized on touch screens without growing the chip: a pseudo-element, centred on the control, takes the touch. */
-@media (pointer: coarse) {
+@media (pointer: coarse), (width < 40rem) {
   button.root::after,
   .remove::after {
     content: "";
@@ -185,7 +185,36 @@ button.root:active:not(:disabled) {
   }
 }
 
+/* A chip eases in when it is created (a server-rendered list, an added tag): from only, filled backwards, so the resting
+   state is the end state and no transform is left behind. */
+@media (prefers-reduced-motion: no-preference) {
+  .root {
+    animation: chip-in var(--lufia-motion-duration-enter) var(--lufia-motion-easing-out) backwards;
+  }
+
+  /* The remove link was pressed and the page is on its way: the chip leaves with the press instead of waiting for the route. */
+  .root[data-removing] {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(var(--lufia-motion-scale-exit));
+    transition:
+      opacity var(--lufia-motion-duration-exit) var(--lufia-motion-easing-in),
+      transform var(--lufia-motion-duration-exit) var(--lufia-motion-easing-in);
+  }
+}
+
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--lufia-motion-scale-enter-subtle));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .root {
+    animation: none;
+  }
+
   button.root,
   .remove {
     transition: none;

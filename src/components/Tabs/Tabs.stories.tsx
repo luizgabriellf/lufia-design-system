@@ -25,7 +25,7 @@ const manyItems: TabsItem[] = Array.from({ length: 12 }, (_, index) => ({
 }));
 
 /** Holds the chosen key in state for the stories that show a URL-driven set, as a router would. */
-function Linked(props: TabsProps) {
+function Linked({ delay = 0, ...props }: TabsProps & { delay?: number }) {
   const [value, setValue] = useState(props.value);
   return (
     <div
@@ -33,7 +33,11 @@ function Linked(props: TabsProps) {
         const link = (event.target as HTMLElement).closest("a");
         if (!link) return;
         event.preventDefault();
-        if (link.getAttribute("aria-disabled") !== "true") setValue(link.getAttribute("href")!.slice(1));
+        if (link.getAttribute("aria-disabled") === "true") return;
+        const next = link.getAttribute("href")!.slice(1);
+        // A delay stands in for a server-rendered route that takes a moment to arrive.
+        if (delay > 0) setTimeout(() => setValue(next), delay);
+        else setValue(next);
       }}
     >
       <Tabs {...props} value={value} />
@@ -99,6 +103,18 @@ export const Overflow: Story = {
 export const Links: Story = {
   args: { items: linkItems, value: "overview" },
   render: (args) => <Linked {...args} />,
+};
+/**
+ * The route takes 1.2 s to arrive, as on a server-rendered page. Pressing a link marks it pending at once (`data-pending`): it
+ * takes the selected colour and the indicator slides to it, then settles when `aria-current` moves. Modified clicks are ignored.
+ */
+export const LinksDelayedNavigation: Story = {
+  args: { items: linkItems, value: "overview" },
+  render: (args) => <Linked {...args} delay={1200} />,
+};
+export const LinksVerticalDelayedNavigation: Story = {
+  args: { items: linkItems, value: "work", orientation: "vertical" },
+  render: (args) => <Linked {...args} delay={1200} />,
 };
 export const LinksVertical: Story = {
   args: { items: linkItems, value: "work", orientation: "vertical" },
