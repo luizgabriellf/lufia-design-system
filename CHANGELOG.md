@@ -1,5 +1,13 @@
 # @lufia/design-system
 
+## 0.99.0
+
+### Minor Changes
+
+- [#364](https://github.com/luizgabriellf/lufia-design-system/pull/364) [`83768e2`](https://github.com/luizgabriellf/lufia-design-system/commit/83768e2292d94509073daffeeaf908a782cf61a9) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - `Chip` eases in when created (fade and a slight scale), and a chip removed through `removeHref` fades on press (`data-removing`); both are off under reduced motion. The remove control's finger-sized hit area now also applies below 40rem, like the other components.
+
+- [#364](https://github.com/luizgabriellf/lufia-design-system/pull/364) [`83768e2`](https://github.com/luizgabriellf/lufia-design-system/commit/83768e2292d94509073daffeeaf908a782cf61a9) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - `Tabs` in links mode answers a press at once: the pressed link is marked `data-pending` (colour and indicator move before the route renders, navigation is never prevented, modified clicks are ignored, the mark clears when `aria-current` changes or on `pageshow` and `popstate`), and a single indicator slides between links with `transform` only. Reduced motion jumps.
+
 ## 0.98.0
 
 ### Minor Changes
