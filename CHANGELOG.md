@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.99.2
+
+### Patch Changes
+
+- [#368](https://github.com/luizgabriellf/lufia-design-system/pull/368) [`aef207a`](https://github.com/luizgabriellf/lufia-design-system/commit/aef207a0f6b987e349a10d17850440a461219d30) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - Keep the sidebar's scrolled-to item clear of the bottom fade: the nav reserves the fade height as scroll padding, and the scroll hints treat the faded edge zone as out of view.
+
 ## 0.99.1
 
 ### Patch Changes
