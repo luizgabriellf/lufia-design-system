@@ -195,8 +195,9 @@
     color var(--lufia-motion-duration-instant) var(--lufia-motion-easing-out);
 }
 
+/* `--lufia-shell-group-item-min-block-size` sets the height of an item inside a group. */
 .items .item {
-  min-block-size: 2.5rem;
+  min-block-size: var(--lufia-shell-group-item-min-block-size, 2.5rem);
   font-size: var(--lufia-font-size-sm);
 }
 

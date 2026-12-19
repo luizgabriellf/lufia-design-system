@@ -107,6 +107,13 @@ describe("Sidebar", () => {
     );
   });
 
+  it("lets the group item height be themed, defaulting to the compact 2.5rem", () => {
+    const css = readFileSync("src/components/AppShell/Sidebar.module.css", "utf8");
+    expect(css).toMatch(
+      /\.items \.item \{\s*min-block-size: var\(--lufia-shell-group-item-min-block-size, 2\.5rem\);/,
+    );
+  });
+
   it("reports the rail button and names it for the state it will move to", async () => {
     const user = userEvent.setup();
     const onCollapsedChange = vi.fn();
