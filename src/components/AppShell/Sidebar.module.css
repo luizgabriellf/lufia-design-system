@@ -115,6 +115,10 @@
   overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+
+  /* Scrolling an item into view (focus, `scrollIntoView`, the current page) stops short of the fade below, so the item
+     lands clear of it instead of half under it. The scroll hints read this value too. */
+  scroll-padding-block: 1.25rem;
 }
 
 /* Items hidden beyond an edge fade into it, so a list that scrolls says so (`data-more` from the scroll hints). */

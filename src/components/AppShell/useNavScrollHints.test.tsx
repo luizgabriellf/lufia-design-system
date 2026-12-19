@@ -136,6 +136,22 @@ describe("useNavScrollHints", () => {
     expect(nav().scrollTop).toBe(0);
   });
 
+  it("counts the faded edge zone as out of view, so a current item half under the fade is brought clear of it", () => {
+    const computed = window.getComputedStyle.bind(window);
+    vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) =>
+      element.tagName === "NAV" && !pseudo
+        ? ({ scrollPaddingBlockStart: "20px" } as CSSStyleDeclaration)
+        : computed(element, pseudo),
+    );
+    vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
+      if (this.tagName === "NAV") return { top: 0, bottom: 100, height: 100 } as DOMRect;
+      return { top: 85, bottom: 105 - 10, height: 20 } as DOMRect;
+    });
+    render(<Harness current="b" />);
+    expect(screen.getByText("b")).toBeInTheDocument();
+    expect(document.querySelector("nav")?.scrollTop).not.toBe(0);
+  });
+
   it("waits for the scroller to have a size, then reveals", () => {
     size = { client: 0, scroll: 0 };
     render(<Harness current="c" />);

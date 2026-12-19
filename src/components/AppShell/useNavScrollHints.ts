@@ -12,7 +12,7 @@ import { useEffect, type RefObject } from "react";
  *   has none until it opens), whenever `aria-current="page"` moves to another item, and when the current item appears as
  *   a new node. Never on a group toggle, which
  *   would make the list jump under the pointer. It is a plain jump, not an animation, and happens only when the item is
- *   actually out of view.
+ *   actually out of view (the faded edge zone counts as out of view).
  */
 export function useNavScrollHints(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
@@ -36,7 +36,9 @@ export function useNavScrollHints(ref: RefObject<HTMLElement | null>) {
       if (nav.scrollHeight <= nav.clientHeight) return;
       const box = current.getBoundingClientRect();
       const view = nav.getBoundingClientRect();
-      if (box.bottom > view.bottom || box.top < view.top) {
+      // The fade covers the edge zone that `scroll-padding-block` reserves: an item inside it is not really in view.
+      const inset = Number.parseFloat(getComputedStyle(nav).scrollPaddingBlockStart) || 0;
+      if (box.bottom > view.bottom - inset || box.top < view.top + inset) {
         nav.scrollTop += box.top - view.top - (nav.clientHeight - box.height) / 2;
       }
     };
