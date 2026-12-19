@@ -55,6 +55,14 @@
 }
 
 .panel {
+  /*
+   * The panel is the surface and the clip of everything in it. `position` makes it the containing block of positioned
+   * content (otherwise that resolves against the fixed root and escapes the scroll box), and `isolation` keeps a stacking
+   * context once the enter animation ends, so animated content (a celebration, a draw-on, a growing bar) stays painted
+   * inside its background and its scroll clip in every engine instead of over the page.
+   */
+  position: relative;
+  isolation: isolate;
   box-sizing: border-box;
 
   /* Narrow screens: the free space left of the launcher's offset, with the same margin on the other side. */
