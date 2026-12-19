@@ -270,4 +270,39 @@ describe("SetupGuideDock styles", () => {
       /@keyframes setup-guide-dock-fade\s*{[^}]*transform/,
     );
   });
+
+  it("makes the panel the surface and the clip of a complete guide's steps", () => {
+    const panelRule = css.match(/\n\.panel \{([\s\S]*?)\n\}/)?.[1] ?? "";
+    expect(panelRule).toMatch(/position:\s*relative;/);
+    expect(panelRule).toMatch(/isolation:\s*isolate;/);
+    expect(panelRule).toMatch(/overflow-y:\s*auto;/);
+    expect(panelRule).toMatch(/background:\s*var\(--lufia-color-bg-surface-solid\);/);
+  });
+});
+
+describe("SetupGuideDock with a complete guide", () => {
+  it("keeps every step row inside the dialog, in an open body, with nothing collapsing", () => {
+    const done = steps.map((step) => ({ ...step, status: "done" as const }));
+    render(
+      <SetupGuideDock
+        label="Setup guide"
+        done={2}
+        total={2}
+        panelLabel="Setup guide panel"
+        closeLabel="Minimise the guide"
+        defaultOpen
+      >
+        {guide({ steps: done, recentlyCompleted: ["team"], complete: { title: "All steps done" } })}
+      </SetupGuideDock>,
+    );
+    const dialog = screen.getByRole("dialog", { name: "Setup guide panel" });
+    const items = within(dialog).getAllByRole("listitem");
+    expect(items).toHaveLength(2);
+    // The rows sit in the guide's body, which a docked guide never collapses: no exit animation can run on it.
+    for (const item of items) {
+      expect(item.closest('[data-state="closed"][inert]')).toBeNull();
+      expect(dialog.contains(item)).toBe(true);
+    }
+    expect(within(dialog).getByText("All steps done", { selector: "p" })).toBeInTheDocument();
+  });
 });

@@ -1262,6 +1262,7 @@ Keyboard:
 - When a person opens the panel, focus moves to the panel itself. A panel that starts open, or is opened by the app, does not take focus.
 - Escape and the close control both return focus to the launcher.
 - The panel never grows past the viewport (`dvh`) and scrolls inside itself; it keeps a margin at 320px and in right-to-left text.
+- The panel is the surface and the clip of its content: a complete guide's step list, its celebration and anything positioned inside stay within the panel's background and scroll box, never over the page.
 - Under `prefers-reduced-motion` the panel fades in without movement. In `forced-colors` mode it gets a `CanvasText` border.
 
 ### Motion
@@ -1277,6 +1278,7 @@ Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width
 - `components-navigation-setupguidedock--closed`
 - `components-navigation-setupguidedock--open`
 - `components-navigation-setupguidedock--open-with-celebration`
+- `components-navigation-setupguidedock--open-complete`
 - `components-navigation-setupguidedock--rtl`
 - `components-navigation-setupguidedock--narrow-viewport`
 - `components-navigation-setupguidedock--raised-block-end-inset`

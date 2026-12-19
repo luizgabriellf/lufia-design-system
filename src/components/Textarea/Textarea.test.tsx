@@ -22,6 +22,20 @@ describe("Textarea", () => {
     expect(box.parentElement?.parentElement).not.toHaveClass("box-extra");
   });
 
+  it("marks the shared field box invalid, so a focused error shows the single danger ring", () => {
+    render(
+      <FormField label="Notes" error="Write a note">
+        <Textarea />
+      </FormField>,
+    );
+    const box = screen.getByRole("textbox", { name: "Notes" });
+    expect(box).toHaveAttribute("aria-invalid", "true");
+    // The ring is drawn by the shared box (fieldControl.module.css), never by the textarea itself.
+    expect(box.parentElement).toHaveClass("box");
+    expect(box.parentElement).toHaveAttribute("data-invalid");
+    expect(box).toHaveClass("native");
+  });
+
   it("is not required and shows no mark when it is read-only", () => {
     render(
       <FormField label="Notes" required>

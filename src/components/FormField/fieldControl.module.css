@@ -43,16 +43,29 @@
 .box[data-invalid]::after {
   content: "";
   position: absolute;
-  inset: 0;
+
+  /*
+   * It covers the border box with the box's own radius and paints the border and the line inside it as one band. Laid
+   * on the padding box with that radius, its corners bent away from the border's inner curve and left a hairline gap
+   * there, which read as a second outline (and, with the focus ring, a third).
+   */
+  inset: calc(-1 * var(--lufia-border-width-thin));
   border-radius: inherit;
-  box-shadow: inset 0 0 0 var(--lufia-border-width-thin) var(--lufia-color-status-danger-fg);
+  box-shadow: inset 0 0 0 calc(2 * var(--lufia-border-width-thin)) var(--lufia-color-status-danger-fg);
   pointer-events: none;
 }
 
-/* An invalid box keeps its danger border and inner line visible while focused: the ring sits just outside them, without a gap. */
+/*
+ * Focus on an invalid box is still one indicator, in the error colour. A focus-ring colour there drew a second, differently
+ * coloured outline around the red border. The ring takes the danger colour instead and overlaps the border by its width
+ * (so no anti-aliased seam shows at the rounded corners), reaching a thick ring's width beyond it: border, inner line and
+ * ring read as one thicker danger ring. That growth against the resting invalid box is the focus indicator.
+ */
 .box[data-invalid]:has(:focus-visible),
 .box[data-invalid][data-open] {
-  outline-offset: 0;
+  outline-color: var(--lufia-color-status-danger-fg);
+  outline-width: calc(var(--lufia-border-width-thick) + var(--lufia-border-width-thin));
+  outline-offset: calc(-1 * var(--lufia-border-width-thin));
 }
 
 .box[data-readonly] {
@@ -223,7 +236,14 @@
 
   /* Forced colours remove box-shadow, so the inner line becomes a border in a system colour. */
   .box[data-invalid]::after {
+    inset: 0;
     box-shadow: none;
     border: var(--lufia-border-width-thin) solid CanvasText;
+  }
+
+  /* A focused invalid box keeps the system focus colour, not the danger one the base styles give it. */
+  .box[data-invalid]:has(:focus-visible),
+  .box[data-invalid][data-open] {
+    outline-color: Highlight;
   }
 }

@@ -59,8 +59,11 @@ describe("field control autofill CSS", () => {
     const body = rule(baseCss, ".box[data-invalid]::after");
     expect(body).toContain("position: absolute");
     expect(body).toContain("pointer-events: none");
+    // Border and inner line are one band over the border box, with the box's radius: no hairline at the corners.
+    expect(body).toContain("inset: calc(-1 * var(--lufia-border-width-thin))");
+    expect(body).toContain("border-radius: inherit");
     expect(body).toContain(
-      "box-shadow: inset 0 0 0 var(--lufia-border-width-thin) var(--lufia-color-status-danger-fg)",
+      "box-shadow: inset 0 0 0 calc(2 * var(--lufia-border-width-thin)) var(--lufia-color-status-danger-fg)",
     );
     expect(rule(baseCss, ".box[data-invalid]")).not.toContain("box-shadow");
     const invalidAutofill = rules(source).filter((r) =>
@@ -103,8 +106,21 @@ describe("field control autofill CSS", () => {
     expect(body).not.toContain("border-color");
   });
 
-  it("keeps an invalid box's danger border visible beside the focus ring", () => {
+  it("draws one danger focus ring on an invalid box, joined to its danger border", () => {
     const body = rule(baseCss, ".box[data-invalid]:has(:focus-visible)", ".box[data-invalid][data-open]");
-    expect(body).toContain("outline-offset: 0");
+    // The ring replaces the focus-ring colour instead of adding a second outline around the danger border.
+    expect(body).toContain("outline-color: var(--lufia-color-status-danger-fg)");
+    expect(body).not.toContain("--lufia-color-focus-ring");
+    // No gap and no seam: the ring overlaps the danger border, so border, inner line and ring read as one thicker ring.
+    expect(body).toContain("outline-offset: calc(-1 * var(--lufia-border-width-thin))");
+    expect(body).toContain(
+      "outline-width: calc(var(--lufia-border-width-thick) + var(--lufia-border-width-thin))",
+    );
+    expect(body).not.toContain("box-shadow");
+  });
+
+  it("keeps the system highlight ring on a focused invalid box in forced colours", () => {
+    const body = rule(forcedCss, ".box[data-invalid]:has(:focus-visible)", ".box[data-invalid][data-open]");
+    expect(body).toContain("outline-color: Highlight");
   });
 });

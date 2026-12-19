@@ -43,7 +43,13 @@ const steps: SetupGuideStep[] = [
   },
 ];
 
-const guide = (props: { recentlyCompleted?: string[] } = {}) => (
+const guide = (
+  props: {
+    recentlyCompleted?: string[];
+    steps?: SetupGuideStep[];
+    complete?: { title: string; description?: string };
+  } = {},
+) => (
   <SetupGuide
     title="Set up your workspace"
     steps={steps}
@@ -88,6 +94,20 @@ export const OpenWithCelebration: Story = {
     attention: true,
     attentionLabel: "New progress",
     children: guide({ recentlyCompleted: ["email"] }),
+  },
+};
+
+/** Every step is done: the panel shows the complete message above the list, all inside its own surface. */
+export const OpenComplete: Story = {
+  args: {
+    defaultOpen: true,
+    done: 4,
+    valueText: "4 of 4 steps done",
+    children: guide({
+      steps: steps.map((step) => ({ ...step, status: "done" as const })),
+      recentlyCompleted: ["project"],
+      complete: { title: "All available steps done", description: "Your workspace is ready." },
+    }),
   },
 };
 
