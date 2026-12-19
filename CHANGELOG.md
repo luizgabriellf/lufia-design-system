@@ -1,5 +1,13 @@
 # @lufia/design-system
 
+## 0.99.4
+
+### Patch Changes
+
+- [#372](https://github.com/luizgabriellf/lufia-design-system/pull/372) [`216a395`](https://github.com/luizgabriellf/lufia-design-system/commit/216a395711073fdcb8b877186f694df6c3531d97) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - Text fields (TextInput, Textarea, Select, SearchInput, Combobox, DateField): a focused invalid field shows one danger-coloured focus ring joined to its danger border instead of a focus-ring outline around the red border, and the invalid inner line now follows the border at the rounded corners (no hairline gap). Forced colours keep the system Highlight ring.
+
+- [#372](https://github.com/luizgabriellf/lufia-design-system/pull/372) [`216a395`](https://github.com/luizgabriellf/lufia-design-system/commit/216a395711073fdcb8b877186f694df6c3531d97) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - SetupGuideDock: the panel is now the containing block and a stacking context of its own (`position: relative`, `isolation: isolate`), so a complete guide's step list, its celebration and any positioned content stay inside the panel surface and its scroll clip instead of painting over the page. Adds an `OpenComplete` story.
+
 ## 0.99.3
 
 ### Patch Changes
