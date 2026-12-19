@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.99.3
+
+### Patch Changes
+
+- [#370](https://github.com/luizgabriellf/lufia-design-system/pull/370) [`e19622c`](https://github.com/luizgabriellf/lufia-design-system/commit/e19622c9b3ee1cff99f402d21bcfb2170f29713d) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - New token `--lufia-shell-group-item-min-block-size` sets the minimum height of the items inside a sidebar group. The default stays 2.5rem, so nothing changes until a theme or app sets it.
+
 ## 0.99.2
 
 ### Patch Changes
