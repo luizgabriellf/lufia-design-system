@@ -4221,6 +4221,40 @@ test.describe("tabs", () => {
     });
   }
 
+  test("at 390px an early current link keeps the strip at its start, so the first link is whole", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openStory(page, "components-navigation-tabs--active-early-links");
+    const nav = page.getByRole("navigation");
+    await expect(nav.getByRole("link", { name: "Inspections" })).toHaveAttribute("aria-current", "page");
+    await expect(nav).toHaveAttribute("data-more", "end");
+    expect(await nav.evaluate((element) => element.scrollLeft)).toBe(0);
+  });
+
+  for (const dir of ["ltr", "rtl"] as const) {
+    test(`at 390px a late current link lands on a link boundary at the fade edge (${dir})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await openStory(page, "components-navigation-tabs--active-late-links", "default", "light", dir);
+      const nav = page.getByRole("navigation");
+      await expect(nav).toHaveAttribute("data-more", "both");
+      const edges = await nav.evaluate((element, rtl) => {
+        const view = element.getBoundingClientRect();
+        const fade = Number.parseFloat(getComputedStyle(element).scrollPaddingInlineStart);
+        // Distance of each link's start edge from the strip's start edge, in the reading direction.
+        const starts = Array.from(element.querySelectorAll("a")).map((link) => {
+          const box = link.getBoundingClientRect();
+          return rtl ? view.right - box.right : box.left - view.left;
+        });
+        return { fade, starts };
+      }, dir === "rtl");
+      expect(edges.fade).toBeGreaterThan(0);
+      expect(edges.starts.some((start) => Math.abs(start - edges.fade) <= 1)).toBe(true);
+    });
+  }
+
   test("the chosen tab shows an indicator and the focus ring is visible", async ({ page }) => {
     await openStory(page, "components-navigation-tabs--default");
     const indicator = () =>

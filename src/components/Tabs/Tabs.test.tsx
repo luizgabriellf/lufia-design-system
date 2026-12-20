@@ -270,12 +270,10 @@ describe("Tabs as links", () => {
     expect(host.querySelector("[role=tablist], button")).toBeNull();
   });
 
-  it("snaps the strip in links mode only, with padding that clears the fade", () => {
+  it("snaps the strip in links mode only, with padding that clears the fade on every strip", () => {
     const css = readFileSync(resolve(__dirname, "Tabs.module.css"), "utf8").replace(/\s+/g, " ");
     expect(css).toMatch(/\.root\[data-mode="links"\] > \.list \{[^}]*scroll-snap-type: x proximity/);
-    expect(css).toMatch(
-      /\.root\[data-mode="links"\] > \.list \{[^}]*scroll-padding-inline: var\(--lufia-tabs-fade-size, 2rem\)/,
-    );
+    expect(css).toMatch(/\.list \{[^}]*scroll-padding-inline: var\(--lufia-tabs-fade-size, 2rem\)/);
     expect(css).toMatch(/\.root\[data-mode="links"\] > \.list > \.tab \{[^}]*scroll-snap-align: start/);
     expect(css.replace(/\.root\[data-mode="links"\][^{]*\{[^}]*\}/g, "")).not.toContain("scroll-snap-type");
   });
@@ -552,19 +550,45 @@ describe("Tabs as links", () => {
       Reflect.deleteProperty(HTMLElement.prototype, "scrollBy");
     });
 
-    it("centres a late chosen tab on mount, instantly, and fades both edges", () => {
+    it("brings a late chosen tab into view on mount, instantly, on a tab boundary, and fades both edges", () => {
       const scrollBy = layout();
       render(<Tabs label="Sections" items={many} defaultValue="t5" />);
-      // Tab 5 spans 500-600; its centre is 550 and the strip's is 150.
-      expect(scrollBy).toHaveBeenCalledWith({ left: 400, behavior: "auto" });
+      // Tab 5 spans 500-600 and centres at 400; the nearest boundary puts tab 4 at the 32px fade edge: 400 - 32.
+      expect(scrollBy).toHaveBeenCalledWith({ left: 368, behavior: "auto" });
       expect(screen.getByRole("tablist")).toHaveAttribute("data-more", "both");
     });
 
     it("does the same for the current link in links mode", () => {
       const scrollBy = layout();
       render(<Tabs label="Pages" items={linkItems} value="t5" />);
-      expect(scrollBy).toHaveBeenCalledWith({ left: 400, behavior: "auto" });
+      expect(scrollBy).toHaveBeenCalledWith({ left: 368, behavior: "auto" });
       expect(screen.getByRole("navigation")).toHaveAttribute("data-more", "both");
+    });
+
+    it("stays at the start when the chosen tab fits there, so the first tab is not cut", () => {
+      const scrollBy = layout();
+      render(<Tabs label="Pages" items={linkItems} value="t1" />);
+      // Tab 1 spans 100-200, clear of the end fade (268) without scrolling.
+      expect(scrollBy).not.toHaveBeenCalled();
+      expect(screen.getByRole("navigation").scrollLeft).toBe(0);
+    });
+
+    it("scrolls toward the start edge in right-to-left", () => {
+      const scrollBy = layout();
+      vi.spyOn(window, "getComputedStyle").mockImplementation(
+        () => ({ direction: "rtl", getPropertyValue: () => "" }) as unknown as CSSStyleDeclaration,
+      );
+      // Mirror the layout: tab n spans (300 - (n + 1) * 100 - scrollLeft) to (300 - n * 100 - scrollLeft), scrollLeft <= 0.
+      vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (this: HTMLElement) {
+        const scroller = this.tagName === "NAV";
+        if (scroller) return { left: 0, right: 300, top: 0, bottom: 40, width: 300, height: 40 } as DOMRect;
+        const index = Number(/(\d+)$/.exec(this.getAttribute("href") ?? "")?.[1] ?? 0);
+        const list = this.closest<HTMLElement>("nav")!;
+        const right = 300 - index * 100 - list.scrollLeft;
+        return { left: right - 100, right, top: 0, bottom: 40, width: 100, height: 40 } as DOMRect;
+      });
+      render(<Tabs label="Pages" items={linkItems} value="t5" />);
+      expect(scrollBy).toHaveBeenCalledWith({ left: -368, behavior: "auto" });
     });
 
     it("fades only the end when the first tab is chosen", () => {
@@ -584,13 +608,13 @@ describe("Tabs as links", () => {
       const scrollBy = layout();
       const { unmount } = render(<Tabs label="Sections" items={many} />);
       await user.click(screen.getByRole("tab", { name: "Tab 2" }));
-      expect(scrollBy).toHaveBeenLastCalledWith({ left: 100, behavior: "smooth" });
+      expect(scrollBy).toHaveBeenLastCalledWith({ left: 68, behavior: "smooth" });
       unmount();
       vi.restoreAllMocks();
       const instant = layout(true);
       render(<Tabs label="Sections" items={many} />);
       await user.click(screen.getByRole("tab", { name: "Tab 2" }));
-      expect(instant).toHaveBeenLastCalledWith({ left: 100, behavior: "auto" });
+      expect(instant).toHaveBeenLastCalledWith({ left: 68, behavior: "auto" });
     });
 
     it("keeps a tab reached by the arrow keys in view", async () => {

@@ -26,12 +26,18 @@
   overflow: auto hidden;
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
+
+  /* Equal to the fade, so a tab brought into view (by the scroll hook, by focus or by a snap) lands clear of it. The hook
+     reads this padding as the fade width. */
+  scroll-padding-inline: var(--lufia-tabs-fade-size, 2rem);
 }
 
 .list[data-orientation="vertical"] {
   flex: 0 0 auto;
   flex-direction: column;
   overflow: hidden auto;
+  scroll-padding-inline: 0;
+  scroll-padding-block: var(--lufia-tabs-fade-size, 2rem);
   border-block-end: 0;
   border-inline-end: var(--lufia-border-width-thin) solid var(--lufia-color-border-subtle);
 }
@@ -235,18 +241,15 @@
   align-items: center;
 }
 
-/* Links mode only: a swipe settles with a tab at the start edge, clear of the fade. `proximity` never fights a deliberate
-   scroll, and the mask is only drawn while tabs are hidden, but the padding is harmless when it is not. Tabs mode keeps free
-   scrolling, because arrow keys and the roving focus already place its tabs. */
+/* Links mode only: a swipe settles with a tab at the start edge, clear of the fade (the list's scroll padding). `proximity`
+   never fights a deliberate scroll, and the hook's own reveals land on the same tab boundaries, so a snap never moves them.
+   Tabs mode keeps free scrolling, because arrow keys and the roving focus already place its tabs. */
 .root[data-mode="links"] > .list {
   position: relative;
-  scroll-padding-inline: var(--lufia-tabs-fade-size, 2rem);
   scroll-snap-type: x proximity;
 }
 
 .root[data-mode="links"] > .list[data-orientation="vertical"] {
-  scroll-padding-inline: 0;
-  scroll-padding-block: var(--lufia-tabs-fade-size, 2rem);
   scroll-snap-type: y proximity;
 }
 

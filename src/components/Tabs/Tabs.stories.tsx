@@ -120,7 +120,7 @@ export const LinksVertical: Story = {
   args: { items: linkItems, value: "work", orientation: "vertical" },
   render: (args) => <Linked {...args} />,
 };
-/** Nine tabs on a phone with the sixth current: the strip opens scrolled so it is in view, fades the edges that hide more, and a swipe snaps a link to the start edge clear of the fade. */
+/** Nine tabs on a phone with the sixth current: the strip opens scrolled to a link boundary so it is in view, fades the edges that hide more, and a swipe snaps a link to the start edge clear of the fade. */
 export const ActiveLateLinks: Story = {
   args: {
     items: Array.from({ length: 9 }, (_, index) => ({
@@ -129,6 +129,27 @@ export const ActiveLateLinks: Story = {
       href: `#page-${index + 1}`,
     })),
     value: "page-6",
+  },
+  render: (args) => <Linked {...args} />,
+  globals: { viewport: { value: "w390", isRotated: false } },
+};
+/**
+ * The third of eight pages current on a phone. It already fits from the start, so the strip stays at the start and the first
+ * link is whole; choosing a link further along scrolls to a link boundary at the fade edge, never mid-word.
+ */
+export const ActiveEarlyLinks: Story = {
+  args: {
+    items: [
+      "Overview",
+      "Deliveries",
+      "Inspections",
+      "Certificates",
+      "Equipment",
+      "Training",
+      "Documents",
+      "Settings",
+    ].map((label) => ({ key: label.toLowerCase(), label, href: `#${label.toLowerCase()}` })),
+    value: "inspections",
   },
   render: (args) => <Linked {...args} />,
   globals: { viewport: { value: "w390", isRotated: false } },

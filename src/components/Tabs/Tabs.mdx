@@ -83,9 +83,13 @@ another is shown.
 
 ### Overflow
 
-A row that does not fit scrolls sideways inside itself; the page never widens. The chosen tab is brought into view (centred,
-without moving the page) on first render and whenever it changes, and a tab that takes focus from the arrow keys is kept
-clear of the edge. Edges that hide more tabs fade (`data-more="start" | "end" | "both"` on the list, flipping in
+A row that does not fit scrolls sideways inside itself; the page never widens. The chosen tab is brought into view (without
+moving the page) on first render and whenever it changes, and a tab that takes focus from the keyboard is kept clear of the
+edge. The strip never leaves a tab cut mid-word at its start edge when it can avoid it: it stays at the start when the chosen
+tab fits there, and otherwise scrolls to a tab boundary, with the start of a tab at the fade edge and only the tab beneath
+the fade cut, choosing the boundary nearest to centring the tab (or, for focus, the one nearest to where the strip is). The
+list's `scroll-padding` equals the fade width in both modes, and links mode snaps to the same boundaries, so a swipe and a
+reveal agree. Edges that hide more tabs fade (`data-more="start" | "end" | "both"` on the list, flipping in
 right-to-left; no fade when everything fits). The fade width is `--lufia-tabs-fade-size`.
 
 <Canvas of={Stories.Overflow} />
@@ -94,6 +98,10 @@ At 390px with the sixth of nine pages current, in links mode and in tabs mode:
 
 <Canvas of={Stories.ActiveLateLinks} />
 <Canvas of={Stories.ActiveLateTabs} />
+
+With an early page current the strip stays at its start, so the first link is whole:
+
+<Canvas of={Stories.ActiveEarlyLinks} />
 
 ### Theming hooks
 
