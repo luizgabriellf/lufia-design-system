@@ -23821,6 +23821,14 @@
             "id": "components-navigation-tabs--active-late-links"
           },
           {
+            "export": "ActiveLateLinksRightToLeft",
+            "id": "components-navigation-tabs--active-late-links-right-to-left"
+          },
+          {
+            "export": "ActiveEarlyLinks",
+            "id": "components-navigation-tabs--active-early-links"
+          },
+          {
             "export": "ActiveLateTabs",
             "id": "components-navigation-tabs--active-late-tabs"
           },
