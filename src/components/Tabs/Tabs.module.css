@@ -27,8 +27,7 @@
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
 
-  /* Equal to the fade, so a tab brought into view (by the scroll hook, by focus or by a snap) lands clear of it. The hook
-     reads this padding as the fade width. */
+  /* The fade width; the scroll hook reads it. */
   scroll-padding-inline: var(--lufia-tabs-fade-size, 2rem);
 }
 
@@ -241,9 +240,7 @@
   align-items: center;
 }
 
-/* Links mode only: a swipe settles with a tab at the start edge, clear of the fade (the list's scroll padding). `proximity`
-   never fights a deliberate scroll, and the hook's own reveals land on the same tab boundaries, so a snap never moves them.
-   Tabs mode keeps free scrolling, because arrow keys and the roving focus already place its tabs. */
+/* Links mode only: a swipe settles on a tab boundary clear of the fade, where the hook's reveals land too. */
 .root[data-mode="links"] > .list {
   position: relative;
   scroll-snap-type: x proximity;
