@@ -4237,7 +4237,13 @@ test.describe("tabs", () => {
       page,
     }) => {
       await page.setViewportSize({ width: 390, height: 844 });
-      await openStory(page, "components-navigation-tabs--active-late-links", "default", "light", dir);
+      // A story with its own dir="rtl" wrapper: the toolbar global sets dir on <html> only after the first render.
+      await openStory(
+        page,
+        dir === "rtl"
+          ? "components-navigation-tabs--active-late-links-right-to-left"
+          : "components-navigation-tabs--active-late-links",
+      );
       const nav = page.getByRole("navigation");
       await expect(nav).toHaveAttribute("data-more", "both");
       const edges = await nav.evaluate((element, rtl) => {

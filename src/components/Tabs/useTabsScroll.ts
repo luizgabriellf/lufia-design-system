@@ -148,9 +148,7 @@ export function useTabsScroll(
       );
       const active = elements.indexOf(target);
       if (active < 0) return;
-      const padding = Number.parseFloat(
-        vertical ? style.scrollPaddingBlockStart || style.scrollPaddingTop : style.scrollPaddingInlineStart,
-      );
+      const padding = Number.parseFloat(vertical ? style.scrollPaddingTop : style.scrollPaddingInlineStart);
       const fade = Math.min(Number.isFinite(padding) ? padding : FADE, viewport / 4);
       const next = tabsScrollTarget({
         tabs: elements.map(span),
@@ -178,8 +176,10 @@ export function useTabsScroll(
 
     // A click or tap that focuses a tab chooses it, which reveals it: nudging first would scroll twice.
     let pointer = false;
+    let touched = false;
     const press = () => {
       pointer = true;
+      touched = true;
     };
     const nudge = (event: FocusEvent) => {
       const byPointer = pointer;
@@ -188,9 +188,20 @@ export function useTabsScroll(
       show(event.target, "keep", true);
     };
 
-    reveal(revealed.current);
+    const first = !revealed.current;
+    reveal(!first);
     revealed.current = true;
     mark();
+    // Mount only: measure once more after the frame. An ancestor's direction or late layout (web fonts, a wrapper whose
+    // effect sets `dir` after this one ran) can change where the tab sits; landing on the same boundary is a no-op.
+    const frame = first
+      ? requestAnimationFrame(() => {
+          // Someone already reached into the strip: their focus or press wins.
+          if (touched || list.contains(document.activeElement)) return;
+          reveal(false);
+          mark();
+        })
+      : 0;
     list.addEventListener("scroll", mark, { passive: true });
     list.addEventListener("pointerdown", press);
     list.addEventListener("focusin", nudge);
@@ -200,6 +211,7 @@ export function useTabsScroll(
       for (const child of Array.from(list.children)) observer.observe(child);
     }
     return () => {
+      if (frame) cancelAnimationFrame(frame);
       list.removeEventListener("scroll", mark);
       list.removeEventListener("pointerdown", press);
       list.removeEventListener("focusin", nudge);

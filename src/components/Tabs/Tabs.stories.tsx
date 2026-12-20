@@ -133,6 +133,17 @@ export const ActiveLateLinks: Story = {
   render: (args) => <Linked {...args} />,
   globals: { viewport: { value: "w390", isRotated: false } },
 };
+/** The same strip in right-to-left: it opens scrolled toward the start edge (the right), on a link boundary. */
+export const ActiveLateLinksRightToLeft: Story = {
+  ...ActiveLateLinks,
+  decorators: [
+    (Story) => (
+      <div dir="rtl">
+        <Story />
+      </div>
+    ),
+  ],
+};
 /**
  * The third of eight pages current on a phone. It already fits from the start, so the strip stays at the start and the first
  * link is whole; choosing a link further along scrolls to a link boundary at the fade edge, never mid-word.
