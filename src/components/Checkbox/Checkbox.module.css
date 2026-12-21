@@ -30,6 +30,15 @@
   font-size: var(--lufia-font-size-sm);
 }
 
+/* Finger-sized on phones and touch screens: the dense row grows to the touch target too. The label wraps the box, so the
+   whole row is the target and the drawn box keeps its size. */
+@media (pointer: coarse), (width < 40rem) {
+  .row,
+  .root[data-size="sm"] .row {
+    min-block-size: var(--lufia-target-touch, 2.75rem);
+  }
+}
+
 .root[data-disabled] .row {
   color: var(--lufia-color-text-muted);
   cursor: not-allowed;

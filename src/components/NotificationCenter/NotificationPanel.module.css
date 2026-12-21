@@ -589,6 +589,19 @@
   outline-offset: 2px;
 }
 
+/* Finger-sized on phones and touch screens: tabs and the summary action reach 44px, and the icon form of "mark all as read"
+   is 44 wide as well. This comes after the narrow-header container rule so it wins the same specificity. */
+@media (pointer: coarse), (width < 40rem) {
+  .tab,
+  .summaryAction {
+    min-block-size: var(--lufia-target-touch, 2.75rem);
+  }
+
+  .markAll {
+    min-inline-size: var(--lufia-target-touch, 2.75rem);
+  }
+}
+
 /* Footer. */
 .footer {
   flex: none;

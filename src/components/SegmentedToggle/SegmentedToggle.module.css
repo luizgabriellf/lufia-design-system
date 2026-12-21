@@ -136,6 +136,14 @@
   font-size: var(--lufia-font-size-xs);
 }
 
+/* Finger-sized on phones and touch screens, both sizes: the group grows taller, the segments stay one row per wrap. */
+@media (pointer: coarse), (width < 40rem) {
+  .segment,
+  .root[data-size="sm"] .segment {
+    min-block-size: var(--lufia-target-touch, 2.75rem);
+  }
+}
+
 /* Tone: colours the chosen segment (and the indicator behind it) with the status tokens. */
 .segment[aria-checked="true"][data-tone="neutral"] {
   color: var(--lufia-color-text-default);

@@ -4862,7 +4862,8 @@
         "--lufia-opacity-disabled",
         "--lufia-radius-xs",
         "--lufia-space-1",
-        "--lufia-space-3"
+        "--lufia-space-3",
+        "--lufia-target-touch"
       ]
     },
     {
@@ -18368,7 +18369,8 @@
         "--lufia-shadow-sm",
         "--lufia-space-2",
         "--lufia-space-3",
-        "--lufia-space-4"
+        "--lufia-space-4",
+        "--lufia-target-touch"
       ]
     },
     {
@@ -22115,7 +22117,8 @@
         "--lufia-motion-easing-out",
         "--lufia-space-1",
         "--lufia-space-2",
-        "--lufia-space-3"
+        "--lufia-space-3",
+        "--lufia-target-touch"
       ]
     },
     {
@@ -22511,7 +22514,8 @@
         "--lufia-opacity-disabled",
         "--lufia-radius-full",
         "--lufia-space-1",
-        "--lufia-space-3"
+        "--lufia-space-3",
+        "--lufia-target-touch"
       ]
     },
     {

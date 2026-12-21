@@ -102,8 +102,8 @@
   justify-content: center;
   font-size: 0.85rem;
   font-weight: 600;
-  border: 2px solid var(--lufia-color-border-subtle);
-  background: var(--lufia-color-bg-surface-solid);
+  border: 2px var(--_dot-style, solid) var(--_dot-border, var(--lufia-color-border-subtle));
+  background: var(--_dot-bg, var(--lufia-color-bg-surface-solid));
   color: var(--lufia-color-text-muted);
   padding: 0;
   cursor: default;
@@ -119,35 +119,70 @@ button.dot {
 }
 
 .done .dot {
-  border-color: var(--lufia-color-accent-default);
-  background: var(--lufia-color-accent-default);
+  --_dot-border: var(--lufia-color-accent-default);
+  --_dot-bg: var(--lufia-color-accent-default);
+
   color: var(--lufia-color-text-on-accent);
 }
 
 /* Marked complete ahead of the current step: a filled dot, like a passed one. */
 .complete .dot {
-  border-color: var(--lufia-color-accent-default);
-  background: var(--lufia-color-accent-default);
+  --_dot-border: var(--lufia-color-accent-default);
+  --_dot-bg: var(--lufia-color-accent-default);
+
   color: var(--lufia-color-text-on-accent);
 }
 
 /* Visited but unfinished: a dashed outline and a warning mark, so it differs from complete by shape, not only colour. */
 .incomplete .dot {
-  border-style: dashed;
-  border-color: var(--lufia-color-status-warning-border);
-  background: var(--lufia-color-status-warning-bg);
+  --_dot-style: dashed;
+  --_dot-border: var(--lufia-color-status-warning-border);
+  --_dot-bg: var(--lufia-color-status-warning-bg);
+
   color: var(--lufia-color-status-warning-fg);
 }
 
 .error .dot {
-  border-color: var(--lufia-color-status-danger-border);
-  background: var(--lufia-color-status-danger-bg);
+  --_dot-border: var(--lufia-color-status-danger-border);
+  --_dot-bg: var(--lufia-color-status-danger-bg);
+
   color: var(--lufia-color-status-danger-fg);
 }
 
 .active .dot {
-  border-color: var(--lufia-color-accent-default);
+  --_dot-border: var(--lufia-color-accent-default);
+
   color: var(--lufia-color-text-accent);
+}
+
+/* Finger-sized on phones and touch screens: a clickable dot is a 44px box itself (an element-level audit measures it) and
+   its circle is drawn by a pseudo-element the size of the desktop dot. A negative block margin keeps every circle and the
+   connector line where they were; the list gains the padding the overhang needs, so the scroll container never clips it
+   or scrolls vertically. */
+@media (pointer: coarse), (width < 40rem) {
+  .list:has(button.dot) {
+    padding-block: calc((var(--lufia-target-touch, 2.75rem) - 32px) / 2);
+  }
+
+  button.dot {
+    inline-size: var(--lufia-target-touch, 2.75rem);
+    block-size: var(--lufia-target-touch, 2.75rem);
+    margin-block: calc((32px - var(--lufia-target-touch, 2.75rem)) / 2);
+    background: transparent;
+    border: 0;
+  }
+
+  button.dot::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inline-size: 32px;
+    block-size: 32px;
+    box-sizing: border-box;
+    border: 2px var(--_dot-style, solid) var(--_dot-border, var(--lufia-color-border-subtle));
+    border-radius: 50%;
+    background: var(--_dot-bg, var(--lufia-color-bg-surface-solid));
+  }
 }
 
 .label {

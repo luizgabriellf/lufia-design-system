@@ -229,6 +229,9 @@
   .remove {
     min-inline-size: var(--lufia-target-touch, 2.75rem);
     min-block-size: var(--lufia-target-touch, 2.75rem);
+
+    /* The block margin pulls the button over the row's padding and border, so the row keeps its desktop height. */
+    margin-block: calc(-1 * (var(--lufia-space-1) + var(--lufia-border-width-thin)));
   }
 }
 
