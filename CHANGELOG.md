@@ -1,5 +1,13 @@
 # @lufia/design-system
 
+## 0.100.1
+
+### Patch Changes
+
+- [#382](https://github.com/luizgabriellf/lufia-design-system/pull/382) [`4f4dd8f`](https://github.com/luizgabriellf/lufia-design-system/commit/4f4dd8ffab99c4c5913a6cc8f7199349b1f987d7) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - SegmentedToggle segments (both sizes), toggle Chips, the FileField remove button, the NotificationPanel tabs, summary action and icon-only mark-all button, the dense Checkbox row, the Switch label row and track, and clickable Stepper dots are now 44px targets at `(pointer: coarse), (width < 40rem)`. The FileField row, the Switch track and the Stepper circles keep their size; a segmented toggle and a chip row may be taller on a phone. Desktop is unchanged.
+
+- [#380](https://github.com/luizgabriellf/lufia-design-system/pull/380) [`932993d`](https://github.com/luizgabriellf/lufia-design-system/commit/932993db950d48fa671f61d0040927af592cc7f8) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - Chip remove controls, the SearchInput clear button, the Banner dismiss button and the Toast action and dismiss buttons are now 44px targets at `(pointer: coarse), (width < 40rem)`. The control box itself measures 44px (not only a pseudo-element), and negative margins keep the chip, field and banner at their previous height. Desktop is unchanged.
+
 ## 0.100.0
 
 ### Minor Changes
