@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.99.6
+
+### Patch Changes
+
+- [#376](https://github.com/luizgabriellf/lufia-design-system/pull/376) [`a62804e`](https://github.com/luizgabriellf/lufia-design-system/commit/a62804e77443cbc80c64789dfa47181aaa284050) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - Phone-width touch targets: the native input and select inside a field now measure 44px, menu items are 44px on phones as well as coarse pointers, `Button variant="link"` gets an opt-in `standalone` prop that makes a link on its own line a 44px box (inline links are unchanged), and the Modal close button never falls under 44px on phones, whatever `--lufia-modal-close-size` says.
+
 ## 0.99.5
 
 ### Patch Changes
