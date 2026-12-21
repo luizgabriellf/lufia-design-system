@@ -4338,6 +4338,38 @@ test.describe("filter links", () => {
   });
 });
 
+test.describe("section index", () => {
+  test("at 390px the links wrap, are at least 44px tall and the page does not widen", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openStory(page, "components-navigation-sectionindex--default");
+    const links = page.getByRole("navigation", { name: "On this page" }).getByRole("link");
+    await expect(links).toHaveCount(6);
+    const heights = await links.evaluateAll((elements) =>
+      elements.map((el) => (el as HTMLElement).offsetHeight),
+    );
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
+    const tops = await links.evaluateAll((elements) => elements.map((el) => el.getBoundingClientRect().top));
+    expect(new Set(tops.map(Math.round)).size).toBeGreaterThan(1);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+    ).toBe(true);
+  });
+
+  test("Enter on a link scrolls to the section and focuses its heading", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openStory(page, "components-navigation-sectionindex--default");
+    const link = page
+      .getByRole("navigation", { name: "On this page" })
+      .getByRole("link", { name: "Appendix" });
+    await link.focus();
+    await page.keyboard.press("Enter");
+    const heading = page.getByRole("heading", { name: "Appendix" });
+    await expect(heading).toBeFocused();
+    await expect(heading).toBeInViewport();
+  });
+});
+
 test.describe("one-way disclosure", () => {
   test("Enter shows the content, hides the button and keeps focus in the content", async ({ page }) => {
     await openStory(page, "components-data-display-onewaydisclosure--default");

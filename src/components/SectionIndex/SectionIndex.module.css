@@ -1,0 +1,90 @@
+/* Theming hooks, all optional, set in the consuming theme or on the nav: --lufia-section-index-gap,
+   --lufia-section-index-min-block-size, --lufia-section-index-radius, --lufia-section-index-focus-width. */
+.root {
+  display: grid;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  gap: var(--lufia-space-2);
+}
+
+.title {
+  margin: 0;
+  color: var(--lufia-color-text-subtle);
+  font-size: var(--lufia-font-size-xs);
+  font-weight: var(--lufia-font-weight-bold);
+  line-height: var(--lufia-font-line-height-tight);
+}
+
+/* The links wrap onto more lines: every section stays visible and the page never gains a horizontal scrollbar. */
+.list {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lufia-section-index-gap, var(--lufia-space-2));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: flex;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.link {
+  display: inline-flex;
+  min-block-size: var(--lufia-section-index-min-block-size, 2rem);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  align-items: center;
+  padding-block: var(--lufia-space-1);
+  padding-inline: var(--lufia-space-3);
+  border: var(--lufia-border-width-thin) solid var(--lufia-color-border-subtle);
+  border-radius: var(--lufia-section-index-radius, var(--lufia-radius-md));
+  color: var(--lufia-color-text-muted);
+  font-size: var(--lufia-font-size-sm);
+  font-weight: var(--lufia-font-weight-medium);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition:
+    background-color var(--lufia-motion-duration-instant) var(--lufia-motion-easing-out),
+    border-color var(--lufia-motion-duration-instant) var(--lufia-motion-easing-out),
+    color var(--lufia-motion-duration-instant) var(--lufia-motion-easing-out),
+    transform var(--lufia-motion-duration-instant) var(--lufia-motion-easing-out);
+}
+
+.link:hover {
+  border-color: var(--lufia-color-border-strong);
+  color: var(--lufia-color-text-default);
+}
+
+.link:active {
+  transform: scale(var(--lufia-motion-scale-press-subtle));
+}
+
+.link:focus-visible {
+  outline: var(--lufia-section-index-focus-width, var(--lufia-border-width-thick)) solid
+    var(--lufia-color-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse), (width < 40rem) {
+  .link {
+    min-block-size: var(--lufia-target-touch, 2.75rem);
+  }
+}
+
+@media (forced-colors: active) {
+  .link:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link {
+    transition: none;
+  }
+}

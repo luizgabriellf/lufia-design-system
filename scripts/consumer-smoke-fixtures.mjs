@@ -97,6 +97,7 @@ export const FIXTURES = {
   // `value` is one arm of a union (the other is `indeterminate`), so the manifest does not mark it required.
   ProgressBar: { value: `1` },
   PeerNav: { items: `[{ key: "a", label: "A", href: "/" }]` },
+  SectionIndex: { label: `"Contents"`, items: `[{ id: "a", label: "A" }]` },
   QueueSummary: {
     items: `[{ id: "a", label: "Open", count: 1 }]`,
     clearLabel: `(count) => String(count)`,

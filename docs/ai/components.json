@@ -17936,6 +17936,169 @@
       ]
     },
     {
+      "name": "SectionIndex",
+      "category": "Navigation",
+      "summary": "A wrapping row of links to the sections of the same page, which moves focus to the section it scrolls to.",
+      "status": "beta",
+      "source": "src/components/SectionIndex",
+      "entry": {
+        "subpath": "@lufia/design-system/components/SectionIndex",
+        "root": "@lufia/design-system"
+      },
+      "exports": [
+        {
+          "name": "SectionIndex",
+          "kind": "component",
+          "description": "A row of links to the sections of the page you are on, for a long page such as a report: a table of contents that wraps instead of scrolling. A plain click scrolls to the section (smoothly, unless the person asked for reduced motion), moves focus to it so keyboard and screen-reader users land there, and records the `#id` in the address bar. A modified click, or an `id` that is not on the page, is left to the browser, so \"open in new tab\" and the native jump keep working. The target must be able to take focus: the component sets `tabindex=\"-1\"` on a target that is not focusable already. Give the target a `scroll-margin-block-start` to keep it clear of a sticky header. Not sticky itself.",
+          "props": [
+            {
+              "name": "title",
+              "type": "string | (string & ReactElement<unknown, string | JSXElementConstructor<any>>) | (string & Iterable<ReactNode>) | (string & ReactPortal) | (string & Promise<AwaitedReactNode>)",
+              "required": false,
+              "default": null,
+              "description": "Short visible lead above the links (\"On this page\"). It is text, not a heading: it does not enter the page outline."
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "Accessible name of the navigation (\"On this page\"). Required: a page can have more than one navigation."
+            },
+            {
+              "name": "items",
+              "type": "readonly SectionIndexItem[]",
+              "required": true,
+              "default": null,
+              "description": "The sections, in page order. Each links to the element on the same page with that `id`."
+            },
+            {
+              "name": "ref",
+              "type": "Ref<HTMLElement>",
+              "required": false,
+              "default": null,
+              "description": "Ref to the `<nav>` element."
+            }
+          ],
+          "nativeProps": true
+        },
+        {
+          "name": "SectionIndexItem",
+          "kind": "type",
+          "description": "",
+          "definition": "{ id: string; label: ReactNode; }"
+        },
+        {
+          "name": "SectionIndexProps",
+          "kind": "type",
+          "description": "",
+          "definition": "Omit<HTMLAttributes<HTMLElement>, \"children\"> & { label: string; items: readonly SectionIndexItem[]; title?: ReactNode; ref?: Ref<HTMLElement> | undefined; }"
+        }
+      ],
+      "aliases": {
+        "SectionIndexItem": "{ id: string; label: ReactNode; }",
+        "SectionIndexProps": "Omit<HTMLAttributes<HTMLElement>, \"children\"> & { label: string; items: readonly SectionIndexItem[]; title?: ReactNode; ref?: Ref<HTMLElement> | undefined; }"
+      },
+      "story": {
+        "docsId": "components-navigation-sectionindex--docs",
+        "stories": [
+          {
+            "export": "Default",
+            "id": "components-navigation-sectionindex--default"
+          },
+          {
+            "export": "WithoutTitle",
+            "id": "components-navigation-sectionindex--without-title"
+          },
+          {
+            "export": "Phone390",
+            "id": "components-navigation-sectionindex--phone-390"
+          },
+          {
+            "export": "Desktop1440",
+            "id": "components-navigation-sectionindex--desktop-1440"
+          },
+          {
+            "export": "RightToLeft",
+            "id": "components-navigation-sectionindex--right-to-left"
+          },
+          {
+            "export": "AllThemes",
+            "id": "components-navigation-sectionindex--all-themes"
+          }
+        ]
+      },
+      "docs": {
+        "mdx": "src/components/SectionIndex/SectionIndex.mdx",
+        "overview": "A row of links to the sections of the page you are on, for a long page such as a report. It wraps onto more lines, so every\nsection stays in sight and nothing scrolls sideways. It is not sticky.",
+        "usage": {
+          "language": "tsx",
+          "code": "import { SectionIndex } from \"@lufia/design-system/components/SectionIndex\";\n\n<SectionIndex\n  label=\"On this page\"\n  title=\"On this page\"\n  items={[\n    { id: \"summary\", label: \"Summary\" },\n    { id: \"findings\", label: \"Findings\" },\n    { id: \"appendix\", label: \"Appendix\" },\n  ]}\n/>;\n\n<h2 id=\"summary\">Summary</h2>;"
+        },
+        "whenToUse": [
+          "A long single page with several sections that people jump between, such as a report or a settings page."
+        ],
+        "whenNotToUse": [
+          "Views that have their own URL, or sibling pages: `PeerNav` or `Tabs` in links mode.",
+          "Filters on one list: `FilterLinks`.",
+          "Switching content in place: `Tabs`."
+        ],
+        "contentGuidelines": "Labels repeat the section headings, shortened to one or two words, in sentence case."
+      },
+      "a11y": {
+        "pattern": null,
+        "keyboard": [
+          {
+            "keys": "Tab / Shift+Tab",
+            "action": "Moves between the links"
+          },
+          {
+            "keys": "Enter",
+            "action": "Scrolls to the section and moves focus to it (the link's click)"
+          }
+        ],
+        "keyboardNotes": null,
+        "notes": [
+          "A `<nav>` with the `label` as its name, around a list of links. Give a `label` that tells it apart from other navigation.",
+          "The `title` is text, not a heading, so it does not change the page outline.",
+          "Focus moves to the target, so a screen reader announces the section and Tab continues from there.",
+          "Links are at least 2rem tall, and 2.75rem (`--lufia-target-touch`) under a coarse pointer or a narrow viewport.",
+          "The scroll is instant under `prefers-reduced-motion`. The focus ring is visible and kept in `forced-colors` mode."
+        ]
+      },
+      "motion": {
+        "respectsReducedMotion": true,
+        "notes": null
+      },
+      "tokens": [
+        "--lufia-border-width-thick",
+        "--lufia-border-width-thin",
+        "--lufia-color-border-strong",
+        "--lufia-color-border-subtle",
+        "--lufia-color-focus-ring",
+        "--lufia-color-text-default",
+        "--lufia-color-text-muted",
+        "--lufia-color-text-subtle",
+        "--lufia-font-line-height-tight",
+        "--lufia-font-size-sm",
+        "--lufia-font-size-xs",
+        "--lufia-font-weight-bold",
+        "--lufia-font-weight-medium",
+        "--lufia-motion-duration-instant",
+        "--lufia-motion-easing-out",
+        "--lufia-motion-scale-press-subtle",
+        "--lufia-radius-md",
+        "--lufia-section-index-focus-width",
+        "--lufia-section-index-gap",
+        "--lufia-section-index-min-block-size",
+        "--lufia-section-index-radius",
+        "--lufia-space-1",
+        "--lufia-space-2",
+        "--lufia-space-3",
+        "--lufia-target-touch"
+      ]
+    },
+    {
       "name": "SegmentedToggle",
       "category": "Forms",
       "summary": "A compact single-choice control for switching between a few views or modes.",

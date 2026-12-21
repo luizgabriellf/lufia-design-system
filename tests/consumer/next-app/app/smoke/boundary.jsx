@@ -34,6 +34,7 @@ import { Popover as Popover_Popover } from "@lufia/design-system/components/Popo
 import { QueueSummary as QueueSummary_QueueSummary } from "@lufia/design-system/components/QueueSummary";
 import { RadioGroup as RadioGroup_RadioGroup } from "@lufia/design-system/components/RadioGroup";
 import { SearchInput as SearchInput_SearchInput } from "@lufia/design-system/components/SearchInput";
+import { SectionIndex as SectionIndex_SectionIndex } from "@lufia/design-system/components/SectionIndex";
 import { SegmentedToggle as SegmentedToggle_SegmentedToggle } from "@lufia/design-system/components/SegmentedToggle";
 import { Select as Select_Select } from "@lufia/design-system/components/Select";
 import { SetupGuide as SetupGuide_SetupGuide } from "@lufia/design-system/components/SetupGuide";
@@ -117,6 +118,7 @@ export default function ClientSmoke() {
       <section data-smoke="Reveal"><Reveal_Reveal show={false} /></section>
       <section data-smoke="RouteTransition"><RouteTransition_RouteTransition transitionKey={"x"} /></section>
       <section data-smoke="SearchInput"><SearchInput_SearchInput /></section>
+      <section data-smoke="SectionIndex"><SectionIndex_SectionIndex label={"Contents"} items={[{ id: "a", label: "A" }]} /></section>
       <section data-smoke="SegmentedToggle"><SegmentedToggle_SegmentedToggle options={[{ value: "a", label: "A" }]} label={"x"} /></section>
       <section data-smoke="Select"><Select_Select /></section>
       <section data-smoke="SetupGuide"><SetupGuide_SetupGuide steps={[{ key: "a", title: "Step", status: "todo" }]} formatProgress={(done, total) => done + " of " + total} statusLabels={{ todo: "To do", done: "Done", pending: "Waiting", unavailable: "Unavailable" }} title={"x"} progressLabel={"x"} /></section>
