@@ -61,6 +61,7 @@ Shared UI comes from `@lufia/design-system`. Use a component listed here before 
 - Pagination: page* onPageChange* labels* totalPages hasNext total hrefFor +6
 - PeerNav: label* items* value defaultValue onValueChange layout onItemClick +4
 - SectionHeader: title* headingLevel description actions titleId
+- SectionIndex: label* items* title
 - SetupGuideDock: label* done* total* panelLabel* closeLabel* valueText attention +4
 - SetupGuideLauncher: label* done* total* href valueText onClick attention +1
 - Stepper: steps* current* onStepClick

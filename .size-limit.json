@@ -48,6 +48,12 @@
     "gzip": true
   },
   {
+    "name": "SectionIndex",
+    "path": "dist/components/SectionIndex/**/*.{js,css}",
+    "limit": "1.9 kB",
+    "gzip": true
+  },
+  {
     "name": "Tabs",
     "path": "dist/components/Tabs/**/*.{js,css}",
     "limit": "7.6 kB",

@@ -1,0 +1,137 @@
+import { Meta, Canvas, Controls } from "@storybook/addon-docs/blocks";
+import { DocHeader, Section } from "../../docs/blocks/page";
+import * as Stories from "./SectionIndex.stories";
+
+<Meta of={Stories} />
+
+<DocHeader
+  name="SectionIndex"
+  status="beta"
+  sections={["overview", "examples", "props", "accessibility", "guidelines"]}
+/>
+
+<Section id="overview">
+
+A row of links to the sections of the page you are on, for a long page such as a report. It wraps onto more lines, so every
+section stays in sight and nothing scrolls sideways. It is not sticky.
+
+<Canvas of={Stories.Default} />
+
+### Usage
+
+```tsx
+import { SectionIndex } from "@lufia/design-system/components/SectionIndex";
+
+<SectionIndex
+  label="On this page"
+  title="On this page"
+  items={[
+    { id: "summary", label: "Summary" },
+    { id: "findings", label: "Findings" },
+    { id: "appendix", label: "Appendix" },
+  ]}
+/>;
+
+<h2 id="summary">Summary</h2>;
+```
+
+Strings in the snippet are plain literals. In your app they arrive through props from your copy layer. The component is a
+client component: the click handler scrolls and moves focus.
+
+### What a click does
+
+A plain click scrolls to the element with that `id`, moves focus to it and records `#id` in the address bar. The scroll is
+smooth unless the person asked for reduced motion (`prefers-reduced-motion`), then it jumps. A modified click (Ctrl, Cmd,
+Shift, Alt, middle button) and an `id` that is not on the page are left to the browser.
+
+### Targets
+
+The target is usually the section's heading. It has to be able to take focus so that keyboard and screen-reader users land
+on it: the component sets `tabindex="-1"` on a target that is not focusable already. Set it yourself if you would rather own
+the attribute.
+
+### Sticky headers
+
+If the page has a sticky header, give each target a `scroll-margin-block-start` at least as tall as the header. Both the
+smooth scroll and the browser's native jump honour it:
+
+```css
+.section-heading {
+  scroll-margin-block-start: var(--app-header-height);
+}
+```
+
+</Section>
+
+<Section id="examples">
+
+### Without a title
+
+<Canvas of={Stories.WithoutTitle} />
+
+### Phone
+
+At 390 px the links wrap and each one is 44px tall.
+
+<Canvas of={Stories.Phone390} />
+
+### Desktop
+
+<Canvas of={Stories.Desktop1440} />
+
+### Right to left
+
+<Canvas of={Stories.RightToLeft} />
+
+### Theming hooks
+
+All optional `--lufia-section-index-*` custom properties: `gap`, `min-block-size`, `radius` and `focus-width`.
+
+### All themes
+
+<Canvas of={Stories.AllThemes} />
+
+</Section>
+
+<Section id="props">
+
+<Controls of={Stories.Default} />
+
+</Section>
+
+<Section id="accessibility">
+
+### Keyboard
+
+| Key             | Action                                                          |
+| --------------- | --------------------------------------------------------------- |
+| Tab / Shift+Tab | Moves between the links                                         |
+| Enter           | Scrolls to the section and moves focus to it (the link's click) |
+
+### Accessibility
+
+- A `<nav>` with the `label` as its name, around a list of links. Give a `label` that tells it apart from other navigation.
+- The `title` is text, not a heading, so it does not change the page outline.
+- Focus moves to the target, so a screen reader announces the section and Tab continues from there.
+- Links are at least 2rem tall, and 2.75rem (`--lufia-target-touch`) under a coarse pointer or a narrow viewport.
+- The scroll is instant under `prefers-reduced-motion`. The focus ring is visible and kept in `forced-colors` mode.
+
+</Section>
+
+<Section id="guidelines">
+
+### When to use
+
+- A long single page with several sections that people jump between, such as a report or a settings page.
+
+### When not to use
+
+- Views that have their own URL, or sibling pages: `PeerNav` or `Tabs` in links mode.
+- Filters on one list: `FilterLinks`.
+- Switching content in place: `Tabs`.
+
+### Content guidelines
+
+Labels repeat the section headings, shortened to one or two words, in sentence case.
+
+</Section>

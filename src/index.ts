@@ -46,6 +46,7 @@ export * from "./components/PageActions";
 export * from "./components/PageHeader";
 export * from "./components/Pagination";
 export * from "./components/PeerNav";
+export * from "./components/SectionIndex";
 export * from "./components/Popover";
 export * from "./components/PendingSubmit";
 export * from "./components/ProgressBar";

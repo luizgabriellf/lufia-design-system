@@ -202,6 +202,11 @@ export const ENTRIES: Entry[] = [
     "A labelled row of links that each apply a filter to one list through the URL, with an optional count.",
   ),
   c(
+    "SectionIndex",
+    "Navigation",
+    "A wrapping row of links to the sections of the same page, which moves focus to the section it scrolls to.",
+  ),
+  c(
     "ChoiceTile",
     "Forms",
     "A pressable, selectable tile for one value out of a short visible set: a day, a time slot, a plan or a size.",
