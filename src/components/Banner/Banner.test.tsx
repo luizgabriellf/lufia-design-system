@@ -407,4 +407,11 @@ describe("Banner open", () => {
     expect(closed).toMatch(/pointer-events:\s*none/);
     expect(css).toMatch(/@keyframes banner-out\s*\{\s*to\s*\{[^}]*opacity:\s*0/s);
   });
+
+  it("makes the dismiss button the 44px target on phones and touch screens, without growing the banner", () => {
+    const css = readFileSync(resolve(__dirname, "Banner.module.css"), "utf8").replace(/\s+/g, " ");
+    expect(css).toMatch(
+      /@media \(pointer: coarse\), \(width < 40rem\) \{ \.dismiss \{ inline-size: var\(--lufia-target-touch, 2\.75rem\); min-block-size: var\(--lufia-target-touch, 2\.75rem\); margin-block: calc\(\(1\.75rem - var\(--lufia-target-touch, 2\.75rem\)\) \/ 2\);/,
+    );
+  });
 });

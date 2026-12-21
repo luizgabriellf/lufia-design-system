@@ -202,6 +202,17 @@
   outline-offset: 2px;
 }
 
+/* Finger-sized on phones and touch screens. The button is the 44px box itself (an element-level audit measures it); its
+   negative margins keep the banner about as tall as before and give back some of the width it takes from the text. */
+@media (pointer: coarse), (width < 40rem) {
+  .dismiss {
+    inline-size: var(--lufia-target-touch, 2.75rem);
+    min-block-size: var(--lufia-target-touch, 2.75rem);
+    margin-block: calc((1.75rem - var(--lufia-target-touch, 2.75rem)) / 2);
+    margin-inline-end: calc((1.75rem - var(--lufia-target-touch, 2.75rem)) / 2);
+  }
+}
+
 /* Only a banner that was asked to take focus (`focusOnMount`) is focusable by script; its ring follows the dismiss button's. */
 .root:focus-visible {
   outline: var(--lufia-border-width-thick) solid var(--lufia-color-focus-ring);

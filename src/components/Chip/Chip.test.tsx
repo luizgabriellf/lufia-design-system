@@ -267,8 +267,10 @@ describe("Chip", () => {
 
     it("gives the remove control a finger-sized target on coarse pointers and narrow viewports", () => {
       const css = readFileSync("src/components/Chip/Chip.module.css", "utf8").replace(/\s+/g, " ");
+      expect(css).toMatch(/@media \(pointer: coarse\), \(width < 40rem\) \{ button\.root::after \{/);
+      // The remove control is the 44px box itself, so an element-level audit measures it; the chip keeps its height.
       expect(css).toMatch(
-        /@media \(pointer: coarse\), \(width < 40rem\) \{ button\.root::after, \.remove::after/,
+        /\.remove \{ inline-size: var\(--lufia-target-touch, 2\.75rem\); block-size: var\(--lufia-target-touch, 2\.75rem\); margin-block: -1rem;/,
       );
     });
   });

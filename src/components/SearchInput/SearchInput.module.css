@@ -109,14 +109,19 @@
   block-size: 1.5rem;
 }
 
-/* Finger-sized on phones and touch screens, as Button and the compact Select; desktop keeps its density. */
+/* Finger-sized on phones and touch screens, as Button and the compact Select; desktop keeps its density. The clear button
+   is the full target height, so an element-level audit measures 44px: its block margin pulls it over the box border and
+   its inline-end margin over the box padding, so the box stays as tall and as wide as before. */
 @media (pointer: coarse), (width < 40rem) {
   .box[data-size="sm"] {
     min-block-size: var(--lufia-target-touch, 2.75rem);
   }
 
+  .clear,
   .box[data-size="sm"] .clear {
-    inline-size: 2rem;
-    block-size: 2rem;
+    inline-size: var(--lufia-target-touch, 2.75rem);
+    block-size: var(--lufia-target-touch, 2.75rem);
+    margin-block: calc(-1 * var(--lufia-border-width-thin));
+    margin-inline-end: calc(-1 * var(--lufia-space-2));
   }
 }

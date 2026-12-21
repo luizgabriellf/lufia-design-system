@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useEffect, useState } from "react";
 import { axe } from "../../test/axe";
@@ -725,5 +727,12 @@ describe("useToast", () => {
     setup();
     expect(document.querySelector('[role="alert"][aria-live="assertive"]')).toBeEmptyDOMElement();
     expect(document.querySelector('[role="status"][aria-live="polite"]')).toBeEmptyDOMElement();
+  });
+
+  it("makes the action and dismiss buttons 44px targets on phones and touch screens", () => {
+    const css = readFileSync(resolve(__dirname, "Toast.module.css"), "utf8").replace(/\s+/g, " ");
+    expect(css).toMatch(
+      /@media \(pointer: coarse\), \(width < 40rem\) \{ \.action, \.dismiss \{ min-block-size: var\(--lufia-target-touch, 2\.75rem\); \} \.dismiss \{ inline-size: var\(--lufia-target-touch, 2\.75rem\);/,
+    );
   });
 });

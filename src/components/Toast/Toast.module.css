@@ -192,6 +192,18 @@
   color: var(--lufia-color-text-muted);
 }
 
+/* Finger-sized on phones and touch screens; desktop keeps its density. */
+@media (pointer: coarse), (width < 40rem) {
+  .action,
+  .dismiss {
+    min-block-size: var(--lufia-target-touch, 2.75rem);
+  }
+
+  .dismiss {
+    inline-size: var(--lufia-target-touch, 2.75rem);
+  }
+}
+
 .action:focus-visible,
 .dismiss:focus-visible {
   outline: var(--lufia-border-width-thick) solid var(--lufia-color-focus-ring);
