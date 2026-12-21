@@ -124,3 +124,11 @@ describe("field control autofill CSS", () => {
     expect(body).toContain("outline-color: Highlight");
   });
 });
+
+describe("field control touch target CSS", () => {
+  it("gives the native input and select the full touch height, pulled over the border, on phones and touch screens", () => {
+    expect(source).toMatch(
+      /@media \(pointer: coarse\), \(width < 40rem\) \{\s*\.native:where\(input, select\) \{\s*min-block-size: var\(--lufia-target-touch, 2\.75rem\);\s*margin-block: calc\(-1 \* var\(--lufia-border-width-thin\)\);/,
+    );
+  });
+});

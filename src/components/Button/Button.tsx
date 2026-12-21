@@ -22,6 +22,12 @@ type ButtonOwnProps = {
    * padding, for an action inside a sentence or a quiet "show more"; it stays text-sized on touch screens, where a pseudo-element takes the touch.
    */
   variant?: ButtonVariant;
+  /**
+   * `variant="link"` only. Marks a link that stands on its own line (a "show more", a footer link) rather than sitting in
+   * running text: on phones and touch screens it measures 44px tall as a real box, where the default inline link stays
+   * text-sized and takes the touch through a pseudo-element. Leave it off for a link inside a sentence.
+   */
+  standalone?: boolean;
   /** Default `md`. With `variant="link"` the default is no size: the text inherits the font size around it. */
   size?: ButtonSize;
   /**
@@ -81,6 +87,7 @@ export function Button(props: ButtonProps) {
     size = variant === "link" ? undefined : "md",
     loading = false,
     fullWidth = false,
+    standalone = false,
     iconStart,
     iconEnd,
     render,
@@ -94,6 +101,7 @@ export function Button(props: ButtonProps) {
     "data-size": size,
     "data-loading": loading || undefined,
     "data-full-width": fullWidth || undefined,
+    "data-standalone": (variant === "link" && standalone) || undefined,
     "aria-busy": loading || props["aria-busy"] || undefined,
   };
   const content = (

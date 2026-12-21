@@ -109,6 +109,16 @@
   padding-block: var(--lufia-space-2);
 }
 
+/* On phones and touch screens the native element, not only the box around it, is the 44px target. The box border takes
+   2px of the box minimum, so the control inside would measure 42px and fail a hit-test or an element-level audit; the
+   control is the full target height and its block margin pulls it over the border, so the box stays as tall as before. */
+@media (pointer: coarse), (width < 40rem) {
+  .native:where(input, select) {
+    min-block-size: var(--lufia-target-touch, 2.75rem);
+    margin-block: calc(-1 * var(--lufia-border-width-thin));
+  }
+}
+
 .affix {
   display: inline-flex;
   flex: 0 0 auto;

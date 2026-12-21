@@ -3749,6 +3749,13 @@
               "description": "Visual weight. One `primary` per view; `danger` only for destructive actions. `link` is text with no fill, border or padding, for an action inside a sentence or a quiet \"show more\"; it stays text-sized on touch screens, where a pseudo-element takes the touch."
             },
             {
+              "name": "standalone",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "`variant=\"link\"` only. Marks a link that stands on its own line (a \"show more\", a footer link) rather than sitting in running text: on phones and touch screens it measures 44px tall as a real box, where the default inline link stays text-sized and takes the touch through a pseudo-element. Leave it off for a link inside a sentence."
+            },
+            {
               "name": "size",
               "type": "\"sm\" | \"md\" | \"lg\"",
               "required": false,
@@ -4000,6 +4007,10 @@
           {
             "export": "LinkShowMore",
             "id": "components-actions-button--link-show-more"
+          },
+          {
+            "export": "LinkStandalone",
+            "id": "components-actions-button--link-standalone"
           },
           {
             "export": "LinkLoading",
@@ -11081,6 +11092,13 @@
               "description": "Visual weight. One `primary` per view; `danger` only for destructive actions. `link` is text with no fill, border or padding, for an action inside a sentence or a quiet \"show more\"; it stays text-sized on touch screens, where a pseudo-element takes the touch."
             },
             {
+              "name": "standalone",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "`variant=\"link\"` only. Marks a link that stands on its own line (a \"show more\", a footer link) rather than sitting in running text: on phones and touch screens it measures 44px tall as a real box, where the default inline link stays text-sized and takes the touch through a pseudo-element. Leave it off for a link inside a sentence."
+            },
+            {
               "name": "loading",
               "type": "boolean",
               "required": false,
@@ -13199,6 +13217,7 @@
         "--lufia-space-3",
         "--lufia-space-4",
         "--lufia-space-5",
+        "--lufia-target-touch",
         "--lufia-z-modal",
         "--lufia-z-overlay"
       ]
@@ -25552,6 +25571,13 @@
               "required": false,
               "default": "\"ghost\"",
               "description": "Visual weight. One `primary` per view; `danger` only for destructive actions. `link` is text with no fill, border or padding, for an action inside a sentence or a quiet \"show more\"; it stays text-sized on touch screens, where a pseudo-element takes the touch."
+            },
+            {
+              "name": "standalone",
+              "type": "boolean",
+              "required": false,
+              "default": null,
+              "description": "`variant=\"link\"` only. Marks a link that stands on its own line (a \"show more\", a footer link) rather than sitting in running text: on phones and touch screens it measures 44px tall as a real box, where the default inline link stays text-sized and takes the touch through a pseudo-element. Leave it off for a link inside a sentence."
             },
             {
               "name": "size",

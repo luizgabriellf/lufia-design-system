@@ -31,6 +31,7 @@ The control for an action. It renders a native `<button>`, or a link when `href`
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `variant` | `"primary" \| "secondary" \| "ghost" \| "danger" \| "link"` | no | `"secondary"` | Visual weight. One `primary` per view; `danger` only for destructive actions. `link` is text with no fill, border or padding, for an action inside a sentence or a quiet "show more"; it stays text-sized on touch screens, where a pseudo-element takes the touch. |
+| `standalone` | `boolean` | no | `false` | `variant="link"` only. Marks a link that stands on its own line (a "show more", a footer link) rather than sitting in running text: on phones and touch screens it measures 44px tall as a real box, where the default inline link stays text-sized and takes the touch through a pseudo-element. Leave it off for a link inside a sentence. |
 | `size` | `"sm" \| "md" \| "lg"` | no | `variant === "link" ? undefined : "md"` | Default `md`. With `variant="link"` the default is no size: the text inherits the font size around it. |
 | `loading` | `boolean` | no | `false` | Shows a spinner in place of the content and ignores activation. The button keeps its width, stays focusable and reports `aria-busy`. It is not natively disabled, so keyboard focus is not lost when the work starts. |
 | `fullWidth` | `boolean` | no | `false` | Stretches to the full width of its container. |
@@ -132,6 +133,7 @@ truncating. Give the destructive action a specific name rather than "Yes".
 - `components-actions-button--ghost`
 - `components-actions-button--link-in-sentence`
 - `components-actions-button--link-show-more`
+- `components-actions-button--link-standalone`
 - `components-actions-button--link-loading`
 - `components-actions-button--link-disabled`
 - `components-actions-button--danger`

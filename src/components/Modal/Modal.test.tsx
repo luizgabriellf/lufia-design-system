@@ -1478,3 +1478,16 @@ describe("Modal footer layout", () => {
     );
   });
 });
+
+describe("Modal close button touch target (stylesheet)", () => {
+  it("never falls under the touch target on phones and touch screens, whatever the size token says", () => {
+    const css = readFileSync("src/components/Modal/Modal.module.css", "utf8");
+    const touch = /@media \(pointer: coarse\), \(width < 40rem\) \{([\s\S]*?)\n\}\n/.exec(css)?.[1] ?? "";
+    expect(touch).toContain(
+      "inline-size: max(var(--lufia-modal-close-size, 0px), var(--lufia-target-touch, 2.75rem));",
+    );
+    expect(touch).toContain(
+      "block-size: max(var(--lufia-modal-close-size, 0px), var(--lufia-target-touch, 2.75rem));",
+    );
+  });
+});

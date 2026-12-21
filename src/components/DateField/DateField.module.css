@@ -146,8 +146,11 @@
     min-block-size: var(--lufia-target-touch, 2.75rem);
   }
 
+  /* The native control itself measures the full target; its block margin pulls it over the border (see fieldControl). */
+  .box > .native,
   .box[data-size="sm"] > .native {
-    min-block-size: calc(var(--lufia-target-touch, 2.75rem) - 2 * var(--lufia-border-width-thin));
+    min-block-size: var(--lufia-target-touch, 2.75rem);
+    margin-block: calc(-1 * var(--lufia-border-width-thin));
   }
 
   .box[data-size="sm"] .clear {

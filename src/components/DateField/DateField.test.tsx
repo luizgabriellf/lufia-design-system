@@ -266,6 +266,13 @@ describe("DateField", () => {
     expect(css).not.toMatch(/\n\.native::-webkit-calendar-picker-indicator\s*\{[^}]*display:\s*none/);
   });
 
+  it("makes the native control the full touch height on phones, pulled over the border", () => {
+    const css = readFileSync(resolve(__dirname, "DateField.module.css"), "utf8");
+    expect(css).toMatch(
+      /@media \(pointer: coarse\), \(width < 40rem\) \{[\s\S]*?\.box > \.native,[\s\S]*?min-block-size: var\(--lufia-target-touch, 2\.75rem\);\s*margin-block: calc\(-1 \* var\(--lufia-border-width-thin\)\);/,
+    );
+  });
+
   it("works controlled from state", async () => {
     const user = userEvent.setup();
     function Controlled() {

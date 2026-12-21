@@ -64,6 +64,7 @@ the person acts, and remembers which tours were finished or left. It renders `To
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `variant` | `"primary" \| "secondary" \| "ghost" \| "danger" \| "link"` | no | `"ghost"` | Visual weight. One `primary` per view; `danger` only for destructive actions. `link` is text with no fill, border or padding, for an action inside a sentence or a quiet "show more"; it stays text-sized on touch screens, where a pseudo-element takes the touch. |
+| `standalone` | `boolean` | no |  | `variant="link"` only. Marks a link that stands on its own line (a "show more", a footer link) rather than sitting in running text: on phones and touch screens it measures 44px tall as a real box, where the default inline link stays text-sized and takes the touch through a pseudo-element. Leave it off for a link inside a sentence. |
 | `size` | `"sm" \| "md" \| "lg"` | no | `"sm"` | Default `md`. With `variant="link"` the default is no size: the text inherits the font size around it. |
 | `loading` | `boolean` | no |  | Shows a spinner in place of the content and ignores activation. The button keeps its width, stays focusable and reports `aria-busy`. It is not natively disabled, so keyboard focus is not lost when the work starts. |
 | `fullWidth` | `boolean` | no |  | Stretches to the full width of its container. |
