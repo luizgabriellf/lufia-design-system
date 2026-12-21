@@ -5326,7 +5326,8 @@ test.describe("native modal dialog moved in the DOM", () => {
 test.describe("touch targets at phone width", () => {
   test.use({ viewport: { width: 390, height: 844 } });
   const target = 44;
-  const height = (locator: Locator) => locator.evaluate((element) => element.getBoundingClientRect().height);
+  // Layout height: the open menu scales in, so a bounding box read during the entry is a hair under.
+  const height = (locator: Locator) => locator.evaluate((element) => (element as HTMLElement).offsetHeight);
 
   test("the select box and the native select both measure the target", async ({ page }) => {
     await openStory(page, "components-forms-select--default");
