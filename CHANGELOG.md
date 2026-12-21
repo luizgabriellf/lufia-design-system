@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.100.0
+
+### Minor Changes
+
+- [#378](https://github.com/luizgabriellf/lufia-design-system/pull/378) [`d39e5d7`](https://github.com/luizgabriellf/lufia-design-system/commit/d39e5d715ce568c102e5c09377ed22d517f4406d) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - New `SectionIndex` component: a wrapping row of links to the sections of the same page, for long pages such as reports. A plain click scrolls to the section (smoothly, instantly under reduced motion) and moves focus to it, setting `tabindex="-1"` on a target that cannot take focus. Links are 44px tall under a coarse pointer or on phones. Import from `@lufia/design-system/components/SectionIndex`.
+
 ## 0.99.6
 
 ### Patch Changes
