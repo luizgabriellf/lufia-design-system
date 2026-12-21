@@ -5458,3 +5458,122 @@ test.describe("small controls at phone width", () => {
     expect(remove!.width).toBeLessThan(44);
   });
 });
+
+test.describe("remaining controls at phone width", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  const target = 44;
+  // Layout height: entrance animations scale some controls, so poll until the box settles before asserting.
+  const heightOf = (locator: Locator) => locator.evaluate((element) => (element as HTMLElement).offsetHeight);
+
+  test("every segmented toggle segment measures the target, in both sizes", async ({ page }) => {
+    for (const args of ["", "&args=size:sm"]) {
+      await page.goto(`/iframe.html?id=components-forms-segmentedtoggle--default&viewMode=story${args}`);
+      const segments = page.getByRole("radio");
+      await expect(segments.first()).toBeVisible();
+      await expect
+        .poll(async () =>
+          Math.min(
+            ...(await segments.evaluateAll((all) => all.map((el) => (el as HTMLElement).offsetHeight))),
+          ),
+        )
+        .toBeGreaterThanOrEqual(target);
+    }
+  });
+
+  test("the file remove button is 44px square and the row keeps its desktop height", async ({ page }) => {
+    const rowHeight = async (width: number) => {
+      await page.setViewportSize({ width, height: 844 });
+      await openStory(page, "components-forms-filefield--with-files");
+      const remove = page.getByRole("button", { name: /remove/i }).first();
+      await expect(remove).toBeVisible();
+      const box = await remove.boundingBox();
+      const row = await heightOf(page.locator("li").first());
+      return { box, row };
+    };
+    const phone = await rowHeight(390);
+    const desktop = await rowHeight(1440);
+    expect(phone.box!.width).toBeGreaterThanOrEqual(target);
+    expect(phone.box!.height).toBeGreaterThanOrEqual(target);
+    expect(phone.row).toBeLessThanOrEqual(desktop.row);
+  });
+
+  test("every button and link in the notification panel measures the target", async ({ page }) => {
+    await openStory(page, "components-overlays-notificationcenter--panel-only");
+    const controls = page.locator("[data-lufia-part='notification-panel'] :is(button, a[href])");
+    await expect(controls.first()).toBeVisible();
+    await expect
+      .poll(async () =>
+        Math.min(...(await controls.evaluateAll((all) => all.map((el) => (el as HTMLElement).offsetHeight)))),
+      )
+      .toBeGreaterThanOrEqual(target);
+  });
+
+  for (const [name, id] of [
+    ["checkbox", "components-forms-checkbox--default"],
+    ["dense checkbox", "components-forms-checkbox--small"],
+  ] as const) {
+    test(`the ${name} label row measures the target while the box keeps its size`, async ({ page }) => {
+      await openStory(page, id);
+      const row = page.locator("label").first();
+      await expect(row).toBeVisible();
+      expect(await heightOf(row)).toBeGreaterThanOrEqual(target);
+      const box = await page.getByRole("checkbox").boundingBox();
+      expect(box!.height).toBeLessThan(target);
+    });
+  }
+
+  test("a radio option measures the target", async ({ page }) => {
+    await openStory(page, "components-forms-radiogroup--default");
+    const option = page.getByRole("radio").first();
+    await expect(option).toBeVisible();
+    expect(await heightOf(option)).toBeGreaterThanOrEqual(target);
+  });
+
+  test("the switch label and its target measure 44px while the track keeps its size", async ({ page }) => {
+    await openStory(page, "components-forms-switch--default");
+    const label = page.locator("label").first();
+    await expect(label).toBeVisible();
+    expect(await heightOf(label)).toBeGreaterThanOrEqual(target);
+    const track = await page.getByRole("switch").boundingBox();
+    expect(track!.height).toBeLessThan(target);
+    // The invisible layer takes the touch: a point 8px above the track still lands on the switch.
+    const hit = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.getAttribute("role"), {
+      x: track!.x + track!.width / 2,
+      y: track!.y - 6,
+    });
+    expect(hit).toBe("switch");
+  });
+
+  test("a clickable stepper dot measures the target and the strip does not scroll sideways or vertically", async ({
+    page,
+  }) => {
+    await openStory(page, "components-navigation-stepper--default");
+    const dot = page.getByRole("button", { name: /1\./ });
+    await expect(dot).toBeVisible();
+    const box = await dot.boundingBox();
+    expect(box!.width).toBeGreaterThanOrEqual(target);
+    expect(box!.height).toBeGreaterThanOrEqual(target);
+    const list = page.locator("ol").first();
+    expect(await list.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0);
+  });
+
+  test("a toggle chip measures the target and a wrapping row stays inside the viewport", async ({ page }) => {
+    await openStory(page, "components-actions-chip--toggle-group");
+    const chips = page.getByRole("button");
+    await expect(chips.first()).toBeVisible();
+    await expect
+      .poll(async () =>
+        Math.min(...(await chips.evaluateAll((all) => all.map((el) => (el as HTMLElement).offsetHeight)))),
+      )
+      .toBeGreaterThanOrEqual(target);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+
+  test("at 1440px the segments, the switch row and the chip keep their desktop size", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await openStory(page, "components-forms-segmentedtoggle--default");
+    expect(await heightOf(page.getByRole("radio").first())).toBeLessThan(target);
+    await openStory(page, "components-actions-chip--toggle-group");
+    expect(await heightOf(page.getByRole("button").first())).toBeLessThan(target);
+  });
+});

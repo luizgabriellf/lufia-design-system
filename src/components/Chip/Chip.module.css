@@ -171,18 +171,12 @@ button.root:active:not(:disabled) {
   transform: scale(var(--lufia-motion-scale-press));
 }
 
-/* Finger-sized on touch screens without growing the chip. A toggle chip takes the touch with a pseudo-element centred on
-   it. The remove control is the 44px box itself, so an element-level audit measures it: negative block margins keep the
-   chip as tall as before, and the hover fill is drawn by a pseudo-element the size of the desktop control. */
+/* Finger-sized on touch screens. A toggle chip is a 44px box itself, so an element-level audit measures it; a row of
+   chips wraps, so a taller row on a phone is fine. The remove control is the 44px box too, but its negative block margins
+   keep the chip as tall as before, and its hover fill is drawn by a pseudo-element the size of the desktop control. */
 @media (pointer: coarse), (width < 40rem) {
-  button.root::after {
-    content: "";
-    position: absolute;
-    inset-block-start: 50%;
-    inset-inline-start: 50%;
-    inline-size: max(100%, var(--lufia-target-touch, 2.75rem));
-    block-size: max(100%, var(--lufia-target-touch, 2.75rem));
-    translate: -50% -50%;
+  button.root {
+    min-block-size: var(--lufia-target-touch, 2.75rem);
   }
 
   .remove {
