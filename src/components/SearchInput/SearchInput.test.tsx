@@ -313,4 +313,14 @@ describe("SearchInput compact (size sm)", () => {
     );
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it("makes the clear button the full 44px target on phones and touch screens, without growing the box", () => {
+    const css = readFileSync("src/components/SearchInput/SearchInput.module.css", "utf8").replace(
+      /\s+/g,
+      " ",
+    );
+    expect(css).toMatch(
+      /@media \(pointer: coarse\), \(width < 40rem\) \{[^@]*\.clear, \.box\[data-size="sm"\] \.clear \{ inline-size: var\(--lufia-target-touch, 2\.75rem\); block-size: var\(--lufia-target-touch, 2\.75rem\); margin-block: calc\(-1 \* var\(--lufia-border-width-thin\)\); margin-inline-end: calc\(-1 \* var\(--lufia-space-2\)\);/,
+    );
+  });
 });

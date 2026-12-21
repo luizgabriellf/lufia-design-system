@@ -3103,7 +3103,8 @@
         "--lufia-space-1",
         "--lufia-space-2",
         "--lufia-space-3",
-        "--lufia-space-4"
+        "--lufia-space-4",
+        "--lufia-target-touch"
       ]
     },
     {
@@ -24905,6 +24906,7 @@
         "--lufia-space-5",
         "--lufia-space-6",
         "--lufia-status-icon-size",
+        "--lufia-target-touch",
         "--lufia-toast-align-items",
         "--lufia-toast-border-width",
         "--lufia-toast-gap",

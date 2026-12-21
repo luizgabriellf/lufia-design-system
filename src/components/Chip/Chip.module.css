@@ -171,10 +171,11 @@ button.root:active:not(:disabled) {
   transform: scale(var(--lufia-motion-scale-press));
 }
 
-/* Finger-sized on touch screens without growing the chip: a pseudo-element, centred on the control, takes the touch. */
+/* Finger-sized on touch screens without growing the chip. A toggle chip takes the touch with a pseudo-element centred on
+   it. The remove control is the 44px box itself, so an element-level audit measures it: negative block margins keep the
+   chip as tall as before, and the hover fill is drawn by a pseudo-element the size of the desktop control. */
 @media (pointer: coarse), (width < 40rem) {
-  button.root::after,
-  .remove::after {
+  button.root::after {
     content: "";
     position: absolute;
     inset-block-start: 50%;
@@ -182,6 +183,31 @@ button.root:active:not(:disabled) {
     inline-size: max(100%, var(--lufia-target-touch, 2.75rem));
     block-size: max(100%, var(--lufia-target-touch, 2.75rem));
     translate: -50% -50%;
+  }
+
+  .remove {
+    inline-size: var(--lufia-target-touch, 2.75rem);
+    block-size: var(--lufia-target-touch, 2.75rem);
+    margin-block: -1rem;
+    isolation: isolate;
+  }
+
+  .remove::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border-radius: var(--lufia-radius-full);
+    transition: background-color var(--lufia-motion-duration-fast) var(--lufia-motion-easing-out);
+  }
+
+  .remove:hover:not(:disabled, [aria-disabled="true"]) {
+    background: transparent;
+  }
+
+  .remove:hover:not(:disabled, [aria-disabled="true"])::before {
+    background: var(--lufia-chip-bg-hover, var(--lufia-color-bg-surface-raised));
   }
 }
 

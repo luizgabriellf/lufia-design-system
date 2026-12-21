@@ -5409,3 +5409,48 @@ test.describe("touch targets at phone width", () => {
     expect(box?.height).toBeGreaterThanOrEqual(target);
   });
 });
+
+test.describe("small controls at phone width", () => {
+  const cases: [string, string, string, string][] = [
+    ["a removable chip's remove button", "components-actions-chip--removable", "button", "Remove Draft"],
+    [
+      "a removable link chip's remove link",
+      "components-actions-chip--removable-link",
+      "link",
+      "Remove filter Draft",
+    ],
+    ["the SearchInput clear button", "components-forms-searchinput--with-value", "button", "Clear"],
+    ["the compact SearchInput clear button", "components-forms-searchinput--small", "button", "Clear"],
+    ["the Banner dismiss button", "components-feedback-banner--dismissible", "button", "Dismiss message"],
+  ];
+  for (const [name, id, role, label] of cases) {
+    test(`at 390px ${name} is at least 44px square`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 800 });
+      await openStory(page, id);
+      const control = page.getByRole(role as "button" | "link", { name: label }).first();
+      await expect(control).toBeVisible();
+      const box = await control.boundingBox();
+      expect(box!.width).toBeGreaterThanOrEqual(44);
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+    });
+  }
+
+  test("at 390px a removable chip is no taller than at desktop width", async ({ page }) => {
+    const heightAt = async (width: number) => {
+      await page.setViewportSize({ width, height: 800 });
+      await openStory(page, "components-actions-chip--removable");
+      const chip = page.locator("#storybook-root > *").first();
+      return (await chip.boundingBox())!.height;
+    };
+    const phone = await heightAt(390);
+    const desktop = await heightAt(1440);
+    expect(phone).toBeLessThanOrEqual(desktop);
+  });
+
+  test("at 1440px the small controls keep their desktop size", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await openStory(page, "components-actions-chip--removable");
+    const remove = await page.getByRole("button", { name: "Remove Draft" }).boundingBox();
+    expect(remove!.width).toBeLessThan(44);
+  });
+});
