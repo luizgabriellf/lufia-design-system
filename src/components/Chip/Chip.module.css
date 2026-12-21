@@ -172,8 +172,8 @@ button.root:active:not(:disabled) {
 }
 
 /* Finger-sized on touch screens. A toggle chip is a 44px box itself, so an element-level audit measures it; a row of
-   chips wraps, so a taller row on a phone is fine. The remove control is the 44px box too, but its negative block margins
-   keep the chip as tall as before, and its hover fill is drawn by a pseudo-element the size of the desktop control. */
+   chips wraps, so a taller row on a phone is fine. The remove control is the 44px box too, but its negative margins
+   keep the chip as tall and as wide as before, and its hover fill is drawn by a pseudo-element the size of the desktop control. */
 @media (pointer: coarse), (width < 40rem) {
   button.root {
     min-block-size: var(--lufia-target-touch, 2.75rem);
@@ -183,6 +183,11 @@ button.root:active:not(:disabled) {
     inline-size: var(--lufia-target-touch, 2.75rem);
     block-size: var(--lufia-target-touch, 2.75rem);
     margin-block: -1rem;
+
+    /* Pull the 44px box over the gap and the chip's end padding, so the glyph sits where it does on desktop (about 6px
+       from the label, 8px from the edge) instead of floating in 14px of empty box on each side. The overlap only covers
+       the chip's own text and padding, which are not interactive. */
+    margin-inline: -0.875rem -1rem;
     isolation: isolate;
   }
 
