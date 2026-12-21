@@ -445,3 +445,32 @@ describe("Button control height and disabled look (stylesheet)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("Button link variant: standalone", () => {
+  const css = readFileSync("src/components/Button/Button.module.css", "utf8");
+
+  it("marks only a link variant as standalone", () => {
+    const { rerender } = render(
+      <Button variant="link" standalone>
+        More
+      </Button>,
+    );
+    expect(screen.getByRole("button", { name: "More" })).toHaveAttribute("data-standalone");
+    rerender(<Button variant="link">More</Button>);
+    expect(screen.getByRole("button", { name: "More" })).not.toHaveAttribute("data-standalone");
+    rerender(
+      <Button variant="primary" standalone>
+        More
+      </Button>,
+    );
+    expect(screen.getByRole("button", { name: "More" })).not.toHaveAttribute("data-standalone");
+  });
+
+  it("gives a standalone link the touch height as a box, and leaves the inline link to its pseudo-element", () => {
+    const touch = /@media \(pointer: coarse\), \(width < 40rem\) \{([\s\S]*?)\n\}\n/.exec(css)?.[1] ?? "";
+    expect(touch).toMatch(
+      /\[data-variant="link"\]\[data-standalone\],[^{]*\{[^}]*min-block-size: var\(--lufia-target-touch, 2\.75rem\)/,
+    );
+    expect(touch).toContain('.root[data-variant="link"]::before');
+  });
+});

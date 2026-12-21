@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
@@ -639,5 +640,15 @@ describe("Menu", () => {
       const { view } = setup();
       expect(await axe(view.container)).toHaveNoViolations();
     });
+  });
+});
+
+describe("Menu item touch target (stylesheet)", () => {
+  it("is 44px on phones as well as coarse pointers, like Button", () => {
+    const css = readFileSync("src/components/Menu/Menu.module.css", "utf8");
+    expect(css).toMatch(
+      /@media \(pointer: coarse\), \(width < 40rem\) \{\s*\.item \{\s*min-block-size: max\(var\(--lufia-menu-item-min-block-size, 2\.25rem\), var\(--lufia-target-touch, 2\.75rem\)\);/,
+    );
+    expect(css).not.toMatch(/@media \(pointer: coarse\) \{/);
   });
 });

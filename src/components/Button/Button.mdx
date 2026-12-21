@@ -96,11 +96,17 @@ inline-flex` on the text baseline and, when `size` is left out, inherits the fon
 underline appears on hover and on keyboard focus, next to the focus ring. It works with `iconStart`, `iconEnd`, `loading`,
 `href` and `render` like any other variant.
 
-It is inline text, so it keeps **no touch-target floor**: the 2.75rem minimum height that every other variant takes on
-coarse pointers would break the line it sits in. Give a standalone action a real variant instead, and keep `link` for
-words inside a sentence or a short "show more" under a list.
+It is inline text, so by default it keeps **no minimum height**: the 2.75rem floor that every other variant takes on phones
+and coarse pointers would break the line it sits in. A pseudo-element centred on it takes the touch instead, which is
+enough for a link inside a sentence (WCAG 2.5.8 inline exception).
+
+A link that stands on its own, such as a "show more" under a list, is not covered by that exception and a measurement of
+its element would find it short. Set `standalone`: on phones and touch screens it becomes a real 2.75rem-tall box. Leave
+it off for words inside a sentence, where it would break the line.
 
 <Canvas of={Stories.LinkInSentence} />
+
+<Canvas of={Stories.LinkStandalone} />
 
 </Section>
 

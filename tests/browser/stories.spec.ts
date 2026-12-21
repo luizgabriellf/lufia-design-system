@@ -5322,3 +5322,57 @@ test.describe("native modal dialog moved in the DOM", () => {
     expect(backdrop.display).not.toBe("none");
   });
 });
+
+test.describe("touch targets at phone width", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  const target = 44;
+  const height = (locator: Locator) => locator.evaluate((element) => element.getBoundingClientRect().height);
+
+  test("the select box and the native select both measure the target", async ({ page }) => {
+    await openStory(page, "components-forms-select--default");
+    const native = page.getByRole("combobox").first();
+    await expect(native).toBeVisible();
+    expect(await height(native)).toBeGreaterThanOrEqual(target);
+  });
+
+  test("a text field's input measures the target", async ({ page }) => {
+    await openStory(page, "components-forms-textinput--default");
+    const input = page.getByRole("textbox").first();
+    await expect(input).toBeVisible();
+    expect(await height(input)).toBeGreaterThanOrEqual(target);
+  });
+
+  test("a date field's native input measures the target", async ({ page }) => {
+    await openStory(page, "components-forms-datefield--default");
+    const input = page.locator("input[type=date]").first();
+    await expect(input).toBeVisible();
+    expect(await height(input)).toBeGreaterThanOrEqual(target);
+  });
+
+  test("a menu item measures the target", async ({ page }) => {
+    await openStory(page, "components-overlays-menu--open");
+    const item = page.getByRole("menuitem").first();
+    await expect(item).toBeVisible();
+    expect(await height(item)).toBeGreaterThanOrEqual(target);
+  });
+
+  test("a standalone link button measures the target, an inline one stays text-sized", async ({ page }) => {
+    await openStory(page, "components-actions-button--link-standalone");
+    const standalone = page.getByRole("button", { name: "Show more" });
+    await expect(standalone).toBeVisible();
+    expect(await height(standalone)).toBeGreaterThanOrEqual(target);
+    await openStory(page, "components-actions-button--link-in-sentence");
+    const inline = page.getByRole("button", { name: "undo that" });
+    await expect(inline).toBeVisible();
+    expect(await height(inline)).toBeLessThan(target);
+  });
+
+  test("the modal close button measures the target", async ({ page }) => {
+    await openStory(page, "components-overlays-modal--open-by-default");
+    const close = page.getByRole("button", { name: /close/i }).first();
+    await expect(close).toBeVisible();
+    const box = await close.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(target);
+    expect(box?.height).toBeGreaterThanOrEqual(target);
+  });
+});

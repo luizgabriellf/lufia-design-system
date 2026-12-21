@@ -194,8 +194,8 @@
   list-style: none;
 }
 
-/* Coarse pointers get a 44px target. */
-@media (pointer: coarse) {
+/* Phones and coarse pointers get a 44px target, as Button does. */
+@media (pointer: coarse), (width < 40rem) {
   .item {
     min-block-size: max(var(--lufia-menu-item-min-block-size, 2.25rem), var(--lufia-target-touch, 2.75rem));
   }

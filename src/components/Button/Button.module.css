@@ -391,6 +391,17 @@
     translate: 0 -50%;
   }
 
+  /* Standalone link (`standalone`): not in running text, so it takes the touch floor as a real box. */
+  .root[data-variant="link"][data-standalone],
+  .root[data-variant="link"][data-standalone][data-size] {
+    align-items: center;
+    min-block-size: var(--lufia-target-touch, 2.75rem);
+  }
+
+  .root[data-variant="link"][data-standalone]::before {
+    content: none;
+  }
+
   .root[data-icon-only],
   .root[data-icon-only][data-size="sm"] {
     inline-size: max(var(--lufia-icon-button-size, 0px), var(--lufia-target-touch, 2.75rem));
@@ -399,6 +410,10 @@
 
   .root[data-icon-only][data-variant="link"] {
     min-block-size: 0;
+  }
+
+  .root[data-icon-only][data-variant="link"][data-standalone] {
+    min-block-size: max(var(--lufia-icon-button-size, 0px), var(--lufia-target-touch, 2.75rem));
   }
 }
 

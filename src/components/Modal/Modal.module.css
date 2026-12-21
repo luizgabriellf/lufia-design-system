@@ -369,11 +369,6 @@
     pointer-events: none;
   }
 
-  .close {
-    inline-size: var(--lufia-modal-close-size, 2.75rem);
-    block-size: var(--lufia-modal-close-size, 2.75rem);
-  }
-
   .footer {
     padding-block-end: max(var(--lufia-space-4), env(safe-area-inset-bottom));
   }
@@ -382,6 +377,14 @@
   .footer[data-footer-layout="stack"][data-footer-stack-at="sheet"] {
     flex-direction: column-reverse;
     align-items: stretch;
+  }
+}
+
+/* Phones and touch screens: the close button is never under the touch target, whatever --lufia-modal-close-size says. */
+@media (pointer: coarse), (width < 40rem) {
+  .close {
+    inline-size: max(var(--lufia-modal-close-size, 0px), var(--lufia-target-touch, 2.75rem));
+    block-size: max(var(--lufia-modal-close-size, 0px), var(--lufia-target-touch, 2.75rem));
   }
 }
 

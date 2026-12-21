@@ -42,6 +42,10 @@ export const LinkInSentence: Story = {
 export const LinkShowMore: Story = {
   args: { variant: "link", children: "Show more", iconEnd: <ArrowRightIcon size="1em" /> },
 };
+/** `standalone`: a link on its own line is a real 44px box on phones and touch screens, not text with a hit-area. */
+export const LinkStandalone: Story = {
+  args: { variant: "link", standalone: true, children: "Show more", iconEnd: <ArrowRightIcon size="1em" /> },
+};
 export const LinkLoading: Story = { args: { variant: "link", loading: true, children: "Show more" } };
 export const LinkDisabled: Story = { args: { variant: "link", disabled: true, children: "Show more" } };
 export const Danger: Story = { args: { variant: "danger", children: "Delete record" } };
