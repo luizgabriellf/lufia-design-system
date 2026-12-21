@@ -5451,6 +5451,20 @@ test.describe("small controls at phone width", () => {
     expect(phone).toBeLessThanOrEqual(desktop);
   });
 
+  test("at 390px a removable chip is no wider than at desktop width", async ({ page }) => {
+    const widthAt = async (width: number) => {
+      await page.setViewportSize({ width, height: 800 });
+      await openStory(page, "components-actions-chip--removable");
+      const chip = page.locator("#storybook-root > *").first();
+      await expect.poll(async () => (await chip.boundingBox())!.width, { timeout: 3000 }).toBeGreaterThan(0);
+      await page.waitForTimeout(400);
+      return (await chip.boundingBox())!.width;
+    };
+    const phone = await widthAt(390);
+    const desktop = await widthAt(1440);
+    expect(phone).toBeLessThanOrEqual(desktop + 2);
+  });
+
   test("at 1440px the small controls keep their desktop size", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 800 });
     await openStory(page, "components-actions-chip--removable");
