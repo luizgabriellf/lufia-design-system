@@ -5429,9 +5429,13 @@ test.describe("small controls at phone width", () => {
       await openStory(page, id);
       const control = page.getByRole(role as "button" | "link", { name: label }).first();
       await expect(control).toBeVisible();
-      const box = await control.boundingBox();
-      expect(box!.width).toBeGreaterThanOrEqual(44);
-      expect(box!.height).toBeGreaterThanOrEqual(44);
+      // A chip eases in from a slightly smaller scale, so wait for the entrance to settle before measuring.
+      await expect
+        .poll(async () => {
+          const box = await control.boundingBox();
+          return Math.min(box!.width, box!.height);
+        })
+        .toBeGreaterThanOrEqual(44);
     });
   }
 
