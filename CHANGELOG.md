@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.100.2
+
+### Patch Changes
+
+- [#383](https://github.com/luizgabriellf/lufia-design-system/pull/383) [`be0ff14`](https://github.com/luizgabriellf/lufia-design-system/commit/be0ff149ee269a485f80113fbfd5fb8a6110d081) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - Chip: at phone width the 44px remove control no longer widens the chip or leaves wide empty space around its glyph; negative inline margins keep the desktop spacing.
+
 ## 0.100.1
 
 ### Patch Changes
