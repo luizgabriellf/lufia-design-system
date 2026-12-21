@@ -183,6 +183,7 @@ button.root:active:not(:disabled) {
     inline-size: var(--lufia-target-touch, 2.75rem);
     block-size: var(--lufia-target-touch, 2.75rem);
     margin-block: -1rem;
+
     /* Pull the 44px box over the gap and the chip's end padding, so the glyph sits where it does on desktop (about 6px
        from the label, 8px from the edge) instead of floating in 14px of empty box on each side. The overlap only covers
        the chip's own text and padding, which are not interactive. */
