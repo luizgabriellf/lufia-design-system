@@ -8,6 +8,11 @@ export type ActivityItem = {
   /** Stable id, used as the React key. */
   id: string;
   title: ReactNode;
+  /**
+   * Decorative slot before the text, such as an `Avatar` for who did it; hidden from assistive technology, so say who in
+   * the `meta`. In a `timeline` it sits after the rail.
+   */
+  leading?: ReactNode;
   /** Small line under the title: who did it, what it touched. */
   meta?: ReactNode;
   /** When it happened, already formatted ("2 h ago", "12 Mar"). */
@@ -46,6 +51,11 @@ export function ActivityList({ items, timeline = false, className, ...rest }: Ac
           {timeline ? (
             <span className={styles.rail} aria-hidden="true">
               <span className={styles.marker} />
+            </span>
+          ) : null}
+          {item.leading ? (
+            <span className={styles.leading} aria-hidden="true">
+              {item.leading}
             </span>
           ) : null}
           <span className={styles.text}>

@@ -30,6 +30,12 @@ export type CardProps = Omit<HTMLAttributes<HTMLElement>, "title"> & {
   titleFocusable?: boolean;
   /** One short line under the `title` (or on its own, when there is no title). */
   description?: ReactNode;
+  /**
+   * Decorative slot at the start of the header row, before the title: an `Avatar`, a `Thumbnail` or an icon. Hidden from
+   * assistive technology, so the `title` must name the record. Not clickable on its own: with `href` the title link is the
+   * target.
+   */
+  leading?: ReactNode;
   /** Control or badge at the end of the header row. Not available together with `href` unless it is non-interactive. */
   headerAction?: ReactNode;
   /** Pinned to the bottom of the card, separated from the body. */
@@ -65,6 +71,7 @@ export function Card({
   titleRef,
   titleFocusable = false,
   description,
+  leading,
   headingLevel = 3,
   headerAction,
   footer,
@@ -79,7 +86,8 @@ export function Card({
   const Heading = `h${headingLevel}` as const;
   const interactive = href !== undefined;
   const hasDescription = description !== undefined && description !== null && description !== false;
-  const hasHeader = title !== undefined || headerAction !== undefined || hasDescription;
+  const hasLeading = leading !== undefined && leading !== null && leading !== false;
+  const hasHeader = title !== undefined || headerAction !== undefined || hasDescription || hasLeading;
   return (
     <Root
       {...rest}
@@ -92,6 +100,11 @@ export function Card({
     >
       {hasHeader ? (
         <div className={styles.header}>
+          {hasLeading ? (
+            <span className={styles.leading} aria-hidden="true">
+              {leading}
+            </span>
+          ) : null}
           {title !== undefined || hasDescription ? (
             <HeadingBlock hasDescription={hasDescription} description={description}>
               {title !== undefined ? (

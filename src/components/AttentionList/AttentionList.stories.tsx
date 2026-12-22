@@ -2,6 +2,9 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ThemeMatrix } from "../../docs/ThemeMatrix";
 import { Button } from "../Button";
 import { Card } from "../Card";
+import { Avatar } from "../Avatar";
+import { Thumbnail } from "../Thumbnail";
+import { FileTextIcon } from "../Icon/icons";
 import { AttentionList, type AttentionGroup, type AttentionItem } from "./AttentionList";
 
 const items: AttentionItem[] = [
@@ -210,4 +213,36 @@ export const AllThemes: Story = {
       <AttentionList {...args} />
     </ThemeMatrix>
   ),
+};
+
+/** A `leading` slot puts an `Avatar` or a `Thumbnail` before the text; the title still names the record. */
+export const WithLeading: Story = {
+  args: {
+    "aria-label": "Needs attention",
+    items: [
+      {
+        id: "p1",
+        tone: "danger",
+        toneLabel: "Overdue",
+        title: "Ada Lovelace: renew the certificate",
+        meta: "3 days late",
+        href: "#p1",
+        leading: <Avatar name="Ada Lovelace" size="sm" />,
+      },
+      {
+        id: "p2",
+        tone: "warning",
+        title: "Grace Hopper: review the draft",
+        meta: "Due tomorrow",
+        action: <Button size="sm">Open</Button>,
+        leading: <Avatar name="Grace Hopper" size="sm" />,
+      },
+      {
+        id: "p3",
+        title: "Quarterly figures.pdf: waiting for a signature",
+        href: "#p3",
+        leading: <Thumbnail size="sm" icon={<FileTextIcon size="1em" />} />,
+      },
+    ],
+  },
 };

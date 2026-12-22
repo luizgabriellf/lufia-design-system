@@ -129,4 +129,22 @@ describe("AttentionList groups", () => {
     const { container } = render(<AttentionList groups={groups} aria-label="Needs attention" />);
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it("puts a decorative leading slot before the text, in a flat row and in a linked row", () => {
+    render(
+      <AttentionList
+        aria-label="Needs attention"
+        items={[
+          { id: "a", title: "Renew the contract", leading: <span data-testid="face-a">A</span> },
+          { id: "b", title: "Review the draft", href: "/b", leading: <span data-testid="face-b">B</span> },
+        ]}
+      />,
+    );
+    for (const id of ["face-a", "face-b"]) {
+      const face = screen.getByTestId(id);
+      expect(face.closest('[aria-hidden="true"]')).not.toBeNull();
+      expect(face.closest("li")!.textContent).toMatch(new RegExp(`^${id.at(-1)!.toUpperCase()}`));
+    }
+    expect(screen.getByRole("link", { name: /Review the draft/ })).toBeInTheDocument();
+  });
 });
