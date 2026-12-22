@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef, useState } from "react";
 import { userEvent, within } from "storybook/test";
 import { ThemeMatrix } from "../../docs/ThemeMatrix";
+import { Avatar } from "../Avatar";
 import { Button } from "../Button";
 import { FormField, type FormFieldProps } from "../FormField";
 import { Modal } from "../Modal";
@@ -18,6 +19,21 @@ const cities: ComboboxOption[] = [
   { value: "vie", label: "Vienna", description: "Austria" },
   { value: "pra", label: "Prague", description: "Czechia" },
 ];
+
+/** People with a face. The label still names each one: the face is decorative. */
+const people: ComboboxOption[] = [
+  { value: "p1", label: "Ada Lovelace", description: "Analysis" },
+  { value: "p2", label: "Grace Hopper", description: "Compilers" },
+  { value: "p3", label: "Alan Turing", disabled: true },
+  { value: "p4", label: "Katherine Johnson" },
+  {
+    value: "p5",
+    label: "Maria Francisca of the Upper and Lower Valleys, coordinator of the regional planning group",
+  },
+].map((person) => ({
+  ...person,
+  leading: <Avatar name={person.label} tintKey={person.value} size="xs" />,
+}));
 
 type DemoProps = ComboboxProps & Pick<FormFieldProps, "label" | "hint" | "error">;
 
@@ -239,6 +255,36 @@ export const RightToLeft: Story = {
     ),
   ],
   play: openList,
+};
+/** `leading` puts a face before each label and beside the chosen one. Rows and the box keep their height. */
+export const WithLeading: Story = {
+  args: {
+    label: "Assignee",
+    options: people,
+    defaultValue: "p2",
+    clearable: true,
+    clearLabel: "Clear assignee",
+  },
+  play: openList,
+};
+/** The chosen face stays in the closed box, in both sizes and beside a wrapped label. */
+export const WithLeadingClosed: Story = {
+  args: { ...WithLeading.args, label: "Assignee" },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1rem" }}>
+      <Demo {...args} />
+      <Demo {...args} label="Assignee, compact" size="sm" />
+      <Demo {...args} label="Assignee, long name" defaultValue="p5" />
+      <Demo {...args} label="Assignee, wrapped name" defaultValue="p5" wrapValue />
+      <Demo {...args} label="Assignee, disabled" disabled />
+      <Demo {...args} label="Assignee, no face" options={cities} defaultValue="lis" />
+    </div>
+  ),
+};
+export const WithLeadingPhone320: Story = {
+  args: WithLeading.args,
+  play: openList,
+  globals: { viewport: { value: "w320", isRotated: false } },
 };
 export const AllThemes: Story = {
   render: (args) => (

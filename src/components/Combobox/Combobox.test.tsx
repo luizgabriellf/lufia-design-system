@@ -1342,3 +1342,78 @@ describe("Combobox compact (size sm)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("Combobox leading slot", () => {
+  const people: ComboboxOption[] = [
+    {
+      value: "a",
+      label: "Ada Lovelace",
+      description: "Analysis",
+      leading: <span data-testid="face-a">AL</span>,
+    },
+    { value: "g", label: "Grace Hopper", leading: <span data-testid="face-g">GH</span> },
+    { value: "t", label: "Alan Turing" },
+  ];
+  const boxOf = () => box().parentElement as HTMLElement;
+
+  it("puts a hidden face before the label and leaves the option's name alone", async () => {
+    const { container } = renderCombobox({ options: people });
+    await userEvent.click(box());
+    const option = screen.getByRole("option", { name: /^Ada Lovelace\s*Analysis$/ });
+    const face = within(option).getByTestId("face-a");
+    expect(face.closest('[aria-hidden="true"]')).toBe(option.firstElementChild);
+    expect(screen.getByRole("option", { name: "Grace Hopper" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Alan Turing" }).children).toHaveLength(1);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("does not search the face, and the keyboard works as without one", async () => {
+    const onValueChange = vi.fn();
+    renderCombobox({ options: people, onValueChange });
+    await userEvent.type(box(), "gh");
+    expect(screen.queryAllByRole("option")).toHaveLength(0);
+    await userEvent.clear(box());
+    await userEvent.type(box(), "hop");
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+    await userEvent.keyboard("{Enter}");
+    expect(onValueChange).toHaveBeenCalledWith("g", people[1]);
+  });
+
+  it("shows the chosen face in the box, hides it while typing and drops it with the choice", async () => {
+    const { container } = renderCombobox({ options: people, defaultValue: "g", clearable: true });
+    const face = within(boxOf()).getByTestId("face-g");
+    expect(face.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(box()).toHaveValue("Grace Hopper");
+    expect(await axe(container)).toHaveNoViolations();
+    await userEvent.type(box(), "a");
+    expect(within(boxOf()).queryByTestId("face-g")).toBeNull();
+    await userEvent.keyboard("{Escape}");
+    expect(within(boxOf()).getByTestId("face-g")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(within(boxOf()).queryByTestId("face-g")).toBeNull();
+  });
+
+  it("opens the list from a press on the face, with focus in the input", async () => {
+    renderCombobox({ options: people, defaultValue: "a" });
+    await userEvent.click(within(boxOf()).getByTestId("face-a"));
+    expect(box()).toHaveFocus();
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+  });
+
+  it("stays shut from a press on the face while disabled or read-only", async () => {
+    const { rerender } = renderCombobox({ options: people, defaultValue: "a", disabled: true });
+    await userEvent.click(within(boxOf()).getByTestId("face-a"));
+    expect(screen.queryByRole("listbox")).toBeNull();
+    rerender(<Combobox aria-label="City" options={people} {...texts} defaultValue="a" readOnly />);
+    await userEvent.click(within(boxOf()).getByTestId("face-a"));
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("remembers the chosen face when a later search replaces the options", async () => {
+    const { rerender } = renderCombobox({ options: people });
+    await userEvent.click(box());
+    await userEvent.click(screen.getByRole("option", { name: "Grace Hopper" }));
+    rerender(<Combobox aria-label="City" options={[]} {...texts} />);
+    expect(within(boxOf()).getByTestId("face-g")).toBeInTheDocument();
+  });
+});

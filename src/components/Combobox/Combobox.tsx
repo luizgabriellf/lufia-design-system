@@ -33,6 +33,12 @@ export type ComboboxOption = {
   label: string;
   /** A second line in the list, such as an address or a code. Not searched. */
   description?: string;
+  /**
+   * Decorative slot before the label, in the list and beside the chosen label in the box: an `Avatar`, a `Thumbnail` or an
+   * icon. Hidden from assistive technology and not searched, so the `label` must name the option. Up to `sm` (32px) it does
+   * not make a row or the box taller; use `xs` (24px) with `size="sm"`. Give one to every option, so the labels line up.
+   */
+  leading?: ReactNode;
   disabled?: boolean;
 };
 
@@ -458,6 +464,8 @@ export function Combobox({
   // The wrapped label is a visual layer over the real input, which keeps the name, the value, focus and the keyboard. It is
   // shown only at rest: while the list is open or the text is being edited, the input is the single editable line.
   const wrapped = wrapValue && !open && typed === null && selectedLabel !== "";
+  // The face belongs to the chosen label: it goes while the box shows typed text instead.
+  const valueLeading = typed === null ? selected?.leading : undefined;
   const showClear = clearable && value !== null && !control.disabled && !readOnly;
   // Only a list that is on screen counts as expanded: an empty or loading popup holds a message, not options.
   const expanded = open && visible.length > 0;
@@ -513,6 +521,11 @@ export function Combobox({
                   if (!option.disabled && !isActive) setHighlighted(option.value);
                 }}
               >
+                {option.leading ? (
+                  <span className={styles.optionLeading} aria-hidden="true">
+                    {option.leading}
+                  </span>
+                ) : null}
                 <span className={styles.optionText}>
                   <span className={styles.optionLabel}>{option.label}</span>
                   {option.description ? (
@@ -559,6 +572,20 @@ export function Combobox({
             : undefined
         }
       >
+        {valueLeading ? (
+          // Part of the box for the pointer only: a press acts on the input, which owns focus and the keyboard.
+          <span
+            className={styles.valueLeading}
+            aria-hidden="true"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => {
+              input.current?.focus();
+              input.current?.click();
+            }}
+          >
+            {valueLeading}
+          </span>
+        ) : null}
         <input
           autoComplete="off"
           {...rest}
