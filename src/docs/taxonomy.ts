@@ -231,6 +231,11 @@ export const ENTRIES: Entry[] = [
     "Data display",
     "A person or organisation as an image with an initials fallback on a quiet tint, plus a small overlapping group.",
   ),
+  c(
+    "Thumbnail",
+    "Data display",
+    "A square picture of a thing: a photo or a consumer-supplied icon on a tinted ground, in a reserved box.",
+  ),
   c("Badge", "Data display", "A short status or count label in a semantic tone."),
   c(
     "Board",

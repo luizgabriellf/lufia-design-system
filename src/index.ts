@@ -82,6 +82,7 @@ export * from "./components/TableToolbar";
 export * from "./components/Tabs";
 export * from "./components/Textarea";
 export * from "./components/TextInput";
+export * from "./components/Thumbnail";
 export * from "./components/Toast";
 export * from "./components/Tooltip";
 export * from "./components/Tour";

@@ -1,0 +1,101 @@
+/* Theming hooks, all optional: --lufia-thumbnail-radius. The five tints are the semantic status and accent pairs, so each
+   one already passes contrast in every theme and mode. */
+.root {
+  --thumb-size: 2.5rem;
+  --thumb-bg: var(--lufia-color-status-neutral-bg);
+  --thumb-fg: var(--lufia-color-status-neutral-fg);
+
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  inline-size: var(--thumb-size);
+  block-size: var(--thumb-size);
+  box-sizing: border-box;
+  vertical-align: middle;
+}
+
+.root[data-size="xs"] {
+  --thumb-size: 1.5rem;
+}
+
+.root[data-size="sm"] {
+  --thumb-size: 2rem;
+}
+
+.root[data-size="lg"] {
+  --thumb-size: 3rem;
+}
+
+.root[data-size="xl"] {
+  --thumb-size: 4rem;
+}
+
+.root[data-tint="accent"] {
+  --thumb-bg: var(--lufia-color-accent-subtle);
+  --thumb-fg: var(--lufia-color-text-accent);
+}
+
+.root[data-tint="success"] {
+  --thumb-bg: var(--lufia-color-status-success-bg);
+  --thumb-fg: var(--lufia-color-status-success-fg);
+}
+
+.root[data-tint="warning"] {
+  --thumb-bg: var(--lufia-color-status-warning-bg);
+  --thumb-fg: var(--lufia-color-status-warning-fg);
+}
+
+.root[data-tint="ai"] {
+  --thumb-bg: var(--lufia-color-status-ai-bg);
+  --thumb-fg: var(--lufia-color-status-ai-fg);
+}
+
+.face {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: var(--lufia-thumbnail-radius, var(--lufia-radius-md));
+  background-color: var(--lufia-color-bg-surface);
+  background-image: linear-gradient(var(--thumb-bg), var(--thumb-bg));
+  color: var(--thumb-fg);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--thumb-size) * 0.5);
+  line-height: 0;
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.root[data-fit="contain"] .image {
+  object-fit: contain;
+}
+
+.badge {
+  position: absolute;
+  inset-block-end: calc(var(--thumb-size) * -0.08);
+  inset-inline-end: calc(var(--thumb-size) * -0.08);
+  display: inline-flex;
+  line-height: 0;
+}
+
+@media (forced-colors: active) {
+  .face {
+    border: var(--lufia-border-width-thin) solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+}
