@@ -1945,6 +1945,45 @@ test.describe("combobox result cap", () => {
 });
 
 test.describe("combobox wrapped value", () => {
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`under forced colors the label shows once and the focus and the typed text stay visible (${colorScheme})`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ forcedColors: "active", colorScheme });
+      await openStory(page, "components-forms-combobox--wrapped-value", "default", colorScheme);
+      // Not by role: the input is hidden for a moment below, and a hidden element has none.
+      const input = page.locator('input[role="combobox"]');
+      const wrapped = page.locator("[data-wrapped]");
+      const outline = () =>
+        input.evaluate((el) => {
+          const style = getComputedStyle(el.parentElement!);
+          return { style: style.outlineStyle, width: parseFloat(style.outlineWidth) };
+        });
+
+      // The input under the label paints nothing: the box looks the same without it.
+      const shown = await wrapped.screenshot();
+      await input.evaluate((el) => (el.style.visibility = "hidden"));
+      expect((await wrapped.screenshot()).equals(shown)).toBe(true);
+      await input.evaluate((el) => (el.style.visibility = ""));
+
+      await input.focus();
+      await expect(wrapped).toHaveCount(1);
+      expect(await outline()).toEqual({ style: "solid", width: 2 });
+
+      await page.keyboard.type("L");
+      await expect(wrapped).toHaveCount(0);
+      await expect(input).toHaveValue("L");
+      const typed = await input.evaluate((el) => {
+        const { opacity, color, caretColor } = getComputedStyle(el);
+        return { opacity, color, caretColor };
+      });
+      expect(typed.opacity).toBe("1");
+      expect(typed.color).not.toBe("rgba(0, 0, 0, 0)");
+      expect(typed.caretColor).not.toBe("rgba(0, 0, 0, 0)");
+      expect(await outline()).toEqual({ style: "solid", width: 2 });
+    });
+  }
+
   test("a long chosen label wraps at 320px, grows the box and keeps the controls on the first line", async ({
     page,
   }) => {

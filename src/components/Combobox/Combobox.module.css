@@ -320,6 +320,12 @@
     color: HighlightText;
     background: Highlight;
   }
+
+  /* The system colours override the transparent text of the input under a wrapped label, which then showed twice. The box,
+     not the input, draws the focus ring, and typing or opening the list unwraps the label and brings the input back. */
+  .box[data-wrapped] .native {
+    opacity: 0;
+  }
 }
 
 /*
