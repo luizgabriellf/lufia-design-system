@@ -2599,10 +2599,10 @@
             },
             {
               "name": "tint",
-              "type": "\"neutral\" | \"success\" | \"warning\" | \"accent\" | \"ai\"",
+              "type": "\"neutral\" | \"success\" | \"warning\" | \"1\" | \"2\" | \"3\" | \"4\" | \"accent\" | \"ai\"",
               "required": false,
               "default": null,
-              "description": "Which of the five quiet tints the initials sit on. By default it is chosen from `tintKey` (or `name`), so one record always has the same colour. Set it only to force one."
+              "description": "Which of the five quiet tints the initials sit on. By default it is chosen from `tintKey` (or `name`), so one record always has the same colour. Set it only to force one: `\"1\"` to `\"4\"` are the four hues of the theme's `--lufia-color-identity-*` tokens and `neutral` is the plain one. `accent`, `success`, `warning` and `ai` are former names of `\"1\"` to `\"4\"`; they carry no status, so use the numbers."
             },
             {
               "name": "tintKey",
@@ -2713,14 +2713,14 @@
           "name": "AvatarTint",
           "kind": "type",
           "description": "",
-          "definition": "\"neutral\" | \"success\" | \"warning\" | \"accent\" | \"ai\""
+          "definition": "\"neutral\" | \"success\" | \"warning\" | \"1\" | \"2\" | \"3\" | \"4\" | \"accent\" | \"ai\""
         }
       ],
       "aliases": {
         "AvatarGroupProps": "Omit<HTMLAttributes<HTMLDivElement>, \"children\"> & { label: string; children: ReactNode; size?: FaceSize | undefined; max?: number | undefined; overflowLabel?: ((hidden: number) => string) | undefined; }",
         "AvatarShape": "\"circle\" | \"square\"",
         "AvatarSize": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\"",
-        "AvatarTint": "\"neutral\" | \"success\" | \"warning\" | \"accent\" | \"ai\""
+        "AvatarTint": "\"neutral\" | \"success\" | \"warning\" | \"1\" | \"2\" | \"3\" | \"4\" | \"accent\" | \"ai\""
       },
       "story": {
         "docsId": "components-data-display-avatar--docs",
@@ -2826,6 +2826,17 @@
         "--lufia-border-width-thin",
         "--lufia-color-accent-subtle",
         "--lufia-color-bg-surface",
+        "--lufia-color-identity-",
+        "--lufia-color-identity-1-bg",
+        "--lufia-color-identity-1-fg",
+        "--lufia-color-identity-2-bg",
+        "--lufia-color-identity-2-fg",
+        "--lufia-color-identity-3-bg",
+        "--lufia-color-identity-3-fg",
+        "--lufia-color-identity-4-bg",
+        "--lufia-color-identity-4-fg",
+        "--lufia-color-identity-neutral-bg",
+        "--lufia-color-identity-neutral-fg",
         "--lufia-color-status-ai-bg",
         "--lufia-color-status-ai-fg",
         "--lufia-color-status-neutral-bg",
@@ -6754,7 +6765,7 @@
           "name": "ComboboxOption",
           "kind": "type",
           "description": "",
-          "definition": "{ value: string; label: string; description?: string | undefined; disabled?: boolean | undefined; }"
+          "definition": "{ value: string; label: string; description?: string | undefined; leading?: ReactNode; disabled?: boolean | undefined; }"
         },
         {
           "name": "ComboboxProps",
@@ -6764,7 +6775,7 @@
         }
       ],
       "aliases": {
-        "ComboboxOption": "{ value: string; label: string; description?: string | undefined; disabled?: boolean | undefined; }"
+        "ComboboxOption": "{ value: string; label: string; description?: string | undefined; leading?: ReactNode; disabled?: boolean | undefined; }"
       },
       "story": {
         "docsId": "components-forms-combobox--docs",
@@ -6862,6 +6873,18 @@
             "id": "components-forms-combobox--right-to-left"
           },
           {
+            "export": "WithLeading",
+            "id": "components-forms-combobox--with-leading"
+          },
+          {
+            "export": "WithLeadingClosed",
+            "id": "components-forms-combobox--with-leading-closed"
+          },
+          {
+            "export": "WithLeadingPhone320",
+            "id": "components-forms-combobox--with-leading-phone-320"
+          },
+          {
             "export": "AllThemes",
             "id": "components-forms-combobox--all-themes"
           }
@@ -6934,6 +6957,7 @@
           "Option ids come from their `value` and do not change between renders, so assistive technology keeps its place when the list updates.",
           "A visually hidden status region announces the empty and loading texts, and the result count when you pass `resultsLabel`.",
           "A list that is empty or loading is not \"expanded\": there is nothing to point `aria-controls` at, so the message lives in the status region only.",
+          "The `leading` face of an option is `aria-hidden`: the option's name is its label and description, as without one.",
           "The highlighted option is shown with a fill and a bar on its start edge, and in forced-colors with the system highlight.",
           "A `required` combobox is invalid until an option is chosen, whatever text is typed: the browser refuses to submit, focuses the box and shows its own message (or `requiredMessage`). It also carries `aria-required`.",
           "A form `reset` returns it to `defaultValue`.",
@@ -15408,7 +15432,7 @@
         {
           "name": "PageHeader",
           "kind": "component",
-          "description": "The top of a page: an optional eyebrow, the title as a heading, a description, and the page's actions. `density=\"compact\"` gets a work page to its content sooner.",
+          "description": "The top of a page: an optional eyebrow, the title as a heading, a description, the page's actions, and a `leading` face. `density=\"compact\"` gets a work page to its content sooner.",
           "props": [
             {
               "name": "eyebrow",
@@ -15423,6 +15447,13 @@
               "required": true,
               "default": null,
               "description": "The page heading, rendered at `headingLevel`."
+            },
+            {
+              "name": "leading",
+              "type": "ReactNode",
+              "required": false,
+              "default": null,
+              "description": "Decorative slot beside the title: an `Avatar`, a `Thumbnail` or an icon for the record the page is about. Hidden from assistive technology and outside the heading, so the `title` must name the record. It sits level with the top of the text, or centred on it when the text is shorter. Under 40rem the description moves below it and takes the full width. `lg` (48px) suits `density=\"compact\"`, `xl` (64px) the default."
             },
             {
               "name": "headingLevel",
@@ -15478,13 +15509,12 @@
           "name": "PageHeaderProps",
           "kind": "type",
           "description": "",
-          "definition": "Omit<HTMLAttributes<HTMLElement>, \"title\"> & { eyebrow?: ReactNode; title: ReactNode; headingLevel?: 5 | 2 | 3 | 4 | 6 | 1 | undefined; description?: ReactNode; actions?: ReactNode; density?: PageHeaderDensity | undefined; narrowDescription?: PageHeaderNarrowDescription | undefined; }"
+          "definition": null
         }
       ],
       "aliases": {
         "PageHeaderDensity": "\"comfortable\" | \"compact\"",
-        "PageHeaderNarrowDescription": "\"show\" | \"clamp\" | \"hide\"",
-        "PageHeaderProps": "Omit<HTMLAttributes<HTMLElement>, \"title\"> & { eyebrow?: ReactNode; title: ReactNode; headingLevel?: 5 | 2 | 3 | 4 | 6 | 1 | undefined; description?: ReactNode; actions?: ReactNode; density?: PageHeaderDensity | undefined; narrowDescription?: PageHeaderNarrowDescription | undefined; }"
+        "PageHeaderNarrowDescription": "\"show\" | \"clamp\" | \"hide\""
       },
       "story": {
         "docsId": "components-navigation-pageheader--docs",
@@ -15560,6 +15590,38 @@
           {
             "export": "CompactAllThemes",
             "id": "components-navigation-pageheader--compact-all-themes"
+          },
+          {
+            "export": "CompactThemedByTokens",
+            "id": "components-navigation-pageheader--compact-themed-by-tokens"
+          },
+          {
+            "export": "WithLeading",
+            "id": "components-navigation-pageheader--with-leading"
+          },
+          {
+            "export": "WithLeadingTitleOnly",
+            "id": "components-navigation-pageheader--with-leading-title-only"
+          },
+          {
+            "export": "WithLeadingCompact",
+            "id": "components-navigation-pageheader--with-leading-compact"
+          },
+          {
+            "export": "WithLeadingPhone320",
+            "id": "components-navigation-pageheader--with-leading-phone-320"
+          },
+          {
+            "export": "WithLeadingCompactPhone390",
+            "id": "components-navigation-pageheader--with-leading-compact-phone-390"
+          },
+          {
+            "export": "WithLeadingLongText",
+            "id": "components-navigation-pageheader--with-leading-long-text"
+          },
+          {
+            "export": "WithLeadingRightToLeft",
+            "id": "components-navigation-pageheader--with-leading-right-to-left"
           }
         ]
       },
@@ -15586,6 +15648,7 @@
         "keyboardNotes": "The header is not interactive. Its actions follow the keyboard behaviour of the controls you pass.",
         "notes": [
           "The title is a real heading. A page should have one level 1; use `headingLevel` for secondary headers so the outline stays in order.",
+          "The `leading` slot is decorative: it is hidden from assistive technology and sits outside the heading, so it never changes the heading's name. The title must name the record.",
           "The eyebrow is a paragraph above the heading, not part of its name.",
           "Text contrast is checked in every theme. At 320px the title wraps instead of overflowing."
         ]
@@ -15611,6 +15674,7 @@
         "--lufia-font-weight-bold",
         "--lufia-font-weight-semibold",
         "--lufia-letter-spacing-wide",
+        "--lufia-page-header-compact-title-size",
         "--lufia-page-header-eyebrow-color",
         "--lufia-page-header-eyebrow-dash-gap",
         "--lufia-page-header-eyebrow-dash-size",
@@ -15623,6 +15687,7 @@
         "--lufia-page-header-title-size",
         "--lufia-page-header-title-tracking",
         "--lufia-space-2",
+        "--lufia-space-3",
         "--lufia-space-4"
       ]
     },
@@ -23431,6 +23496,13 @@
               "description": "A muted, regular-weight line under the cell's content: a description or an identifier under a `primary` name. In a cell with `href` or `onActivate` it is inside the control, so the whole block stays clickable and, without `activateLabel`, is part of the control's name. In card mode it stays under the value."
             },
             {
+              "name": "leading",
+              "type": "ReactNode",
+              "required": false,
+              "default": null,
+              "description": "Decorative slot before the cell's text: an `Avatar`, a `Thumbnail` or an icon, centred on the first line. Hidden from assistive technology, so the text must name the record; with `href` or `onActivate` it is inside the control. In table layout the text (and the `description`) then stays on one line and is cut with an ellipsis when the column is short of room, down to 6rem, and the face keeps its size; string children carry the whole text as a `title`. In card mode the text wraps as in any other cell. Use `xs` (24px) or `sm` (32px). Not for an `actions` or `numeric` cell."
+            },
+            {
               "name": "after",
               "type": "ReactNode",
               "required": false,
@@ -23929,6 +24001,18 @@
           {
             "export": "CardCellContentAndActions",
             "id": "components-data-display-table--card-cell-content-and-actions"
+          },
+          {
+            "export": "LeadingFaces",
+            "id": "components-data-display-table--leading-faces"
+          },
+          {
+            "export": "LeadingFacesPhone320",
+            "id": "components-data-display-table--leading-faces-phone-320"
+          },
+          {
+            "export": "LeadingFacesRightToLeft",
+            "id": "components-data-display-table--leading-faces-right-to-left"
           }
         ]
       },
@@ -25019,10 +25103,10 @@
             },
             {
               "name": "tint",
-              "type": "\"neutral\" | \"success\" | \"warning\" | \"accent\" | \"ai\"",
+              "type": "\"neutral\" | \"success\" | \"warning\" | \"1\" | \"2\" | \"3\" | \"4\" | \"accent\" | \"ai\"",
               "required": false,
               "default": null,
-              "description": "Which of the five quiet tints the ground takes. Default `neutral`. With `tintKey` the tint is chosen from the key instead; an explicit `tint` wins over both."
+              "description": "Which of the five quiet tints the ground takes. Default `neutral`. With `tintKey` the tint is chosen from the key instead; an explicit `tint` wins over both. `\"1\"` to `\"4\"` are the four hues of the theme's `--lufia-color-identity-*` tokens; `accent`, `success`, `warning` and `ai` are former names of them and carry no status."
             },
             {
               "name": "tintKey",
@@ -25077,13 +25161,13 @@
           "name": "ThumbnailTint",
           "kind": "type",
           "description": "",
-          "definition": "\"neutral\" | \"success\" | \"warning\" | \"accent\" | \"ai\""
+          "definition": "\"neutral\" | \"success\" | \"warning\" | \"1\" | \"2\" | \"3\" | \"4\" | \"accent\" | \"ai\""
         }
       ],
       "aliases": {
         "ThumbnailFit": "\"cover\" | \"contain\"",
         "ThumbnailSize": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\"",
-        "ThumbnailTint": "\"neutral\" | \"success\" | \"warning\" | \"accent\" | \"ai\""
+        "ThumbnailTint": "\"neutral\" | \"success\" | \"warning\" | \"1\" | \"2\" | \"3\" | \"4\" | \"accent\" | \"ai\""
       },
       "story": {
         "docsId": "components-data-display-thumbnail--docs",
@@ -25180,6 +25264,17 @@
         "--lufia-border-width-thin",
         "--lufia-color-accent-subtle",
         "--lufia-color-bg-surface",
+        "--lufia-color-identity-",
+        "--lufia-color-identity-1-bg",
+        "--lufia-color-identity-1-fg",
+        "--lufia-color-identity-2-bg",
+        "--lufia-color-identity-2-fg",
+        "--lufia-color-identity-3-bg",
+        "--lufia-color-identity-3-fg",
+        "--lufia-color-identity-4-bg",
+        "--lufia-color-identity-4-fg",
+        "--lufia-color-identity-neutral-bg",
+        "--lufia-color-identity-neutral-fg",
         "--lufia-color-status-ai-bg",
         "--lufia-color-status-ai-fg",
         "--lufia-color-status-neutral-bg",

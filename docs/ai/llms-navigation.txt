@@ -784,6 +784,7 @@ The top of a page: an optional eyebrow, the title as a heading, a description, a
 | --- | --- | --- | --- | --- |
 | `eyebrow` | `ReactNode` | no |  | Small line above the title: the section or the parent record. |
 | `title` | `ReactNode` | yes |  | The page heading, rendered at `headingLevel`. |
+| `leading` | `ReactNode` | no |  | Decorative slot beside the title: an `Avatar`, a `Thumbnail` or an icon for the record the page is about. Hidden from assistive technology and outside the heading, so the `title` must name the record. It sits level with the top of the text, or centred on it when the text is shorter. Under 40rem the description moves below it and takes the full width. `lg` (48px) suits `density="compact"`, `xl` (64px) the default. |
 | `headingLevel` | `5 \| 2 \| 3 \| 4 \| 6 \| 1` | no | `1` | Heading level of `title`. Defaults to 1: a page has one. |
 | `description` | `ReactNode` | no |  | A sentence under the title that says what the page is for. |
 | `actions` | `ReactNode` | no |  | Page-level actions, usually a `PageActions`. They wrap under the text on narrow screens. |
@@ -796,7 +797,6 @@ Other native element attributes pass through to the root element.
 
 - `PageHeaderDensity`: `"comfortable" | "compact"`
 - `PageHeaderNarrowDescription`: `"show" | "clamp" | "hide"`
-- `PageHeaderProps`: `Omit<HTMLAttributes<HTMLElement>, "title"> & { eyebrow?: ReactNode; title: ReactNode; headingLevel?: 5 | 2 | 3 | 4 | 6 | 1 | undefined; description?: ReactNode; actions?: ReactNode; density?: PageHeaderDensity | undefined; narrowDescription?: PageHeaderNarrowDescription | undefined; }`
 
 ### Example
 
@@ -819,6 +819,7 @@ No keyboard interaction of its own.
 The header is not interactive. Its actions follow the keyboard behaviour of the controls you pass.
 
 - The title is a real heading. A page should have one level 1; use `headingLevel` for secondary headers so the outline stays in order.
+- The `leading` slot is decorative: it is hidden from assistive technology and sits outside the heading, so it never changes the heading's name. The title must name the record.
 - The eyebrow is a paragraph above the heading, not part of its name.
 - Text contrast is checked in every theme. At 320px the title wraps instead of overflowing.
 
@@ -828,7 +829,7 @@ Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion com
 
 ### Tokens
 
-Reads these semantic tokens: `--lufia-border-width-thin`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-subtle`, `--lufia-font-family-display`, `--lufia-font-family-mono`, `--lufia-font-line-height-normal`, `--lufia-font-line-height-tight`, `--lufia-font-size-2xl`, `--lufia-font-size-3xl`, `--lufia-font-size-sm`, `--lufia-font-size-xl`, `--lufia-font-size-xs`, `--lufia-font-weight-bold`, `--lufia-font-weight-semibold`, `--lufia-letter-spacing-wide`, `--lufia-page-header-eyebrow-color`, `--lufia-page-header-eyebrow-dash-gap`, `--lufia-page-header-eyebrow-dash-size`, `--lufia-page-header-eyebrow-dash-thickness`, `--lufia-page-header-eyebrow-font-family`, `--lufia-page-header-eyebrow-size`, `--lufia-page-header-eyebrow-tracking`, `--lufia-page-header-eyebrow-transform`, `--lufia-page-header-eyebrow-weight`, `--lufia-page-header-title-size`, `--lufia-page-header-title-tracking`, `--lufia-space-2`, `--lufia-space-4`.
+Reads these semantic tokens: `--lufia-border-width-thin`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-subtle`, `--lufia-font-family-display`, `--lufia-font-family-mono`, `--lufia-font-line-height-normal`, `--lufia-font-line-height-tight`, `--lufia-font-size-2xl`, `--lufia-font-size-3xl`, `--lufia-font-size-sm`, `--lufia-font-size-xl`, `--lufia-font-size-xs`, `--lufia-font-weight-bold`, `--lufia-font-weight-semibold`, `--lufia-letter-spacing-wide`, `--lufia-page-header-compact-title-size`, `--lufia-page-header-eyebrow-color`, `--lufia-page-header-eyebrow-dash-gap`, `--lufia-page-header-eyebrow-dash-size`, `--lufia-page-header-eyebrow-dash-thickness`, `--lufia-page-header-eyebrow-font-family`, `--lufia-page-header-eyebrow-size`, `--lufia-page-header-eyebrow-tracking`, `--lufia-page-header-eyebrow-transform`, `--lufia-page-header-eyebrow-weight`, `--lufia-page-header-title-size`, `--lufia-page-header-title-tracking`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`.
 
 ### Content guidelines
 
@@ -855,6 +856,14 @@ primary action in `actions`.
 - `components-navigation-pageheader--compact-hidden-description`
 - `components-navigation-pageheader--compact-right-to-left`
 - `components-navigation-pageheader--compact-all-themes`
+- `components-navigation-pageheader--compact-themed-by-tokens`
+- `components-navigation-pageheader--with-leading`
+- `components-navigation-pageheader--with-leading-title-only`
+- `components-navigation-pageheader--with-leading-compact`
+- `components-navigation-pageheader--with-leading-phone-320`
+- `components-navigation-pageheader--with-leading-compact-phone-390`
+- `components-navigation-pageheader--with-leading-long-text`
+- `components-navigation-pageheader--with-leading-right-to-left`
 
 ## Pagination
 

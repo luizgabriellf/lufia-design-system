@@ -42,7 +42,7 @@ A face for a person or an organisation: an image that falls back to initials on 
 | `src` | `string` | no |  | Image URL. While it loads, and if it fails, the initials show instead. |
 | `size` | `"sm" \| "md" \| "lg" \| "xs" \| "xl"` | no |  | `xs` 24px, `sm` 32px, `md` 40px (default), `lg` 48px, `xl` 64px. Inside an `AvatarGroup` the default is the group's `size`. |
 | `shape` | `"circle" \| "square"` | no | `"circle"` | `circle` (default) suits a person; `square` (rounded corners) suits an organisation. |
-| `tint` | `"neutral" \| "success" \| "warning" \| "accent" \| "ai"` | no |  | Which of the five quiet tints the initials sit on. By default it is chosen from `tintKey` (or `name`), so one record always has the same colour. Set it only to force one. |
+| `tint` | `"neutral" \| "success" \| "warning" \| "1" \| "2" \| "3" \| "4" \| "accent" \| "ai"` | no |  | Which of the five quiet tints the initials sit on. By default it is chosen from `tintKey` (or `name`), so one record always has the same colour. Set it only to force one: `"1"` to `"4"` are the four hues of the theme's `--lufia-color-identity-*` tokens and `neutral` is the plain one. `accent`, `success`, `warning` and `ai` are former names of `"1"` to `"4"`; they carry no status, so use the numbers. |
 | `tintKey` | `string` | no |  | What the tint is chosen from. Pass a stable id so a renamed record keeps its colour. Defaults to `name`. |
 | `decorative` | `boolean` | no | `true` | Default `true`: the avatar is hidden from assistive technology, for when the name is printed beside it. Set `false` when the avatar stands alone: it then becomes an image named `name`. |
 | `badge` | `ReactNode` | no |  | A small mark on the bottom end corner, such as a `StatusIcon`. It is not hidden from assistive technology, so give it its own text: a state must never rest on colour alone. |
@@ -68,7 +68,7 @@ Other native element attributes pass through to the root element.
 - `AvatarGroupProps`: `Omit<HTMLAttributes<HTMLDivElement>, "children"> & { label: string; children: ReactNode; size?: FaceSize | undefined; max?: number | undefined; overflowLabel?: ((hidden: number) => string) | undefined; }`
 - `AvatarShape`: `"circle" | "square"`
 - `AvatarSize`: `"sm" | "md" | "lg" | "xs" | "xl"`
-- `AvatarTint`: `"neutral" | "success" | "warning" | "accent" | "ai"`
+- `AvatarTint`: `"neutral" | "success" | "warning" | "1" | "2" | "3" | "4" | "accent" | "ai"`
 
 ## Example
 
@@ -106,7 +106,7 @@ Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion com
 
 ## Tokens
 
-Reads these semantic tokens: `--lufia-avatar-radius`, `--lufia-avatar-ring-color`, `--lufia-avatar-ring-width`, `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-status-ai-bg`, `--lufia-color-status-ai-fg`, `--lufia-color-status-neutral-bg`, `--lufia-color-status-neutral-fg`, `--lufia-color-status-success-bg`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-fg`, `--lufia-color-text-accent`, `--lufia-font-family-body`, `--lufia-font-numeric-tabular`, `--lufia-font-weight-semibold`, `--lufia-radius-full`, `--lufia-radius-md`.
+Reads these semantic tokens: `--lufia-avatar-radius`, `--lufia-avatar-ring-color`, `--lufia-avatar-ring-width`, `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-identity-`, `--lufia-color-identity-1-bg`, `--lufia-color-identity-1-fg`, `--lufia-color-identity-2-bg`, `--lufia-color-identity-2-fg`, `--lufia-color-identity-3-bg`, `--lufia-color-identity-3-fg`, `--lufia-color-identity-4-bg`, `--lufia-color-identity-4-fg`, `--lufia-color-identity-neutral-bg`, `--lufia-color-identity-neutral-fg`, `--lufia-color-status-ai-bg`, `--lufia-color-status-ai-fg`, `--lufia-color-status-neutral-bg`, `--lufia-color-status-neutral-fg`, `--lufia-color-status-success-bg`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-fg`, `--lufia-color-text-accent`, `--lufia-font-family-body`, `--lufia-font-numeric-tabular`, `--lufia-font-weight-semibold`, `--lufia-radius-full`, `--lufia-radius-md`.
 
 ## Content guidelines
 

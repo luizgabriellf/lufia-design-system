@@ -57,7 +57,7 @@ Shared UI comes from `@lufia/design-system`. Use a component listed here before 
 - AppShell: groups* labels* currentPath isActive brand context +35 | also MobileFloatBar MobileFloatBarButton MobileFloatBarSeparator +13
 - FilterLinks: label* items* value layout
 - NavRow: title* description meta badge icon href +2
-- PageHeader: title* eyebrow headingLevel description actions density +1
+- PageHeader: title* eyebrow leading headingLevel description actions +2
 - Pagination: page* onPageChange* labels* totalPages hasNext total +7
 - PeerNav: label* items* value defaultValue onValueChange layout +5
 - SectionHeader: title* headingLevel description actions titleId
