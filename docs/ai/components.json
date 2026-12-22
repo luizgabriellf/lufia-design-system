@@ -2825,6 +2825,7 @@
         "--lufia-border-width-thick",
         "--lufia-border-width-thin",
         "--lufia-color-accent-subtle",
+        "--lufia-color-bg-canvas",
         "--lufia-color-bg-surface",
         "--lufia-color-identity-",
         "--lufia-color-identity-1-bg",
@@ -25263,6 +25264,7 @@
       "tokens": [
         "--lufia-border-width-thin",
         "--lufia-color-accent-subtle",
+        "--lufia-color-bg-canvas",
         "--lufia-color-bg-surface",
         "--lufia-color-identity-",
         "--lufia-color-identity-1-bg",

@@ -52,7 +52,9 @@
   --avatar-fg: var(--lufia-color-identity-4-fg, var(--lufia-color-status-ai-fg));
 }
 
-/* The tint is translucent in some themes: it is painted over the surface so overlapping faces never show through. */
+/* The tint and, in dark modes, the surface colour are translucent, so both are painted over the canvas colour, which is
+   opaque: nothing under a face (another face of a group, a highlighted row) shows through it. The ring is backed the same
+   way. */
 .face {
   position: relative;
   display: flex;
@@ -62,10 +64,13 @@
   inline-size: 100%;
   block-size: 100%;
   border-radius: var(--lufia-radius-full);
-  background-color: var(--lufia-color-bg-surface);
-  background-image: linear-gradient(var(--avatar-bg), var(--avatar-bg));
-  box-shadow: 0 0 0 var(--lufia-avatar-ring-width, 0)
-    var(--lufia-avatar-ring-color, var(--lufia-color-bg-surface));
+  background-color: var(--lufia-color-bg-canvas);
+  background-image:
+    linear-gradient(var(--avatar-bg), var(--avatar-bg)),
+    linear-gradient(var(--lufia-color-bg-surface), var(--lufia-color-bg-surface));
+  box-shadow:
+    0 0 0 var(--lufia-avatar-ring-width, 0) var(--lufia-avatar-ring-color, var(--lufia-color-bg-surface)),
+    0 0 0 var(--lufia-avatar-ring-width, 0) var(--lufia-color-bg-canvas);
   color: var(--avatar-fg);
   user-select: none;
 }
@@ -152,10 +157,13 @@
   block-size: var(--avatar-size);
   box-sizing: border-box;
   border-radius: var(--lufia-radius-full);
-  background-color: var(--lufia-color-bg-surface);
-  background-image: linear-gradient(var(--avatar-bg), var(--avatar-bg));
-  box-shadow: 0 0 0 var(--lufia-avatar-ring-width, 0)
-    var(--lufia-avatar-ring-color, var(--lufia-color-bg-surface));
+  background-color: var(--lufia-color-bg-canvas);
+  background-image:
+    linear-gradient(var(--avatar-bg), var(--avatar-bg)),
+    linear-gradient(var(--lufia-color-bg-surface), var(--lufia-color-bg-surface));
+  box-shadow:
+    0 0 0 var(--lufia-avatar-ring-width, 0) var(--lufia-avatar-ring-color, var(--lufia-color-bg-surface)),
+    0 0 0 var(--lufia-avatar-ring-width, 0) var(--lufia-color-bg-canvas);
   color: var(--lufia-color-identity-neutral-fg, var(--lufia-color-status-neutral-fg));
   font-size: max(0.625rem, calc(var(--avatar-size) * 0.36));
   font-variant-numeric: var(--lufia-font-numeric-tabular);

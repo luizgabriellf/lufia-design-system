@@ -51,6 +51,8 @@
   --thumb-fg: var(--lufia-color-identity-4-fg, var(--lufia-color-status-ai-fg));
 }
 
+/* The tint and, in dark modes, the surface colour are translucent, so both are painted over the opaque canvas colour: a
+   coloured row under the thumbnail does not show through it. */
 .face {
   position: relative;
   display: flex;
@@ -60,8 +62,10 @@
   inline-size: 100%;
   block-size: 100%;
   border-radius: var(--lufia-thumbnail-radius, var(--lufia-radius-md));
-  background-color: var(--lufia-color-bg-surface);
-  background-image: linear-gradient(var(--thumb-bg), var(--thumb-bg));
+  background-color: var(--lufia-color-bg-canvas);
+  background-image:
+    linear-gradient(var(--thumb-bg), var(--thumb-bg)),
+    linear-gradient(var(--lufia-color-bg-surface), var(--lufia-color-bg-surface));
   color: var(--thumb-fg);
 }
 

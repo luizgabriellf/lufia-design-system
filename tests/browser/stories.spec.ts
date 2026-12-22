@@ -5720,6 +5720,45 @@ test.describe("avatar and thumbnail", () => {
   });
 });
 
+test.describe("faces are opaque", () => {
+  for (const mode of ["light", "dark"] as const) {
+    test(`a face of a group hides the one it overlaps (${mode})`, async ({ page }) => {
+      await openStory(page, "components-data-display-avatar--group", "default", mode);
+      const faces = page.getByRole("group").nth(1).locator("[data-tint]");
+      const second = (await faces.nth(1).boundingBox())!;
+      // The start of the second face, where it lies on the first (a fifth of 32px), at mid height and inside its edge.
+      const clip = { x: second.x + 1, y: second.y + second.height / 2 - 2, width: 4, height: 4 };
+      const over = await page.screenshot({ clip });
+      await faces.nth(0).evaluate((face) => (face.style.visibility = "hidden"));
+      expect((await page.screenshot({ clip })).equals(over)).toBe(true);
+    });
+
+    test(`the row under an avatar or a thumbnail does not tint it (${mode})`, async ({ page }) => {
+      for (const id of ["avatar", "thumbnail"]) {
+        await openStory(page, `components-data-display-${id}--tints`, "default", mode);
+        const faces = page.locator("[data-tint]");
+        await expect(faces).toHaveCount(5);
+        // A strip near the top, inside the shape and clear of the initials or the icon.
+        const strips = async () => {
+          const shots: Buffer[] = [];
+          for (const face of await faces.all()) {
+            const box = (await face.boundingBox())!;
+            shots.push(
+              await page.screenshot({
+                clip: { x: box.x + box.width / 2 - 2, y: box.y + 3, width: 4, height: 4 },
+              }),
+            );
+          }
+          return shots;
+        };
+        const before = await strips();
+        await faces.first().evaluate((face) => (face.parentElement!.style.background = "rgb(255 0 0)"));
+        (await strips()).forEach((shot, index) => expect(shot.equals(before[index]!)).toBe(true));
+      }
+    });
+  }
+});
+
 test.describe("leading faces", () => {
   const pageWidens = (page: Page) =>
     page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);

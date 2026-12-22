@@ -158,7 +158,7 @@
   {
     "name": "Thumbnail",
     "path": "dist/components/Thumbnail/**/*.{js,css}",
-    "limit": "1.6 kB",
+    "limit": "1.8 kB",
     "gzip": true
   }
 ]
