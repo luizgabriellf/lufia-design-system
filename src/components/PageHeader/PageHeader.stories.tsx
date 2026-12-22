@@ -1,7 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ThemeMatrix } from "../../docs/ThemeMatrix";
 import { PlusIcon } from "../../docs/demo";
+import { Avatar } from "../Avatar";
 import { Button } from "../Button";
+import { FileTextIcon } from "../Icon/icons";
+import { Thumbnail } from "../Thumbnail";
 import { PageHeader } from "./PageHeader";
 
 const actions = (
@@ -148,4 +151,49 @@ export const CompactThemedByTokens: Story = {
       ))}
     </>
   ),
+};
+
+/** `leading` puts a face beside the title. It is decorative: the title names the record. */
+export const WithLeading: Story = {
+  args: {
+    eyebrow: "People",
+    title: "Ada Lovelace",
+    description: "Analyst, joined March 2021. Works with the reporting and planning teams.",
+    leading: <Avatar name="Ada Lovelace" size="xl" />,
+    actions: <Button>Edit</Button>,
+  },
+};
+/** A text shorter than the face is centred on it. */
+export const WithLeadingTitleOnly: Story = {
+  args: { ...WithLeading.args, eyebrow: undefined, description: undefined },
+};
+export const WithLeadingCompact: Story = {
+  args: { ...WithLeading.args, density: "compact", leading: <Avatar name="Ada Lovelace" size="lg" /> },
+};
+/** On a phone the description takes the full width under the face. */
+export const WithLeadingPhone320: Story = {
+  args: WithLeading.args,
+  globals: { viewport: { value: "w320", isRotated: false } },
+};
+export const WithLeadingCompactPhone390: Story = {
+  args: WithLeadingCompact.args,
+  globals: { viewport: { value: "w390", isRotated: false } },
+};
+/** The face stays level with the top of a long title. */
+export const WithLeadingLongText: Story = {
+  args: {
+    ...LongText.args,
+    eyebrow: "Files",
+    leading: <Thumbnail size="xl" icon={<FileTextIcon size="1em" />} tint="4" />,
+  },
+};
+export const WithLeadingRightToLeft: Story = {
+  args: WithLeading.args,
+  decorators: [
+    (Story) => (
+      <div dir="rtl">
+        <Story />
+      </div>
+    ),
+  ],
 };

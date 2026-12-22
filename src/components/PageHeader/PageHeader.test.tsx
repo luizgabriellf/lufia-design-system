@@ -72,4 +72,33 @@ describe("PageHeader", () => {
     );
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it.each(["comfortable", "compact"] as const)(
+    "puts a decorative leading slot before the heading, outside its name (%s)",
+    async (density) => {
+      const { container } = render(
+        <PageHeader
+          title="Ada Lovelace"
+          eyebrow="People"
+          description="Analyst"
+          density={density}
+          leading={<span data-testid="face">AL</span>}
+        />,
+      );
+      const face = screen.getByTestId("face");
+      const heading = screen.getByRole("heading", { level: 1 });
+      expect(heading).toHaveAccessibleName("Ada Lovelace");
+      expect(heading).not.toContainElement(face);
+      expect(face.closest('[aria-hidden="true"]')).not.toBeNull();
+      expect(face.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(await axe(container)).toHaveNoViolations();
+    },
+  );
+
+  it("keeps the markup as it was without a leading slot", () => {
+    const { container } = render(<PageHeader title="T" eyebrow="E" description="D" leading={null} />);
+    const text = container.querySelector("header")!.firstElementChild!;
+    expect(text).not.toHaveAttribute("data-leading");
+    expect(Array.from(text.children).map((child) => child.tagName)).toEqual(["P", "H1", "P"]);
+  });
 });
