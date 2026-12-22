@@ -1,0 +1,152 @@
+import { Meta, Canvas, Controls } from "@storybook/addon-docs/blocks";
+import { DocHeader, Section } from "../../docs/blocks/page";
+import * as Stories from "./Avatar.stories";
+
+<Meta of={Stories} />
+
+<DocHeader
+  name="Avatar"
+  status="beta"
+  sections={["overview", "examples", "props", "accessibility", "guidelines"]}
+/>
+
+<Section id="overview">
+
+A face for a person or an organisation: an image that falls back to initials on a quiet tint, in five sizes from 24 to 64px.
+`AvatarGroup` stacks a handful of them and folds the surplus into a `+N` face.
+
+<Canvas of={Stories.Sizes} />
+
+### Usage
+
+```tsx
+import { Avatar, AvatarGroup } from "@lufia/design-system/components/Avatar";
+
+<Avatar name="Ada Lovelace" src="/photos/ada.jpg" />;
+
+<Avatar name="Acme Industries" shape="square" size="lg" tintKey="org-42" />;
+
+<AvatarGroup label="Assigned people" max={3} overflowLabel={(count) => `${count} more people`}>
+  <Avatar name="Ada Lovelace" />
+  <Avatar name="Grace Hopper" />
+  <Avatar name="Alan Turing" />
+  <Avatar name="Katherine Johnson" />
+</AvatarGroup>;
+```
+
+Strings in the snippet are plain literals. In your app they arrive through props from your copy layer. `Avatar` is a Client
+Component (it tracks whether the image loaded), and a Server Component can render it.
+
+### Initials
+
+The initials come from `name`: the first letter of the first and the last word, or one letter for a single word. Lower-case
+particles between words ("da", "de", "van") are skipped, accents are kept ("Élodie" gives "É"), and a word with no letter or
+digit (an emoji, a symbol) is ignored. A name with nothing usable, or an empty one, shows a generic person glyph.
+
+<Canvas of={Stories.Names} />
+
+### Tint
+
+A tint is one of five pairs of text and background colour taken from the accent and status tokens, so each one already passes
+contrast in every theme and mode. It is chosen from `tintKey` (or `name`) with a stable hash, so the same record has the same
+colour on the server and the client, on every page. Pass the record's id as `tintKey` so a renamed record keeps its colour,
+or `tint` to force one. A tint never carries meaning: it only tells faces apart.
+
+<Canvas of={Stories.Tints} />
+
+### Image
+
+The image fills the box (`object-fit: cover`); the box is fixed, so nothing shifts while it loads. The initials show until the
+image paints and come back if it fails.
+
+<Canvas of={Stories.MissingImage} />
+
+### Status
+
+`badge` puts a small mark on the bottom end corner. Use a `StatusIcon`, whose shape differs per status, and give it a `label`:
+a state must never rest on colour alone.
+
+<Canvas of={Stories.WithBadge} />
+
+### Group
+
+<Canvas of={Stories.Group} />
+
+</Section>
+
+<Section id="examples">
+
+### Long names
+
+<Canvas of={Stories.LongName} />
+
+### Organisation
+
+<Canvas of={Stories.Organisation} />
+
+### Phone and right-to-left
+
+<Canvas of={Stories.Phone320} />
+<Canvas of={Stories.RightToLeft} />
+
+### Theming hooks
+
+`--lufia-avatar-radius` (the corner of the `square` shape), `--lufia-avatar-ring-width` and `--lufia-avatar-ring-color` (the
+gap an `AvatarGroup` cuts between faces; it takes the surface colour, so set it where the group sits on another colour).
+
+### All themes
+
+<Canvas of={Stories.AllThemes} />
+
+</Section>
+
+<Section id="props">
+
+<Controls of={Stories.Default} />
+
+</Section>
+
+<Section id="accessibility">
+
+### Keyboard
+
+An avatar and a group are not interactive and take no focus. To make one a target, put it inside a `Link` or a `Button`.
+
+### Accessibility
+
+- Decorative by default: the face is hidden from assistive technology, because the name is printed beside it. Set
+  `decorative={false}` when the avatar stands alone: it becomes an image named by `name`.
+- The image has an empty `alt`: the name, not the picture, identifies the record.
+- An `AvatarGroup` is a group named by `label`. Its faces are decorative, so print the names, or a count, in text next to it.
+  The `+N` face reads as "+3", or as the whole of `overflowLabel` when given.
+- The `badge` is not hidden. A status needs a shape and text (`StatusIcon` with `label`), never colour alone (WCAG 1.4.1).
+- The initials meet 4.5:1 on their tint in every theme and mode. In forced-colors mode the tint gives way to the system
+  colours and a border, so the shape remains.
+- Nothing moves: there is no animation to turn off.
+
+</Section>
+
+<Section id="guidelines">
+
+### When to use
+
+- Beside the name of a person or an organisation in a list row, a card header, a table cell or a comment.
+- To tell records apart at a glance in a long list.
+
+### When not to use
+
+- A picture of a thing (a product, a file, a place): use `Thumbnail`.
+- A status: use a `Badge` or a `StatusIcon`.
+- As the only name of a person in a dense list: print the name too.
+
+### Placing it in a list
+
+`OptionRow`, `AttentionList`, `ActivityList` and `Card` have a `leading` slot for it; `DetailSectionCard` takes it as `icon`; in a
+`Table`, put it in the cell next to the name. Use `size="sm"` (32px) in dense rows, `md` (40px) in comfortable ones and
+`xl` (64px) at the head of a record.
+
+### Content guidelines
+
+Pass the full name as the person writes it. Do not shorten it yourself: the initials are derived.
+
+</Section>

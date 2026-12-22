@@ -2,6 +2,7 @@ export * from "./components/ActionIcons";
 export * from "./components/ActivityList";
 export * from "./components/AppShell";
 export * from "./components/AttentionList";
+export * from "./components/Avatar";
 export * from "./components/Badge";
 export * from "./components/Board";
 export * from "./components/Banner";

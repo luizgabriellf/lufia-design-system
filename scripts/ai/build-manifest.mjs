@@ -71,6 +71,8 @@ export const KEYBOARD_EXEMPT = {
   RouteTransition:
     "Wrapper that animates what you pass it; it renders no focusable element and handles no key.",
   Stagger: "Wrapper that animates what you pass it; it renders no focusable element and handles no key.",
+  Avatar:
+    "Static display: it is a client component only to track whether the image loaded, and renders no focusable element and handles no key.",
   LufiaProvider:
     "Context provider (theme, labels, link adapter); it renders no focusable element and handles no key.",
   useBodyScrollLock: "Locks page scroll; no key handling and no focus.",

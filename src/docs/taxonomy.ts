@@ -226,6 +226,11 @@ export const ENTRIES: Entry[] = [
   c("Stepper", "Navigation", "Shows progress through a short, ordered flow."),
 
   c("Card", "Data display", "A bordered surface that groups related content, optionally interactive."),
+  c(
+    "Avatar",
+    "Data display",
+    "A person or organisation as an image with an initials fallback on a quiet tint, plus a small overlapping group.",
+  ),
   c("Badge", "Data display", "A short status or count label in a semantic tone."),
   c(
     "Board",
