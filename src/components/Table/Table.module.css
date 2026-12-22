@@ -350,6 +350,44 @@
   font-weight: var(--lufia-font-weight-regular);
 }
 
+/* `leading`: a face beside the text. The text track may shrink to its minimum whatever the text, so a long one is cut instead
+   of widening the table, and it asks for its full width when there is room. */
+.withLeading {
+  display: grid;
+  grid-template-columns: auto minmax(6rem, 1fr);
+  align-items: first baseline;
+  column-gap: var(--lufia-space-2);
+}
+
+/* The face is centred on the first line of the text, whatever its size and however many lines follow: an empty line of the
+   cell's own text, centred on the face, gives the slot the baseline that is aligned with the text. The negative margin
+   lets a 24px face sit in a line of text without making the row taller. */
+.leading {
+  display: flex;
+  align-items: center;
+  margin-block: calc(-1 * var(--lufia-space-1));
+}
+
+.leading::before {
+  content: "\200b";
+}
+
+.leadingCopy {
+  min-inline-size: 0;
+}
+
+.leadingText {
+  display: block;
+}
+
+/* `clip` on one axis only, so a focus ring or a badge in the text is not cut above and below. */
+.leadingText,
+.leadingCopy > .description {
+  overflow-x: clip;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Content beside the row control, outside it: its own positioned layer above the stretched click area. Shrink-wrapped so
    the empty part of the cell still activates the row. */
 .after {
@@ -725,6 +763,12 @@
     order: var(--table-card-order, -100);
     padding-block: var(--lufia-space-2);
     font-size: var(--lufia-font-size-md);
+  }
+
+  /* A card has the height a table row lacks: text beside a face wraps like the text of any other cell. */
+  .root[data-responsive="cards"] :is(.leadingText, .leadingCopy > .description) {
+    overflow-x: visible;
+    white-space: normal;
   }
 
   /* An emphasised cell is a tinted block in the card: room around its text so the tint does not hug it. */

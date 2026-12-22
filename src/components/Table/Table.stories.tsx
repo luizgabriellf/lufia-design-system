@@ -1,13 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type CSSProperties } from "react";
 import { ThemeMatrix } from "../../docs/ThemeMatrix";
+import { Avatar } from "../Avatar";
 import { Badge, type BadgeTone } from "../Badge";
 import { Button } from "../Button";
 import { IconButton } from "../IconButton";
-import { PlusIcon } from "../Icon/icons";
+import { FileTextIcon, PlusIcon } from "../Icon/icons";
 import { ProgressBar } from "../ProgressBar";
 import { Pagination, type PaginationLabels } from "../Pagination";
 import { SortableTh, type SortDirection } from "../SortableTh";
+import { Thumbnail } from "../Thumbnail";
 import {
   Table,
   TableBody,
@@ -1731,4 +1733,83 @@ export const CardCellContentAndActions: Story = {
       </Table>
     </div>
   ),
+};
+
+const longName = "Harbour redesign, second phase, with the new pier and the visitor centre";
+
+/**
+ * `leading` puts a face before the text of a cell, centred on its first line. In table layout a long text is cut and the
+ * face keeps its size; the second table is the same rows with no face, for comparison.
+ */
+export const LeadingFaces: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "1.5rem", maxInlineSize: "48rem" }}>
+      {[true, false].map((faces) => (
+        <Table
+          key={String(faces)}
+          {...args}
+          caption={faces ? "Projects with faces" : "Projects"}
+          cardsBelow={30}
+        >
+          <TableHead>
+            <TableRow>
+              <Th>Project</Th>
+              <Th>Owner</Th>
+              <Th>Status</Th>
+              <Th numeric>Budget</Th>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {projects.slice(0, 4).map((project, index) => (
+              <TableRow key={project.id}>
+                <Td
+                  primary
+                  label="Project"
+                  href={`#project-${project.id}`}
+                  description={index === 1 ? "Reference PRJ-200" : undefined}
+                  leading={
+                    faces ? (
+                      <Thumbnail
+                        size="sm"
+                        icon={<FileTextIcon size="1em" />}
+                        tintKey={`project-${project.id}`}
+                      />
+                    ) : undefined
+                  }
+                >
+                  {index === 0 ? longName : project.name}
+                </Td>
+                <Td label="Owner" leading={faces ? <Avatar name={project.owner} size="xs" /> : undefined}>
+                  {project.owner}
+                </Td>
+                <Td label="Status">
+                  <Badge tone={project.tone} dot>
+                    {project.status}
+                  </Badge>
+                </Td>
+                <Td label="Budget" numeric>
+                  {money.format(project.budget)}
+                </Td>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      ))}
+    </div>
+  ),
+};
+/** In card mode the text beside a face wraps, and the face stays on its first line. */
+export const LeadingFacesPhone320: Story = {
+  ...LeadingFaces,
+  globals: { viewport: { value: "w320", isRotated: false } },
+};
+export const LeadingFacesRightToLeft: Story = {
+  ...LeadingFaces,
+  decorators: [
+    (Story) => (
+      <div dir="rtl">
+        <Story />
+      </div>
+    ),
+  ],
 };
