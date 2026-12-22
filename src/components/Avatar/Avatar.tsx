@@ -3,14 +3,14 @@
 import { useContext } from "react";
 import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { UserIcon } from "../Icon/icons";
-import { tintFor, type Tint } from "../internal/tint";
+import { resolveTint, tintFor, type TintInput } from "../internal/tint";
 import { useImageStatus } from "../internal/useImageStatus";
 import { AvatarGroupContext, type AvatarSize } from "./AvatarContext";
 import { getInitials } from "./initials";
 import styles from "./Avatar.module.css";
 
 export type { AvatarSize } from "./AvatarContext";
-export type AvatarTint = Tint;
+export type AvatarTint = TintInput;
 export type AvatarShape = "circle" | "square";
 
 export type AvatarProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
@@ -30,7 +30,9 @@ export type AvatarProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   shape?: AvatarShape;
   /**
    * Which of the five quiet tints the initials sit on. By default it is chosen from `tintKey` (or `name`), so one record
-   * always has the same colour. Set it only to force one.
+   * always has the same colour. Set it only to force one: `"1"` to `"4"` are the four hues of the theme's
+   * `--lufia-color-identity-*` tokens and `neutral` is the plain one. `accent`, `success`, `warning` and `ai` are former
+   * names of `"1"` to `"4"`; they carry no status, so use the numbers.
    */
   tint?: AvatarTint;
   /** What the tint is chosen from. Pass a stable id so a renamed record keeps its colour. Defaults to `name`. */
@@ -80,7 +82,7 @@ export function Avatar({
       className={[styles.root, className].filter(Boolean).join(" ")}
       data-size={size ?? groupSize ?? "md"}
       data-shape={shape}
-      data-tint={tint ?? tintFor(tintKey ?? name)}
+      data-tint={tint ? resolveTint(tint) : tintFor(tintKey ?? name)}
       data-image={image.status}
     >
       <span

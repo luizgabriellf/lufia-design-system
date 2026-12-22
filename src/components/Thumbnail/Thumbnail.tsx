@@ -1,12 +1,12 @@
 "use client";
 
 import type { HTMLAttributes, ReactNode, Ref } from "react";
-import { tintFor, type FaceSize, type Tint } from "../internal/tint";
+import { resolveTint, tintFor, type FaceSize, type TintInput } from "../internal/tint";
 import { useImageStatus } from "../internal/useImageStatus";
 import styles from "./Thumbnail.module.css";
 
 export type ThumbnailSize = FaceSize;
-export type ThumbnailTint = Tint;
+export type ThumbnailTint = TintInput;
 export type ThumbnailFit = "cover" | "contain";
 
 export type ThumbnailProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
@@ -29,7 +29,8 @@ export type ThumbnailProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> &
   fit?: ThumbnailFit;
   /**
    * Which of the five quiet tints the ground takes. Default `neutral`. With `tintKey` the tint is chosen from the key
-   * instead; an explicit `tint` wins over both.
+   * instead; an explicit `tint` wins over both. `"1"` to `"4"` are the four hues of the theme's
+   * `--lufia-color-identity-*` tokens; `accent`, `success`, `warning` and `ai` are former names of them and carry no status.
    */
   tint?: ThumbnailTint;
   /** Chooses the tint from a stable id, so each thing keeps its colour. Ignored when `tint` is set. */
@@ -66,7 +67,7 @@ export function Thumbnail({
 }: ThumbnailProps) {
   const image = useImageStatus(src);
   const labelled = alt !== undefined && alt !== "";
-  const resolvedTint = tint ?? (tintKey !== undefined ? tintFor(tintKey) : "neutral");
+  const resolvedTint = tint ? resolveTint(tint) : tintKey !== undefined ? tintFor(tintKey) : "neutral";
   return (
     <span
       {...rest}

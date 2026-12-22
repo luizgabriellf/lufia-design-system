@@ -48,8 +48,10 @@ describe("Thumbnail", () => {
     expect(screen.getByTestId("t")).toHaveAttribute("data-size", "xl");
     expect(screen.getByTestId("t")).toHaveAttribute("data-fit", "contain");
     expect(screen.getByTestId("t")).toHaveAttribute("data-tint", tintFor("sku-1"));
-    rerender(<Thumbnail data-testid="t" tintKey="sku-1" tint="warning" />);
-    expect(screen.getByTestId("t")).toHaveAttribute("data-tint", "warning");
+    rerender(<Thumbnail data-testid="t" tintKey="sku-1" tint="3" />);
+    expect(screen.getByTestId("t")).toHaveAttribute("data-tint", "3");
+    rerender(<Thumbnail data-testid="t" tint="warning" />);
+    expect(screen.getByTestId("t")).toHaveAttribute("data-tint", "3");
   });
 
   it("keeps the badge outside the hidden face, so its text stays available", () => {

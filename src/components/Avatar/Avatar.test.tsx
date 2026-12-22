@@ -1,7 +1,8 @@
+import { readFileSync } from "node:fs";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { axe } from "../../test/axe";
-import { tintFor } from "../internal/tint";
+import { TINTS, tintFor } from "../internal/tint";
 import { Avatar } from "./Avatar";
 import { AvatarGroup } from "./AvatarGroup";
 
@@ -32,8 +33,41 @@ describe("Avatar", () => {
     expect(screen.getByTestId("a")).toHaveAttribute("data-tint", first!);
     rerender(<Avatar name="Renamed" tintKey="Ada Lovelace" data-testid="a" />);
     expect(screen.getByTestId("a")).toHaveAttribute("data-tint", first!);
-    rerender(<Avatar name="Ada Lovelace" tint="ai" data-testid="a" />);
-    expect(screen.getByTestId("a")).toHaveAttribute("data-tint", "ai");
+    rerender(<Avatar name="Ada Lovelace" tint="4" data-testid="a" />);
+    expect(screen.getByTestId("a")).toHaveAttribute("data-tint", "4");
+  });
+
+  it("keeps the slot of a key and the former tint names stable", () => {
+    // Pinned: a change here gives every existing record another colour.
+    expect(["Ada Lovelace", "Grace Hopper", "org-42", "record-1", ""].map(tintFor)).toEqual([
+      "2",
+      "4",
+      "1",
+      "neutral",
+      "2",
+    ]);
+    render(
+      <>
+        {(["accent", "success", "warning", "ai"] as const).map((tint) => (
+          <Avatar key={tint} name="A" tint={tint} data-testid={tint} />
+        ))}
+      </>,
+    );
+    expect(
+      ["accent", "success", "warning", "ai"].map((tint) =>
+        screen.getByTestId(tint).getAttribute("data-tint"),
+      ),
+    ).toEqual(["1", "2", "3", "4"]);
+  });
+
+  it("reads the identity tokens, with the pairs of a theme that has none as the fallback", () => {
+    for (const name of ["Avatar", "Thumbnail"]) {
+      const css = readFileSync(`src/components/${name}/${name}.module.css`, "utf8");
+      for (const tint of TINTS) {
+        expect(css).toContain(`var(--lufia-color-identity-${tint}-bg, var(--lufia-color-`);
+        expect(css).toContain(`var(--lufia-color-identity-${tint}-fg, var(--lufia-color-`);
+      }
+    }
   });
 
   it("spreads keys over every tint", () => {

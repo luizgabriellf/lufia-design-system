@@ -51,6 +51,10 @@ for (const tone of ["success", "warning", "danger", "ai"]) {
   SPECS[`status.${tone}.border`] = {};
 }
 SPECS["status.neutral.fg"] = { on: [...CANVAS, "status.neutral.bg"], min: 4.5 };
+for (const tint of ["1", "2", "3", "4", "neutral"]) {
+  SPECS[`identity.${tint}.fg`] = { on: [...SURFACE, `identity.${tint}.bg`], min: 4.5 };
+  SPECS[`identity.${tint}.bg`] = { sample: `identity.${tint}.fg`, under: SURFACE, min: 4.5 };
+}
 SPECS["status.neutral.bg"] = { sample: "status.neutral.fg", under: CANVAS, min: 4.5 };
 
 const GROUPS: { title: string; blurb: string; match: (path: string) => boolean }[] = [
@@ -70,6 +74,11 @@ const GROUPS: { title: string; blurb: string; match: (path: string) => boolean }
     title: "Status",
     blurb: "Success, warning, danger, AI and neutral.",
     match: (p) => p.startsWith("status."),
+  },
+  {
+    title: "Identity",
+    blurb: "Tints that tell one face from another. They carry no meaning.",
+    match: (p) => p.startsWith("identity."),
   },
 ];
 

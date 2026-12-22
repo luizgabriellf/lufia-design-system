@@ -61,6 +61,16 @@ const FORCED = {
   "color-status-ai-border": "CanvasText",
   "color-status-neutral-fg": "CanvasText",
   "color-status-neutral-bg": "Canvas",
+  "color-identity-1-fg": "CanvasText",
+  "color-identity-1-bg": "Canvas",
+  "color-identity-2-fg": "CanvasText",
+  "color-identity-2-bg": "Canvas",
+  "color-identity-3-fg": "CanvasText",
+  "color-identity-3-bg": "Canvas",
+  "color-identity-4-fg": "CanvasText",
+  "color-identity-4-bg": "Canvas",
+  "color-identity-neutral-fg": "CanvasText",
+  "color-identity-neutral-bg": "Canvas",
 };
 
 mkdirSync("dist/themes", { recursive: true });

@@ -50,6 +50,22 @@ for (const [variant, tint] of [
   }
   pairs.push({ id: `focus.ring on banner ${variant} (UI)`, fg: "focus.ring", bg: layers, min: 3 });
 }
+/* Identity tints: a face paints its tint over the surface colour, on a card, a solid popup or a highlighted row of one. */
+for (const tint of ["1", "2", "3", "4", "neutral"]) {
+  for (const [place, under] of [
+    ["surface", []],
+    ["surface-raised", ["bg.surface-raised"]],
+    ["surface-solid", ["bg.surface-solid"]],
+    ["highlighted option", ["bg.surface-solid", "accent.subtle"]],
+  ] as const) {
+    pairs.push({
+      id: `identity.${tint}.fg on identity.${tint}.bg, ${place}`,
+      fg: `identity.${tint}.fg`,
+      bg: ["bg.canvas", ...under, "bg.surface", `identity.${tint}.bg`],
+      min: 4.5,
+    });
+  }
+}
 pairs.push(
   {
     id: "status.neutral.fg on status.neutral.bg",
