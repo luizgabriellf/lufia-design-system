@@ -82,8 +82,13 @@
   margin-block-end: 0.125rem;
 }
 
+/* The compact title has a size token of its own. Unset, it is one step down the scale and always smaller than the comfortable
+   title, so a theme that only sets `--lufia-page-header-title-size` keeps the difference between the two densities. */
 .root[data-density="compact"] .title {
-  font-size: var(--lufia-page-header-title-size, var(--lufia-font-size-xl));
+  font-size: var(
+    --lufia-page-header-compact-title-size,
+    min(var(--lufia-font-size-xl), 0.9 * var(--lufia-page-header-title-size, var(--lufia-font-size-2xl)))
+  );
 }
 
 .root[data-density="compact"] .description {
@@ -106,6 +111,9 @@
 
 @media (width >= 48rem) {
   .root[data-density="compact"] .title {
-    font-size: var(--lufia-page-header-title-size, var(--lufia-font-size-2xl));
+    font-size: var(
+      --lufia-page-header-compact-title-size,
+      min(var(--lufia-font-size-2xl), 0.9 * var(--lufia-page-header-title-size, var(--lufia-font-size-3xl)))
+    );
   }
 }

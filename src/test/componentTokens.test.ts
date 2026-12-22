@@ -28,6 +28,14 @@ const CONTRACT: [string, string][] = [
   ["PageHeader", "text-transform: var(--lufia-page-header-eyebrow-transform, uppercase)"],
   ["PageHeader", "font-size: var(--lufia-page-header-title-size, var(--lufia-font-size-2xl))"],
   ["PageHeader", "font-size: var(--lufia-page-header-title-size, var(--lufia-font-size-3xl))"],
+  [
+    "PageHeader",
+    "font-size: var(--lufia-page-header-compact-title-size, min(var(--lufia-font-size-xl), 0.9 * var(--lufia-page-header-title-size, var(--lufia-font-size-2xl))))",
+  ],
+  [
+    "PageHeader",
+    "font-size: var(--lufia-page-header-compact-title-size, min(var(--lufia-font-size-2xl), 0.9 * var(--lufia-page-header-title-size, var(--lufia-font-size-3xl))))",
+  ],
   ["PageHeader", "letter-spacing: var(--lufia-page-header-title-tracking, normal)"],
   ["StatTile", "color: var(--lufia-stat-tile-label-color, var(--lufia-color-text-muted))"],
   ["StatTile", "font-family: var(--lufia-stat-tile-label-font, var(--lufia-font-family-mono))"],

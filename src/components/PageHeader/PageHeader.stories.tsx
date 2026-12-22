@@ -123,3 +123,29 @@ export const CompactAllThemes: Story = {
     </ThemeMatrix>
   ),
 };
+
+/**
+ * A theme that sets the ordinary title size keeps a smaller compact title. The second pair also sets
+ * `--lufia-page-header-compact-title-size`, which decides it.
+ */
+export const CompactThemedByTokens: Story = {
+  render: (args) => (
+    <>
+      {[
+        { "--lufia-page-header-title-size": "1.25rem" },
+        { "--lufia-page-header-title-size": "2.5rem", "--lufia-page-header-compact-title-size": "1.75rem" },
+      ].map((tokens, index) => (
+        <div key={index} style={tokens as React.CSSProperties}>
+          <PageHeader {...args} title="Comfortable title" eyebrow={undefined} description={undefined} />
+          <PageHeader
+            {...args}
+            density="compact"
+            title="Compact title"
+            eyebrow={undefined}
+            description={undefined}
+          />
+        </div>
+      ))}
+    </>
+  ),
+};

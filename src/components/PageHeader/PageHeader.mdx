@@ -43,7 +43,8 @@ has, not on the screen, and the layout uses logical properties, so it mirrors in
 `density="compact"` is for work pages (a list, a record) where the content is what the person came for. The title is one step
 smaller at every width (`xl` on phones), the gaps and the space below are tighter, and the actions sit beside the title
 whenever they fit: the text column may shrink to 12rem before they wrap, and then they follow a description that is at most
-two lines. `narrowDescription` sets what the description does under 40rem: `show`, `clamp` (the default in compact) or `hide`.
+two lines. The compact title has its own size token, `--lufia-page-header-compact-title-size`; a theme that only sets
+`--lufia-page-header-title-size` still gets a smaller compact title. `narrowDescription` sets what the description does under 40rem: `show`, `clamp` (the default in compact) or `hide`.
 The default density does not change.
 
 ```tsx
@@ -75,6 +76,7 @@ The eyebrow (colour, font family, case, size, weight, tracking), the leading das
 <Canvas of={Stories.Compact} />
 <Canvas of={Stories.CompactLongText} />
 <Canvas of={Stories.CompactHiddenDescription} />
+<Canvas of={Stories.CompactThemedByTokens} />
 <Canvas of={Stories.CompactPhone320} />
 <Canvas of={Stories.CompactRightToLeft} />
 
