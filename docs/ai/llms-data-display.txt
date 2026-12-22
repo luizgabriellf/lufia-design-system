@@ -260,7 +260,7 @@ A face for a person or an organisation: an image that falls back to initials on 
 | `src` | `string` | no |  | Image URL. While it loads, and if it fails, the initials show instead. |
 | `size` | `"sm" \| "md" \| "lg" \| "xs" \| "xl"` | no |  | `xs` 24px, `sm` 32px, `md` 40px (default), `lg` 48px, `xl` 64px. Inside an `AvatarGroup` the default is the group's `size`. |
 | `shape` | `"circle" \| "square"` | no | `"circle"` | `circle` (default) suits a person; `square` (rounded corners) suits an organisation. |
-| `tint` | `"neutral" \| "success" \| "warning" \| "1" \| "2" \| "3" \| "4" \| "accent" \| "ai"` | no |  | Which of the five quiet tints the initials sit on. By default it is chosen from `tintKey` (or `name`), so one record always has the same colour. Set it only to force one: `"1"` to `"4"` are the four hues of the theme's `--lufia-color-identity-*` tokens and `neutral` is the plain one. `accent`, `success`, `warning` and `ai` are former names of `"1"` to `"4"`; they carry no status, so use the numbers. |
+| `tint` | `"neutral" \| "1" \| "2" \| "3" \| "4"` | no |  | Which of the five quiet tints the initials sit on. By default it is chosen from `tintKey` (or `name`), so one record always has the same colour. Set it only to force one: `"1"` to `"4"` are the four hues of the theme's `--lufia-color-identity-*` tokens and `neutral` is the plain one. |
 | `tintKey` | `string` | no |  | What the tint is chosen from. Pass a stable id so a renamed record keeps its colour. Defaults to `name`. |
 | `decorative` | `boolean` | no | `true` | Default `true`: the avatar is hidden from assistive technology, for when the name is printed beside it. Set `false` when the avatar stands alone: it then becomes an image named `name`. |
 | `badge` | `ReactNode` | no |  | A small mark on the bottom end corner, such as a `StatusIcon`. It is not hidden from assistive technology, so give it its own text: a state must never rest on colour alone. |
@@ -286,7 +286,7 @@ Other native element attributes pass through to the root element.
 - `AvatarGroupProps`: `Omit<HTMLAttributes<HTMLDivElement>, "children"> & { label: string; children: ReactNode; size?: FaceSize | undefined; max?: number | undefined; overflowLabel?: ((hidden: number) => string) | undefined; }`
 - `AvatarShape`: `"circle" | "square"`
 - `AvatarSize`: `"sm" | "md" | "lg" | "xs" | "xl"`
-- `AvatarTint`: `"neutral" | "success" | "warning" | "1" | "2" | "3" | "4" | "accent" | "ai"`
+- `AvatarTint`: `"neutral" | "1" | "2" | "3" | "4"`
 
 ### Example
 
@@ -3220,7 +3220,7 @@ ground when there is no photo or it fails. It ships no icons of its own.
 | `icon` | `ReactNode` | no |  | The icon drawn on the tinted ground when there is no photo, while it loads or when it fails. Pass an icon from your own icon set or from `@lufia/design-system/components/Icon`; it takes the tint's colour. Decorative: it is hidden from assistive technology. |
 | `size` | `"sm" \| "md" \| "lg" \| "xs" \| "xl"` | no | `"md"` | `xs` 24px, `sm` 32px, `md` 40px (default), `lg` 48px, `xl` 64px: the same steps as `Avatar`. |
 | `fit` | `"cover" \| "contain"` | no | `"cover"` | `cover` (default) fills the square and crops; `contain` shows the whole picture with room around it. |
-| `tint` | `"neutral" \| "success" \| "warning" \| "1" \| "2" \| "3" \| "4" \| "accent" \| "ai"` | no |  | Which of the five quiet tints the ground takes. Default `neutral`. With `tintKey` the tint is chosen from the key instead; an explicit `tint` wins over both. `"1"` to `"4"` are the four hues of the theme's `--lufia-color-identity-*` tokens; `accent`, `success`, `warning` and `ai` are former names of them and carry no status. |
+| `tint` | `"neutral" \| "1" \| "2" \| "3" \| "4"` | no |  | Which of the five quiet tints the ground takes. Default `neutral`. With `tintKey` the tint is chosen from the key instead; an explicit `tint` wins over both. `"1"` to `"4"` are the four hues of the theme's `--lufia-color-identity-*` tokens. |
 | `tintKey` | `string` | no |  | Chooses the tint from a stable id, so each thing keeps its colour. Ignored when `tint` is set. |
 | `badge` | `ReactNode` | no |  | A small mark on the bottom end corner, such as a count or a `StatusIcon`. It is not hidden from assistive technology, so give it its own text: a state must never rest on colour alone. |
 | `loading` | `"lazy" \| "eager"` | no | `"lazy"` | `lazy` (default) defers an off-screen photo; use `eager` for one above the fold. |
@@ -3232,7 +3232,7 @@ Other native element attributes pass through to the root element.
 
 - `ThumbnailFit`: `"cover" | "contain"`
 - `ThumbnailSize`: `"sm" | "md" | "lg" | "xs" | "xl"`
-- `ThumbnailTint`: `"neutral" | "success" | "warning" | "1" | "2" | "3" | "4" | "accent" | "ai"`
+- `ThumbnailTint`: `"neutral" | "1" | "2" | "3" | "4"`
 
 ### Example
 

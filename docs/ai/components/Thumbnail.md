@@ -35,7 +35,7 @@ ground when there is no photo or it fails. It ships no icons of its own.
 | `icon` | `ReactNode` | no |  | The icon drawn on the tinted ground when there is no photo, while it loads or when it fails. Pass an icon from your own icon set or from `@lufia/design-system/components/Icon`; it takes the tint's colour. Decorative: it is hidden from assistive technology. |
 | `size` | `"sm" \| "md" \| "lg" \| "xs" \| "xl"` | no | `"md"` | `xs` 24px, `sm` 32px, `md` 40px (default), `lg` 48px, `xl` 64px: the same steps as `Avatar`. |
 | `fit` | `"cover" \| "contain"` | no | `"cover"` | `cover` (default) fills the square and crops; `contain` shows the whole picture with room around it. |
-| `tint` | `"neutral" \| "success" \| "warning" \| "1" \| "2" \| "3" \| "4" \| "accent" \| "ai"` | no |  | Which of the five quiet tints the ground takes. Default `neutral`. With `tintKey` the tint is chosen from the key instead; an explicit `tint` wins over both. `"1"` to `"4"` are the four hues of the theme's `--lufia-color-identity-*` tokens; `accent`, `success`, `warning` and `ai` are former names of them and carry no status. |
+| `tint` | `"neutral" \| "1" \| "2" \| "3" \| "4"` | no |  | Which of the five quiet tints the ground takes. Default `neutral`. With `tintKey` the tint is chosen from the key instead; an explicit `tint` wins over both. `"1"` to `"4"` are the four hues of the theme's `--lufia-color-identity-*` tokens. |
 | `tintKey` | `string` | no |  | Chooses the tint from a stable id, so each thing keeps its colour. Ignored when `tint` is set. |
 | `badge` | `ReactNode` | no |  | A small mark on the bottom end corner, such as a count or a `StatusIcon`. It is not hidden from assistive technology, so give it its own text: a state must never rest on colour alone. |
 | `loading` | `"lazy" \| "eager"` | no | `"lazy"` | `lazy` (default) defers an off-screen photo; use `eager` for one above the fold. |
@@ -47,7 +47,7 @@ Other native element attributes pass through to the root element.
 
 - `ThumbnailFit`: `"cover" | "contain"`
 - `ThumbnailSize`: `"sm" | "md" | "lg" | "xs" | "xl"`
-- `ThumbnailTint`: `"neutral" | "success" | "warning" | "1" | "2" | "3" | "4" | "accent" | "ai"`
+- `ThumbnailTint`: `"neutral" | "1" | "2" | "3" | "4"`
 
 ## Example
 

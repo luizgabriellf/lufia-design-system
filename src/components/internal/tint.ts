@@ -4,18 +4,7 @@
  */
 export const TINTS = ["1", "2", "3", "4", "neutral"] as const;
 
-/** The first names of the four hues, from when they were the accent, status and AI pairs. Still accepted, as the same slots. */
-const FORMER = { accent: "1", success: "2", warning: "3", ai: "4" } as const;
-
 export type Tint = (typeof TINTS)[number];
-
-/** What a `tint` prop accepts: a tint, or its former name. */
-export type TintInput = Tint | keyof typeof FORMER;
-
-/** The tint behind a `tint` prop value. */
-export function resolveTint(tint: TintInput): Tint {
-  return tint in FORMER ? FORMER[tint as keyof typeof FORMER] : (tint as Tint);
-}
 
 /** A stable index for a string (FNV-1a), so the same key always lands on the same tint, on the server and the client. */
 export function tintFor(key: string): Tint {

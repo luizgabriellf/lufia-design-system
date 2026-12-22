@@ -37,7 +37,7 @@ describe("Avatar", () => {
     expect(screen.getByTestId("a")).toHaveAttribute("data-tint", "4");
   });
 
-  it("keeps the slot of a key and the former tint names stable", () => {
+  it("keeps the slot of a key stable", () => {
     // Pinned: a change here gives every existing record another colour.
     expect(["Ada Lovelace", "Grace Hopper", "org-42", "record-1", ""].map(tintFor)).toEqual([
       "2",
@@ -46,18 +46,6 @@ describe("Avatar", () => {
       "neutral",
       "2",
     ]);
-    render(
-      <>
-        {(["accent", "success", "warning", "ai"] as const).map((tint) => (
-          <Avatar key={tint} name="A" tint={tint} data-testid={tint} />
-        ))}
-      </>,
-    );
-    expect(
-      ["accent", "success", "warning", "ai"].map((tint) =>
-        screen.getByTestId(tint).getAttribute("data-tint"),
-      ),
-    ).toEqual(["1", "2", "3", "4"]);
   });
 
   it("reads the identity tokens, with the pairs of a theme that has none as the fallback", () => {

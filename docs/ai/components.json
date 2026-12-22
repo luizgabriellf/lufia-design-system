@@ -2599,10 +2599,10 @@
             },
             {
               "name": "tint",
-              "type": "\"neutral\" | \"success\" | \"warning\" | \"1\" | \"2\" | \"3\" | \"4\" | \"accent\" | \"ai\"",
+              "type": "\"neutral\" | \"1\" | \"2\" | \"3\" | \"4\"",
               "required": false,
               "default": null,
-              "description": "Which of the five quiet tints the initials sit on. By default it is chosen from `tintKey` (or `name`), so one record always has the same colour. Set it only to force one: `\"1\"` to `\"4\"` are the four hues of the theme's `--lufia-color-identity-*` tokens and `neutral` is the plain one. `accent`, `success`, `warning` and `ai` are former names of `\"1\"` to `\"4\"`; they carry no status, so use the numbers."
+              "description": "Which of the five quiet tints the initials sit on. By default it is chosen from `tintKey` (or `name`), so one record always has the same colour. Set it only to force one: `\"1\"` to `\"4\"` are the four hues of the theme's `--lufia-color-identity-*` tokens and `neutral` is the plain one."
             },
             {
               "name": "tintKey",
@@ -2713,14 +2713,14 @@
           "name": "AvatarTint",
           "kind": "type",
           "description": "",
-          "definition": "\"neutral\" | \"success\" | \"warning\" | \"1\" | \"2\" | \"3\" | \"4\" | \"accent\" | \"ai\""
+          "definition": "\"neutral\" | \"1\" | \"2\" | \"3\" | \"4\""
         }
       ],
       "aliases": {
         "AvatarGroupProps": "Omit<HTMLAttributes<HTMLDivElement>, \"children\"> & { label: string; children: ReactNode; size?: FaceSize | undefined; max?: number | undefined; overflowLabel?: ((hidden: number) => string) | undefined; }",
         "AvatarShape": "\"circle\" | \"square\"",
         "AvatarSize": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\"",
-        "AvatarTint": "\"neutral\" | \"success\" | \"warning\" | \"1\" | \"2\" | \"3\" | \"4\" | \"accent\" | \"ai\""
+        "AvatarTint": "\"neutral\" | \"1\" | \"2\" | \"3\" | \"4\""
       },
       "story": {
         "docsId": "components-data-display-avatar--docs",
@@ -25103,10 +25103,10 @@
             },
             {
               "name": "tint",
-              "type": "\"neutral\" | \"success\" | \"warning\" | \"1\" | \"2\" | \"3\" | \"4\" | \"accent\" | \"ai\"",
+              "type": "\"neutral\" | \"1\" | \"2\" | \"3\" | \"4\"",
               "required": false,
               "default": null,
-              "description": "Which of the five quiet tints the ground takes. Default `neutral`. With `tintKey` the tint is chosen from the key instead; an explicit `tint` wins over both. `\"1\"` to `\"4\"` are the four hues of the theme's `--lufia-color-identity-*` tokens; `accent`, `success`, `warning` and `ai` are former names of them and carry no status."
+              "description": "Which of the five quiet tints the ground takes. Default `neutral`. With `tintKey` the tint is chosen from the key instead; an explicit `tint` wins over both. `\"1\"` to `\"4\"` are the four hues of the theme's `--lufia-color-identity-*` tokens."
             },
             {
               "name": "tintKey",
@@ -25161,13 +25161,13 @@
           "name": "ThumbnailTint",
           "kind": "type",
           "description": "",
-          "definition": "\"neutral\" | \"success\" | \"warning\" | \"1\" | \"2\" | \"3\" | \"4\" | \"accent\" | \"ai\""
+          "definition": "\"neutral\" | \"1\" | \"2\" | \"3\" | \"4\""
         }
       ],
       "aliases": {
         "ThumbnailFit": "\"cover\" | \"contain\"",
         "ThumbnailSize": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\"",
-        "ThumbnailTint": "\"neutral\" | \"success\" | \"warning\" | \"1\" | \"2\" | \"3\" | \"4\" | \"accent\" | \"ai\""
+        "ThumbnailTint": "\"neutral\" | \"1\" | \"2\" | \"3\" | \"4\""
       },
       "story": {
         "docsId": "components-data-display-thumbnail--docs",
