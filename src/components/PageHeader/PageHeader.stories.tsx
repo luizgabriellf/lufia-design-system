@@ -85,3 +85,41 @@ export const AllThemes: Story = {
     </ThemeMatrix>
   ),
 };
+
+/** For work pages: a smaller title, tighter spacing, the description clamped on phones and the actions beside the title when they fit. */
+export const Compact: Story = { args: { density: "compact" } };
+export const CompactPhone320: Story = {
+  args: { density: "compact" },
+  globals: { viewport: { value: "w320", isRotated: false } },
+};
+export const CompactPhone390: Story = {
+  args: { density: "compact" },
+  globals: { viewport: { value: "w390", isRotated: false } },
+};
+/** A long description is cut at two lines under 40rem and shown whole from there up. */
+export const CompactLongText: Story = {
+  args: { ...LongText.args, density: "compact" },
+  globals: { viewport: { value: "w390", isRotated: false } },
+};
+export const CompactHiddenDescription: Story = {
+  args: { density: "compact", narrowDescription: "hide" },
+  globals: { viewport: { value: "w390", isRotated: false } },
+};
+export const CompactRightToLeft: Story = {
+  args: { density: "compact" },
+  decorators: [
+    (Story) => (
+      <div dir="rtl">
+        <Story />
+      </div>
+    ),
+  ],
+};
+export const CompactAllThemes: Story = {
+  args: { density: "compact" },
+  render: (args) => (
+    <ThemeMatrix>
+      <PageHeader {...args} />
+    </ThemeMatrix>
+  ),
+};

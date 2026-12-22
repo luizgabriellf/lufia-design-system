@@ -38,6 +38,25 @@ On wide screens the text takes the available width and the actions sit at the en
 text. When the row is too narrow the actions wrap under the text, start-aligned. The wrap depends on the room the header
 has, not on the screen, and the layout uses logical properties, so it mirrors in right-to-left.
 
+### Compact density
+
+`density="compact"` is for work pages (a list, a record) where the content is what the person came for. The title is one step
+smaller at every width (`xl` on phones), the gaps and the space below are tighter, and the actions sit beside the title
+whenever they fit: the text column may shrink to 12rem before they wrap, and then they follow a description that is at most
+two lines. `narrowDescription` sets what the description does under 40rem: `show`, `clamp` (the default in compact) or `hide`.
+The default density does not change.
+
+```tsx
+<PageHeader
+  title="Records"
+  description="Everything filed this quarter."
+  density="compact"
+  narrowDescription="hide"
+/>
+```
+
+<Canvas of={Stories.CompactPhone390} />
+
 </Section>
 
 <Section id="examples">
@@ -50,6 +69,14 @@ has, not on the screen, and the layout uses logical properties, so it mirrors in
 The eyebrow (colour, font family, case, size, weight, tracking), the leading dash and the title are themable through component tokens: see [Theming components](?path=/docs/foundations-theming-components--docs).
 
 <Canvas of={Stories.LongText} />
+
+### Compact
+
+<Canvas of={Stories.Compact} />
+<Canvas of={Stories.CompactLongText} />
+<Canvas of={Stories.CompactHiddenDescription} />
+<Canvas of={Stories.CompactPhone320} />
+<Canvas of={Stories.CompactRightToLeft} />
 
 ### All themes
 
