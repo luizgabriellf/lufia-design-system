@@ -574,7 +574,7 @@ count. The filter lives in the URL, so every chip is a real link and the current
 | `label` | `string` | yes |  | Accessible name of the group ("Filter by status"). Required: a page can have more than one navigation. |
 | `items` | `readonly FilterLinksItem[]` | yes |  | The filters, in order. Each is a link to the same list with that filter applied. |
 | `value` | `string` | no |  | Key of the current filter. Its link gets `aria-current="true"`. Leave it out when none is current. |
-| `layout` | `"wrap" \| "grid"` | no | `"wrap"` | `"wrap"` (default) keeps each chip as wide as its text. `"grid"` lays the chips out in equal columns, each chip filling its cell with the label at the start and the count at the end: use it for many filters with counts, where ragged widths are hard to scan. The narrowest column is `--lufia-filter-links-column-min` (default `9rem`). |
+| `layout` | `"wrap" \| "grid" \| "scroll"` | no | `"wrap"` | `"wrap"` (default) keeps each chip as wide as its text. `"grid"` lays the chips out in equal columns, each chip filling its cell with the label at the start and the count at the end: use it for many filters with counts, where ragged widths are hard to scan. The narrowest column is `--lufia-filter-links-column-min` (default `9rem`). `"scroll"` keeps every chip on one line on narrow screens (under 40rem) and scrolls the row sideways, with a fade on the edge that has more links and the current one centred on load; from 40rem up it wraps like `"wrap"`. Use it where the filters should not push the list down a phone screen. The row is still a plain list of links in the same order, so keyboard and screen-reader behaviour do not change (focusing a link scrolls it into view). |
 | `ref` | `Ref<HTMLElement>` | no |  | Ref to the `<nav>` element. |
 
 Other native element attributes pass through to the root element.
@@ -582,7 +582,7 @@ Other native element attributes pass through to the root element.
 ### Types
 
 - `FilterLinksItem`: `{ key: string; label: ReactNode; href: string; count?: ReactNode; native?: boolean | undefined; }`
-- `FilterLinksProps`: `Omit<HTMLAttributes<HTMLElement>, "children"> & { label: string; items: readonly FilterLinksItem[]; value?: string | undefined; layout?: "wrap" | "grid" | undefined; ref?: Ref<HTMLElement> | undefined; }`
+- `FilterLinksProps`: `Omit<HTMLAttributes<HTMLElement>, "children"> & { label: string; items: readonly FilterLinksItem[]; value?: string | undefined; layout?: "wrap" | "grid" | "scroll" | undefined; ref?: Ref<HTMLElement> | undefined; }`
 
 ### Example
 
@@ -620,7 +620,7 @@ Its stylesheet has a `prefers-reduced-motion` branch.
 
 ### Tokens
 
-Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-accent-subtle`, `--lufia-color-border-strong`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-filter-links-column-min`, `--lufia-filter-links-current-bg`, `--lufia-filter-links-current-border`, `--lufia-filter-links-current-color`, `--lufia-filter-links-focus-width`, `--lufia-filter-links-gap`, `--lufia-filter-links-min-block-size`, `--lufia-filter-links-radius`, `--lufia-font-numeric-tabular`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-bold`, `--lufia-font-weight-medium`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press-subtle`, `--lufia-radius-md`, `--lufia-space-1`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-target-touch`.
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-accent-subtle`, `--lufia-color-border-strong`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-filter-links-column-min`, `--lufia-filter-links-current-bg`, `--lufia-filter-links-current-border`, `--lufia-filter-links-current-color`, `--lufia-filter-links-fade-size`, `--lufia-filter-links-focus-width`, `--lufia-filter-links-gap`, `--lufia-filter-links-min-block-size`, `--lufia-filter-links-radius`, `--lufia-font-numeric-tabular`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-bold`, `--lufia-font-weight-medium`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press-subtle`, `--lufia-radius-md`, `--lufia-space-1`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-target-touch`.
 
 ### Content guidelines
 
@@ -638,6 +638,11 @@ Labels are one or two words, in sentence case. Keep counts short.
 - `components-navigation-filterlinks--phone-320`
 - `components-navigation-filterlinks--right-to-left`
 - `components-navigation-filterlinks--all-themes`
+- `components-navigation-filterlinks--scroll`
+- `components-navigation-filterlinks--scroll-phone-320`
+- `components-navigation-filterlinks--scroll-without-counts`
+- `components-navigation-filterlinks--scroll-right-to-left`
+- `components-navigation-filterlinks--scroll-all-themes`
 
 ## NavRow
 
@@ -779,15 +784,19 @@ The top of a page: an optional eyebrow, the title as a heading, a description, a
 | --- | --- | --- | --- | --- |
 | `eyebrow` | `ReactNode` | no |  | Small line above the title: the section or the parent record. |
 | `title` | `ReactNode` | yes |  | The page heading, rendered at `headingLevel`. |
-| `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6 \| 1` | no | `1` | Heading level of `title`. Defaults to 1: a page has one. |
+| `headingLevel` | `5 \| 2 \| 3 \| 4 \| 6 \| 1` | no | `1` | Heading level of `title`. Defaults to 1: a page has one. |
 | `description` | `ReactNode` | no |  | A sentence under the title that says what the page is for. |
 | `actions` | `ReactNode` | no |  | Page-level actions, usually a `PageActions`. They wrap under the text on narrow screens. |
+| `density` | `"comfortable" \| "compact"` | no | `"comfortable"` | `comfortable` (default) is the page-opening header. `compact` is for work pages (a list, a record) where the content is what the person came for: a smaller title (one step down at every width, so `xl` on phones), less space above and below, the description clamped on narrow screens, and the actions sit beside the title whenever they fit (the text column may shrink to 12rem before they wrap). |
+| `narrowDescription` | `"show" \| "clamp" \| "hide"` | no |  | What the description does under 40rem: `show` (default for `comfortable`), `clamp` (default for `compact`) or `hide`. `hide` removes it from the page on narrow screens, assistive technology included, so use it only for a sentence that adds nothing a phone user needs. |
 
 Other native element attributes pass through to the root element.
 
 ### Types
 
-- `PageHeaderProps`: `Omit<HTMLAttributes<HTMLElement>, "title"> & { eyebrow?: ReactNode; title: ReactNode; headingLevel?: 2 | 3 | 4 | 5 | 6 | 1 | undefined; description?: ReactNode; actions?: ReactNode; }`
+- `PageHeaderDensity`: `"comfortable" | "compact"`
+- `PageHeaderNarrowDescription`: `"show" | "clamp" | "hide"`
+- `PageHeaderProps`: `Omit<HTMLAttributes<HTMLElement>, "title"> & { eyebrow?: ReactNode; title: ReactNode; headingLevel?: 5 | 2 | 3 | 4 | 6 | 1 | undefined; description?: ReactNode; actions?: ReactNode; density?: PageHeaderDensity | undefined; narrowDescription?: PageHeaderNarrowDescription | undefined; }`
 
 ### Example
 
@@ -819,7 +828,7 @@ Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion com
 
 ### Tokens
 
-Reads these semantic tokens: `--lufia-border-width-thin`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-subtle`, `--lufia-font-family-display`, `--lufia-font-family-mono`, `--lufia-font-line-height-normal`, `--lufia-font-line-height-tight`, `--lufia-font-size-2xl`, `--lufia-font-size-3xl`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-bold`, `--lufia-font-weight-semibold`, `--lufia-letter-spacing-wide`, `--lufia-page-header-eyebrow-color`, `--lufia-page-header-eyebrow-dash-gap`, `--lufia-page-header-eyebrow-dash-size`, `--lufia-page-header-eyebrow-dash-thickness`, `--lufia-page-header-eyebrow-font-family`, `--lufia-page-header-eyebrow-size`, `--lufia-page-header-eyebrow-tracking`, `--lufia-page-header-eyebrow-transform`, `--lufia-page-header-eyebrow-weight`, `--lufia-page-header-title-size`, `--lufia-page-header-title-tracking`.
+Reads these semantic tokens: `--lufia-border-width-thin`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-subtle`, `--lufia-font-family-display`, `--lufia-font-family-mono`, `--lufia-font-line-height-normal`, `--lufia-font-line-height-tight`, `--lufia-font-size-2xl`, `--lufia-font-size-3xl`, `--lufia-font-size-sm`, `--lufia-font-size-xl`, `--lufia-font-size-xs`, `--lufia-font-weight-bold`, `--lufia-font-weight-semibold`, `--lufia-letter-spacing-wide`, `--lufia-page-header-eyebrow-color`, `--lufia-page-header-eyebrow-dash-gap`, `--lufia-page-header-eyebrow-dash-size`, `--lufia-page-header-eyebrow-dash-thickness`, `--lufia-page-header-eyebrow-font-family`, `--lufia-page-header-eyebrow-size`, `--lufia-page-header-eyebrow-tracking`, `--lufia-page-header-eyebrow-transform`, `--lufia-page-header-eyebrow-weight`, `--lufia-page-header-title-size`, `--lufia-page-header-title-tracking`, `--lufia-space-2`, `--lufia-space-4`.
 
 ### Content guidelines
 
@@ -839,6 +848,13 @@ primary action in `actions`.
 - `components-navigation-pageheader--phone-390`
 - `components-navigation-pageheader--right-to-left`
 - `components-navigation-pageheader--all-themes`
+- `components-navigation-pageheader--compact`
+- `components-navigation-pageheader--compact-phone-320`
+- `components-navigation-pageheader--compact-phone-390`
+- `components-navigation-pageheader--compact-long-text`
+- `components-navigation-pageheader--compact-hidden-description`
+- `components-navigation-pageheader--compact-right-to-left`
+- `components-navigation-pageheader--compact-all-themes`
 
 ## Pagination
 
@@ -990,7 +1006,7 @@ a description and an icon. An indicator slides to the chosen one.
 | `value` | `string` | no |  | Key of the current item. Controlled. For links it is the page being shown. |
 | `defaultValue` | `string` | no |  | Initial key when `value` is not given (tabs only; links follow the page). |
 | `onValueChange` | `(key: string, event?: MouseEvent<HTMLElement, MouseEvent> \| undefined) => void` | no |  | Called when the person chooses another item. For links it fires on an unmodified primary click, before the browser navigates; call `event.preventDefault()` to take over (it is `undefined` for keyboard-selected tabs). |
-| `layout` | `"auto" \| "fit" \| "scroll"` | no | `"auto"` | `"fit"` shares the width between the items; `"scroll"` sizes each one to its text and scrolls sideways with a fade on the edge that hides more. In `"scroll"` the label and the description stay on one line each, ending in an ellipsis at the item's maximum width, with the full text as a tooltip. `"auto"` (default) scrolls from five items. |
+| `layout` | `"auto" \| "scroll" \| "fit"` | no | `"auto"` | `"fit"` shares the width between the items; `"scroll"` sizes each one to its text and scrolls sideways with a fade on the edge that hides more. In `"scroll"` the label and the description stay on one line each, ending in an ellipsis at the item's maximum width, with the full text as a tooltip. `"auto"` (default) scrolls from five items. |
 | `onItemClick` | `(key: string, event: MouseEvent<HTMLElement, MouseEvent>) => void` | no |  | Called for every click on an enabled item: the current one and modified clicks (Ctrl, Cmd, Shift, Alt, middle button) included, before `onValueChange` and before the browser navigates. `onValueChange` only reports a real change. Call `event.preventDefault()` to take over: `onValueChange` is not called, the indicator stays where it is, a link is not followed and a tab is not selected. Links and tabs. |
 | `phoneGrid` | `"row" \| "2x2"` | no | `"row"` | What four items do on a phone (narrower than 35rem, `fit` layout). `"row"` (default) keeps them in one row with the icon above the label; `"2x2"` wraps them into two rows of two so each label keeps its width. |
 | `groups` | `readonly PeerNavGroup[]` | no |  | Headings that split the items into groups, inside the one navigation landmark and its single `label`. Items join a group with their `group` key; groups show in this order and an empty group is not rendered. Links only: a tablist cannot hold headings, so tabs ignore it. A grouped nav never scrolls: groups sit side by side where there is room and stack on a phone. Omit it for the plain strip. |
@@ -1117,7 +1133,7 @@ The title row of one section of a page: a heading, an optional description and t
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `title` | `ReactNode` | yes |  | The section heading, rendered at `headingLevel`. |
-| `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | no | `2` | Heading level of `title` (2 to 6). Defaults to 2: pick the one that keeps the page outline in order. |
+| `headingLevel` | `5 \| 2 \| 3 \| 4 \| 6` | no | `2` | Heading level of `title` (2 to 6). Defaults to 2: pick the one that keeps the page outline in order. |
 | `description` | `ReactNode` | no |  | One short line under the title. |
 | `actions` | `ReactNode` | no |  | Links or controls at the end of the row ("View all"). They wrap under the text on narrow screens. |
 | `titleId` | `string` | no |  | Id of the heading, so a `<section aria-labelledby>` can point at it. |
@@ -1126,7 +1142,7 @@ Other native element attributes pass through to the root element.
 
 ### Types
 
-- `SectionHeaderProps`: `Omit<HTMLAttributes<HTMLDivElement>, "title"> & { title: ReactNode; headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined; description?: ReactNode; actions?: ReactNode; titleId?: string | undefined; }`
+- `SectionHeaderProps`: `Omit<HTMLAttributes<HTMLDivElement>, "title"> & { title: ReactNode; headingLevel?: 5 | 2 | 3 | 4 | 6 | undefined; description?: ReactNode; actions?: ReactNode; titleId?: string | undefined; }`
 
 ### Example
 

@@ -35,7 +35,7 @@ and assistive technology.
 | `label` | `string` | yes |  | Accessible name of the board region. |
 | `columns` | `readonly BoardColumn[]` | yes |  | The columns, in order. |
 | `ref` | `Ref<HTMLDivElement>` | no |  | Ref to the board region element. |
-| `headingLevel` | `2 \| 3 \| 4 \| 5` | no | `3` | Heading level of the column titles (2 to 5); the card titles use the next level. Pick the one that fits the page outline. Defaults to 3. |
+| `headingLevel` | `5 \| 2 \| 3 \| 4` | no | `3` | Heading level of the column titles (2 to 5); the card titles use the next level. Pick the one that fits the page outline. Defaults to 3. |
 | `moveTargets` | `(item: BoardItem, fromColumn: string) => readonly BoardMoveTarget[]` | no |  | The columns an item may move to from its column. An empty list, or leaving the prop out, means the item cannot move: its card is not draggable and has no move menu. |
 | `moveToLabel` | `string` | no |  | Text placed before each destination in the move menu, such as "Move to". The menu item reads `${moveToLabel} ${target.label}`. |
 | `onMove` | `(item: BoardItem, toColumn: string) => void` | no |  | Called when a card is dropped on an allowed column or a destination is chosen in its move menu. The app performs the move (often asynchronously, or by navigating) and re-renders with new `columns`: the board never reorders items itself. Without it the board is read only: no drag and no menu. |

@@ -275,7 +275,7 @@
           "name": "ActivityItem",
           "kind": "type",
           "description": "",
-          "definition": "{ id: string; title: ReactNode; meta?: ReactNode; time: ReactNode; dateTime?: string | undefined; tone?: ActivityTone | undefined; toneLabel?: string | undefined; action?: ReactNode; }"
+          "definition": "{ id: string; title: ReactNode; leading?: ReactNode; meta?: ReactNode; time: ReactNode; dateTime?: string | undefined; tone?: ActivityTone | undefined; toneLabel?: string | undefined; action?: ReactNode; }"
         },
         {
           "name": "ActivityList",
@@ -313,7 +313,7 @@
         }
       ],
       "aliases": {
-        "ActivityItem": "{ id: string; title: ReactNode; meta?: ReactNode; time: ReactNode; dateTime?: string | undefined; tone?: ActivityTone | undefined; toneLabel?: string | undefined; action?: ReactNode; }",
+        "ActivityItem": "{ id: string; title: ReactNode; leading?: ReactNode; meta?: ReactNode; time: ReactNode; dateTime?: string | undefined; tone?: ActivityTone | undefined; toneLabel?: string | undefined; action?: ReactNode; }",
         "ActivityListProps": "Omit<HTMLAttributes<HTMLOListElement>, \"children\"> & { items: readonly ActivityItem[]; timeline?: boolean | undefined; }",
         "ActivityTone": "\"neutral\" | \"success\" | \"warning\" | \"danger\" | \"info\""
       },
@@ -355,6 +355,14 @@
           {
             "export": "AllThemes",
             "id": "components-data-display-activitylist--all-themes"
+          },
+          {
+            "export": "WithLeading",
+            "id": "components-data-display-activitylist--with-leading"
+          },
+          {
+            "export": "WithLeadingTimeline",
+            "id": "components-data-display-activitylist--with-leading-timeline"
           }
         ]
       },
@@ -2336,7 +2344,7 @@
           "name": "AttentionItem",
           "kind": "type",
           "description": "",
-          "definition": "{ id: string; tone?: AttentionTone | undefined; toneLabel?: string | undefined; title: ReactNode; meta?: ReactNode; action?: ReactNode; href?: string | undefined; onSelect?: MouseEventHandler<HTMLElement> | undefined; count?: ReactNode; }"
+          "definition": "{ id: string; tone?: AttentionTone | undefined; toneLabel?: string | undefined; title: ReactNode; leading?: ReactNode; meta?: ReactNode; action?: ReactNode; href?: string | undefined; onSelect?: MouseEventHandler<HTMLElement> | undefined; count?: ReactNode; }"
         },
         {
           "name": "AttentionList",
@@ -2383,7 +2391,7 @@
       "aliases": {
         "AttentionBarStyle": "\"edge\" | \"inset\"",
         "AttentionGroup": "{ id: string; tone?: AttentionTone | undefined; label: ReactNode; count?: ReactNode; items: readonly AttentionItem[]; }",
-        "AttentionItem": "{ id: string; tone?: AttentionTone | undefined; toneLabel?: string | undefined; title: ReactNode; meta?: ReactNode; action?: ReactNode; href?: string | undefined; onSelect?: MouseEventHandler<HTMLElement> | undefined; count?: ReactNode; }",
+        "AttentionItem": "{ id: string; tone?: AttentionTone | undefined; toneLabel?: string | undefined; title: ReactNode; leading?: ReactNode; meta?: ReactNode; action?: ReactNode; href?: string | undefined; onSelect?: MouseEventHandler<HTMLElement> | undefined; count?: ReactNode; }",
         "AttentionListProps": "Omit<HTMLAttributes<HTMLUListElement>, \"children\"> & { items?: readonly AttentionItem[] | undefined; groups?: readonly AttentionGroup[] | undefined; barStyle?: AttentionBarStyle | undefined; }",
         "AttentionTone": "\"danger\" | \"warning\" | \"info\" | \"neutral\""
       },
@@ -2457,6 +2465,10 @@
           {
             "export": "AllThemes",
             "id": "components-data-display-attentionlist--all-themes"
+          },
+          {
+            "export": "WithLeading",
+            "id": "components-data-display-attentionlist--with-leading"
           }
         ]
       },
@@ -2539,6 +2551,295 @@
         "--lufia-opacity-decorative",
         "--lufia-radius-full",
         "--lufia-target-touch"
+      ]
+    },
+    {
+      "name": "Avatar",
+      "category": "Data display",
+      "summary": "A person or organisation as an image with an initials fallback on a quiet tint, plus a small overlapping group.",
+      "status": "beta",
+      "source": "src/components/Avatar",
+      "entry": {
+        "subpath": "@lufia/design-system/components/Avatar",
+        "root": "@lufia/design-system"
+      },
+      "exports": [
+        {
+          "name": "Avatar",
+          "kind": "component",
+          "description": "A face for a person or an organisation: an image that falls back to initials on a quiet tint, in five sizes from 24 to 64px. The tint is chosen from a key, so it is stable across renders and across the server and the client. The box is fixed, so nothing shifts while the image loads. Pair it with the name in text; alone, set `decorative={false}`.",
+          "props": [
+            {
+              "name": "name",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "The person's or organisation's name. It gives the initials, picks the tint (unless `tintKey` is set) and, with `decorative={false}`, is the accessible name."
+            },
+            {
+              "name": "src",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Image URL. While it loads, and if it fails, the initials show instead."
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\"",
+              "required": false,
+              "default": null,
+              "description": "`xs` 24px, `sm` 32px, `md` 40px (default), `lg` 48px, `xl` 64px. Inside an `AvatarGroup` the default is the group's `size`."
+            },
+            {
+              "name": "shape",
+              "type": "\"circle\" | \"square\"",
+              "required": false,
+              "default": "\"circle\"",
+              "description": "`circle` (default) suits a person; `square` (rounded corners) suits an organisation."
+            },
+            {
+              "name": "tint",
+              "type": "\"neutral\" | \"success\" | \"warning\" | \"accent\" | \"ai\"",
+              "required": false,
+              "default": null,
+              "description": "Which of the five quiet tints the initials sit on. By default it is chosen from `tintKey` (or `name`), so one record always has the same colour. Set it only to force one."
+            },
+            {
+              "name": "tintKey",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "What the tint is chosen from. Pass a stable id so a renamed record keeps its colour. Defaults to `name`."
+            },
+            {
+              "name": "decorative",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "Default `true`: the avatar is hidden from assistive technology, for when the name is printed beside it. Set `false` when the avatar stands alone: it then becomes an image named `name`."
+            },
+            {
+              "name": "badge",
+              "type": "ReactNode",
+              "required": false,
+              "default": null,
+              "description": "A small mark on the bottom end corner, such as a `StatusIcon`. It is not hidden from assistive technology, so give it its own text: a state must never rest on colour alone."
+            },
+            {
+              "name": "loading",
+              "type": "\"lazy\" | \"eager\"",
+              "required": false,
+              "default": "\"lazy\"",
+              "description": "`lazy` (default) defers an off-screen image; use `eager` for one above the fold."
+            },
+            {
+              "name": "ref",
+              "type": "Ref<HTMLSpanElement>",
+              "required": false,
+              "default": null,
+              "description": "Ref to the root element."
+            }
+          ],
+          "nativeProps": true
+        },
+        {
+          "name": "AvatarGroup",
+          "kind": "component",
+          "description": "A short overlapping row of `Avatar`s, with the surplus folded into one `+N` face. For a handful of people on a record. It is a labelled group whose members are decorative: print the names (or a count) in text next to it, since a stack of faces cannot say who they are.",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "required": true,
+              "default": null,
+              "description": "Names the group for assistive technology (\"Assigned people\"). Required: the faces themselves are decorative."
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": true,
+              "default": null,
+              "description": "The `Avatar`s, in order. They keep their own `size` if they set one; otherwise they take the group's."
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\"",
+              "required": false,
+              "default": "\"md\"",
+              "description": "Size handed to the avatars inside. Default `md`."
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "required": false,
+              "default": null,
+              "description": "How many avatars to show before folding the rest into a `+N` face. Default: all of them."
+            },
+            {
+              "name": "overflowLabel",
+              "type": "(hidden: number) => string",
+              "required": false,
+              "default": null,
+              "description": "The full text of the `+N` face for screen readers (\"3 more people\"). Without it the face reads as \"+3\". Give the count back as words in your language."
+            }
+          ],
+          "nativeProps": true
+        },
+        {
+          "name": "AvatarGroupProps",
+          "kind": "type",
+          "description": "",
+          "definition": "Omit<HTMLAttributes<HTMLDivElement>, \"children\"> & { label: string; children: ReactNode; size?: FaceSize | undefined; max?: number | undefined; overflowLabel?: ((hidden: number) => string) | undefined; }"
+        },
+        {
+          "name": "AvatarProps",
+          "kind": "type",
+          "description": "",
+          "definition": null
+        },
+        {
+          "name": "AvatarShape",
+          "kind": "type",
+          "description": "",
+          "definition": "\"circle\" | \"square\""
+        },
+        {
+          "name": "AvatarSize",
+          "kind": "type",
+          "description": "",
+          "definition": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\""
+        },
+        {
+          "name": "AvatarTint",
+          "kind": "type",
+          "description": "",
+          "definition": "\"neutral\" | \"success\" | \"warning\" | \"accent\" | \"ai\""
+        }
+      ],
+      "aliases": {
+        "AvatarGroupProps": "Omit<HTMLAttributes<HTMLDivElement>, \"children\"> & { label: string; children: ReactNode; size?: FaceSize | undefined; max?: number | undefined; overflowLabel?: ((hidden: number) => string) | undefined; }",
+        "AvatarShape": "\"circle\" | \"square\"",
+        "AvatarSize": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\"",
+        "AvatarTint": "\"neutral\" | \"success\" | \"warning\" | \"accent\" | \"ai\""
+      },
+      "story": {
+        "docsId": "components-data-display-avatar--docs",
+        "stories": [
+          {
+            "export": "Default",
+            "id": "components-data-display-avatar--default"
+          },
+          {
+            "export": "WithImage",
+            "id": "components-data-display-avatar--with-image"
+          },
+          {
+            "export": "MissingImage",
+            "id": "components-data-display-avatar--missing-image"
+          },
+          {
+            "export": "Organisation",
+            "id": "components-data-display-avatar--organisation"
+          },
+          {
+            "export": "Labelled",
+            "id": "components-data-display-avatar--labelled"
+          },
+          {
+            "export": "WithBadge",
+            "id": "components-data-display-avatar--with-badge"
+          },
+          {
+            "export": "Sizes",
+            "id": "components-data-display-avatar--sizes"
+          },
+          {
+            "export": "Tints",
+            "id": "components-data-display-avatar--tints"
+          },
+          {
+            "export": "Names",
+            "id": "components-data-display-avatar--names"
+          },
+          {
+            "export": "LongName",
+            "id": "components-data-display-avatar--long-name"
+          },
+          {
+            "export": "Group",
+            "id": "components-data-display-avatar--group"
+          },
+          {
+            "export": "Phone320",
+            "id": "components-data-display-avatar--phone-320"
+          },
+          {
+            "export": "RightToLeft",
+            "id": "components-data-display-avatar--right-to-left"
+          },
+          {
+            "export": "AllThemes",
+            "id": "components-data-display-avatar--all-themes"
+          }
+        ]
+      },
+      "docs": {
+        "mdx": "src/components/Avatar/Avatar.mdx",
+        "overview": "A face for a person or an organisation: an image that falls back to initials on a quiet tint, in five sizes from 24 to 64px.\n`AvatarGroup` stacks a handful of them and folds the surplus into a `+N` face.",
+        "usage": {
+          "language": "tsx",
+          "code": "import { Avatar, AvatarGroup } from \"@lufia/design-system/components/Avatar\";\n\n<Avatar name=\"Ada Lovelace\" src=\"/photos/ada.jpg\" />;\n\n<Avatar name=\"Acme Industries\" shape=\"square\" size=\"lg\" tintKey=\"org-42\" />;\n\n<AvatarGroup label=\"Assigned people\" max={3} overflowLabel={(count) => `${count} more people`}>\n  <Avatar name=\"Ada Lovelace\" />\n  <Avatar name=\"Grace Hopper\" />\n  <Avatar name=\"Alan Turing\" />\n  <Avatar name=\"Katherine Johnson\" />\n</AvatarGroup>;"
+        },
+        "whenToUse": [
+          "Beside the name of a person or an organisation in a list row, a card header, a table cell or a comment.",
+          "To tell records apart at a glance in a long list."
+        ],
+        "whenNotToUse": [
+          "A picture of a thing (a product, a file, a place): use `Thumbnail`.",
+          "A status: use a `Badge` or a `StatusIcon`.",
+          "As the only name of a person in a dense list: print the name too."
+        ],
+        "contentGuidelines": "Pass the full name as the person writes it. Do not shorten it yourself: the initials are derived."
+      },
+      "a11y": {
+        "pattern": null,
+        "keyboard": "none",
+        "keyboardNotes": "An avatar and a group are not interactive and take no focus. To make one a target, put it inside a `Link` or a `Button`.",
+        "notes": [
+          "Decorative by default: the face is hidden from assistive technology, because the name is printed beside it. Set `decorative={false}` when the avatar stands alone: it becomes an image named by `name`.",
+          "The image has an empty `alt`: the name, not the picture, identifies the record.",
+          "An `AvatarGroup` is a group named by `label`. Its faces are decorative, so print the names, or a count, in text next to it. The `+N` face reads as \"+3\", or as the whole of `overflowLabel` when given.",
+          "The `badge` is not hidden. A status needs a shape and text (`StatusIcon` with `label`), never colour alone (WCAG 1.4.1).",
+          "The initials meet 4.5:1 on their tint in every theme and mode. In forced-colors mode the tint gives way to the system colours and a border, so the shape remains.",
+          "Nothing moves: there is no animation to turn off."
+        ]
+      },
+      "motion": {
+        "respectsReducedMotion": false,
+        "notes": null
+      },
+      "tokens": [
+        "--lufia-avatar-radius",
+        "--lufia-avatar-ring-color",
+        "--lufia-avatar-ring-width",
+        "--lufia-border-width-thick",
+        "--lufia-border-width-thin",
+        "--lufia-color-accent-subtle",
+        "--lufia-color-bg-surface",
+        "--lufia-color-status-ai-bg",
+        "--lufia-color-status-ai-fg",
+        "--lufia-color-status-neutral-bg",
+        "--lufia-color-status-neutral-fg",
+        "--lufia-color-status-success-bg",
+        "--lufia-color-status-success-fg",
+        "--lufia-color-status-warning-bg",
+        "--lufia-color-status-warning-fg",
+        "--lufia-color-text-accent",
+        "--lufia-font-family-body",
+        "--lufia-font-numeric-tabular",
+        "--lufia-font-weight-semibold",
+        "--lufia-radius-full",
+        "--lufia-radius-md"
       ]
     },
     {
@@ -3356,7 +3657,7 @@
             },
             {
               "name": "headingLevel",
-              "type": "2 | 3 | 4 | 5",
+              "type": "5 | 2 | 3 | 4",
               "required": false,
               "default": "3",
               "description": "Heading level of the column titles (2 to 5); the card titles use the next level. Pick the one that fits the page outline. Defaults to 3."
@@ -4234,7 +4535,7 @@
             },
             {
               "name": "headingLevel",
-              "type": "2 | 3 | 4 | 5 | 6",
+              "type": "5 | 2 | 3 | 4 | 6",
               "required": false,
               "default": "3",
               "description": "Heading level of `title` (2 to 6). Pick the one that fits the page outline."
@@ -4266,6 +4567,13 @@
               "required": false,
               "default": null,
               "description": "One short line under the `title` (or on its own, when there is no title)."
+            },
+            {
+              "name": "leading",
+              "type": "ReactNode",
+              "required": false,
+              "default": null,
+              "description": "Decorative slot at the start of the header row, before the title: an `Avatar`, a `Thumbnail` or an icon. Hidden from assistive technology, so the `title` must name the record. Not clickable on its own: with `href` the title link is the target."
             },
             {
               "name": "headerAction",
@@ -4443,6 +4751,14 @@
           {
             "export": "HeaderActionAlignment",
             "id": "components-data-display-card--header-action-alignment"
+          },
+          {
+            "export": "WithLeading",
+            "id": "components-data-display-card--with-leading"
+          },
+          {
+            "export": "WithLeadingInteractive",
+            "id": "components-data-display-card--with-leading-interactive"
           }
         ]
       },
@@ -8948,7 +9264,7 @@
         {
           "name": "FilterLinks",
           "kind": "component",
-          "description": "A labelled row of links that each apply a different filter to one list, such as \"All\", \"Open\" and \"Closed\" with a count. The filter lives in the URL, so every chip is a real link (opened in a new tab, crawled, followed without script) rendered through the `linkComponent` of `LufiaProvider` (or a plain `<a>` for an item with `native`). The current one is marked `aria-current=\"true\"`, not `\"page\"`: the page is the same, only the filter changes. The row wraps onto more lines (or, with `layout=\"grid\"`, forms equal columns), so nothing is hidden and the page never widens. Works in a Server Component.",
+          "description": "A labelled row of links that each apply a different filter to one list, such as \"All\", \"Open\" and \"Closed\" with a count. The filter lives in the URL, so every chip is a real link (opened in a new tab, crawled, followed without script) rendered through the `linkComponent` of `LufiaProvider` (or a plain `<a>` for an item with `native`). The current one is marked `aria-current=\"true\"`, not `\"page\"`: the page is the same, only the filter changes. The row wraps onto more lines (or, with `layout=\"grid\"`, forms equal columns, or with `layout=\"scroll\"` stays on one line on phones), so the page never widens. Works in a Server Component.",
           "props": [
             {
               "name": "label",
@@ -8973,10 +9289,10 @@
             },
             {
               "name": "layout",
-              "type": "\"wrap\" | \"grid\"",
+              "type": "\"wrap\" | \"grid\" | \"scroll\"",
               "required": false,
               "default": "\"wrap\"",
-              "description": "`\"wrap\"` (default) keeps each chip as wide as its text. `\"grid\"` lays the chips out in equal columns, each chip filling its cell with the label at the start and the count at the end: use it for many filters with counts, where ragged widths are hard to scan. The narrowest column is `--lufia-filter-links-column-min` (default `9rem`)."
+              "description": "`\"wrap\"` (default) keeps each chip as wide as its text. `\"grid\"` lays the chips out in equal columns, each chip filling its cell with the label at the start and the count at the end: use it for many filters with counts, where ragged widths are hard to scan. The narrowest column is `--lufia-filter-links-column-min` (default `9rem`). `\"scroll\"` keeps every chip on one line on narrow screens (under 40rem) and scrolls the row sideways, with a fade on the edge that has more links and the current one centred on load; from 40rem up it wraps like `\"wrap\"`. Use it where the filters should not push the list down a phone screen. The row is still a plain list of links in the same order, so keyboard and screen-reader behaviour do not change (focusing a link scrolls it into view)."
             },
             {
               "name": "ref",
@@ -8998,12 +9314,12 @@
           "name": "FilterLinksProps",
           "kind": "type",
           "description": "",
-          "definition": "Omit<HTMLAttributes<HTMLElement>, \"children\"> & { label: string; items: readonly FilterLinksItem[]; value?: string | undefined; layout?: \"wrap\" | \"grid\" | undefined; ref?: Ref<HTMLElement> | undefined; }"
+          "definition": "Omit<HTMLAttributes<HTMLElement>, \"children\"> & { label: string; items: readonly FilterLinksItem[]; value?: string | undefined; layout?: \"wrap\" | \"grid\" | \"scroll\" | undefined; ref?: Ref<HTMLElement> | undefined; }"
         }
       ],
       "aliases": {
         "FilterLinksItem": "{ key: string; label: ReactNode; href: string; count?: ReactNode; native?: boolean | undefined; }",
-        "FilterLinksProps": "Omit<HTMLAttributes<HTMLElement>, \"children\"> & { label: string; items: readonly FilterLinksItem[]; value?: string | undefined; layout?: \"wrap\" | \"grid\" | undefined; ref?: Ref<HTMLElement> | undefined; }"
+        "FilterLinksProps": "Omit<HTMLAttributes<HTMLElement>, \"children\"> & { label: string; items: readonly FilterLinksItem[]; value?: string | undefined; layout?: \"wrap\" | \"grid\" | \"scroll\" | undefined; ref?: Ref<HTMLElement> | undefined; }"
       },
       "story": {
         "docsId": "components-navigation-filterlinks--docs",
@@ -9047,6 +9363,26 @@
           {
             "export": "AllThemes",
             "id": "components-navigation-filterlinks--all-themes"
+          },
+          {
+            "export": "Scroll",
+            "id": "components-navigation-filterlinks--scroll"
+          },
+          {
+            "export": "ScrollPhone320",
+            "id": "components-navigation-filterlinks--scroll-phone-320"
+          },
+          {
+            "export": "ScrollWithoutCounts",
+            "id": "components-navigation-filterlinks--scroll-without-counts"
+          },
+          {
+            "export": "ScrollRightToLeft",
+            "id": "components-navigation-filterlinks--scroll-right-to-left"
+          },
+          {
+            "export": "ScrollAllThemes",
+            "id": "components-navigation-filterlinks--scroll-all-themes"
           }
         ]
       },
@@ -9106,6 +9442,7 @@
         "--lufia-filter-links-current-bg",
         "--lufia-filter-links-current-border",
         "--lufia-filter-links-current-color",
+        "--lufia-filter-links-fade-size",
         "--lufia-filter-links-focus-width",
         "--lufia-filter-links-gap",
         "--lufia-filter-links-min-block-size",
@@ -9122,6 +9459,7 @@
         "--lufia-space-1",
         "--lufia-space-2",
         "--lufia-space-3",
+        "--lufia-space-4",
         "--lufia-target-touch"
       ]
     },
@@ -14621,7 +14959,7 @@
             },
             {
               "name": "density",
-              "type": "\"compact\" | \"comfortable\"",
+              "type": "\"comfortable\" | \"compact\"",
               "required": false,
               "default": "\"comfortable\"",
               "description": "`comfortable` (default) is a bordered card row, for a short list of choices. `compact` is for a long pick list inside a menu, sheet or modal: no border or shadow, tighter block padding, a medium-weight title and a small muted description. The rows are separated by the parent's gap, or a hairline the parent draws. On a coarse pointer a compact row is still at least `--lufia-target-touch` tall."
@@ -15070,7 +15408,7 @@
         {
           "name": "PageHeader",
           "kind": "component",
-          "description": "The top of a page: an optional eyebrow, the title as a heading, a description, and the page's actions.",
+          "description": "The top of a page: an optional eyebrow, the title as a heading, a description, and the page's actions. `density=\"compact\"` gets a work page to its content sooner.",
           "props": [
             {
               "name": "eyebrow",
@@ -15088,7 +15426,7 @@
             },
             {
               "name": "headingLevel",
-              "type": "2 | 3 | 4 | 5 | 6 | 1",
+              "type": "5 | 2 | 3 | 4 | 6 | 1",
               "required": false,
               "default": "1",
               "description": "Heading level of `title`. Defaults to 1: a page has one."
@@ -15106,19 +15444,47 @@
               "required": false,
               "default": null,
               "description": "Page-level actions, usually a `PageActions`. They wrap under the text on narrow screens."
+            },
+            {
+              "name": "density",
+              "type": "\"comfortable\" | \"compact\"",
+              "required": false,
+              "default": "\"comfortable\"",
+              "description": "`comfortable` (default) is the page-opening header. `compact` is for work pages (a list, a record) where the content is what the person came for: a smaller title (one step down at every width, so `xl` on phones), less space above and below, the description clamped on narrow screens, and the actions sit beside the title whenever they fit (the text column may shrink to 12rem before they wrap)."
+            },
+            {
+              "name": "narrowDescription",
+              "type": "\"show\" | \"clamp\" | \"hide\"",
+              "required": false,
+              "default": null,
+              "description": "What the description does under 40rem: `show` (default for `comfortable`), `clamp` (default for `compact`) or `hide`. `hide` removes it from the page on narrow screens, assistive technology included, so use it only for a sentence that adds nothing a phone user needs."
             }
           ],
           "nativeProps": true
         },
         {
+          "name": "PageHeaderDensity",
+          "kind": "type",
+          "description": "",
+          "definition": "\"comfortable\" | \"compact\""
+        },
+        {
+          "name": "PageHeaderNarrowDescription",
+          "kind": "type",
+          "description": "What the description does on a narrow screen (under 40rem): `show` keeps it whole, `clamp` cuts it at two lines, `hide` removes it.",
+          "definition": "\"show\" | \"clamp\" | \"hide\""
+        },
+        {
           "name": "PageHeaderProps",
           "kind": "type",
           "description": "",
-          "definition": "Omit<HTMLAttributes<HTMLElement>, \"title\"> & { eyebrow?: ReactNode; title: ReactNode; headingLevel?: 2 | 3 | 4 | 5 | 6 | 1 | undefined; description?: ReactNode; actions?: ReactNode; }"
+          "definition": "Omit<HTMLAttributes<HTMLElement>, \"title\"> & { eyebrow?: ReactNode; title: ReactNode; headingLevel?: 5 | 2 | 3 | 4 | 6 | 1 | undefined; description?: ReactNode; actions?: ReactNode; density?: PageHeaderDensity | undefined; narrowDescription?: PageHeaderNarrowDescription | undefined; }"
         }
       ],
       "aliases": {
-        "PageHeaderProps": "Omit<HTMLAttributes<HTMLElement>, \"title\"> & { eyebrow?: ReactNode; title: ReactNode; headingLevel?: 2 | 3 | 4 | 5 | 6 | 1 | undefined; description?: ReactNode; actions?: ReactNode; }"
+        "PageHeaderDensity": "\"comfortable\" | \"compact\"",
+        "PageHeaderNarrowDescription": "\"show\" | \"clamp\" | \"hide\"",
+        "PageHeaderProps": "Omit<HTMLAttributes<HTMLElement>, \"title\"> & { eyebrow?: ReactNode; title: ReactNode; headingLevel?: 5 | 2 | 3 | 4 | 6 | 1 | undefined; description?: ReactNode; actions?: ReactNode; density?: PageHeaderDensity | undefined; narrowDescription?: PageHeaderNarrowDescription | undefined; }"
       },
       "story": {
         "docsId": "components-navigation-pageheader--docs",
@@ -15166,6 +15532,34 @@
           {
             "export": "AllThemes",
             "id": "components-navigation-pageheader--all-themes"
+          },
+          {
+            "export": "Compact",
+            "id": "components-navigation-pageheader--compact"
+          },
+          {
+            "export": "CompactPhone320",
+            "id": "components-navigation-pageheader--compact-phone-320"
+          },
+          {
+            "export": "CompactPhone390",
+            "id": "components-navigation-pageheader--compact-phone-390"
+          },
+          {
+            "export": "CompactLongText",
+            "id": "components-navigation-pageheader--compact-long-text"
+          },
+          {
+            "export": "CompactHiddenDescription",
+            "id": "components-navigation-pageheader--compact-hidden-description"
+          },
+          {
+            "export": "CompactRightToLeft",
+            "id": "components-navigation-pageheader--compact-right-to-left"
+          },
+          {
+            "export": "CompactAllThemes",
+            "id": "components-navigation-pageheader--compact-all-themes"
           }
         ]
       },
@@ -15212,6 +15606,7 @@
         "--lufia-font-size-2xl",
         "--lufia-font-size-3xl",
         "--lufia-font-size-sm",
+        "--lufia-font-size-xl",
         "--lufia-font-size-xs",
         "--lufia-font-weight-bold",
         "--lufia-font-weight-semibold",
@@ -15226,7 +15621,9 @@
         "--lufia-page-header-eyebrow-transform",
         "--lufia-page-header-eyebrow-weight",
         "--lufia-page-header-title-size",
-        "--lufia-page-header-title-tracking"
+        "--lufia-page-header-title-tracking",
+        "--lufia-space-2",
+        "--lufia-space-4"
       ]
     },
     {
@@ -15546,7 +15943,7 @@
             },
             {
               "name": "layout",
-              "type": "\"auto\" | \"fit\" | \"scroll\"",
+              "type": "\"auto\" | \"scroll\" | \"fit\"",
               "required": false,
               "default": "\"auto\"",
               "description": "`\"fit\"` shares the width between the items; `\"scroll\"` sizes each one to its text and scrolls sideways with a fade on the edge that hides more. In `\"scroll\"` the label and the description stay on one line each, ending in an ellipsis at the item's maximum width, with the full text as a tooltip. `\"auto\"` (default) scrolls from five items."
@@ -17817,7 +18214,7 @@
             },
             {
               "name": "headingLevel",
-              "type": "2 | 3 | 4 | 5 | 6",
+              "type": "5 | 2 | 3 | 4 | 6",
               "required": false,
               "default": "2",
               "description": "Heading level of `title` (2 to 6). Defaults to 2: pick the one that keeps the page outline in order."
@@ -17850,11 +18247,11 @@
           "name": "SectionHeaderProps",
           "kind": "type",
           "description": "",
-          "definition": "Omit<HTMLAttributes<HTMLDivElement>, \"title\"> & { title: ReactNode; headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined; description?: ReactNode; actions?: ReactNode; titleId?: string | undefined; }"
+          "definition": "Omit<HTMLAttributes<HTMLDivElement>, \"title\"> & { title: ReactNode; headingLevel?: 5 | 2 | 3 | 4 | 6 | undefined; description?: ReactNode; actions?: ReactNode; titleId?: string | undefined; }"
         }
       ],
       "aliases": {
-        "SectionHeaderProps": "Omit<HTMLAttributes<HTMLDivElement>, \"title\"> & { title: ReactNode; headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined; description?: ReactNode; actions?: ReactNode; titleId?: string | undefined; }"
+        "SectionHeaderProps": "Omit<HTMLAttributes<HTMLDivElement>, \"title\"> & { title: ReactNode; headingLevel?: 5 | 2 | 3 | 4 | 6 | undefined; description?: ReactNode; actions?: ReactNode; titleId?: string | undefined; }"
       },
       "story": {
         "docsId": "components-navigation-sectionheader--docs",
@@ -18662,7 +19059,7 @@
             },
             {
               "name": "headingLevel",
-              "type": "2 | 3 | 4 | 5",
+              "type": "5 | 2 | 3 | 4",
               "required": false,
               "default": "2",
               "description": "Heading level of `title` (2 to 5). Group headings take the next level. Default 2."
@@ -19579,6 +19976,13 @@
               "required": false,
               "default": null,
               "description": "Lets code move focus to the heading (`tabIndex={-1}`): after a view change, a deletion or an in-page jump, focus lands on the title of the card that now matters. The heading stays out of the tab order. Ignored with `href`, where the title link is already the focus target."
+            },
+            {
+              "name": "leading",
+              "type": "ReactNode",
+              "required": false,
+              "default": null,
+              "description": "Decorative slot at the start of the header row, before the title: an `Avatar`, a `Thumbnail` or an icon. Hidden from assistive technology, so the `title` must name the record. Not clickable on its own: with `href` the title link is the target."
             },
             {
               "name": "padding",
@@ -22613,7 +23017,7 @@
             },
             {
               "name": "density",
-              "type": "\"compact\" | \"comfortable\"",
+              "type": "\"comfortable\" | \"compact\"",
               "required": false,
               "default": "\"comfortable\"",
               "description": "Row padding. Default `comfortable`."
@@ -24560,6 +24964,233 @@
         "--lufia-font-size-xs",
         "--lufia-font-weight-bold",
         "--lufia-space-1"
+      ]
+    },
+    {
+      "name": "Thumbnail",
+      "category": "Data display",
+      "summary": "A square picture of a thing: a photo or a consumer-supplied icon on a tinted ground, in a reserved box.",
+      "status": "beta",
+      "source": "src/components/Thumbnail",
+      "entry": {
+        "subpath": "@lufia/design-system/components/Thumbnail",
+        "root": "@lufia/design-system"
+      },
+      "exports": [
+        {
+          "name": "Thumbnail",
+          "kind": "component",
+          "description": "A square picture of a thing (a product, a file, a place): a photo that fills a reserved box, or an icon on a tinted ground when there is no photo or it fails. The box never changes size, so nothing shifts while the photo loads. Ships no icons: you pass one. For a person or an organisation use `Avatar`.",
+          "props": [
+            {
+              "name": "src",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Photo URL. While it loads, and if it fails, the `icon` shows instead."
+            },
+            {
+              "name": "alt",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "What the picture shows, in words. Leave it out when the thing's name is printed beside the thumbnail (the common case in a list): the thumbnail is then hidden from assistive technology. With text it becomes an image with that name."
+            },
+            {
+              "name": "icon",
+              "type": "ReactNode",
+              "required": false,
+              "default": null,
+              "description": "The icon drawn on the tinted ground when there is no photo, while it loads or when it fails. Pass an icon from your own icon set or from `@lufia/design-system/components/Icon`; it takes the tint's colour. Decorative: it is hidden from assistive technology."
+            },
+            {
+              "name": "size",
+              "type": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\"",
+              "required": false,
+              "default": "\"md\"",
+              "description": "`xs` 24px, `sm` 32px, `md` 40px (default), `lg` 48px, `xl` 64px: the same steps as `Avatar`."
+            },
+            {
+              "name": "fit",
+              "type": "\"cover\" | \"contain\"",
+              "required": false,
+              "default": "\"cover\"",
+              "description": "`cover` (default) fills the square and crops; `contain` shows the whole picture with room around it."
+            },
+            {
+              "name": "tint",
+              "type": "\"neutral\" | \"success\" | \"warning\" | \"accent\" | \"ai\"",
+              "required": false,
+              "default": null,
+              "description": "Which of the five quiet tints the ground takes. Default `neutral`. With `tintKey` the tint is chosen from the key instead; an explicit `tint` wins over both."
+            },
+            {
+              "name": "tintKey",
+              "type": "string",
+              "required": false,
+              "default": null,
+              "description": "Chooses the tint from a stable id, so each thing keeps its colour. Ignored when `tint` is set."
+            },
+            {
+              "name": "badge",
+              "type": "ReactNode",
+              "required": false,
+              "default": null,
+              "description": "A small mark on the bottom end corner, such as a count or a `StatusIcon`. It is not hidden from assistive technology, so give it its own text: a state must never rest on colour alone."
+            },
+            {
+              "name": "loading",
+              "type": "\"lazy\" | \"eager\"",
+              "required": false,
+              "default": "\"lazy\"",
+              "description": "`lazy` (default) defers an off-screen photo; use `eager` for one above the fold."
+            },
+            {
+              "name": "ref",
+              "type": "Ref<HTMLSpanElement>",
+              "required": false,
+              "default": null,
+              "description": "Ref to the root element."
+            }
+          ],
+          "nativeProps": true
+        },
+        {
+          "name": "ThumbnailFit",
+          "kind": "type",
+          "description": "",
+          "definition": "\"cover\" | \"contain\""
+        },
+        {
+          "name": "ThumbnailProps",
+          "kind": "type",
+          "description": "",
+          "definition": null
+        },
+        {
+          "name": "ThumbnailSize",
+          "kind": "type",
+          "description": "",
+          "definition": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\""
+        },
+        {
+          "name": "ThumbnailTint",
+          "kind": "type",
+          "description": "",
+          "definition": "\"neutral\" | \"success\" | \"warning\" | \"accent\" | \"ai\""
+        }
+      ],
+      "aliases": {
+        "ThumbnailFit": "\"cover\" | \"contain\"",
+        "ThumbnailSize": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"xl\"",
+        "ThumbnailTint": "\"neutral\" | \"success\" | \"warning\" | \"accent\" | \"ai\""
+      },
+      "story": {
+        "docsId": "components-data-display-thumbnail--docs",
+        "stories": [
+          {
+            "export": "Default",
+            "id": "components-data-display-thumbnail--default"
+          },
+          {
+            "export": "WithPhoto",
+            "id": "components-data-display-thumbnail--with-photo"
+          },
+          {
+            "export": "Contain",
+            "id": "components-data-display-thumbnail--contain"
+          },
+          {
+            "export": "MissingPhoto",
+            "id": "components-data-display-thumbnail--missing-photo"
+          },
+          {
+            "export": "NoPhotoNoIcon",
+            "id": "components-data-display-thumbnail--no-photo-no-icon"
+          },
+          {
+            "export": "Labelled",
+            "id": "components-data-display-thumbnail--labelled"
+          },
+          {
+            "export": "WithBadge",
+            "id": "components-data-display-thumbnail--with-badge"
+          },
+          {
+            "export": "Sizes",
+            "id": "components-data-display-thumbnail--sizes"
+          },
+          {
+            "export": "Tints",
+            "id": "components-data-display-thumbnail--tints"
+          },
+          {
+            "export": "LongName",
+            "id": "components-data-display-thumbnail--long-name"
+          },
+          {
+            "export": "Phone320",
+            "id": "components-data-display-thumbnail--phone-320"
+          },
+          {
+            "export": "RightToLeft",
+            "id": "components-data-display-thumbnail--right-to-left"
+          },
+          {
+            "export": "AllThemes",
+            "id": "components-data-display-thumbnail--all-themes"
+          }
+        ]
+      },
+      "docs": {
+        "mdx": "src/components/Thumbnail/Thumbnail.mdx",
+        "overview": "A square picture of a thing (a product, a file, a place): a photo that fills a reserved box, or an icon you pass on a tinted\nground when there is no photo or it fails. It ships no icons of its own.",
+        "usage": {
+          "language": "tsx",
+          "code": "import { Thumbnail } from \"@lufia/design-system/components/Thumbnail\";\nimport { FileTextIcon } from \"@lufia/design-system/components/Icon\";\n\n<Thumbnail src=\"/photos/item-12.jpg\" icon={<FileTextIcon size=\"1em\" />} />;\n\n<Thumbnail size=\"lg\" tintKey=\"item-12\" icon={<FileTextIcon size=\"1em\" />} badge={<span>New</span>} />;"
+        },
+        "whenToUse": [
+          "Beside the name of a product, a file, an attachment or a place in a list row, a card header or a table cell."
+        ],
+        "whenNotToUse": [
+          "A person or an organisation: use `Avatar`, which draws initials.",
+          "A large picture: use an `<img>` in your own figure; a thumbnail is at most 64px.",
+          "A status: use a `Badge` or a `StatusIcon`."
+        ],
+        "contentGuidelines": null
+      },
+      "a11y": {
+        "pattern": null,
+        "keyboard": "none",
+        "keyboardNotes": "A thumbnail is not interactive and takes no focus. To make one a target, put it inside a `Link` or a `Button`.",
+        "notes": [
+          "Decorative unless it has an `alt`: the thing's name is normally printed beside it. With a non-empty `alt` it becomes an image with that name.",
+          "The photo itself has an empty `alt`; the name goes on the thumbnail, so a failed photo does not change what is announced.",
+          "The icon is hidden from assistive technology.",
+          "The `badge` is not hidden. A status needs a shape and text (`StatusIcon` with `label`), never colour alone (WCAG 1.4.1).",
+          "The icon meets 4.5:1 on its tint in every theme and mode. In forced-colors mode the tint gives way to the system colours and a border.",
+          "Nothing moves: there is no animation to turn off."
+        ]
+      },
+      "motion": {
+        "respectsReducedMotion": false,
+        "notes": null
+      },
+      "tokens": [
+        "--lufia-border-width-thin",
+        "--lufia-color-accent-subtle",
+        "--lufia-color-bg-surface",
+        "--lufia-color-status-ai-bg",
+        "--lufia-color-status-ai-fg",
+        "--lufia-color-status-neutral-bg",
+        "--lufia-color-status-neutral-fg",
+        "--lufia-color-status-success-bg",
+        "--lufia-color-status-success-fg",
+        "--lufia-color-status-warning-bg",
+        "--lufia-color-status-warning-fg",
+        "--lufia-color-text-accent",
+        "--lufia-radius-md",
+        "--lufia-thumbnail-radius"
       ]
     },
     {

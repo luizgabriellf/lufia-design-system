@@ -3,6 +3,7 @@
 import { AnimatedNumber as AnimatedNumber_AnimatedNumber, ChangeHighlight as ChangeHighlight_ChangeHighlight, ListTransition as ListTransition_ListTransition, Reveal as Reveal_Reveal, RouteTransition as RouteTransition_RouteTransition, Stagger as Stagger_Stagger } from "@lufia/design-system/motion";
 import * as usePrefersReducedMotion from "@lufia/design-system/motion";
 import { AppShell as AppShell_AppShell } from "@lufia/design-system/components/AppShell";
+import { Avatar as Avatar_Avatar } from "@lufia/design-system/components/Avatar";
 import { Banner as Banner_Banner } from "@lufia/design-system/components/Banner";
 import { Board as Board_Board } from "@lufia/design-system/components/Board";
 import { Button as Button_Button } from "@lufia/design-system/components/Button";
@@ -15,6 +16,7 @@ import { ConfirmDialog as ConfirmDialog_ConfirmDialog } from "@lufia/design-syst
 import { DateField as DateField_DateField } from "@lufia/design-system/components/DateField";
 import { DateRangeField as DateRangeField_DateRangeField } from "@lufia/design-system/components/DateRangeField";
 import { FileField as FileField_FileField } from "@lufia/design-system/components/FileField";
+import { FilterLinks as FilterLinks_FilterLinks } from "@lufia/design-system/components/FilterLinks";
 import { FormField as FormField_FormField } from "@lufia/design-system/components/FormField";
 import { IconButton as IconButton_IconButton } from "@lufia/design-system/components/IconButton";
 import { ListField as ListField_ListField } from "@lufia/design-system/components/ListField";
@@ -47,6 +49,7 @@ import { TableToolbar as TableToolbar_TableToolbar } from "@lufia/design-system/
 import { Tabs as Tabs_Tabs } from "@lufia/design-system/components/Tabs";
 import { TextInput as TextInput_TextInput } from "@lufia/design-system/components/TextInput";
 import { Textarea as Textarea_Textarea } from "@lufia/design-system/components/Textarea";
+import { Thumbnail as Thumbnail_Thumbnail } from "@lufia/design-system/components/Thumbnail";
 import { ToastProvider as Toast_ToastProvider } from "@lufia/design-system/components/Toast";
 import { Tooltip as Tooltip_Tooltip } from "@lufia/design-system/components/Tooltip";
 import { Tour as Tour_Tour } from "@lufia/design-system/components/Tour";
@@ -72,6 +75,7 @@ export default function ClientSmoke() {
       collapseSidebar: "Collapse",
       expandSidebar: "Expand",
     }}>{"x"}</AppShell_AppShell></section>
+      <section data-smoke="Avatar"><Avatar_Avatar name={"x"} /></section>
       <section data-smoke="Banner"><Banner_Banner /></section>
       <section data-smoke="Board"><Board_Board columns={[{ key: "a", title: "Column", emptyLabel: "Empty", items: [{ id: "x", label: "Item" }] }]} label={"x"} /></section>
       <section data-smoke="Button"><Button_Button /></section>
@@ -90,6 +94,7 @@ export default function ClientSmoke() {
       <section data-smoke="DateField"><DateField_DateField /></section>
       <section data-smoke="DateRangeField"><DateRangeField_DateRangeField legend={"x"} startLabel={"x"} endLabel={"x"} /></section>
       <section data-smoke="FileField"><FileField_FileField formatRejection={() => "Rejected"} chooseLabel={"x"} /></section>
+      <section data-smoke="FilterLinks"><FilterLinks_FilterLinks label={"Filter"} items={[{ key: "a", label: "A", href: "/" }]} /></section>
       <section data-smoke="FormField"><FormField_FormField label={"x"}>{"x"}</FormField_FormField></section>
       <section data-smoke="IconButton"><IconButton_IconButton aria-label={"x"} icon={"x"} /></section>
       <section data-smoke="ListField"><ListField_ListField labels={{ add: "Add", remove: (index, text) => "Remove " + index + ": " + text, entry: (index) => "Entry " + index }} label={"x"} /></section>
@@ -132,6 +137,7 @@ export default function ClientSmoke() {
       <section data-smoke="Tabs"><Tabs_Tabs items={[{ key: "a", label: "A", panel: "Panel" }]} /></section>
       <section data-smoke="TextInput"><TextInput_TextInput /></section>
       <section data-smoke="Textarea"><Textarea_Textarea /></section>
+      <section data-smoke="Thumbnail"><Thumbnail_Thumbnail /></section>
       <section data-smoke="Toast/ToastProvider"><Toast_ToastProvider>{"x"}</Toast_ToastProvider></section>
       <section data-smoke="Tooltip"><Tooltip_Tooltip content={"x"}>{(props) => <button type="button" {...props}>Hint</button>}</Tooltip_Tooltip></section>
       <section data-smoke="Tour"><Tour_Tour steps={[{ title: "Step", body: "Body" }]} labels={{

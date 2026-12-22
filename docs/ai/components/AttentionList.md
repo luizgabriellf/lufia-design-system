@@ -41,7 +41,7 @@ Other native element attributes pass through to the root element.
 
 - `AttentionBarStyle`: `"edge" | "inset"`
 - `AttentionGroup`: `{ id: string; tone?: AttentionTone | undefined; label: ReactNode; count?: ReactNode; items: readonly AttentionItem[]; }`
-- `AttentionItem`: `{ id: string; tone?: AttentionTone | undefined; toneLabel?: string | undefined; title: ReactNode; meta?: ReactNode; action?: ReactNode; href?: string | undefined; onSelect?: MouseEventHandler<HTMLElement> | undefined; count?: ReactNode; }`
+- `AttentionItem`: `{ id: string; tone?: AttentionTone | undefined; toneLabel?: string | undefined; title: ReactNode; leading?: ReactNode; meta?: ReactNode; action?: ReactNode; href?: string | undefined; onSelect?: MouseEventHandler<HTMLElement> | undefined; count?: ReactNode; }`
 - `AttentionListProps`: `Omit<HTMLAttributes<HTMLUListElement>, "children"> & { items?: readonly AttentionItem[] | undefined; groups?: readonly AttentionGroup[] | undefined; barStyle?: AttentionBarStyle | undefined; }`
 - `AttentionTone`: `"danger" | "warning" | "info" | "neutral"`
 
@@ -114,3 +114,4 @@ Reads these semantic tokens: `--lufia-attention-list-bar-inset`, `--lufia-attent
 - `components-data-display-attentionlist--phone-320`
 - `components-data-display-attentionlist--right-to-left`
 - `components-data-display-attentionlist--all-themes`
+- `components-data-display-attentionlist--with-leading`

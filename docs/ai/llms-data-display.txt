@@ -41,7 +41,7 @@ Other native element attributes pass through to the root element.
 
 ### Types
 
-- `ActivityItem`: `{ id: string; title: ReactNode; meta?: ReactNode; time: ReactNode; dateTime?: string | undefined; tone?: ActivityTone | undefined; toneLabel?: string | undefined; action?: ReactNode; }`
+- `ActivityItem`: `{ id: string; title: ReactNode; leading?: ReactNode; meta?: ReactNode; time: ReactNode; dateTime?: string | undefined; tone?: ActivityTone | undefined; toneLabel?: string | undefined; action?: ReactNode; }`
 - `ActivityListProps`: `Omit<HTMLAttributes<HTMLOListElement>, "children"> & { items: readonly ActivityItem[]; timeline?: boolean | undefined; }`
 - `ActivityTone`: `"neutral" | "success" | "warning" | "danger" | "info"`
 
@@ -95,6 +95,8 @@ Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width
 - `components-data-display-activitylist--phone-320`
 - `components-data-display-activitylist--right-to-left`
 - `components-data-display-activitylist--all-themes`
+- `components-data-display-activitylist--with-leading`
+- `components-data-display-activitylist--with-leading-timeline`
 
 ## AttentionList
 
@@ -139,7 +141,7 @@ Other native element attributes pass through to the root element.
 
 - `AttentionBarStyle`: `"edge" | "inset"`
 - `AttentionGroup`: `{ id: string; tone?: AttentionTone | undefined; label: ReactNode; count?: ReactNode; items: readonly AttentionItem[]; }`
-- `AttentionItem`: `{ id: string; tone?: AttentionTone | undefined; toneLabel?: string | undefined; title: ReactNode; meta?: ReactNode; action?: ReactNode; href?: string | undefined; onSelect?: MouseEventHandler<HTMLElement> | undefined; count?: ReactNode; }`
+- `AttentionItem`: `{ id: string; tone?: AttentionTone | undefined; toneLabel?: string | undefined; title: ReactNode; leading?: ReactNode; meta?: ReactNode; action?: ReactNode; href?: string | undefined; onSelect?: MouseEventHandler<HTMLElement> | undefined; count?: ReactNode; }`
 - `AttentionListProps`: `Omit<HTMLAttributes<HTMLUListElement>, "children"> & { items?: readonly AttentionItem[] | undefined; groups?: readonly AttentionGroup[] | undefined; barStyle?: AttentionBarStyle | undefined; }`
 - `AttentionTone`: `"danger" | "warning" | "info" | "neutral"`
 
@@ -212,6 +214,138 @@ Reads these semantic tokens: `--lufia-attention-list-bar-inset`, `--lufia-attent
 - `components-data-display-attentionlist--phone-320`
 - `components-data-display-attentionlist--right-to-left`
 - `components-data-display-attentionlist--all-themes`
+- `components-data-display-attentionlist--with-leading`
+
+## Avatar
+
+> A person or organisation as an image with an initials fallback on a quiet tint, plus a small overlapping group.
+
+- Status: beta
+- Category: Data display
+- Import: `import { Avatar, AvatarGroup } from "@lufia/design-system/components/Avatar"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Avatar](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Avatar)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-avatar--docs)
+
+### Purpose
+
+A face for a person or an organisation: an image that falls back to initials on a quiet tint, in five sizes from 24 to 64px.
+`AvatarGroup` stacks a handful of them and folds the surplus into a `+N` face.
+
+### When to use
+
+- Beside the name of a person or an organisation in a list row, a card header, a table cell or a comment.
+- To tell records apart at a glance in a long list.
+
+### When not to use
+
+- A picture of a thing (a product, a file, a place): use `Thumbnail`.
+- A status: use a `Badge` or a `StatusIcon`.
+- As the only name of a person in a dense list: print the name too.
+
+### Exports
+
+| Name | Kind |
+| --- | --- |
+| `Avatar` | component |
+| `AvatarGroup` | component |
+
+### API
+
+#### `Avatar`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `name` | `string` | yes |  | The person's or organisation's name. It gives the initials, picks the tint (unless `tintKey` is set) and, with `decorative={false}`, is the accessible name. |
+| `src` | `string` | no |  | Image URL. While it loads, and if it fails, the initials show instead. |
+| `size` | `"sm" \| "md" \| "lg" \| "xs" \| "xl"` | no |  | `xs` 24px, `sm` 32px, `md` 40px (default), `lg` 48px, `xl` 64px. Inside an `AvatarGroup` the default is the group's `size`. |
+| `shape` | `"circle" \| "square"` | no | `"circle"` | `circle` (default) suits a person; `square` (rounded corners) suits an organisation. |
+| `tint` | `"neutral" \| "success" \| "warning" \| "accent" \| "ai"` | no |  | Which of the five quiet tints the initials sit on. By default it is chosen from `tintKey` (or `name`), so one record always has the same colour. Set it only to force one. |
+| `tintKey` | `string` | no |  | What the tint is chosen from. Pass a stable id so a renamed record keeps its colour. Defaults to `name`. |
+| `decorative` | `boolean` | no | `true` | Default `true`: the avatar is hidden from assistive technology, for when the name is printed beside it. Set `false` when the avatar stands alone: it then becomes an image named `name`. |
+| `badge` | `ReactNode` | no |  | A small mark on the bottom end corner, such as a `StatusIcon`. It is not hidden from assistive technology, so give it its own text: a state must never rest on colour alone. |
+| `loading` | `"lazy" \| "eager"` | no | `"lazy"` | `lazy` (default) defers an off-screen image; use `eager` for one above the fold. |
+| `ref` | `Ref<HTMLSpanElement>` | no |  | Ref to the root element. |
+
+Other native element attributes pass through to the root element.
+
+#### `AvatarGroup`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | yes |  | Names the group for assistive technology ("Assigned people"). Required: the faces themselves are decorative. |
+| `children` | `ReactNode` | yes |  | The `Avatar`s, in order. They keep their own `size` if they set one; otherwise they take the group's. |
+| `size` | `"sm" \| "md" \| "lg" \| "xs" \| "xl"` | no | `"md"` | Size handed to the avatars inside. Default `md`. |
+| `max` | `number` | no |  | How many avatars to show before folding the rest into a `+N` face. Default: all of them. |
+| `overflowLabel` | `(hidden: number) => string` | no |  | The full text of the `+N` face for screen readers ("3 more people"). Without it the face reads as "+3". Give the count back as words in your language. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `AvatarGroupProps`: `Omit<HTMLAttributes<HTMLDivElement>, "children"> & { label: string; children: ReactNode; size?: FaceSize | undefined; max?: number | undefined; overflowLabel?: ((hidden: number) => string) | undefined; }`
+- `AvatarShape`: `"circle" | "square"`
+- `AvatarSize`: `"sm" | "md" | "lg" | "xs" | "xl"`
+- `AvatarTint`: `"neutral" | "success" | "warning" | "accent" | "ai"`
+
+### Example
+
+```tsx
+import { Avatar, AvatarGroup } from "@lufia/design-system/components/Avatar";
+
+<Avatar name="Ada Lovelace" src="/photos/ada.jpg" />;
+
+<Avatar name="Acme Industries" shape="square" size="lg" tintKey="org-42" />;
+
+<AvatarGroup label="Assigned people" max={3} overflowLabel={(count) => `${count} more people`}>
+  <Avatar name="Ada Lovelace" />
+  <Avatar name="Grace Hopper" />
+  <Avatar name="Alan Turing" />
+  <Avatar name="Katherine Johnson" />
+</AvatarGroup>;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+An avatar and a group are not interactive and take no focus. To make one a target, put it inside a `Link` or a `Button`.
+
+- Decorative by default: the face is hidden from assistive technology, because the name is printed beside it. Set `decorative={false}` when the avatar stands alone: it becomes an image named by `name`.
+- The image has an empty `alt`: the name, not the picture, identifies the record.
+- An `AvatarGroup` is a group named by `label`. Its faces are decorative, so print the names, or a count, in text next to it. The `+N` face reads as "+3", or as the whole of `overflowLabel` when given.
+- The `badge` is not hidden. A status needs a shape and text (`StatusIcon` with `label`), never colour alone (WCAG 1.4.1).
+- The initials meet 4.5:1 on their tint in every theme and mode. In forced-colors mode the tint gives way to the system colours and a border, so the shape remains.
+- Nothing moves: there is no animation to turn off.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-avatar-radius`, `--lufia-avatar-ring-color`, `--lufia-avatar-ring-width`, `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-status-ai-bg`, `--lufia-color-status-ai-fg`, `--lufia-color-status-neutral-bg`, `--lufia-color-status-neutral-fg`, `--lufia-color-status-success-bg`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-fg`, `--lufia-color-text-accent`, `--lufia-font-family-body`, `--lufia-font-numeric-tabular`, `--lufia-font-weight-semibold`, `--lufia-radius-full`, `--lufia-radius-md`.
+
+### Content guidelines
+
+Pass the full name as the person writes it. Do not shorten it yourself: the initials are derived.
+
+### Stories
+
+- `components-data-display-avatar--default`
+- `components-data-display-avatar--with-image`
+- `components-data-display-avatar--missing-image`
+- `components-data-display-avatar--organisation`
+- `components-data-display-avatar--labelled`
+- `components-data-display-avatar--with-badge`
+- `components-data-display-avatar--sizes`
+- `components-data-display-avatar--tints`
+- `components-data-display-avatar--names`
+- `components-data-display-avatar--long-name`
+- `components-data-display-avatar--group`
+- `components-data-display-avatar--phone-320`
+- `components-data-display-avatar--right-to-left`
+- `components-data-display-avatar--all-themes`
 
 ## Badge
 
@@ -464,7 +598,7 @@ and assistive technology.
 | `label` | `string` | yes |  | Accessible name of the board region. |
 | `columns` | `readonly BoardColumn[]` | yes |  | The columns, in order. |
 | `ref` | `Ref<HTMLDivElement>` | no |  | Ref to the board region element. |
-| `headingLevel` | `2 \| 3 \| 4 \| 5` | no | `3` | Heading level of the column titles (2 to 5); the card titles use the next level. Pick the one that fits the page outline. Defaults to 3. |
+| `headingLevel` | `5 \| 2 \| 3 \| 4` | no | `3` | Heading level of the column titles (2 to 5); the card titles use the next level. Pick the one that fits the page outline. Defaults to 3. |
 | `moveTargets` | `(item: BoardItem, fromColumn: string) => readonly BoardMoveTarget[]` | no |  | The columns an item may move to from its column. An empty list, or leaving the prop out, means the item cannot move: its card is not draggable and has no move menu. |
 | `moveToLabel` | `string` | no |  | Text placed before each destination in the move menu, such as "Move to". The menu item reads `${moveToLabel} ${target.label}`. |
 | `onMove` | `(item: BoardItem, toColumn: string) => void` | no |  | Called when a card is dropped on an allowed column or a destination is chosen in its move menu. The app performs the move (often asynchronously, or by navigating) and re-renders with new `columns`: the board never reorders items itself. Without it the board is read only: no drag and no menu. |
@@ -670,11 +804,12 @@ is clickable through one link.
 | --- | --- | --- | --- | --- |
 | `as` | `"div" \| "section" \| "article" \| "li"` | no | `"div"` | Element of the card. `section` with `aria-labelledby` (see `titleId`) or `aria-label` makes it a named region; `article` suits a self-contained item of a feed. `li` makes the card an item of a list: its parent must be a `ul` or `ol` that the app renders, and it gets no region semantics of its own. Defaults to `div`. |
 | `title` | `ReactNode` | no |  | Heading of the card. With `href` it is also the text of the card's single link. |
-| `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | no | `3` | Heading level of `title` (2 to 6). Pick the one that fits the page outline. |
+| `headingLevel` | `5 \| 2 \| 3 \| 4 \| 6` | no | `3` | Heading level of `title` (2 to 6). Pick the one that fits the page outline. |
 | `titleId` | `string` | no |  | `id` of the heading, so `aria-labelledby` on the card (or anywhere else) can point at the `title`. |
 | `titleRef` | `Ref<HTMLHeadingElement>` | no |  | Ref to the heading element, for code that scrolls to it or moves focus to it. |
 | `titleFocusable` | `boolean` | no | `false` | Lets code move focus to the heading (`tabIndex={-1}`): after a view change, a deletion or an in-page jump, focus lands on the title of the card that now matters. The heading stays out of the tab order. Ignored with `href`, where the title link is already the focus target. |
 | `description` | `ReactNode` | no |  | One short line under the `title` (or on its own, when there is no title). |
+| `leading` | `ReactNode` | no |  | Decorative slot at the start of the header row, before the title: an `Avatar`, a `Thumbnail` or an icon. Hidden from assistive technology, so the `title` must name the record. Not clickable on its own: with `href` the title link is the target. |
 | `headerAction` | `ReactNode` | no |  | Control or badge at the end of the header row. Not available together with `href` unless it is non-interactive. |
 | `footer` | `ReactNode` | no |  | Pinned to the bottom of the card, separated from the body. |
 | `href` | `string` | no |  | Makes the whole card clickable through one link: the `title` renders as a link whose hit area is stretched over the card. Needs a `title`, which is the link's accessible name. |
@@ -760,6 +895,8 @@ body.
 - `components-data-display-card--right-to-left`
 - `components-data-display-card--all-themes`
 - `components-data-display-card--header-action-alignment`
+- `components-data-display-card--with-leading`
+- `components-data-display-card--with-leading-interactive`
 
 ## Checklist
 
@@ -1870,7 +2007,7 @@ step is open at a time, with its description and call to action. Each step has a
 | --- | --- | --- | --- | --- |
 | `title` | `ReactNode` | yes |  | The visible heading of the guide. It also names the region. |
 | `description` | `ReactNode` | no |  | One short line under the title. |
-| `headingLevel` | `2 \| 3 \| 4 \| 5` | no | `2` | Heading level of `title` (2 to 5). Group headings take the next level. Default 2. |
+| `headingLevel` | `5 \| 2 \| 3 \| 4` | no | `2` | Heading level of `title` (2 to 5). Group headings take the next level. Default 2. |
 | `steps` | `readonly SetupGuideStep[]` | yes |  | The steps, in order. Steps that are `unavailable` are listed but not counted. |
 | `groups` | `readonly SetupGuideGroup[]` | no |  | Headings that split the steps into sections, in order. Leave out for a single flat list. |
 | `progressLabel` | `string` | yes |  | Accessible name of the progress bar ("Setup progress"). |
@@ -2655,7 +2792,7 @@ of cards. It holds no state: sorting, filtering and paging stay with the app, wh
 | `frame` | `"flush" \| "framed"` | no | `"framed"` | `framed` (default) draws the table's own border, radius and background. `flush` drops them so the table sits edge to edge inside a container that already has a frame (a card or panel); the header rule and row separators stay. In card mode each card keeps its own border either way. |
 | `cardLayout` | `"grid" \| "stack"` | no | `"stack"` | How a card lays out its labelled cells in card mode (under `cardsBelow`). `stack` (default) is one cell per line. `grid` sets labelled cells in two columns of label-over-value pairs, which makes a many-column row far shorter; it falls back to one column when the table is under 20rem wide. The title, the actions and unlabelled cells always take the full width, and a wide value can ask for it with `Td cardSpan="full"`. No effect in `responsive="scroll"` or above the stacking width. |
 | `cardColumns` | `2 \| 3 \| 4` | no | `2` | With `cardLayout="grid"`: how many labelled cells share a line of the card, 2 (default), 3 or 4, for a comparison row (one title and a value per option). A pair never gets narrower than its own content: when the cells do not fit they wrap onto the next line, so a narrow card does not overflow. With 2 a container under 20rem is one column; with 3 or 4 it keeps the columns and relies on that wrapping. `Td cardSpan="full"` still takes the whole line. |
-| `density` | `"compact" \| "comfortable"` | no | `"comfortable"` | Row padding. Default `comfortable`. |
+| `density` | `"comfortable" \| "compact"` | no | `"comfortable"` | Row padding. Default `comfortable`. |
 | `footer` | `ReactNode` | no |  | Hosts a `Pagination` (or any footer) under the rows. It is not part of the scrolling area. |
 | `tableClassName` | `string` | no |  | Class for the `<table>` element; `className` goes to the outer wrapper. |
 
@@ -3041,3 +3178,102 @@ Chip labels are one or two words. Do not put counts in colour alone; include the
 - `components-data-display-tabletoolbar--many-filters`
 - `components-data-display-tabletoolbar--interactive`
 - `components-data-display-tabletoolbar--all-themes`
+
+## Thumbnail
+
+> A square picture of a thing: a photo or a consumer-supplied icon on a tinted ground, in a reserved box.
+
+- Status: beta
+- Category: Data display
+- Import: `import { Thumbnail } from "@lufia/design-system/components/Thumbnail"`
+- Also from: `@lufia/design-system`
+- Source: [src/components/Thumbnail](https://github.com/luizgabriellf/lufia-design-system/blob/main/src/components/Thumbnail)
+- Storybook: [docs](https://luizgabriellf.github.io/lufia-design-system/?path=/docs/components-data-display-thumbnail--docs)
+
+### Purpose
+
+A square picture of a thing (a product, a file, a place): a photo that fills a reserved box, or an icon you pass on a tinted
+ground when there is no photo or it fails. It ships no icons of its own.
+
+### When to use
+
+- Beside the name of a product, a file, an attachment or a place in a list row, a card header or a table cell.
+
+### When not to use
+
+- A person or an organisation: use `Avatar`, which draws initials.
+- A large picture: use an `<img>` in your own figure; a thumbnail is at most 64px.
+- A status: use a `Badge` or a `StatusIcon`.
+
+### API
+
+#### `Thumbnail`
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `src` | `string` | no |  | Photo URL. While it loads, and if it fails, the `icon` shows instead. |
+| `alt` | `string` | no |  | What the picture shows, in words. Leave it out when the thing's name is printed beside the thumbnail (the common case in a list): the thumbnail is then hidden from assistive technology. With text it becomes an image with that name. |
+| `icon` | `ReactNode` | no |  | The icon drawn on the tinted ground when there is no photo, while it loads or when it fails. Pass an icon from your own icon set or from `@lufia/design-system/components/Icon`; it takes the tint's colour. Decorative: it is hidden from assistive technology. |
+| `size` | `"sm" \| "md" \| "lg" \| "xs" \| "xl"` | no | `"md"` | `xs` 24px, `sm` 32px, `md` 40px (default), `lg` 48px, `xl` 64px: the same steps as `Avatar`. |
+| `fit` | `"cover" \| "contain"` | no | `"cover"` | `cover` (default) fills the square and crops; `contain` shows the whole picture with room around it. |
+| `tint` | `"neutral" \| "success" \| "warning" \| "accent" \| "ai"` | no |  | Which of the five quiet tints the ground takes. Default `neutral`. With `tintKey` the tint is chosen from the key instead; an explicit `tint` wins over both. |
+| `tintKey` | `string` | no |  | Chooses the tint from a stable id, so each thing keeps its colour. Ignored when `tint` is set. |
+| `badge` | `ReactNode` | no |  | A small mark on the bottom end corner, such as a count or a `StatusIcon`. It is not hidden from assistive technology, so give it its own text: a state must never rest on colour alone. |
+| `loading` | `"lazy" \| "eager"` | no | `"lazy"` | `lazy` (default) defers an off-screen photo; use `eager` for one above the fold. |
+| `ref` | `Ref<HTMLSpanElement>` | no |  | Ref to the root element. |
+
+Other native element attributes pass through to the root element.
+
+### Types
+
+- `ThumbnailFit`: `"cover" | "contain"`
+- `ThumbnailSize`: `"sm" | "md" | "lg" | "xs" | "xl"`
+- `ThumbnailTint`: `"neutral" | "success" | "warning" | "accent" | "ai"`
+
+### Example
+
+```tsx
+import { Thumbnail } from "@lufia/design-system/components/Thumbnail";
+import { FileTextIcon } from "@lufia/design-system/components/Icon";
+
+<Thumbnail src="/photos/item-12.jpg" icon={<FileTextIcon size="1em" />} />;
+
+<Thumbnail size="lg" tintKey="item-12" icon={<FileTextIcon size="1em" />} badge={<span>New</span>} />;
+```
+
+### Accessibility
+
+No keyboard interaction of its own.
+
+A thumbnail is not interactive and takes no focus. To make one a target, put it inside a `Link` or a `Button`.
+
+- Decorative unless it has an `alt`: the thing's name is normally printed beside it. With a non-empty `alt` it becomes an image with that name.
+- The photo itself has an empty `alt`; the name goes on the thumbnail, so a failed photo does not change what is announced.
+- The icon is hidden from assistive technology.
+- The `badge` is not hidden. A status needs a shape and text (`StatusIcon` with `label`), never colour alone (WCAG 1.4.1).
+- The icon meets 4.5:1 on its tint in every theme and mode. In forced-colors mode the tint gives way to the system colours and a border.
+- Nothing moves: there is no animation to turn off.
+
+### Motion
+
+Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion comes from the motion tokens, which collapse under reduced motion.
+
+### Tokens
+
+Reads these semantic tokens: `--lufia-border-width-thin`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-status-ai-bg`, `--lufia-color-status-ai-fg`, `--lufia-color-status-neutral-bg`, `--lufia-color-status-neutral-fg`, `--lufia-color-status-success-bg`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-fg`, `--lufia-color-text-accent`, `--lufia-radius-md`, `--lufia-thumbnail-radius`.
+
+### Stories
+
+- `components-data-display-thumbnail--default`
+- `components-data-display-thumbnail--with-photo`
+- `components-data-display-thumbnail--contain`
+- `components-data-display-thumbnail--missing-photo`
+- `components-data-display-thumbnail--no-photo-no-icon`
+- `components-data-display-thumbnail--labelled`
+- `components-data-display-thumbnail--with-badge`
+- `components-data-display-thumbnail--sizes`
+- `components-data-display-thumbnail--tints`
+- `components-data-display-thumbnail--long-name`
+- `components-data-display-thumbnail--phone-320`
+- `components-data-display-thumbnail--right-to-left`
+- `components-data-display-thumbnail--all-themes`
