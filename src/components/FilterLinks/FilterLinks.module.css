@@ -1,7 +1,8 @@
 /* Theming hooks, all optional, set in the consuming theme or on the row: --lufia-filter-links-gap,
    --lufia-filter-links-column-min (grid layout only),
    --lufia-filter-links-min-block-size, --lufia-filter-links-radius, --lufia-filter-links-current-color,
-   --lufia-filter-links-current-bg, --lufia-filter-links-current-border, --lufia-filter-links-focus-width. */
+   --lufia-filter-links-current-bg, --lufia-filter-links-current-border, --lufia-filter-links-focus-width,
+   --lufia-filter-links-fade-size (scroll layout only). */
 .root {
   min-inline-size: 0;
   max-inline-size: 100%;
@@ -121,5 +122,76 @@
 @media (prefers-reduced-motion: reduce) {
   .chip {
     transition: none;
+  }
+}
+
+/* Scroll layout: under 40rem the chips keep one line and the row scrolls sideways; the edge that has more links fades out
+   (the client part marks the edges). From 40rem up it is the wrapping row. The row itself is the scroll container, so the
+   page never widens. Block padding keeps the focus ring and the press scale from being clipped. */
+@media (width < 40rem) {
+  .root[data-layout="scroll"] {
+    --filter-links-fade: var(--lufia-filter-links-fade-size, 2rem);
+
+    padding-block: var(--lufia-space-1);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-behavior: auto;
+    scroll-padding-inline: var(--lufia-space-4);
+    scrollbar-width: none;
+  }
+
+  .root[data-layout="scroll"]::-webkit-scrollbar {
+    display: none;
+  }
+
+  .root[data-layout="scroll"] .list {
+    flex-wrap: nowrap;
+    inline-size: max-content;
+    min-inline-size: 100%;
+    padding-inline: var(--lufia-space-1);
+  }
+
+  .root[data-layout="scroll"] .entry {
+    flex: none;
+  }
+
+  .root[data-layout="scroll"] .chip {
+    white-space: nowrap;
+  }
+
+  .root[data-layout="scroll"][data-overflow-start] {
+    mask-image: linear-gradient(to right, transparent, currentcolor var(--filter-links-fade));
+  }
+
+  .root[data-layout="scroll"][data-overflow-end] {
+    mask-image: linear-gradient(to left, transparent, currentcolor var(--filter-links-fade));
+  }
+
+  .root[data-layout="scroll"][data-overflow-start][data-overflow-end] {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      currentcolor var(--filter-links-fade),
+      currentcolor calc(100% - var(--filter-links-fade)),
+      transparent
+    );
+  }
+
+  .root[data-layout="scroll"]:dir(rtl)[data-overflow-start] {
+    mask-image: linear-gradient(to left, transparent, currentcolor var(--filter-links-fade));
+  }
+
+  .root[data-layout="scroll"]:dir(rtl)[data-overflow-end] {
+    mask-image: linear-gradient(to right, transparent, currentcolor var(--filter-links-fade));
+  }
+
+  .root[data-layout="scroll"]:dir(rtl)[data-overflow-start][data-overflow-end] {
+    mask-image: linear-gradient(
+      to left,
+      transparent,
+      currentcolor var(--filter-links-fade),
+      currentcolor calc(100% - var(--filter-links-fade)),
+      transparent
+    );
   }
 }

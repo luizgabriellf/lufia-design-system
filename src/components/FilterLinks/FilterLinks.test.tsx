@@ -112,4 +112,70 @@ describe("FilterLinks", () => {
     const { container } = render(<FilterLinks label="Filter by status" items={items} value="open" />);
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  describe("scroll layout", () => {
+    function narrowRow({ scrollWidth, clientWidth }: { scrollWidth: number; clientWidth: number }) {
+      vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(scrollWidth);
+      vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(clientWidth);
+    }
+
+    afterEach(() => vi.restoreAllMocks());
+
+    it("marks the nav, keeps the same links in the same order, and adds nothing visible or announced", () => {
+      render(<FilterLinks label="Filter" items={items} value="open" layout="scroll" />);
+      const nav = screen.getByRole("navigation", { name: "Filter" });
+      expect(nav).toHaveAttribute("data-layout", "scroll");
+      expect(screen.getAllByRole("link")).toHaveLength(3);
+      const extra = Array.from(nav.children).filter((child) => child.tagName !== "UL");
+      expect(extra).toHaveLength(1);
+      expect(extra[0]!).toHaveAttribute("hidden");
+    });
+
+    it("renders no extra element for the other layouts", () => {
+      render(<FilterLinks label="Filter" items={items} />);
+      expect(screen.getByRole("navigation").children).toHaveLength(1);
+    });
+
+    it("marks the edge that has more links, and neither when everything fits", () => {
+      narrowRow({ scrollWidth: 600, clientWidth: 300 });
+      const { unmount } = render(<FilterLinks label="Filter" items={items} layout="scroll" />);
+      const nav = screen.getByRole("navigation");
+      expect(nav).toHaveAttribute("data-overflow-end");
+      expect(nav).not.toHaveAttribute("data-overflow-start");
+      nav.scrollLeft = 100;
+      nav.dispatchEvent(new Event("scroll"));
+      expect(nav).toHaveAttribute("data-overflow-start");
+      expect(nav).toHaveAttribute("data-overflow-end");
+      unmount();
+      vi.restoreAllMocks();
+      narrowRow({ scrollWidth: 300, clientWidth: 300 });
+      render(<FilterLinks label="Filter" items={items} layout="scroll" />);
+      expect(screen.getByRole("navigation")).not.toHaveAttribute("data-overflow-end");
+    });
+
+    it("scrolls the row, not the page, to centre the current link", () => {
+      narrowRow({ scrollWidth: 900, clientWidth: 300 });
+      const pageScroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+      const intoView = vi.fn();
+      Element.prototype.scrollIntoView = intoView;
+      vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        const rect = (left: number, width: number) =>
+          ({ left, width, right: left + width, top: 0, bottom: 0, height: 0, x: left, y: 0 }) as DOMRect;
+        return this.tagName === "NAV" ? rect(0, 300) : rect(700, 100);
+      });
+      render(<FilterLinks label="Filter" items={items} value="open" layout="scroll" />);
+      // The chip's centre is at 750 and the row's at 150, so the row scrolls by 600.
+      expect(screen.getByRole("navigation").scrollLeft).toBe(600);
+      expect(pageScroll).not.toHaveBeenCalled();
+      expect(intoView).not.toHaveBeenCalled();
+    });
+
+    it("has no axe violations", async () => {
+      narrowRow({ scrollWidth: 600, clientWidth: 300 });
+      const { container } = render(<FilterLinks label="Filter" items={items} value="open" layout="scroll" />);
+      expect(await axe(container)).toHaveNoViolations();
+    });
+  });
 });

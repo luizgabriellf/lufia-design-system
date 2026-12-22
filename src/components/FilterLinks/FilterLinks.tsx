@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { LufiaLink } from "../LufiaProvider";
+import { FilterLinksScroll } from "./FilterLinksScroll";
 import styles from "./FilterLinks.module.css";
 
 export type FilterLinksItem = {
@@ -32,9 +33,13 @@ export type FilterLinksProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   /**
    * `"wrap"` (default) keeps each chip as wide as its text. `"grid"` lays the chips out in equal columns, each chip filling
    * its cell with the label at the start and the count at the end: use it for many filters with counts, where ragged
-   * widths are hard to scan. The narrowest column is `--lufia-filter-links-column-min` (default `9rem`).
+   * widths are hard to scan. The narrowest column is `--lufia-filter-links-column-min` (default `9rem`). `"scroll"` keeps
+   * every chip on one line on narrow screens (under 40rem) and scrolls the row sideways, with a fade on the edge that has
+   * more links and the current one centred on load; from 40rem up it wraps like `"wrap"`. Use it where the filters
+   * should not push the list down a phone screen. The row is still a plain list of links in the same order, so keyboard
+   * and screen-reader behaviour do not change (focusing a link scrolls it into view).
    */
-  layout?: "wrap" | "grid";
+  layout?: "wrap" | "grid" | "scroll";
   /** Ref to the `<nav>` element. */
   ref?: Ref<HTMLElement>;
 };
@@ -44,7 +49,8 @@ export type FilterLinksProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
  * The filter lives in the URL, so every chip is a real link (opened in a new tab, crawled, followed without script)
  * rendered through the `linkComponent` of `LufiaProvider` (or a plain `<a>` for an item with `native`). The current one is
  * marked `aria-current="true"`, not `"page"`: the page is the same, only the filter changes. The row wraps onto more
- * lines (or, with `layout="grid"`, forms equal columns), so nothing is hidden and the page never widens. Works in a Server Component.
+ * lines (or, with `layout="grid"`, forms equal columns, or with `layout="scroll"` stays on one line on phones), so the
+ * page never widens. Works in a Server Component.
  */
 export function FilterLinks({
   label,
@@ -94,6 +100,7 @@ export function FilterLinks({
           );
         })}
       </ul>
+      {layout === "scroll" ? <FilterLinksScroll value={value} /> : null}
     </nav>
   );
 }
