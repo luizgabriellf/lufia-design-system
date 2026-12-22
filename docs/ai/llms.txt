@@ -75,6 +75,7 @@ The package is pre-1.0 and not on npm yet: consuming apps install from a git tag
 
 - [ActivityList](https://luizgabriellf.github.io/lufia-design-system/ai/components/ActivityList.md): A feed of what happened with its time, optionally on a timeline rail. (beta)
 - [AttentionList](https://luizgabriellf.github.io/lufia-design-system/ai/components/AttentionList.md): A short list of items that need a decision, with a tone bar and an action. (beta)
+- [Avatar](https://luizgabriellf.github.io/lufia-design-system/ai/components/Avatar.md): A person or organisation as an image with an initials fallback on a quiet tint, plus a small overlapping group. (beta)
 - [Badge](https://luizgabriellf.github.io/lufia-design-system/ai/components/Badge.md): A short status or count label in a semantic tone. (beta)
 - [BarList](https://luizgabriellf.github.io/lufia-design-system/ai/components/BarList.md): Horizontal bars with the name and the value as text, on one shared scale. (beta)
 - [Board](https://luizgabriellf.github.io/lufia-design-system/ai/components/Board.md): Columns of cards that can be moved from one column to another, by drag and drop or from a menu. (alpha)
@@ -100,6 +101,7 @@ The package is pre-1.0 and not on npm yet: consuming apps install from a git tag
 - [StatusTimeline](https://luizgabriellf.github.io/lufia-design-system/ai/components/StatusTimeline.md): A vertical timeline of states with their dates. (beta)
 - [Table](https://luizgabriellf.github.io/lufia-design-system/ai/components/Table.md): A data table that scrolls sideways with edge shadows and turns into cards on narrow widths, with clickable rows and an empty state. (beta)
 - [TableToolbar](https://luizgabriellf.github.io/lufia-design-system/ai/components/TableToolbar.md): The search, filter and action row above a table. (beta)
+- [Thumbnail](https://luizgabriellf.github.io/lufia-design-system/ai/components/Thumbnail.md): A square picture of a thing: a photo or a consumer-supplied icon on a tinted ground, in a reserved box. (beta)
 
 ## Components: Feedback
 
@@ -151,7 +153,7 @@ The package is pre-1.0 and not on npm yet: consuming apps install from a git tag
 - [Forms](https://luizgabriellf.github.io/lufia-design-system/llms-forms.txt): the 18 Forms specs, inline.
 - [Overlays](https://luizgabriellf.github.io/lufia-design-system/llms-overlays.txt): the 9 Overlays specs, inline.
 - [Navigation](https://luizgabriellf.github.io/lufia-design-system/llms-navigation.txt): the 12 Navigation specs, inline.
-- [Data display](https://luizgabriellf.github.io/lufia-design-system/llms-data-display.txt): the 27 Data display specs, inline.
+- [Data display](https://luizgabriellf.github.io/lufia-design-system/llms-data-display.txt): the 29 Data display specs, inline.
 - [Feedback](https://luizgabriellf.github.io/lufia-design-system/llms-feedback.txt): the 10 Feedback specs, inline.
 - [Motion](https://luizgabriellf.github.io/lufia-design-system/llms-motion.txt): the 8 Motion specs, inline.
 - [Utilities](https://luizgabriellf.github.io/lufia-design-system/llms-utilities.txt): the 5 Utilities specs, inline.

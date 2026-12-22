@@ -1,6 +1,11 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import styles from "./PageHeader.module.css";
 
+export type PageHeaderDensity = "comfortable" | "compact";
+
+/** What the description does on a narrow screen (under 40rem): `show` keeps it whole, `clamp` cuts it at two lines, `hide` removes it. */
+export type PageHeaderNarrowDescription = "show" | "clamp" | "hide";
+
 export type PageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title"> & {
   /** Small line above the title: the section or the parent record. */
   eyebrow?: ReactNode;
@@ -12,21 +17,44 @@ export type PageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title"> & {
   description?: ReactNode;
   /** Page-level actions, usually a `PageActions`. They wrap under the text on narrow screens. */
   actions?: ReactNode;
+  /**
+   * `comfortable` (default) is the page-opening header. `compact` is for work pages (a list, a record) where the content
+   * is what the person came for: a smaller title (one step down at every width, so `xl` on phones), less space above and below, the description clamped on narrow
+   * screens, and the actions sit beside the title whenever they fit (the text column may shrink to 12rem before they
+   * wrap).
+   */
+  density?: PageHeaderDensity;
+  /**
+   * What the description does under 40rem: `show` (default for `comfortable`), `clamp` (default for `compact`) or `hide`.
+   * `hide` removes it from the page on narrow screens, assistive technology included, so use it only for a sentence that
+   * adds nothing a phone user needs.
+   */
+  narrowDescription?: PageHeaderNarrowDescription;
 };
 
-/** The top of a page: an optional eyebrow, the title as a heading, a description, and the page's actions. */
+/**
+ * The top of a page: an optional eyebrow, the title as a heading, a description, and the page's actions. `density="compact"`
+ * gets a work page to its content sooner.
+ */
 export function PageHeader({
   eyebrow,
   title,
   headingLevel = 1,
   description,
   actions,
+  density = "comfortable",
+  narrowDescription,
   className,
   ...rest
 }: PageHeaderProps) {
   const Heading = `h${headingLevel}` as const;
   return (
-    <header {...rest} className={[styles.root, className].filter(Boolean).join(" ")}>
+    <header
+      {...rest}
+      className={[styles.root, className].filter(Boolean).join(" ")}
+      data-density={density}
+      data-narrow-description={narrowDescription ?? (density === "compact" ? "clamp" : "show")}
+    >
       <div className={styles.text}>
         {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
         <Heading className={styles.title}>{title}</Heading>

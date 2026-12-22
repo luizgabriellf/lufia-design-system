@@ -37,7 +37,7 @@ Other native element attributes pass through to the root element.
 
 ## Types
 
-- `ActivityItem`: `{ id: string; title: ReactNode; meta?: ReactNode; time: ReactNode; dateTime?: string | undefined; tone?: ActivityTone | undefined; toneLabel?: string | undefined; action?: ReactNode; }`
+- `ActivityItem`: `{ id: string; title: ReactNode; leading?: ReactNode; meta?: ReactNode; time: ReactNode; dateTime?: string | undefined; tone?: ActivityTone | undefined; toneLabel?: string | undefined; action?: ReactNode; }`
 - `ActivityListProps`: `Omit<HTMLAttributes<HTMLOListElement>, "children"> & { items: readonly ActivityItem[]; timeline?: boolean | undefined; }`
 - `ActivityTone`: `"neutral" | "success" | "warning" | "danger" | "info"`
 
@@ -91,3 +91,5 @@ Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width
 - `components-data-display-activitylist--phone-320`
 - `components-data-display-activitylist--right-to-left`
 - `components-data-display-activitylist--all-themes`
+- `components-data-display-activitylist--with-leading`
+- `components-data-display-activitylist--with-leading-timeline`

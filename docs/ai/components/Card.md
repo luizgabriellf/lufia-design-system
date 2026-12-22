@@ -41,11 +41,12 @@ is clickable through one link.
 | --- | --- | --- | --- | --- |
 | `as` | `"div" \| "section" \| "article" \| "li"` | no | `"div"` | Element of the card. `section` with `aria-labelledby` (see `titleId`) or `aria-label` makes it a named region; `article` suits a self-contained item of a feed. `li` makes the card an item of a list: its parent must be a `ul` or `ol` that the app renders, and it gets no region semantics of its own. Defaults to `div`. |
 | `title` | `ReactNode` | no |  | Heading of the card. With `href` it is also the text of the card's single link. |
-| `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | no | `3` | Heading level of `title` (2 to 6). Pick the one that fits the page outline. |
+| `headingLevel` | `5 \| 2 \| 3 \| 4 \| 6` | no | `3` | Heading level of `title` (2 to 6). Pick the one that fits the page outline. |
 | `titleId` | `string` | no |  | `id` of the heading, so `aria-labelledby` on the card (or anywhere else) can point at the `title`. |
 | `titleRef` | `Ref<HTMLHeadingElement>` | no |  | Ref to the heading element, for code that scrolls to it or moves focus to it. |
 | `titleFocusable` | `boolean` | no | `false` | Lets code move focus to the heading (`tabIndex={-1}`): after a view change, a deletion or an in-page jump, focus lands on the title of the card that now matters. The heading stays out of the tab order. Ignored with `href`, where the title link is already the focus target. |
 | `description` | `ReactNode` | no |  | One short line under the `title` (or on its own, when there is no title). |
+| `leading` | `ReactNode` | no |  | Decorative slot at the start of the header row, before the title: an `Avatar`, a `Thumbnail` or an icon. Hidden from assistive technology, so the `title` must name the record. Not clickable on its own: with `href` the title link is the target. |
 | `headerAction` | `ReactNode` | no |  | Control or badge at the end of the header row. Not available together with `href` unless it is non-interactive. |
 | `footer` | `ReactNode` | no |  | Pinned to the bottom of the card, separated from the body. |
 | `href` | `string` | no |  | Makes the whole card clickable through one link: the `title` renders as a link whose hit area is stretched over the card. Needs a `title`, which is the link's accessible name. |
@@ -131,3 +132,5 @@ body.
 - `components-data-display-card--right-to-left`
 - `components-data-display-card--all-themes`
 - `components-data-display-card--header-action-alignment`
+- `components-data-display-card--with-leading`
+- `components-data-display-card--with-leading-interactive`

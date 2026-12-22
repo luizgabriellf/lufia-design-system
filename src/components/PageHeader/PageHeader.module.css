@@ -66,3 +66,46 @@
     font-size: var(--lufia-page-header-title-size, var(--lufia-font-size-3xl));
   }
 }
+
+/* Compact density, for work pages: a smaller title on phones, tighter spacing, a clamped description and actions that sit
+   beside the title when they fit. The comfortable header is untouched. */
+.root[data-density="compact"] {
+  gap: var(--lufia-space-2) var(--lufia-space-4);
+  margin-block-end: var(--lufia-space-4);
+}
+
+.root[data-density="compact"] .text {
+  flex-basis: 12rem;
+}
+
+.root[data-density="compact"] .eyebrow {
+  margin-block-end: 0.125rem;
+}
+
+.root[data-density="compact"] .title {
+  font-size: var(--lufia-page-header-title-size, var(--lufia-font-size-xl));
+}
+
+.root[data-density="compact"] .description {
+  margin-block-start: 0.25rem;
+}
+
+@media (width < 40rem) {
+  .root[data-narrow-description="clamp"] .description {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .root[data-narrow-description="hide"] .description {
+    display: none;
+  }
+}
+
+@media (width >= 48rem) {
+  .root[data-density="compact"] .title {
+    font-size: var(--lufia-page-header-title-size, var(--lufia-font-size-2xl));
+  }
+}

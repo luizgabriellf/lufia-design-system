@@ -1,0 +1,122 @@
+import { Meta, Canvas, Controls } from "@storybook/addon-docs/blocks";
+import { DocHeader, Section } from "../../docs/blocks/page";
+import * as Stories from "./Thumbnail.stories";
+
+<Meta of={Stories} />
+
+<DocHeader
+  name="Thumbnail"
+  status="beta"
+  sections={["overview", "examples", "props", "accessibility", "guidelines"]}
+/>
+
+<Section id="overview">
+
+A square picture of a thing (a product, a file, a place): a photo that fills a reserved box, or an icon you pass on a tinted
+ground when there is no photo or it fails. It ships no icons of its own.
+
+<Canvas of={Stories.Sizes} />
+
+### Usage
+
+```tsx
+import { Thumbnail } from "@lufia/design-system/components/Thumbnail";
+import { FileTextIcon } from "@lufia/design-system/components/Icon";
+
+<Thumbnail src="/photos/item-12.jpg" icon={<FileTextIcon size="1em" />} />;
+
+<Thumbnail size="lg" tintKey="item-12" icon={<FileTextIcon size="1em" />} badge={<span>New</span>} />;
+```
+
+Strings in the snippet are plain literals. In your app they arrive through props from your copy layer. `Thumbnail` is a Client
+Component (it tracks whether the photo loaded), and a Server Component can render it.
+
+### Photo and fallback
+
+The photo fills the square (`fit="cover"`, cropped) or fits inside it (`fit="contain"`). The box has its size from the first
+paint, so a list does not jump while photos load. The icon shows when there is no `src`, while the photo loads, and if it fails;
+it takes the colour of the tint and half the size of the box.
+
+<Canvas of={Stories.WithPhoto} />
+<Canvas of={Stories.MissingPhoto} />
+<Canvas of={Stories.Contain} />
+
+### Sizes and tint
+
+The sizes match `Avatar`: `xs` 24, `sm` 32, `md` 40 (default), `lg` 48 and `xl` 64px. The ground is neutral unless you set
+`tint`, or `tintKey` to choose one of the five tints from a stable id.
+
+<Canvas of={Stories.Tints} />
+
+### Corner badge
+
+`badge` puts a small mark on the bottom end corner, such as a count or a `StatusIcon` with a `label`.
+
+<Canvas of={Stories.WithBadge} />
+
+</Section>
+
+<Section id="examples">
+
+### Long names
+
+<Canvas of={Stories.LongName} />
+
+### Phone and right-to-left
+
+<Canvas of={Stories.Phone320} />
+<Canvas of={Stories.RightToLeft} />
+
+### Theming hooks
+
+`--lufia-thumbnail-radius` (default `--lufia-radius-md`).
+
+### All themes
+
+<Canvas of={Stories.AllThemes} />
+
+</Section>
+
+<Section id="props">
+
+<Controls of={Stories.Default} />
+
+</Section>
+
+<Section id="accessibility">
+
+### Keyboard
+
+A thumbnail is not interactive and takes no focus. To make one a target, put it inside a `Link` or a `Button`.
+
+### Accessibility
+
+- Decorative unless it has an `alt`: the thing's name is normally printed beside it. With a non-empty `alt` it becomes an image
+  with that name.
+- The photo itself has an empty `alt`; the name goes on the thumbnail, so a failed photo does not change what is announced.
+- The icon is hidden from assistive technology.
+- The `badge` is not hidden. A status needs a shape and text (`StatusIcon` with `label`), never colour alone (WCAG 1.4.1).
+- The icon meets 4.5:1 on its tint in every theme and mode. In forced-colors mode the tint gives way to the system colours and
+  a border.
+- Nothing moves: there is no animation to turn off.
+
+</Section>
+
+<Section id="guidelines">
+
+### When to use
+
+- Beside the name of a product, a file, an attachment or a place in a list row, a card header or a table cell.
+
+### When not to use
+
+- A person or an organisation: use `Avatar`, which draws initials.
+- A large picture: use an `<img>` in your own figure; a thumbnail is at most 64px.
+- A status: use a `Badge` or a `StatusIcon`.
+
+### Placing it in a list
+
+`OptionRow`, `AttentionList`, `ActivityList` and `Card` have a `leading` slot for it; `DetailSectionCard` takes it as `icon`; in a
+`Table`, put it in the cell next to the name.
+
+</Section>

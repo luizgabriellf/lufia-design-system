@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ThemeMatrix } from "../../docs/ThemeMatrix";
 import { Button } from "../Button";
 import { Card } from "../Card";
+import { Avatar } from "../Avatar";
 import { ActivityList, type ActivityItem } from "./ActivityList";
 
 const items: ActivityItem[] = [
@@ -95,4 +96,40 @@ export const AllThemes: Story = {
       <ActivityList {...args} timeline />
     </ThemeMatrix>
   ),
+};
+
+/** A `leading` slot shows who did it; the name stays in the `meta` for assistive technology. */
+export const WithLeading: Story = {
+  args: {
+    "aria-label": "Recent activity",
+    items: [
+      {
+        id: "a",
+        title: "Quarterly report published",
+        meta: "By Ana Costa",
+        time: "2 h ago",
+        leading: <Avatar name="Ana Costa" size="sm" />,
+      },
+      {
+        id: "b",
+        title: "Export failed",
+        meta: "By Rui Pinto",
+        time: "Yesterday",
+        tone: "danger",
+        toneLabel: "Failed",
+        leading: <Avatar name="Rui Pinto" size="sm" />,
+      },
+      {
+        id: "c",
+        title: "Note added",
+        meta: "By Ines Matos",
+        time: "12 Mar",
+        leading: <Avatar name="Ines Matos" size="sm" />,
+      },
+    ],
+  },
+};
+
+export const WithLeadingTimeline: Story = {
+  args: { ...WithLeading.args, timeline: true },
 };

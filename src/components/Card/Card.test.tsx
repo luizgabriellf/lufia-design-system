@@ -260,4 +260,20 @@ describe("Card", () => {
     expect(inset).toBeDefined();
     expect(inset).toBe(body);
   });
+
+  it("puts a decorative leading slot before the title and opens a header for it alone", () => {
+    const { container, rerender } = render(
+      <Card title="Ada Lovelace" leading={<span data-testid="face">A</span>}>
+        Body
+      </Card>,
+    );
+    const face = screen.getByTestId("face");
+    expect(face.closest('[aria-hidden="true"]')).not.toBeNull();
+    const header = face.closest("div")!;
+    expect(header.firstElementChild).toContainElement(face);
+    expect(screen.getByRole("heading", { name: "Ada Lovelace" })).toBeInTheDocument();
+    rerender(<Card leading={<span data-testid="face">A</span>}>Body</Card>);
+    expect(container.querySelector("h3")).toBeNull();
+    expect(screen.getByTestId("face")).toBeInTheDocument();
+  });
 });

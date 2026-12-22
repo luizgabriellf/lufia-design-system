@@ -93,3 +93,48 @@ export const AllThemes: Story = {
     </ThemeMatrix>
   ),
 };
+
+const manyItems: FilterLinksItem[] = Array.from({ length: 12 }, (_, index) => ({
+  key: `f${index}`,
+  label: `Category number ${index + 1}`,
+  href: `#f${index}`,
+  count: index * 3,
+}));
+
+/** Under 40rem the chips keep one line and scroll sideways, with a fade on the edge that has more; the current one is centred on load. From 40rem up the row wraps. */
+export const Scroll: Story = {
+  args: { layout: "scroll", items: manyItems, value: "f7" },
+  globals: { viewport: { value: "w390", isRotated: false } },
+};
+export const ScrollPhone320: Story = {
+  args: { layout: "scroll", items: manyItems, value: "f0" },
+  globals: { viewport: { value: "w320", isRotated: false } },
+};
+export const ScrollWithoutCounts: Story = {
+  args: {
+    layout: "scroll",
+    items: manyItems.map(({ key, label, href }) => ({ key, label, href })),
+    value: "f10",
+  },
+  globals: { viewport: { value: "w390", isRotated: false } },
+};
+export const ScrollRightToLeft: Story = {
+  args: { layout: "scroll", items: manyItems, value: "f7" },
+  globals: { viewport: { value: "w390", isRotated: false } },
+  decorators: [
+    (Story) => (
+      <div dir="rtl">
+        <Story />
+      </div>
+    ),
+  ],
+};
+export const ScrollAllThemes: Story = {
+  args: { layout: "scroll", items: manyItems, value: "f3" },
+  globals: { viewport: { value: "w390", isRotated: false } },
+  render: (args) => (
+    <ThemeMatrix>
+      <FilterLinks {...args} />
+    </ThemeMatrix>
+  ),
+};

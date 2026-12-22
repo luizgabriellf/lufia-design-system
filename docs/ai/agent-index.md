@@ -12,96 +12,98 @@ Shared UI comes from `@lufia/design-system`. Use a component listed here before 
 ### Actions
 
 - ActionIcons (deprecated): <DeleteIcon> size title | also DuplicateIcon EditIcon OpenIcon +2
-- Button: variant standalone size loading fullWidth iconStart iconEnd +3
-- Chip: iconStart size tone disabled onClick selected onRemove +2
-- IconButton: aria-label* icon* href title variant standalone loading +6
+- Button: variant standalone size loading fullWidth iconStart +4
+- Chip: iconStart size tone disabled onClick selected +3
+- IconButton: aria-label* icon* href title variant standalone +7
 - Link: href* externalLabel variant iconStart iconEnd
-- MoreActions: label* items* align size variant icon showLabel +3
-- PageActions: moreLabel* primary secondary overflow size collapse hideBelow +1
+- MoreActions: label* items* align size variant icon +4
+- PageActions: moreLabel* primary secondary overflow size collapse +2
 
 ### Forms
 
 - Checkbox: label* hint error indeterminate size
-- ChoiceTile: label* disabled eyebrow description selected emphasis size +1
-- Combobox: options* loadingLabel* emptyLabel* name value defaultValue onValueChange +15
-- DateField: type value defaultValue onValueChange min max step +3
-- DateRangeField: legend* startLabel* endLabel* type value defaultValue onValueChange +11
-- FileField: chooseLabel* formatRejection* replaceLabel dropLabel emptyLabel maxSize maxFiles +9
-- FormField: label* id labelHidden hint error required nativeRequired +2 | also FormFieldContext useFormFieldControl useFormFieldLabelId
-- ListField: label* labels* name items defaultItems onChange serialize +13
-- OptionRow: title* disabled eyebrow description meta leading trailing +7
-- PendingSubmit: pendingLabel* progress pending variant size fullWidth iconStart
-- RadioGroup: options* label aria-label aria-labelledby hint error required +9
-- SearchInput: onChange value defaultValue onValueChange onSearch debounceMs clearLabel +5
-- SegmentedToggle: label* options* value defaultValue onValueChange allowDeselect onDeselect +4
-- Select: size variant options groups placeholder allowEmpty invalid
-- SlotPicker: days* daysLabel* slotsLabel* emptyDayLabel* noDaysLabel* value defaultValue +11
-- Switch: label* name defaultChecked hint error checked onCheckedChange +1 | also SwitchInput
+- ChoiceTile: label* disabled eyebrow description selected emphasis +2
+- Combobox: options* loadingLabel* emptyLabel* name value defaultValue +16
+- DateField: type value defaultValue onValueChange min max +4
+- DateRangeField: legend* startLabel* endLabel* type value defaultValue +12
+- FileField: chooseLabel* formatRejection* replaceLabel dropLabel emptyLabel maxSize +10
+- FormField: label* id labelHidden hint error required +3 | also FormFieldContext useFormFieldControl useFormFieldLabelId
+- ListField: label* labels* name items defaultItems onChange +14
+- OptionRow: title* disabled eyebrow description meta leading +8
+- PendingSubmit: pendingLabel* progress pending variant size fullWidth +1
+- RadioGroup: options* label aria-label aria-labelledby hint error +10
+- SearchInput: onChange value defaultValue onValueChange onSearch debounceMs +6
+- SegmentedToggle: label* options* value defaultValue onValueChange allowDeselect +5
+- Select: size variant options groups placeholder allowEmpty +1
+- SlotPicker: days* daysLabel* slotsLabel* emptyDayLabel* noDaysLabel* value +12
+- Switch: label* name defaultChecked hint error checked +2 | also SwitchInput
 - TextInput: size prefix suffix invalid
-- Textarea: invalid showCount formatCount formatCountAnnouncement autoSize maxRows rootClassName
+- Textarea: invalid showCount formatCount formatCountAnnouncement autoSize maxRows +1
 
 ### Overlays
 
-- CommandPalette: open* onOpenChange* items* labels* hint hintPlacement notice +10
-- ConfirmDialog: open* title* message* confirmLabel* cancelLabel* onConfirm* onCancel* +7 | also useConfirmDialog
-- Menu: label* items* role presentation trigger initialFocus closeOnSelect +6
-- Modal: open* onClose* title* description size sheetPlacement sheetHeight +19
-- NotificationCenter: label* unreadCount* unreadLabel* unreadCountLabel* items* tabs activeTab +20 | also NotificationPanel NotificationSummary
-- Popover: trigger* label* open defaultOpen onOpenChange placement align +1
+- CommandPalette: open* onOpenChange* items* labels* hint hintPlacement +11
+- ConfirmDialog: open* title* message* confirmLabel* cancelLabel* onConfirm* +8 | also useConfirmDialog
+- Menu: label* items* role presentation trigger initialFocus +7
+- Modal: open* onClose* title* description size sheetPlacement +20
+- NotificationCenter: label* unreadCount* unreadLabel* unreadCountLabel* items* tabs +21 | also NotificationPanel NotificationSummary
+- Popover: trigger* label* open defaultOpen onOpenChange placement +2
 - Tooltip: content* placement relation delay disabled
-- Tour: steps* open* labels* stepIndex defaultStepIndex onStepChange onClose +11
-- TourProvider: tours* location* navigate* storageKey* labels* missingBody* normalizePath +8 | also TourStartButton useTourOffer useTours
+- Tour: steps* open* labels* stepIndex defaultStepIndex onStepChange +12
+- TourProvider: tours* location* navigate* storageKey* labels* missingBody* +9 | also TourStartButton useTourOffer useTours
 
 ### Navigation
 
-- AppShell: groups* labels* currentPath isActive brand context footer +34 | also MobileFloatBar MobileFloatBarButton MobileFloatBarSeparator +13
+- AppShell: groups* labels* currentPath isActive brand context +35 | also MobileFloatBar MobileFloatBarButton MobileFloatBarSeparator +13
 - FilterLinks: label* items* value layout
-- NavRow: title* description meta badge icon href onClick +1
-- PageHeader: title* eyebrow headingLevel description actions
-- Pagination: page* onPageChange* labels* totalPages hasNext total hrefFor +6
-- PeerNav: label* items* value defaultValue onValueChange layout onItemClick +4
+- NavRow: title* description meta badge icon href +2
+- PageHeader: title* eyebrow headingLevel description actions density +1
+- Pagination: page* onPageChange* labels* totalPages hasNext total +7
+- PeerNav: label* items* value defaultValue onValueChange layout +5
 - SectionHeader: title* headingLevel description actions titleId
 - SectionIndex: label* items* title
-- SetupGuideDock: label* done* total* panelLabel* closeLabel* valueText attention +4
-- SetupGuideLauncher: label* done* total* href valueText onClick attention +1
+- SetupGuideDock: label* done* total* panelLabel* closeLabel* valueText +5
+- SetupGuideLauncher: label* done* total* href valueText onClick +2
 - Stepper: steps* current* onStepClick
-- Tabs: items* label labelledBy value defaultValue onValueChange orientation +2
+- Tabs: items* label labelledBy value defaultValue onValueChange +3
 
 ### Data display
 
 - ActivityList: items* timeline
 - AttentionList: items groups barStyle
+- Avatar: name* src size shape tint tintKey +3 | also AvatarGroup
 - Badge: tone dot truncate wrap | also StatusBadge
-- BarList: title* rows* summary total reference titleVisibility valueWrap
-- Board (alpha): label* columns* headingLevel moveTargets moveToLabel onMove moveMenuLabel +2
+- BarList: title* rows* summary total reference titleVisibility +1
+- Board (alpha): label* columns* headingLevel moveTargets moveToLabel onMove +3
 - BulletBar: value* target* label* headroom tone
-- Card: as title headingLevel titleId titleRef titleFocusable description +6 | also CardInset
+- Card: as title headingLevel titleId titleRef titleFocusable +8 | also CardInset
 - Checklist: items* title statusLabels density
 - CitationList: items* title
-- ColumnChart: title* series* columns* titleVisibility summary formatValue legend +4
+- ColumnChart: title* series* columns* titleVisibility summary formatValue +5
 - DetailAttentionCard: tone* title* description meta action toneLabel
 - DetailList: rows*
 - DetailSectionCard: title* description icon action
-- Disclosure: summary* name defaultOpen variant size description meta +3
-- OneWayDisclosure: trigger* open defaultOpen onOpenChange variant label panelClassName
-- ProgressBar: label* value indeterminate max valueText tone size +1
-- ProgressRing: value* label* max valueText tone size animateChanges
+- Disclosure: summary* name defaultOpen variant size description +4
+- OneWayDisclosure: trigger* open defaultOpen onOpenChange variant label +1
+- ProgressBar: label* value indeterminate max valueText tone +2
+- ProgressRing: value* label* max valueText tone size +1
 - QueueSummary: items* clearLabel* allClearTitle* allClearBody unknownValue
-- SetupGuide: title* steps* progressLabel* formatProgress* statusLabels* description headingLevel +13
-- SortableTh: dir* label* active* onSort* abbr wrap minWidth
+- SetupGuide: title* steps* progressLabel* formatProgress* statusLabels* description +14
+- SortableTh: dir* label* active* onSort* abbr wrap +1
 - Sparkline: values* label* variant tone
 - StackedBar: segments* label* formatValue formatPercent legend showPercent
 - StatStrip: aria-label
-- StatTile: label* value* tone toneSurface layout labelLines quiet +11
+- StatTile: label* value* tone toneSurface layout labelLines +12
 - StatusTimeline: tracks*
-- Table: caption showCaption captionTone aria-label aria-labelledby responsive cardsBelow +6 | also TableBody TableEmpty TableFoot +4
-- TableToolbar: filters activeFilter onFilterChange filtersLabel search onSearchChange searchPlaceholder +2
+- Table: caption showCaption captionTone aria-label aria-labelledby responsive +7 | also TableBody TableEmpty TableFoot +4
+- TableToolbar: filters activeFilter onFilterChange filtersLabel search onSearchChange +3
+- Thumbnail: src alt icon size fit tint +3
 
 ### Feedback
 
-- Banner: variant title icon action open onDismiss dismissLabel +5
+- Banner: variant title icon action open onDismiss +6
 - EmptyState: title* icon body action
-- SkeletonCard: as titleId titleRef titleFocusable padding header lines +2
+- SkeletonCard: as titleId titleRef titleFocusable leading padding +4
 - SkeletonPageHeader: eyebrow description actions still
 - SkeletonRegion: label*
 - SkeletonTable: rows columns stackBelow still

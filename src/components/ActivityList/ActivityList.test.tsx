@@ -82,4 +82,23 @@ describe("ActivityList", () => {
     );
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it("puts a decorative leading slot before the text, after the rail in a timeline", () => {
+    const { container } = render(
+      <ActivityList
+        timeline
+        aria-label="Timeline"
+        items={[
+          { id: "a", title: "Report published", time: "2 h ago", leading: <span data-testid="face">A</span> },
+        ]}
+      />,
+    );
+    const face = screen.getByTestId("face");
+    expect(face.closest('[aria-hidden="true"]')).not.toBeNull();
+    const row = container.querySelector("li")!;
+    const order = Array.from(row.children).map((child) => child.textContent);
+    expect(order[0]).toBe("");
+    expect(order[1]).toBe("A");
+    expect(order[2]).toContain("Report published");
+  });
 });

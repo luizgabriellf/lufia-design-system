@@ -34,7 +34,7 @@ step is open at a time, with its description and call to action. Each step has a
 | --- | --- | --- | --- | --- |
 | `title` | `ReactNode` | yes |  | The visible heading of the guide. It also names the region. |
 | `description` | `ReactNode` | no |  | One short line under the title. |
-| `headingLevel` | `2 \| 3 \| 4 \| 5` | no | `2` | Heading level of `title` (2 to 5). Group headings take the next level. Default 2. |
+| `headingLevel` | `5 \| 2 \| 3 \| 4` | no | `2` | Heading level of `title` (2 to 5). Group headings take the next level. Default 2. |
 | `steps` | `readonly SetupGuideStep[]` | yes |  | The steps, in order. Steps that are `unavailable` are listed but not counted. |
 | `groups` | `readonly SetupGuideGroup[]` | no |  | Headings that split the steps into sections, in order. Leave out for a single flat list. |
 | `progressLabel` | `string` | yes |  | Accessible name of the progress bar ("Setup progress"). |

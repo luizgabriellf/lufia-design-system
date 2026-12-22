@@ -44,7 +44,7 @@
   {
     "name": "FilterLinks",
     "path": "dist/components/FilterLinks/**/*.{js,css}",
-    "limit": "1.9 kB",
+    "limit": "3.2 kB",
     "gzip": true
   },
   {
@@ -147,6 +147,18 @@
     "name": "tokens.css",
     "path": "dist/tokens.css",
     "limit": "1.5 kB",
+    "gzip": true
+  },
+  {
+    "name": "Avatar",
+    "path": "dist/components/Avatar/**/*.{js,css}",
+    "limit": "3.4 kB",
+    "gzip": true
+  },
+  {
+    "name": "Thumbnail",
+    "path": "dist/components/Thumbnail/**/*.{js,css}",
+    "limit": "1.6 kB",
     "gzip": true
   }
 ]

@@ -34,8 +34,8 @@ import { FilterLinks } from "@lufia/design-system/components/FilterLinks";
 ```
 
 Strings in the snippet are plain literals. In your app they arrive through props from your copy layer. Links render through
-the `linkComponent` set on `LufiaProvider`, so client-side routing works. It carries no state and no `"use client"`, so a
-Server Component can render it.
+the `linkComponent` set on `LufiaProvider`, so client-side routing works. It carries no state, so a
+Server Component can render it; only `layout="scroll"` mounts a small client part.
 
 ### Counts
 
@@ -62,6 +62,20 @@ Many filters wrap onto more lines; nothing is hidden behind a scroll and the pag
 
 <Canvas of={Stories.Wrapping} />
 
+### One line on phones
+
+With `layout="scroll"`, under 40rem the chips keep one line and the row scrolls sideways, so the filters do not push the list
+down the screen. The edge that has more links fades out, and the current link is scrolled to the centre of the row when the
+page loads (the row scrolls, never the page). From 40rem up the row wraps like the default. The markup is the same list of
+links in the same order, so keyboard and screen-reader behaviour do not change: focusing a link scrolls it into view, and the
+row is no tab stop of its own. Counts stay optional.
+
+<Canvas of={Stories.Scroll} />
+<Canvas of={Stories.ScrollRightToLeft} />
+
+The fade width is `--lufia-filter-links-fade-size` (default `2rem`). The scroll layout adds a small client part (an empty hidden
+element that marks the edges), so the rest of the component still renders on the server.
+
 ### Grid
 
 With `layout="grid"` the chips form equal columns, as many as fit. Each chip fills its cell, with the label at the start
@@ -81,7 +95,7 @@ and the count at the end, so a long set of filters with counts scans as a tidy t
 ### Theming hooks
 
 All optional `--lufia-filter-links-*` custom properties: `gap`, `min-block-size`, `radius`, `current-color`, `current-bg`,
-`current-border` and `focus-width`.
+`current-border`, `focus-width` and, for the scroll layout, `fade-size`.
 
 ### All themes
 

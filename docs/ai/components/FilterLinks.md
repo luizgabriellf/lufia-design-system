@@ -33,7 +33,7 @@ count. The filter lives in the URL, so every chip is a real link and the current
 | `label` | `string` | yes |  | Accessible name of the group ("Filter by status"). Required: a page can have more than one navigation. |
 | `items` | `readonly FilterLinksItem[]` | yes |  | The filters, in order. Each is a link to the same list with that filter applied. |
 | `value` | `string` | no |  | Key of the current filter. Its link gets `aria-current="true"`. Leave it out when none is current. |
-| `layout` | `"wrap" \| "grid"` | no | `"wrap"` | `"wrap"` (default) keeps each chip as wide as its text. `"grid"` lays the chips out in equal columns, each chip filling its cell with the label at the start and the count at the end: use it for many filters with counts, where ragged widths are hard to scan. The narrowest column is `--lufia-filter-links-column-min` (default `9rem`). |
+| `layout` | `"wrap" \| "grid" \| "scroll"` | no | `"wrap"` | `"wrap"` (default) keeps each chip as wide as its text. `"grid"` lays the chips out in equal columns, each chip filling its cell with the label at the start and the count at the end: use it for many filters with counts, where ragged widths are hard to scan. The narrowest column is `--lufia-filter-links-column-min` (default `9rem`). `"scroll"` keeps every chip on one line on narrow screens (under 40rem) and scrolls the row sideways, with a fade on the edge that has more links and the current one centred on load; from 40rem up it wraps like `"wrap"`. Use it where the filters should not push the list down a phone screen. The row is still a plain list of links in the same order, so keyboard and screen-reader behaviour do not change (focusing a link scrolls it into view). |
 | `ref` | `Ref<HTMLElement>` | no |  | Ref to the `<nav>` element. |
 
 Other native element attributes pass through to the root element.
@@ -41,7 +41,7 @@ Other native element attributes pass through to the root element.
 ## Types
 
 - `FilterLinksItem`: `{ key: string; label: ReactNode; href: string; count?: ReactNode; native?: boolean | undefined; }`
-- `FilterLinksProps`: `Omit<HTMLAttributes<HTMLElement>, "children"> & { label: string; items: readonly FilterLinksItem[]; value?: string | undefined; layout?: "wrap" | "grid" | undefined; ref?: Ref<HTMLElement> | undefined; }`
+- `FilterLinksProps`: `Omit<HTMLAttributes<HTMLElement>, "children"> & { label: string; items: readonly FilterLinksItem[]; value?: string | undefined; layout?: "wrap" | "grid" | "scroll" | undefined; ref?: Ref<HTMLElement> | undefined; }`
 
 ## Example
 
@@ -79,7 +79,7 @@ Its stylesheet has a `prefers-reduced-motion` branch.
 
 ## Tokens
 
-Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-accent-subtle`, `--lufia-color-border-strong`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-filter-links-column-min`, `--lufia-filter-links-current-bg`, `--lufia-filter-links-current-border`, `--lufia-filter-links-current-color`, `--lufia-filter-links-focus-width`, `--lufia-filter-links-gap`, `--lufia-filter-links-min-block-size`, `--lufia-filter-links-radius`, `--lufia-font-numeric-tabular`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-bold`, `--lufia-font-weight-medium`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press-subtle`, `--lufia-radius-md`, `--lufia-space-1`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-target-touch`.
+Reads these semantic tokens: `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-border`, `--lufia-color-accent-subtle`, `--lufia-color-border-strong`, `--lufia-color-border-subtle`, `--lufia-color-focus-ring`, `--lufia-color-text-accent`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-filter-links-column-min`, `--lufia-filter-links-current-bg`, `--lufia-filter-links-current-border`, `--lufia-filter-links-current-color`, `--lufia-filter-links-fade-size`, `--lufia-filter-links-focus-width`, `--lufia-filter-links-gap`, `--lufia-filter-links-min-block-size`, `--lufia-filter-links-radius`, `--lufia-font-numeric-tabular`, `--lufia-font-size-sm`, `--lufia-font-size-xs`, `--lufia-font-weight-bold`, `--lufia-font-weight-medium`, `--lufia-motion-duration-instant`, `--lufia-motion-easing-out`, `--lufia-motion-scale-press-subtle`, `--lufia-radius-md`, `--lufia-space-1`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`, `--lufia-target-touch`.
 
 ## Content guidelines
 
@@ -97,3 +97,8 @@ Labels are one or two words, in sentence case. Keep counts short.
 - `components-navigation-filterlinks--phone-320`
 - `components-navigation-filterlinks--right-to-left`
 - `components-navigation-filterlinks--all-themes`
+- `components-navigation-filterlinks--scroll`
+- `components-navigation-filterlinks--scroll-phone-320`
+- `components-navigation-filterlinks--scroll-without-counts`
+- `components-navigation-filterlinks--scroll-right-to-left`
+- `components-navigation-filterlinks--scroll-all-themes`

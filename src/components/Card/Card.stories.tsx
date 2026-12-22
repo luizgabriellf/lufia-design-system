@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ThemeMatrix } from "../../docs/ThemeMatrix";
 import { Badge } from "../Badge";
+import { Avatar } from "../Avatar";
 import { Button } from "../Button";
 import { DetailSectionCard } from "../DetailSectionCard";
 import { SectionHeader } from "../SectionHeader";
@@ -252,4 +253,19 @@ export const HeaderActionAlignment: Story = {
       </div>
     );
   },
+};
+
+/** A `leading` slot at the start of the header, for the face of the record the card is about. */
+export const WithLeading: Story = {
+  args: {
+    title: "Ada Lovelace",
+    description: "Analyst, joined March 2021",
+    leading: <Avatar name="Ada Lovelace" size="lg" />,
+    headerAction: <Badge tone="success">Active</Badge>,
+    children: "Body of the card.",
+  },
+};
+
+export const WithLeadingInteractive: Story = {
+  args: { ...WithLeading.args, href: "#record", headerAction: undefined },
 };

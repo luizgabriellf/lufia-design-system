@@ -41,4 +41,35 @@ describe("PageHeader", () => {
     );
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it("keeps the comfortable density and a shown description by default", () => {
+    render(<PageHeader title="T" description="D" />);
+    const header = screen.getByRole("banner");
+    expect(header).toHaveAttribute("data-density", "comfortable");
+    expect(header).toHaveAttribute("data-narrow-description", "show");
+  });
+
+  it("clamps the description on narrow screens in the compact density, unless told otherwise", () => {
+    const { rerender } = render(<PageHeader title="T" description="D" density="compact" />);
+    expect(screen.getByRole("banner")).toHaveAttribute("data-density", "compact");
+    expect(screen.getByRole("banner")).toHaveAttribute("data-narrow-description", "clamp");
+    rerender(<PageHeader title="T" description="D" density="compact" narrowDescription="hide" />);
+    expect(screen.getByRole("banner")).toHaveAttribute("data-narrow-description", "hide");
+    rerender(<PageHeader title="T" description="D" narrowDescription="clamp" />);
+    expect(screen.getByRole("banner")).toHaveAttribute("data-narrow-description", "clamp");
+  });
+
+  it("has no axe violations in the compact density", async () => {
+    const { container } = render(
+      <PageHeader
+        title="T"
+        eyebrow="E"
+        description="D"
+        density="compact"
+        narrowDescription="clamp"
+        actions={<button type="button">Act</button>}
+      />,
+    );
+    expect(await axe(container)).toHaveNoViolations();
+  });
 });

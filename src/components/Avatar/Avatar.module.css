@@ -1,0 +1,174 @@
+/* Theming hooks, all optional: --lufia-avatar-radius (square shape), --lufia-avatar-ring-width and
+   --lufia-avatar-ring-color (the gap an AvatarGroup cuts between faces). The five tints are the semantic status and accent
+   pairs, so each one already passes contrast in every theme and mode. */
+.root {
+  --avatar-size: 2.5rem;
+  --avatar-bg: var(--lufia-color-status-neutral-bg);
+  --avatar-fg: var(--lufia-color-status-neutral-fg);
+
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  inline-size: var(--avatar-size);
+  block-size: var(--avatar-size);
+  box-sizing: border-box;
+  vertical-align: middle;
+}
+
+.root[data-size="xs"] {
+  --avatar-size: 1.5rem;
+}
+
+.root[data-size="sm"] {
+  --avatar-size: 2rem;
+}
+
+.root[data-size="lg"] {
+  --avatar-size: 3rem;
+}
+
+.root[data-size="xl"] {
+  --avatar-size: 4rem;
+}
+
+.root[data-tint="accent"] {
+  --avatar-bg: var(--lufia-color-accent-subtle);
+  --avatar-fg: var(--lufia-color-text-accent);
+}
+
+.root[data-tint="success"] {
+  --avatar-bg: var(--lufia-color-status-success-bg);
+  --avatar-fg: var(--lufia-color-status-success-fg);
+}
+
+.root[data-tint="warning"] {
+  --avatar-bg: var(--lufia-color-status-warning-bg);
+  --avatar-fg: var(--lufia-color-status-warning-fg);
+}
+
+.root[data-tint="ai"] {
+  --avatar-bg: var(--lufia-color-status-ai-bg);
+  --avatar-fg: var(--lufia-color-status-ai-fg);
+}
+
+/* The tint is translucent in some themes: it is painted over the surface so overlapping faces never show through. */
+.face {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: var(--lufia-radius-full);
+  background-color: var(--lufia-color-bg-surface);
+  background-image: linear-gradient(var(--avatar-bg), var(--avatar-bg));
+  box-shadow: 0 0 0 var(--lufia-avatar-ring-width, 0)
+    var(--lufia-avatar-ring-color, var(--lufia-color-bg-surface));
+  color: var(--avatar-fg);
+  user-select: none;
+}
+
+.root[data-shape="square"] .face {
+  border-radius: var(--lufia-avatar-radius, var(--lufia-radius-md));
+}
+
+.initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--lufia-font-family-body);
+  font-size: max(0.625rem, calc(var(--avatar-size) * 0.4));
+  font-weight: var(--lufia-font-weight-semibold);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* The image covers the initials once it paints; a transparent image lets them show until it has loaded. */
+.image {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.badge {
+  position: absolute;
+  inset-block-end: calc(var(--avatar-size) * -0.08);
+  inset-inline-end: calc(var(--avatar-size) * -0.08);
+  display: inline-flex;
+  line-height: 0;
+}
+
+@media (forced-colors: active) {
+  .face {
+    border: var(--lufia-border-width-thin) solid CanvasText;
+    background: Canvas;
+    box-shadow: none;
+    color: CanvasText;
+  }
+}
+
+/* AvatarGroup: faces overlap by a fifth of their size, each cut from its neighbour by a surface-coloured ring. */
+.group {
+  --lufia-avatar-ring-width: var(--lufia-border-width-thick);
+  --avatar-size: 2.5rem;
+
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.group[data-size="xs"] {
+  --avatar-size: 1.5rem;
+}
+
+.group[data-size="sm"] {
+  --avatar-size: 2rem;
+}
+
+.group[data-size="lg"] {
+  --avatar-size: 3rem;
+}
+
+.group[data-size="xl"] {
+  --avatar-size: 4rem;
+}
+
+.group > * + * {
+  margin-inline-start: calc(var(--avatar-size) * -0.2);
+}
+
+.more {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--avatar-size);
+  block-size: var(--avatar-size);
+  box-sizing: border-box;
+  border-radius: var(--lufia-radius-full);
+  background-color: var(--lufia-color-bg-surface);
+  background-image: linear-gradient(
+    var(--lufia-color-status-neutral-bg),
+    var(--lufia-color-status-neutral-bg)
+  );
+  box-shadow: 0 0 0 var(--lufia-avatar-ring-width, 0)
+    var(--lufia-avatar-ring-color, var(--lufia-color-bg-surface));
+  color: var(--lufia-color-status-neutral-fg);
+  font-size: max(0.625rem, calc(var(--avatar-size) * 0.36));
+  font-variant-numeric: var(--lufia-font-numeric-tabular);
+  font-weight: var(--lufia-font-weight-semibold);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .more {
+    border: var(--lufia-border-width-thin) solid CanvasText;
+    background: Canvas;
+    box-shadow: none;
+    color: CanvasText;
+  }
+}

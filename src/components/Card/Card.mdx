@@ -60,6 +60,12 @@ If people need to select or copy text from the card, use a plain `Card` and put 
 
 <Canvas of={Stories.InteractiveWithFooterButton} />
 
+### Leading slot
+
+`leading` puts an `Avatar`, a `Thumbnail` or an icon at the start of the header, before the title. It is decorative and hidden from assistive technology, so the `title` must name the record. With `href` the title link stays the only target.
+
+<Canvas of={Stories.WithLeading} />
+
 ### Description and flush body
 
 `description` adds one short line under the `title`. `flush` lets the body span the full width of the card while the header and footer keep their padding, for lists and tables that draw their own rows (`AttentionList`, `ActivityList`). Together with `title` and `headerAction` this covers the "surface with a header" of a dashboard: a section title, a "View all" link at the end, and a list below. The header wraps: an action too wide to sit beside the title drops under it, and a theme can set `--lufia-card-heading-min-inline-size` so that happens before the title gets narrower than that length.

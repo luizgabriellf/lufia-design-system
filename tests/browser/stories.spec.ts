@@ -5591,3 +5591,131 @@ test.describe("remaining controls at phone width", () => {
     expect(await heightOf(page.getByRole("button").first())).toBeLessThan(target);
   });
 });
+
+test.describe("filter links, scroll layout", () => {
+  test("at 390px the row keeps one line, scrolls inside itself, centres the current link and never moves the page", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await openStory(page, "components-navigation-filterlinks--scroll");
+    const nav = page.getByRole("navigation", { name: "Filter by status" });
+    const links = nav.getByRole("link");
+    await expect(links).toHaveCount(12);
+    const tops = await links.evaluateAll((elements) =>
+      elements.map((el) => Math.round(el.getBoundingClientRect().top)),
+    );
+    expect(new Set(tops).size).toBe(1);
+    const metrics = await nav.evaluate((element) => {
+      const current = element.querySelector("[aria-current]")!.getBoundingClientRect();
+      const row = element.getBoundingClientRect();
+      return {
+        overflow: element.scrollWidth > element.clientWidth,
+        offset: Math.abs(current.left + current.width / 2 - (row.left + row.width / 2)),
+        pageScroll: window.scrollY,
+        pageWidens: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        edges: [element.hasAttribute("data-overflow-start"), element.hasAttribute("data-overflow-end")],
+      };
+    });
+    expect(metrics.overflow).toBe(true);
+    expect(metrics.offset).toBeLessThanOrEqual(2);
+    expect(metrics.pageScroll).toBe(0);
+    expect(metrics.pageWidens).toBe(false);
+    expect(metrics.edges).toEqual([true, true]);
+    const heights = await links.evaluateAll((elements) =>
+      elements.map((el) => (el as HTMLElement).offsetHeight),
+    );
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
+  });
+
+  test("Tab reaches the last link, which scrolls into view, and the order is unchanged", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await openStory(page, "components-navigation-filterlinks--scroll");
+    const nav = page.getByRole("navigation", { name: "Filter by status" });
+    const last = nav.getByRole("link").last();
+    await last.focus();
+    await expect(last).toBeInViewport({ ratio: 0.9 });
+    await expect(nav).not.toHaveAttribute("data-overflow-end", "");
+    expect(await nav.getByRole("link").first().textContent()).toContain("Category number 1");
+  });
+
+  test("from 40rem up the row wraps and has no fade", async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await openStory(page, "components-navigation-filterlinks--scroll");
+    const nav = page.getByRole("navigation", { name: "Filter by status" });
+    const sizes = await nav.evaluate((element) => ({
+      overflow: element.scrollWidth > element.clientWidth,
+      mask: getComputedStyle(element).maskImage,
+    }));
+    expect(sizes.overflow).toBe(false);
+    expect(sizes.mask).toBe("none");
+  });
+});
+
+test.describe("page header, compact density", () => {
+  test("at 390px the compact title is smaller, the description is clamped to two lines and the header is shorter", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openStory(page, "components-navigation-pageheader--long-text");
+    const comfortable = await page.getByRole("banner").evaluate((el) => ({
+      height: el.getBoundingClientRect().height,
+      title: parseFloat(getComputedStyle(el.querySelector("h2")!).fontSize),
+    }));
+    await openStory(page, "components-navigation-pageheader--compact-long-text");
+    const compact = await page.getByRole("banner").evaluate((el) => {
+      const description = el.querySelector("p:last-of-type") as HTMLElement;
+      const lineHeight = parseFloat(getComputedStyle(description).lineHeight);
+      return {
+        height: el.getBoundingClientRect().height,
+        title: parseFloat(getComputedStyle(el.querySelector("h2")!).fontSize),
+        descriptionLines: Math.round(description.getBoundingClientRect().height / lineHeight),
+        pageWidens: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      };
+    });
+    expect(compact.title).toBeLessThan(comfortable.title);
+    expect(compact.height).toBeLessThan(comfortable.height);
+    expect(compact.descriptionLines).toBeLessThanOrEqual(2);
+    expect(compact.pageWidens).toBe(false);
+  });
+
+  test("the actions stay reachable at 320px and the description can be hidden", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openStory(page, "components-navigation-pageheader--compact-hidden-description");
+    await expect(page.getByRole("button", { name: "New report" })).toBeInViewport();
+    await expect(page.getByText("Totals for the period")).toBeHidden();
+  });
+});
+
+test.describe("avatar and thumbnail", () => {
+  test("a missing image falls back to the initials, in a box that keeps its size", async ({ page }) => {
+    await openStory(page, "components-data-display-avatar--missing-image");
+    const avatar = page.locator("[data-image]").first();
+    await expect(avatar).toHaveAttribute("data-image", "error");
+    await expect(avatar).toContainText("AL");
+    const box = await avatar.boundingBox();
+    expect(Math.round(box!.width)).toBe(40);
+    expect(Math.round(box!.height)).toBe(40);
+  });
+
+  test("under forced colors a face keeps a border and readable text", async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await openStory(page, "components-data-display-avatar--default");
+    const face = page.locator("[data-image] > span").first();
+    const style = await face.evaluate((el) => {
+      const computed = getComputedStyle(el);
+      return { border: parseFloat(computed.borderTopWidth), shadow: computed.boxShadow };
+    });
+    expect(style.border).toBeGreaterThan(0);
+    expect(style.shadow).toBe("none");
+  });
+
+  test("a thumbnail with a missing photo shows its icon in a box that keeps its size", async ({ page }) => {
+    await openStory(page, "components-data-display-thumbnail--missing-photo");
+    const thumbnail = page.locator("[data-image]").first();
+    await expect(thumbnail).toHaveAttribute("data-image", "error");
+    await expect(thumbnail.locator("svg")).toBeVisible();
+    const box = await thumbnail.boundingBox();
+    expect(Math.round(box!.width)).toBe(48);
+    expect(Math.round(box!.height)).toBe(48);
+  });
+});

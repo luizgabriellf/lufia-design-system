@@ -15,6 +15,11 @@ export type AttentionItem = {
   /** The tone in words for screen readers ("Overdue"). Read before the title, so the colour is never the only signal. */
   toneLabel?: string;
   title: ReactNode;
+  /**
+   * Decorative slot before the text, such as an `Avatar` or a `Thumbnail`; hidden from assistive technology, so the title
+   * must name the record.
+   */
+  leading?: ReactNode;
   /** Small line under the title: the deadline, the owner, the count. */
   meta?: ReactNode;
   /** A link or button for this item. Ignored when the row itself is a target (`href` or `onSelect`). */
@@ -76,6 +81,11 @@ function Row({ item }: { item: AttentionItem }) {
     ) : null;
   const content = (
     <>
+      {item.leading ? (
+        <span className={styles.leading} aria-hidden="true">
+          {item.leading}
+        </span>
+      ) : null}
       <RowContent item={item} />
       {count}
       {isTarget(item) ? <ChevronRightIcon className={styles.chevron} size="sm" /> : null}

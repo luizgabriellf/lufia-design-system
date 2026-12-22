@@ -17,6 +17,7 @@ How a component's props are named and shaped. The rules below describe what the 
 | `tone`    | Semantic colour: status or emphasis, never a raw hue | Named per component, on the semantic status tokens |
 
 - `md` is the default size. A component that offers one alternative offers `sm`, not a new word.
+- `Avatar` and `Thumbnail` are pictures, not controls, and offer five steps (`xs` 24px to `xl` 64px) because list rows, cards and record headers each want a different one. They add `xs` and `xl` to the same scale; they do not rename it.
 - Two components predate the rule and keep their own size names for now: `Banner` (`"md" | "compact" | "inline"`) and `Disclosure` (`"default" | "compact"`). Do not copy them.
 - A new look is a new `variant` value, not a new boolean. Booleans are for independent states (`disabled`, `loading`, `fullWidth`), never for alternatives that exclude one another.
 
