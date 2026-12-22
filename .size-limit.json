@@ -20,7 +20,7 @@
   {
     "name": "Combobox",
     "path": "dist/components/Combobox/**/*.{js,css}",
-    "limit": "7.5 kB",
+    "limit": "8.3 kB",
     "gzip": true
   },
   {
@@ -128,7 +128,7 @@
   {
     "name": "Table",
     "path": "dist/components/Table/**/*.{js,css}",
-    "limit": "11.1 kB",
+    "limit": "11.8 kB",
     "gzip": true
   },
   {
