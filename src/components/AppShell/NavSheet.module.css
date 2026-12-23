@@ -4,8 +4,7 @@
   inset: 0;
 }
 
-/* While the exit runs, the page under the layer takes the first tap: the backdrop and the panel let it through, and so must
-   the full-screen layer that holds them. */
+/* Taps reach the page during the exit. */
 .root[data-state="closed"] {
   pointer-events: none;
 }
