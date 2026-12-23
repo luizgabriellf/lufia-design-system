@@ -1,5 +1,13 @@
 # @lufia/design-system
 
+## 0.101.0
+
+### Minor Changes
+
+- [#387](https://github.com/luizgabriellf/lufia-design-system/pull/387) [`5234b6c`](https://github.com/luizgabriellf/lufia-design-system/commit/5234b6cf88ce6148f89405c2099fb0d7fa43f6e2) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - A `leading` face on a `Combobox` option (in the list and beside the chosen label), on `PageHeader` (beside the title, in both densities) and on a `Table` cell (`Td`, cut text and an intact face). `Avatar` and `Thumbnail` take their tints from new `--lufia-color-identity-{1,2,3,4,neutral}-{fg,bg}` tokens, kept apart from the status and AI colours; themes that do not define them fall back to the pairs used before. The `tint` prop takes `"1"` to `"4"` and `"neutral"`. The compact `PageHeader` title has its own size token, `--lufia-page-header-compact-title-size`. In forced colours, a `Combobox` with `wrapValue` no longer shows its chosen label twice.
+
+- [#386](https://github.com/luizgabriellf/lufia-design-system/pull/386) [`2704be9`](https://github.com/luizgabriellf/lufia-design-system/commit/2704be9f677db67437ae420382efd96c5008711b) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - New `Avatar` and `AvatarGroup` (a person or an organisation as an image with an initials fallback on one of five quiet tints, 24 to 64px) and `Thumbnail` (a square picture of a thing, with a consumer-supplied icon as the fallback); a `leading` slot on `Card`, `AttentionList` items and `ActivityList` items; `FilterLinks` `layout="scroll"` (one scrolling line on phones with an edge fade and the current link centred); and `PageHeader` `density="compact"` with `narrowDescription`. Import from `@lufia/design-system/components/Avatar` and `@lufia/design-system/components/Thumbnail`.
+
 ## 0.100.2
 
 ### Patch Changes
