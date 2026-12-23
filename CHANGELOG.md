@@ -1,5 +1,11 @@
 # @lufia/design-system
 
+## 0.101.1
+
+### Patch Changes
+
+- [#390](https://github.com/luizgabriellf/lufia-design-system/pull/390) [`17fb03f`](https://github.com/luizgabriellf/lufia-design-system/commit/17fb03fa95fe88c9cb4ada090e241bd76e2507bc) Thanks [@luizgabriellf](https://github.com/luizgabriellf)! - A closing `CommandPalette` or `AppShell` navigation sheet no longer swallows the first tap on the page under it: its full-screen layer lets pointer events through while the exit animation runs.
+
 ## 0.101.0
 
 ### Minor Changes
