@@ -59,6 +59,11 @@ Every theme must define: `bg.canvas`, `bg.surface`, `bg.surface-raised`, `bg.sur
 Optional: `bg.field-autofill`, the fill behind text the browser autofilled; it covers the whole field box, prefix and suffix included. It defaults to `bg.field`; define it when your
 field colour is translucent or the autofilled state needs its own tint.
 
+Recommended: `identity.{1,2,3,4,neutral}.{fg,bg}` (`--lufia-color-identity-*`), the tints of `Avatar` and `Thumbnail`. They
+only tell one record from another, so choose hues that cannot be taken for success, warning, danger or AI, and keep each `fg`
+at 4.5:1 on its own `bg`. Set both halves of a pair: a missing token falls back to the accent and status colours, one token
+at a time. Their number and order are fixed, so a record keeps its slot in every theme.
+
 Optional: `skeleton.bg` and `skeleton.shine` (`--lufia-skeleton-bg`, `--lufia-skeleton-shine`), the fill of a loading
 placeholder and the band that sweeps across it. Without them a skeleton uses `border.subtle` and a 60% mix of
 `bg.surface-solid`. Keep the shine lighter than the fill in both modes. Skeletons are decorative, so no contrast minimum

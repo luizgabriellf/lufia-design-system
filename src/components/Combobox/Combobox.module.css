@@ -13,6 +13,24 @@
   padding-inline-end: var(--lufia-space-2);
 }
 
+/* The chosen option's face. The negative block margin keeps a face up to the box's inner height from making the box taller. */
+.valueLeading {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-block: calc(-1 * var(--lufia-space-1));
+  padding-inline-start: var(--lufia-space-3);
+  cursor: text;
+}
+
+.box[data-size="sm"] > .valueLeading {
+  padding-inline-start: var(--lufia-space-2);
+}
+
+.box[data-disabled] > .valueLeading {
+  cursor: not-allowed;
+}
+
 .spinner {
   margin-inline-end: var(--lufia-space-1);
 }
@@ -70,6 +88,9 @@
  * level with the first line of text.
  */
 .box[data-wrapped] {
+  --combobox-wrapped-pad: 0.625rem;
+  --combobox-wrapped-font: var(--lufia-font-size-md);
+
   align-items: flex-start;
 }
 
@@ -89,9 +110,9 @@
   flex: 1 1 auto;
   min-inline-size: 0;
   box-sizing: border-box;
-  padding-block: 0.625rem;
+  padding-block: var(--combobox-wrapped-pad);
   padding-inline: var(--lufia-space-3) var(--lufia-space-2);
-  font-size: var(--lufia-font-size-md);
+  font-size: var(--combobox-wrapped-font);
   line-height: var(--lufia-font-line-height-normal);
   pointer-events: none;
 }
@@ -104,6 +125,15 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: var(--combobox-value-lines, 2);
   line-clamp: var(--combobox-value-lines, 2);
+}
+
+/* The face is as tall as the first line and its padding, so it is centred on that line whatever its size. */
+.box[data-wrapped] > .valueLeading {
+  box-sizing: border-box;
+  block-size: calc(
+    2 * var(--combobox-wrapped-pad) + var(--combobox-wrapped-font) * var(--lufia-font-line-height-normal)
+  );
+  margin-block: 0;
 }
 
 .box[data-wrapped] .button,
@@ -194,11 +224,23 @@
   transform: scale(var(--lufia-motion-scale-press-subtle));
 }
 
+/* The negative block margin takes the row's own padding, so a face up to 40px fits the row without making it taller. */
+.optionLeading {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-block: calc(-1 * var(--lufia-space-2));
+}
+
 .optionText {
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
   min-inline-size: 0;
+}
+
+.optionLeading + .optionText {
+  flex: 1 1 auto;
 }
 
 .optionLabel {
@@ -278,6 +320,12 @@
     color: HighlightText;
     background: Highlight;
   }
+
+  /* The system colours override the transparent text of the input under a wrapped label, which then showed twice. The box,
+     not the input, draws the focus ring, and typing or opening the list unwraps the label and brings the input back. */
+  .box[data-wrapped] .native {
+    opacity: 0;
+  }
 }
 
 /*
@@ -299,10 +347,13 @@
   block-size: 1.5rem;
 }
 
-.box[data-size="sm"][data-wrapped] .wrappedValue {
-  padding-block: 0.25rem;
+.box[data-size="sm"][data-wrapped] {
+  --combobox-wrapped-pad: 0.25rem;
+  --combobox-wrapped-font: var(--lufia-font-size-sm);
+}
+
+.box[data-size="sm"][data-wrapped] > .wrappedValue {
   padding-inline-start: var(--lufia-space-2);
-  font-size: var(--lufia-font-size-sm);
 }
 
 .box[data-size="sm"][data-wrapped] .button,
@@ -316,6 +367,12 @@
   margin-block-start: 0.25rem;
 }
 
+/* Beside a face the text starts at the gap, not at the box's own padding, in both sizes. The box gap is part of it. */
+.root .box > .valueLeading + .native,
+.root .box[data-wrapped] > .valueLeading ~ .wrappedValue {
+  padding-inline-start: var(--lufia-space-1);
+}
+
 /* Finger-sized on phones and touch screens, as Button and the compact Select; desktop keeps its density. */
 @media (pointer: coarse), (width < 40rem) {
   .box[data-size="sm"] {
@@ -327,8 +384,8 @@
     block-size: var(--lufia-target-touch, 2.75rem);
   }
 
-  .box[data-size="sm"][data-wrapped] .wrappedValue {
-    padding-block: 0.625rem;
+  .box[data-size="sm"][data-wrapped] {
+    --combobox-wrapped-pad: 0.625rem;
   }
 
   .box[data-size="sm"][data-wrapped] .button {

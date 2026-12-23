@@ -5,7 +5,7 @@ import { StatusIcon } from "../StatusIcon";
 import { Thumbnail, type ThumbnailSize, type ThumbnailTint } from "./Thumbnail";
 
 const SIZES: ThumbnailSize[] = ["xs", "sm", "md", "lg", "xl"];
-const TINTS: ThumbnailTint[] = ["accent", "success", "warning", "ai", "neutral"];
+const TINTS: ThumbnailTint[] = ["1", "2", "3", "4", "neutral"];
 
 /** An inline SVG photo, so the stories need no network. */
 const PHOTO =
@@ -97,7 +97,7 @@ export const Phone320: Story = {
         badge={<StatusIcon tone="success" variant="ring" size="sm" label="Ready" />}
       />
       <Thumbnail size="xl" src={BROKEN} icon={<InboxIcon size="1em" />} />
-      <Thumbnail size="xl" icon={<FileTextIcon size="1em" />} tint="accent" />
+      <Thumbnail size="xl" icon={<FileTextIcon size="1em" />} tint="1" />
     </Row>
   ),
   globals: { viewport: { value: "w320", isRotated: false } },

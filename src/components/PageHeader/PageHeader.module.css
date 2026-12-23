@@ -67,6 +67,45 @@
   }
 }
 
+/* With a `leading` face the text column is a grid: the face, then the heading, then the description. The text basis grows by
+   the largest face, so the actions wrap before the title is squeezed. */
+.text[data-leading] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--lufia-space-4);
+  flex-basis: 24rem;
+}
+
+.leading {
+  display: flex;
+  align-self: start;
+}
+
+.heading {
+  align-self: center;
+  min-inline-size: 0;
+}
+
+.text[data-leading] > .description {
+  grid-column: 1 / -1;
+}
+
+/* With room, the description continues under the title and the face spans both. A text shorter than the face is centred on
+   it: the two rows share the spare height and hug the line between them. */
+@media (width >= 40rem) {
+  .leading:has(~ .description) {
+    grid-row: span 2;
+  }
+
+  .heading:has(+ .description) {
+    align-self: end;
+  }
+
+  .text[data-leading] > .description {
+    grid-column: 2;
+  }
+}
+
 /* Compact density, for work pages: a smaller title on phones, tighter spacing, a clamped description and actions that sit
    beside the title when they fit. The comfortable header is untouched. */
 .root[data-density="compact"] {
@@ -78,12 +117,22 @@
   flex-basis: 12rem;
 }
 
+.root[data-density="compact"] .text[data-leading] {
+  column-gap: var(--lufia-space-3);
+  flex-basis: 16rem;
+}
+
 .root[data-density="compact"] .eyebrow {
   margin-block-end: 0.125rem;
 }
 
+/* The compact title has a size token of its own. Unset, it is one step down the scale and always smaller than the comfortable
+   title, so a theme that only sets `--lufia-page-header-title-size` keeps the difference between the two densities. */
 .root[data-density="compact"] .title {
-  font-size: var(--lufia-page-header-title-size, var(--lufia-font-size-xl));
+  font-size: var(
+    --lufia-page-header-compact-title-size,
+    min(var(--lufia-font-size-xl), 0.9 * var(--lufia-page-header-title-size, var(--lufia-font-size-2xl)))
+  );
 }
 
 .root[data-density="compact"] .description {
@@ -106,6 +155,9 @@
 
 @media (width >= 48rem) {
   .root[data-density="compact"] .title {
-    font-size: var(--lufia-page-header-title-size, var(--lufia-font-size-2xl));
+    font-size: var(
+      --lufia-page-header-compact-title-size,
+      min(var(--lufia-font-size-2xl), 0.9 * var(--lufia-page-header-title-size, var(--lufia-font-size-3xl)))
+    );
   }
 }

@@ -44,7 +44,8 @@ it takes the colour of the tint and half the size of the box.
 ### Sizes and tint
 
 The sizes match `Avatar`: `xs` 24, `sm` 32, `md` 40 (default), `lg` 48 and `xl` 64px. The ground is neutral unless you set
-`tint`, or `tintKey` to choose one of the five tints from a stable id.
+`tint` (`"1"` to `"4"`), or `tintKey` to choose one of the five tints from a stable id. They are the
+`--lufia-color-identity-*` tokens `Avatar` uses, kept apart from the status colours.
 
 <Canvas of={Stories.Tints} />
 
@@ -116,7 +117,7 @@ A thumbnail is not interactive and takes no focus. To make one a target, put it 
 
 ### Placing it in a list
 
-`OptionRow`, `AttentionList`, `ActivityList` and `Card` have a `leading` slot for it; `DetailSectionCard` takes it as `icon`; in a
-`Table`, put it in the cell next to the name.
+`OptionRow`, `AttentionList`, `ActivityList`, `Card`, `PageHeader`, a `Combobox` option and a `Table` cell (`Td`) have a
+`leading` slot for it; `DetailSectionCard` takes it as `icon`.
 
 </Section>

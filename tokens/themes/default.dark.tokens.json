@@ -137,6 +137,49 @@
           "$value": "{core.color.alpha.white.8}"
         }
       }
+    },
+    "identity": {
+      "$description": "Tints that tell one record's face from another (Avatar, Thumbnail). They carry no meaning, so keep their hues clear of the status and AI ones. Each `fg` is read on its own `bg`.",
+      "1": {
+        "fg": {
+          "$value": "{core.color.azure.300}"
+        },
+        "bg": {
+          "$value": "{core.color.alpha.azure-500.24}"
+        }
+      },
+      "2": {
+        "fg": {
+          "$value": "{core.color.orchid.300}"
+        },
+        "bg": {
+          "$value": "{core.color.alpha.orchid-500.24}"
+        }
+      },
+      "3": {
+        "fg": {
+          "$value": "{core.color.teal.300}"
+        },
+        "bg": {
+          "$value": "{core.color.alpha.teal-500.24}"
+        }
+      },
+      "4": {
+        "fg": {
+          "$value": "{core.color.sky.300}"
+        },
+        "bg": {
+          "$value": "{core.color.alpha.sky-500.24}"
+        }
+      },
+      "neutral": {
+        "fg": {
+          "$value": "{core.color.slate.300}"
+        },
+        "bg": {
+          "$value": "{core.color.alpha.white.8}"
+        }
+      }
     }
   },
   "skeleton": {

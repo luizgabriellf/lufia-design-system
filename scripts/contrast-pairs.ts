@@ -50,6 +50,15 @@ for (const [variant, tint] of [
   }
   pairs.push({ id: `focus.ring on banner ${variant} (UI)`, fg: "focus.ring", bg: layers, min: 3 });
 }
+/* Identity tints: a face paints its tint over the surface over the canvas, so what it sits on never changes its colours. */
+for (const tint of ["1", "2", "3", "4", "neutral"]) {
+  pairs.push({
+    id: `identity.${tint}.fg on identity.${tint}.bg`,
+    fg: `identity.${tint}.fg`,
+    bg: ["bg.canvas", "bg.surface", `identity.${tint}.bg`],
+    min: 4.5,
+  });
+}
 pairs.push(
   {
     id: "status.neutral.fg on status.neutral.bg",

@@ -9,8 +9,8 @@
 Colours are defined in three layers (see ADR 0001):
 
 1. **Primitive** (`core.color.*`): the raw palette. Components never read these.
-2. **Semantic** (`color.bg.*`, `color.text.*`, `color.border.*`, `color.accent.*`, `color.status.*`, `color.focus.*`):
-   what components read, as `--lufia-color-*` custom properties.
+2. **Semantic** (`color.bg.*`, `color.text.*`, `color.border.*`, `color.accent.*`, `color.status.*`, `color.identity.*`,
+   `color.focus.*`): what components read, as `--lufia-color-*` custom properties.
 3. **Component**: only where a component needs its own override.
 
 Each theme ships a light and a dark set, plus a `forced-colors` mapping to system colours.
@@ -368,6 +368,11 @@ Every theme must define: `bg.canvas`, `bg.surface`, `bg.surface-raised`, `bg.sur
 Optional: `bg.field-autofill`, the fill behind text the browser autofilled; it covers the whole field box, prefix and suffix included. It defaults to `bg.field`; define it when your
 field colour is translucent or the autofilled state needs its own tint.
 
+Recommended: `identity.{1,2,3,4,neutral}.{fg,bg}` (`--lufia-color-identity-*`), the tints of `Avatar` and `Thumbnail`. They
+only tell one record from another, so choose hues that cannot be taken for success, warning, danger or AI, and keep each `fg`
+at 4.5:1 on its own `bg`. Set both halves of a pair: a missing token falls back to the accent and status colours, one token
+at a time. Their number and order are fixed, so a record keeps its slot in every theme.
+
 Optional: `skeleton.bg` and `skeleton.shine` (`--lufia-skeleton-bg`, `--lufia-skeleton-shine`), the fill of a loading
 placeholder and the band that sweeps across it. Without them a skeleton uses `border.subtle` and a 60% mix of
 `bg.surface-solid`. Keep the shine lighter than the fill in both modes. Skeletons are decorative, so no contrast minimum
@@ -419,6 +424,7 @@ PageHeader tokens:
 | `--lufia-page-header-eyebrow-transform` | `uppercase` | Eyebrow text-transform, such as `none` or `capitalize` |
 | `--lufia-page-header-eyebrow-size` | `--lufia-font-size-xs` | Eyebrow font size |
 | `--lufia-page-header-title-size` | `2xl`, `3xl` from 48rem | Title font size at every width |
+| `--lufia-page-header-compact-title-size` | `xl`, `2xl` from 48rem, and at most 90% of the title size | Title font size with `density="compact"`, at every width |
 | `--lufia-page-header-title-tracking` | `normal` | Title letter-spacing |
 
 ### StatTile

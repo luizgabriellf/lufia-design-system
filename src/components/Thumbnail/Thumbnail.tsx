@@ -29,7 +29,8 @@ export type ThumbnailProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> &
   fit?: ThumbnailFit;
   /**
    * Which of the five quiet tints the ground takes. Default `neutral`. With `tintKey` the tint is chosen from the key
-   * instead; an explicit `tint` wins over both.
+   * instead; an explicit `tint` wins over both. `"1"` to `"4"` are the four hues of the theme's
+   * `--lufia-color-identity-*` tokens.
    */
   tint?: ThumbnailTint;
   /** Chooses the tint from a stable id, so each thing keeps its colour. Ignored when `tint` is set. */

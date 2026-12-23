@@ -274,6 +274,25 @@ redesign"; a label that drops a visible `description` does not.
 
 <Canvas of={Stories.NamedRowControl} />
 
+### Leading face
+
+`leading` on a `Td` puts an `Avatar`, a `Thumbnail` or an icon before the cell's text, centred on the first line. It is
+decorative and hidden from assistive technology, so the text must name the record; with `href` or `onActivate` it is part of
+the clickable row. In table layout the text and the `description` stay on one line each and are cut with an ellipsis when the
+column is short of room, down to 6rem (raise it with `minWidth` on the `Th`), and the face keeps its size. A string is also
+set as the `title`, so a pointer can read the whole of a cut text. In card mode the text wraps, as in any other cell.
+
+```tsx
+<Td primary label="Owner" href="/people/7" leading={<Avatar name="Amira Okafor" size="xs" />}>
+  Amira Okafor
+</Td>
+```
+
+An `xs` face (24px) does not make a row taller; `sm` (32px) adds a little.
+
+<Canvas of={Stories.LeadingFaces} />
+<Canvas of={Stories.LeadingFacesPhone320} />
+
 ### Row header
 
 Set `rowHeader` on the `Td` that names the row, usually the first. It renders `<th scope="row">` (`role="rowheader"`), so
@@ -380,7 +399,7 @@ line. `footer` takes a `Pagination`, outside the scrolling area.
 Parts: `TableHead`, `TableBody` and `TableFoot` take their native element's props. `TableRow` adds `selected` and `current`. `Th` adds
 `numeric` (default `scope="col"`) and `actions` with a required `label`, for the header of the actions column: its text is
 visually hidden, so no `aria-label` on an empty header. `Td` adds `label`, `numeric`, `primary`, `actions`, `wrap` (with `actions`), `href`,
-`onActivate`, `activateLabel`, `activateDescribedBy`, `description` and `after`. `TableEmpty` takes the props of
+`onActivate`, `activateLabel`, `activateDescribedBy`, `description`, `leading` and `after`. `TableEmpty` takes the props of
 `EmptyState` plus `colSpan`, with `title` optional: without it `children` is the one-line message. `Table` adds `frame` and `captionTone`.
 
 Theming hooks: `--lufia-table-bg`, `--lufia-table-border`, `--lufia-table-scroll-shadow`, `--lufia-table-cover-bg` (opaque
@@ -418,6 +437,8 @@ colour of the shadow covers; default `--lufia-table-bg`), `--lufia-table-row-hov
   cannot be selected with the mouse.
 - A row control can be named with `activateLabel` ("Open details of ..."), so a screen reader hears the action and the
   subject, not the cell's text. Content in `after` is a separate control after it in the tab order.
+- A `leading` face is `aria-hidden` and adds nothing to the name of the cell or of the row control. Text that is cut on screen
+  is whole in the accessibility tree.
 - `selected` is `aria-selected` on the row and `current` is `aria-current="true"`; neither adds a control or a keyboard
   behaviour, and a colour or accent alone is not the only cue for the app to rely on: pair state with text where it matters.
 - The focus ring surrounds the whole row. Reduced motion needs nothing: the table has no animation. In forced colours the row

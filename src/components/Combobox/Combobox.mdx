@@ -41,7 +41,7 @@ import { Combobox } from "@lufia/design-system/components/Combobox";
 
 Strings in the snippet are plain literals. In your app they arrive through props from whatever copy or i18n layer you use.
 `emptyLabel` and `loadingLabel` are required because a list without them fails silently. Each option has a `value`, a `label`
-and optionally a `description` and `disabled`. With `name`, the chosen **value** is submitted (not the text).
+and optionally a `description`, a `leading` face and `disabled`. With `name`, the chosen **value** is submitted (not the text).
 
 Pass `size="sm"` for dense toolbars and filter bars: a 2 rem box with the small font size, level with `TextInput` and `Select` `size="sm"`; it grows to the touch target on touch screens and below 40 rem.
 
@@ -89,6 +89,31 @@ the clear and toggle buttons stay level with the first line. Opening the list or
 The wrapped text is a visual layer over the real input, which keeps the accessible name, the value and the keyboard.
 
 <Canvas of={Stories.WrappedValue} />
+
+### Leading slot
+
+`leading` on an option puts an `Avatar`, a `Thumbnail` or an icon before its label, in the list and beside the chosen label in
+the box. It is decorative: hidden from assistive technology and not searched, so the label must name the option.
+
+```tsx
+<Combobox
+  aria-label="Assignee"
+  options={people.map((person) => ({
+    value: person.id,
+    label: person.name,
+    leading: <Avatar name={person.name} tintKey={person.id} size="xs" />,
+  }))}
+  emptyLabel="Nobody matches that search."
+  loadingLabel="Loading people…"
+/>
+```
+
+Rows and the box keep their height with a face of up to `sm` (32px), or `xs` (24px) with `size="sm"`. Give every option one, so
+the labels line up. The face leaves the box while the person types, because the text is then no longer the chosen label. A
+chosen value that is only known by its `valueLabel` has no face until its option is in `options`.
+
+<Canvas of={Stories.WithLeading} />
+<Canvas of={Stories.WithLeadingClosed} />
 
 ### States
 
@@ -146,6 +171,7 @@ The clear and open buttons are named by `clearLabel` and `toggleLabel`, which de
 - Option ids come from their `value` and do not change between renders, so assistive technology keeps its place when the list updates.
 - A visually hidden status region announces the empty and loading texts, and the result count when you pass `resultsLabel`.
 - A list that is empty or loading is not "expanded": there is nothing to point `aria-controls` at, so the message lives in the status region only.
+- The `leading` face of an option is `aria-hidden`: the option's name is its label and description, as without one.
 - The highlighted option is shown with a fill and a bar on its start edge, and in forced-colors with the system highlight.
 - A `required` combobox is invalid until an option is chosen, whatever text is typed: the browser refuses to submit, focuses the box and shows its own message (or `requiredMessage`). It also carries `aria-required`.
 - A form `reset` returns it to `defaultValue`.

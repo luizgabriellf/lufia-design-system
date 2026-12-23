@@ -43,7 +43,8 @@ has, not on the screen, and the layout uses logical properties, so it mirrors in
 `density="compact"` is for work pages (a list, a record) where the content is what the person came for. The title is one step
 smaller at every width (`xl` on phones), the gaps and the space below are tighter, and the actions sit beside the title
 whenever they fit: the text column may shrink to 12rem before they wrap, and then they follow a description that is at most
-two lines. `narrowDescription` sets what the description does under 40rem: `show`, `clamp` (the default in compact) or `hide`.
+two lines. The compact title has its own size token, `--lufia-page-header-compact-title-size`; a theme that only sets
+`--lufia-page-header-title-size` still gets a smaller compact title. `narrowDescription` sets what the description does under 40rem: `show`, `clamp` (the default in compact) or `hide`.
 The default density does not change.
 
 ```tsx
@@ -56,6 +57,23 @@ The default density does not change.
 ```
 
 <Canvas of={Stories.CompactPhone390} />
+
+### Leading slot
+
+`leading` puts an `Avatar`, a `Thumbnail` or an icon beside the title, for a page about one person, organisation or thing. It
+is level with the top of the text, or centred when the text is shorter. Under 40rem the description moves below the face and
+takes the full width, so a large face does not squeeze it. Use `size="xl"` in the default density and `lg` in compact.
+
+```tsx
+<PageHeader
+  leading={<Avatar name="Ada Lovelace" size="lg" />}
+  title="Ada Lovelace"
+  description="Analyst, joined March 2021."
+  density="compact"
+/>
+```
+
+<Canvas of={Stories.WithLeading} />
 
 </Section>
 
@@ -75,8 +93,17 @@ The eyebrow (colour, font family, case, size, weight, tracking), the leading das
 <Canvas of={Stories.Compact} />
 <Canvas of={Stories.CompactLongText} />
 <Canvas of={Stories.CompactHiddenDescription} />
+<Canvas of={Stories.CompactThemedByTokens} />
 <Canvas of={Stories.CompactPhone320} />
 <Canvas of={Stories.CompactRightToLeft} />
+
+### Leading
+
+<Canvas of={Stories.WithLeadingTitleOnly} />
+<Canvas of={Stories.WithLeadingCompact} />
+<Canvas of={Stories.WithLeadingPhone320} />
+<Canvas of={Stories.WithLeadingLongText} />
+<Canvas of={Stories.WithLeadingRightToLeft} />
 
 ### All themes
 
@@ -100,6 +127,8 @@ The header is not interactive. Its actions follow the keyboard behaviour of the 
 
 - The title is a real heading. A page should have one level 1; use `headingLevel` for secondary headers so the outline stays in
   order.
+- The `leading` slot is decorative: it is hidden from assistive technology and sits outside the heading, so it never changes
+  the heading's name. The title must name the record.
 - The eyebrow is a paragraph above the heading, not part of its name.
 - Text contrast is checked in every theme. At 320px the title wraps instead of overflowing.
 

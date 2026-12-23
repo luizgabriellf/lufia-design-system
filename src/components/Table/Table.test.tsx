@@ -1503,3 +1503,53 @@ describe("Table stacking width and column minimums", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("Td leading", () => {
+  const renderCell = (cell: React.ReactNode) =>
+    render(
+      <Table caption="People">
+        <TableHead>
+          <TableRow>
+            <Th>Name</Th>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          <TableRow>{cell}</TableRow>
+        </TableBody>
+      </Table>,
+    );
+  const face = <span data-testid="face">AO</span>;
+
+  it("puts a hidden face before the text and leaves the cell's name alone", async () => {
+    const { container } = renderCell(
+      <Td label="Name" leading={face}>
+        Amira Okafor
+      </Td>,
+    );
+    const cell = screen.getByRole("cell", { name: "Amira Okafor" });
+    expect(cell).toContainElement(screen.getByTestId("face"));
+    expect(screen.getByTestId("face").closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(cell.textContent).toMatch(/^AO/);
+    expect(screen.getByText("Amira Okafor")).toHaveAttribute("title", "Amira Okafor");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("keeps the face and the description inside the row control, outside its name", async () => {
+    const { container } = renderCell(
+      <Td rowHeader primary href="/people/7" leading={face} description="PRJ-1">
+        <strong>Amira Okafor</strong>
+      </Td>,
+    );
+    const link = screen.getByRole("link", { name: /^Amira Okafor\s*PRJ-1$/ });
+    expect(link).toContainElement(screen.getByTestId("face"));
+    expect(container.querySelector("[title]")).toBeNull();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("adds no markup without a face", () => {
+    renderCell(<Td leading={undefined}>Amira Okafor</Td>);
+    const value = screen.getByRole("cell").firstElementChild!;
+    expect(value.childElementCount).toBe(0);
+    expect(value.textContent).toBe("Amira Okafor");
+  });
+});

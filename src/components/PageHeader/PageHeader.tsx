@@ -11,6 +11,13 @@ export type PageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title"> & {
   eyebrow?: ReactNode;
   /** The page heading, rendered at `headingLevel`. */
   title: ReactNode;
+  /**
+   * Decorative slot beside the title: an `Avatar`, a `Thumbnail` or an icon for the record the page is about. Hidden from
+   * assistive technology and outside the heading, so the `title` must name the record. It sits level with the top of the
+   * text, or centred on it when the text is shorter. Under 40rem the description moves below it and takes the full width.
+   * `lg` (48px) suits `density="compact"`, `xl` (64px) the default.
+   */
+  leading?: ReactNode;
   /** Heading level of `title`. Defaults to 1: a page has one. */
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
   /** A sentence under the title that says what the page is for. */
@@ -33,12 +40,13 @@ export type PageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title"> & {
 };
 
 /**
- * The top of a page: an optional eyebrow, the title as a heading, a description, and the page's actions. `density="compact"`
+ * The top of a page: an optional eyebrow, the title as a heading, a description, the page's actions, and a `leading` face. `density="compact"`
  * gets a work page to its content sooner.
  */
 export function PageHeader({
   eyebrow,
   title,
+  leading,
   headingLevel = 1,
   description,
   actions,
@@ -48,6 +56,13 @@ export function PageHeader({
   ...rest
 }: PageHeaderProps) {
   const Heading = `h${headingLevel}` as const;
+  const hasLeading = leading !== undefined && leading !== null && leading !== false;
+  const heading = (
+    <>
+      {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
+      <Heading className={styles.title}>{title}</Heading>
+    </>
+  );
   return (
     <header
       {...rest}
@@ -55,9 +70,17 @@ export function PageHeader({
       data-density={density}
       data-narrow-description={narrowDescription ?? (density === "compact" ? "clamp" : "show")}
     >
-      <div className={styles.text}>
-        {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
-        <Heading className={styles.title}>{title}</Heading>
+      <div className={styles.text} data-leading={hasLeading ? "" : undefined}>
+        {hasLeading ? (
+          <>
+            <span className={styles.leading} aria-hidden="true">
+              {leading}
+            </span>
+            <div className={styles.heading}>{heading}</div>
+          </>
+        ) : (
+          heading
+        )}
         {description ? <p className={styles.description}>{description}</p> : null}
       </div>
       {actions ? <div className={styles.actions}>{actions}</div> : null}

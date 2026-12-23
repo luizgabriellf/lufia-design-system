@@ -1945,6 +1945,45 @@ test.describe("combobox result cap", () => {
 });
 
 test.describe("combobox wrapped value", () => {
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`under forced colors the label shows once and the focus and the typed text stay visible (${colorScheme})`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ forcedColors: "active", colorScheme });
+      await openStory(page, "components-forms-combobox--wrapped-value", "default", colorScheme);
+      // Not by role: the input is hidden for a moment below, and a hidden element has none.
+      const input = page.locator('input[role="combobox"]');
+      const wrapped = page.locator("[data-wrapped]");
+      const outline = () =>
+        input.evaluate((el) => {
+          const style = getComputedStyle(el.parentElement!);
+          return { style: style.outlineStyle, width: parseFloat(style.outlineWidth) };
+        });
+
+      // The input under the label paints nothing: the box looks the same without it.
+      const shown = await wrapped.screenshot();
+      await input.evaluate((el) => (el.style.visibility = "hidden"));
+      expect((await wrapped.screenshot()).equals(shown)).toBe(true);
+      await input.evaluate((el) => (el.style.visibility = ""));
+
+      await input.focus();
+      await expect(wrapped).toHaveCount(1);
+      expect(await outline()).toEqual({ style: "solid", width: 2 });
+
+      await page.keyboard.type("L");
+      await expect(wrapped).toHaveCount(0);
+      await expect(input).toHaveValue("L");
+      const typed = await input.evaluate((el) => {
+        const { opacity, color, caretColor } = getComputedStyle(el);
+        return { opacity, color, caretColor };
+      });
+      expect(typed.opacity).toBe("1");
+      expect(typed.color).not.toBe("rgba(0, 0, 0, 0)");
+      expect(typed.caretColor).not.toBe("rgba(0, 0, 0, 0)");
+      expect(await outline()).toEqual({ style: "solid", width: 2 });
+    });
+  }
+
   test("a long chosen label wraps at 320px, grows the box and keeps the controls on the first line", async ({
     page,
   }) => {
@@ -5718,4 +5757,219 @@ test.describe("avatar and thumbnail", () => {
     expect(Math.round(box!.width)).toBe(48);
     expect(Math.round(box!.height)).toBe(48);
   });
+});
+
+test.describe("faces are opaque", () => {
+  for (const mode of ["light", "dark"] as const) {
+    test(`a face of a group hides the one it overlaps (${mode})`, async ({ page }) => {
+      await openStory(page, "components-data-display-avatar--group", "default", mode);
+      const faces = page.getByRole("group").nth(1).locator("[data-tint]");
+      const second = (await faces.nth(1).boundingBox())!;
+      // The start of the second face, where it lies on the first (a fifth of 32px), at mid height and inside its edge.
+      const clip = { x: second.x + 1, y: second.y + second.height / 2 - 2, width: 4, height: 4 };
+      const over = await page.screenshot({ clip });
+      await faces.nth(0).evaluate((face) => (face.style.visibility = "hidden"));
+      expect((await page.screenshot({ clip })).equals(over)).toBe(true);
+    });
+
+    test(`the row under an avatar or a thumbnail does not tint it (${mode})`, async ({ page }) => {
+      for (const id of ["avatar", "thumbnail"]) {
+        await openStory(page, `components-data-display-${id}--tints`, "default", mode);
+        const faces = page.locator("[data-tint]");
+        await expect(faces).toHaveCount(5);
+        // A strip near the top, inside the shape and clear of the initials or the icon.
+        const strips = async () => {
+          const shots: Buffer[] = [];
+          for (const face of await faces.all()) {
+            const box = (await face.boundingBox())!;
+            shots.push(
+              await page.screenshot({
+                clip: { x: box.x + box.width / 2 - 2, y: box.y + 3, width: 4, height: 4 },
+              }),
+            );
+          }
+          return shots;
+        };
+        const before = await strips();
+        await faces.first().evaluate((face) => (face.parentElement!.style.background = "rgb(255 0 0)"));
+        (await strips()).forEach((shot, index) => expect(shot.equals(before[index]!)).toBe(true));
+      }
+    });
+  }
+});
+
+test.describe("leading faces", () => {
+  const pageWidens = (page: Page) =>
+    page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+  /** How far the middle of the first line of `text` is from the middle of `face`, in px. */
+  const lineOffset = async (face: Locator, text: Locator) =>
+    text.evaluate(
+      (element, faceElement) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const line = range.getClientRects()[0]!;
+        const box = faceElement!.getBoundingClientRect();
+        return Math.abs(box.top + box.height / 2 - (line.top + line.height / 2));
+      },
+      await face.elementHandle(),
+    );
+
+  for (const width of [320, 390, 1440]) {
+    test(`combobox at ${width}px: a face makes no option and no box taller, and the page does not widen`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await openStory(page, "components-forms-combobox--with-leading");
+      const options = page.getByRole("option");
+      await expect(options).toHaveCount(5);
+      const heights = () =>
+        options.evaluateAll((elements) => elements.map((el) => (el as HTMLElement).offsetHeight));
+      const withFace = await heights();
+      expect(await pageWidens(page)).toBe(false);
+      // The last option is long: beside a face it has less room and may take one more line.
+      await options.evaluateAll((elements) =>
+        elements.forEach((el) => el.querySelector(":scope > [aria-hidden]")!.remove()),
+      );
+      expect(withFace.slice(0, 4)).toEqual((await heights()).slice(0, 4));
+
+      await openStory(page, "components-forms-combobox--with-leading-closed");
+      const boxHeight = (name: string) =>
+        page
+          .getByRole("combobox", { name, exact: true })
+          .evaluate((el) => (el.parentElement as HTMLElement).offsetHeight);
+      expect(await boxHeight("Assignee")).toBe(await boxHeight("Assignee, no face"));
+      expect(await boxHeight("Assignee, long name")).toBe(await boxHeight("Assignee, no face"));
+      if (width === 1440) expect(await boxHeight("Assignee, compact")).toBe(32);
+    });
+  }
+
+  test("combobox: a press on the face in the box opens the list with focus in the input", async ({
+    page,
+  }) => {
+    await openStory(page, "components-forms-combobox--with-leading-closed");
+    const input = page.getByRole("combobox", { name: "Assignee", exact: true });
+    const box = (await input.locator("xpath=..").boundingBox())!;
+    await page.mouse.click(box.x + 20, box.y + box.height / 2);
+    await expect(input).toBeFocused();
+    await expect(page.getByRole("option", { name: /Grace Hopper/ })).toHaveAttribute("aria-selected", "true");
+    expect(await runAxe(page, "#storybook-root")).toEqual([]);
+  });
+
+  test("page header: the description runs under the face on a phone and under the title with room", async ({
+    page,
+  }) => {
+    const measure = () =>
+      page.getByRole("banner").evaluate((header) => {
+        const rect = (selector: string) => header.querySelector(selector)!.getBoundingClientRect();
+        const face = rect("[aria-hidden] > *");
+        const title = rect("h2");
+        const description = rect("[data-leading] > p");
+        return {
+          faceWidth: face.width,
+          besideTitle: title.left > face.right,
+          underFace: description.left === face.left && description.top >= face.bottom,
+          underTitle: description.left === title.left,
+        };
+      });
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await openStory(page, "components-navigation-pageheader--with-leading");
+      expect(await measure()).toEqual({
+        faceWidth: 64,
+        besideTitle: true,
+        underFace: true,
+        underTitle: false,
+      });
+      expect(await pageWidens(page)).toBe(false);
+    }
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await openStory(page, "components-navigation-pageheader--with-leading-compact");
+    expect(await measure()).toEqual({ faceWidth: 48, besideTitle: true, underFace: false, underTitle: true });
+  });
+
+  test("page header: a title shorter than the face is centred on it", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await openStory(page, "components-navigation-pageheader--with-leading-title-only");
+    const offset = await page.getByRole("banner").evaluate((header) => {
+      const middle = (selector: string) => {
+        const box = header.querySelector(selector)!.getBoundingClientRect();
+        return box.top + box.height / 2;
+      };
+      return Math.abs(middle("[aria-hidden] > *") - middle("h2"));
+    });
+    expect(offset).toBeLessThanOrEqual(1);
+  });
+
+  test("page header: a theme that only sets the title size keeps a smaller compact title", async ({
+    page,
+  }) => {
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      await openStory(page, "components-navigation-pageheader--compact-themed-by-tokens");
+      const sizes = await page
+        .getByRole("heading", { level: 2 })
+        .evaluateAll((elements) => elements.map((el) => parseFloat(getComputedStyle(el).fontSize)));
+      expect(sizes).toEqual([20, 18, 40, 28]);
+    }
+  });
+
+  for (const dir of ["ltr", "rtl"] as const) {
+    test(`table (${dir}): a long text is cut, the face keeps its size and sits on the first line`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 768, height: 900 });
+      await openStory(page, "components-data-display-table--leading-faces", "default", "light", dir);
+      const table = page.getByRole("table", { name: "Projects with faces" });
+      const long = table.getByText(/^Harbour redesign, second phase/);
+      expect(await long.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+      expect(await long.evaluate((el) => el.clientHeight < 30)).toBe(true);
+      expect(await pageWidens(page)).toBe(false);
+      const faces = table.locator("[data-tint]");
+      await expect(faces).toHaveCount(8);
+      const widths = await faces.evaluateAll((elements) =>
+        elements.map((el) => (el as HTMLElement).offsetWidth),
+      );
+      expect(widths).toEqual([32, 24, 32, 24, 32, 24, 32, 24]);
+      // The second row has a description under the name: the face stays on the name.
+      const second = table.getByRole("row").nth(2);
+      expect(
+        await lineOffset(second.locator("[data-tint]").first(), second.getByText("Mobile onboarding")),
+      ).toBeLessThanOrEqual(1);
+    });
+  }
+
+  test("table: in card mode at 320px the text wraps and the face stays on its first line", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await openStory(page, "components-data-display-table--leading-faces");
+    const table = page.getByRole("table", { name: "Projects with faces" });
+    const long = table.getByText(/^Harbour redesign, second phase/);
+    expect(await long.evaluate((el) => el.clientHeight)).toBeGreaterThan(40);
+    expect(await long.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(false);
+    expect(await lineOffset(table.locator("[data-tint]").first(), long)).toBeLessThanOrEqual(1);
+    expect(await pageWidens(page)).toBe(false);
+  });
+
+  for (const theme of ["default", "example-brand"] as const) {
+    for (const mode of ["light", "dark"] as const) {
+      test(`identity tints pass axe contrast and none shares a status colour (${theme}, ${mode})`, async ({
+        page,
+      }) => {
+        await openStory(page, "components-data-display-avatar--tints", theme, mode);
+        expect(
+          await runAxe(page, "#storybook-root", { runOnly: { type: "rule", values: ["color-contrast"] } }),
+        ).toEqual([]);
+        const { tints, status } = await page.evaluate(() => {
+          const style = getComputedStyle(document.documentElement);
+          const read = (name: string) => style.getPropertyValue(`--lufia-color-${name}`).trim();
+          return {
+            tints: ["1", "2", "3", "4"].map((tint) => read(`identity-${tint}-fg`)),
+            status: ["success", "warning", "danger", "ai"].map((tone) => read(`status-${tone}-fg`)),
+          };
+        });
+        expect(new Set([...tints, ...status]).size).toBe(8);
+      });
+    }
+  }
 });

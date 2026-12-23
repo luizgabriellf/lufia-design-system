@@ -61,7 +61,7 @@ Other native element attributes pass through to the root element.
 
 ## Types
 
-- `ComboboxOption`: `{ value: string; label: string; description?: string | undefined; disabled?: boolean | undefined; }`
+- `ComboboxOption`: `{ value: string; label: string; description?: string | undefined; leading?: ReactNode; disabled?: boolean | undefined; }`
 
 ## Example
 
@@ -102,6 +102,7 @@ Keyboard:
 - Option ids come from their `value` and do not change between renders, so assistive technology keeps its place when the list updates.
 - A visually hidden status region announces the empty and loading texts, and the result count when you pass `resultsLabel`.
 - A list that is empty or loading is not "expanded": there is nothing to point `aria-controls` at, so the message lives in the status region only.
+- The `leading` face of an option is `aria-hidden`: the option's name is its label and description, as without one.
 - The highlighted option is shown with a fill and a bar on its start edge, and in forced-colors with the system highlight.
 - A `required` combobox is invalid until an option is chosen, whatever text is typed: the browser refuses to submit, focuses the box and shows its own message (or `requiredMessage`). It also carries `aria-required`.
 - A form `reset` returns it to `defaultValue`.
@@ -148,4 +149,7 @@ unique to tell options apart.
 - `components-forms-combobox--wrapped-value-phone-320`
 - `components-forms-combobox--phone-320`
 - `components-forms-combobox--right-to-left`
+- `components-forms-combobox--with-leading`
+- `components-forms-combobox--with-leading-closed`
+- `components-forms-combobox--with-leading-phone-320`
 - `components-forms-combobox--all-themes`

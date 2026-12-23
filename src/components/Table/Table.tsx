@@ -460,6 +460,14 @@ export type TdProps = Omit<ComponentProps<"td">, "role"> & {
    */
   description?: ReactNode;
   /**
+   * Decorative slot before the cell's text: an `Avatar`, a `Thumbnail` or an icon, centred on the first line. Hidden from
+   * assistive technology, so the text must name the record; with `href` or `onActivate` it is inside the control. In table
+   * layout the text (and the `description`) then stays on one line and is cut with an ellipsis when the column is short of
+   * room, down to 6rem, and the face keeps its size; string children carry the whole text as a `title`. In card mode the
+   * text wraps as in any other cell. Use `xs` (24px) or `sm` (32px). Not for an `actions` or `numeric` cell.
+   */
+  leading?: ReactNode;
+  /**
    * Content rendered in the same cell but outside the generated control, lifted above the row's stretched click area:
    * a second link or a mailto next to the name. Interactive content here is valid HTML (never nested in the row's link or
    * button), reachable in DOM order after the control and clickable. It sits on its own line under the content.
@@ -493,15 +501,22 @@ export function Td({
   activateDescribedBy,
   activateDisabled,
   description,
+  leading,
   after,
   className,
   style,
   children,
   ...rest
 }: TdProps) {
-  const content = (
+  const text = (
     <>
-      {children}
+      {leading ? (
+        <span className={styles.leadingText} title={typeof children === "string" ? children : undefined}>
+          {children}
+        </span>
+      ) : (
+        children
+      )}
       {description ? <span className={styles.description}>{description}</span> : null}
       {emphasis && emphasisLabel ? (
         <>
@@ -510,6 +525,16 @@ export function Td({
         </>
       ) : null}
     </>
+  );
+  const content = leading ? (
+    <span className={styles.withLeading}>
+      <span className={styles.leading} aria-hidden="true">
+        {leading}
+      </span>
+      <span className={styles.leadingCopy}>{text}</span>
+    </span>
+  ) : (
+    text
   );
   const target =
     activateDisabled && (href !== undefined || onActivate) ? (

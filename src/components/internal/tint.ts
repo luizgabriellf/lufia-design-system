@@ -1,5 +1,8 @@
-/** The quiet tints a face (an `Avatar` or a `Thumbnail` ground) can take. Each maps to a semantic text/background pair that already passes contrast in every theme and mode. */
-export const TINTS = ["accent", "success", "warning", "ai", "neutral"] as const;
+/**
+ * The quiet tints a face (an `Avatar` or a `Thumbnail` ground) can take: four hues and a neutral one. Each reads the token
+ * pair of the same name, `--lufia-color-identity-<tint>-bg` and `-fg`. The order is part of the hash: never reorder it.
+ */
+export const TINTS = ["1", "2", "3", "4", "neutral"] as const;
 
 export type Tint = (typeof TINTS)[number];
 

@@ -1,9 +1,10 @@
-/* Theming hooks, all optional: --lufia-thumbnail-radius. The five tints are the semantic status and accent pairs, so each
-   one already passes contrast in every theme and mode. */
+/* Theming hooks, all optional: --lufia-thumbnail-radius. The five tints are the --lufia-color-identity-* pairs,
+   checked for contrast in every theme and mode. A theme from before those tokens falls back to its accent and status pairs,
+   one pair at a time, so define `bg` and `fg` together. */
 .root {
   --thumb-size: 2.5rem;
-  --thumb-bg: var(--lufia-color-status-neutral-bg);
-  --thumb-fg: var(--lufia-color-status-neutral-fg);
+  --thumb-bg: var(--lufia-color-identity-neutral-bg, var(--lufia-color-status-neutral-bg));
+  --thumb-fg: var(--lufia-color-identity-neutral-fg, var(--lufia-color-status-neutral-fg));
 
   position: relative;
   display: inline-flex;
@@ -30,26 +31,28 @@
   --thumb-size: 4rem;
 }
 
-.root[data-tint="accent"] {
-  --thumb-bg: var(--lufia-color-accent-subtle);
-  --thumb-fg: var(--lufia-color-text-accent);
+.root[data-tint="1"] {
+  --thumb-bg: var(--lufia-color-identity-1-bg, var(--lufia-color-accent-subtle));
+  --thumb-fg: var(--lufia-color-identity-1-fg, var(--lufia-color-text-accent));
 }
 
-.root[data-tint="success"] {
-  --thumb-bg: var(--lufia-color-status-success-bg);
-  --thumb-fg: var(--lufia-color-status-success-fg);
+.root[data-tint="2"] {
+  --thumb-bg: var(--lufia-color-identity-2-bg, var(--lufia-color-status-success-bg));
+  --thumb-fg: var(--lufia-color-identity-2-fg, var(--lufia-color-status-success-fg));
 }
 
-.root[data-tint="warning"] {
-  --thumb-bg: var(--lufia-color-status-warning-bg);
-  --thumb-fg: var(--lufia-color-status-warning-fg);
+.root[data-tint="3"] {
+  --thumb-bg: var(--lufia-color-identity-3-bg, var(--lufia-color-status-warning-bg));
+  --thumb-fg: var(--lufia-color-identity-3-fg, var(--lufia-color-status-warning-fg));
 }
 
-.root[data-tint="ai"] {
-  --thumb-bg: var(--lufia-color-status-ai-bg);
-  --thumb-fg: var(--lufia-color-status-ai-fg);
+.root[data-tint="4"] {
+  --thumb-bg: var(--lufia-color-identity-4-bg, var(--lufia-color-status-ai-bg));
+  --thumb-fg: var(--lufia-color-identity-4-fg, var(--lufia-color-status-ai-fg));
 }
 
+/* The tint and, in dark modes, the surface colour are translucent, so both are painted over the opaque canvas colour: a
+   coloured row under the thumbnail does not show through it. */
 .face {
   position: relative;
   display: flex;
@@ -59,8 +62,10 @@
   inline-size: 100%;
   block-size: 100%;
   border-radius: var(--lufia-thumbnail-radius, var(--lufia-radius-md));
-  background-color: var(--lufia-color-bg-surface);
-  background-image: linear-gradient(var(--thumb-bg), var(--thumb-bg));
+  background-color: var(--lufia-color-bg-canvas);
+  background-image:
+    linear-gradient(var(--thumb-bg), var(--thumb-bg)),
+    linear-gradient(var(--lufia-color-bg-surface), var(--lufia-color-bg-surface));
   color: var(--thumb-fg);
 }
 

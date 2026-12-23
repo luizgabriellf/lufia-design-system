@@ -5,7 +5,7 @@ import { Avatar, type AvatarSize, type AvatarTint } from "./Avatar";
 import { AvatarGroup } from "./AvatarGroup";
 
 const SIZES: AvatarSize[] = ["xs", "sm", "md", "lg", "xl"];
-const TINTS: AvatarTint[] = ["accent", "success", "warning", "ai", "neutral"];
+const TINTS: AvatarTint[] = ["1", "2", "3", "4", "neutral"];
 
 /** An inline SVG photo, so the stories need no network. */
 const PHOTO =
@@ -81,7 +81,7 @@ export const Tints: Story = {
   render: () => (
     <Row>
       {TINTS.map((tint) => (
-        <Avatar key={tint} name={tint} tint={tint} />
+        <Avatar key={tint} name={`Tint ${tint}`} tint={tint} />
       ))}
     </Row>
   ),
@@ -186,7 +186,7 @@ export const AllThemes: Story = {
       <div style={{ display: "grid", gap: "0.75rem" }}>
         <Row>
           {TINTS.map((tint) => (
-            <Avatar key={tint} name={tint} tint={tint} size="lg" />
+            <Avatar key={tint} name={`Tint ${tint}`} tint={tint} size="lg" />
           ))}
           <Avatar name="Ada Lovelace" size="lg" src={PHOTO} />
         </Row>

@@ -30,7 +30,8 @@ export type AvatarProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   shape?: AvatarShape;
   /**
    * Which of the five quiet tints the initials sit on. By default it is chosen from `tintKey` (or `name`), so one record
-   * always has the same colour. Set it only to force one.
+   * always has the same colour. Set it only to force one: `"1"` to `"4"` are the four hues of the theme's
+   * `--lufia-color-identity-*` tokens and `neutral` is the plain one.
    */
   tint?: AvatarTint;
   /** What the tint is chosen from. Pass a stable id so a renamed record keeps its colour. Defaults to `name`. */

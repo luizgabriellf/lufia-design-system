@@ -376,8 +376,8 @@ sufficient: the checklist above still applies.
 Colours are defined in three layers (see ADR 0001):
 
 1. **Primitive** (`core.color.*`): the raw palette. Components never read these.
-2. **Semantic** (`color.bg.*`, `color.text.*`, `color.border.*`, `color.accent.*`, `color.status.*`, `color.focus.*`):
-   what components read, as `--lufia-color-*` custom properties.
+2. **Semantic** (`color.bg.*`, `color.text.*`, `color.border.*`, `color.accent.*`, `color.status.*`, `color.identity.*`,
+   `color.focus.*`): what components read, as `--lufia-color-*` custom properties.
 3. **Component**: only where a component needs its own override.
 
 Each theme ships a light and a dark set, plus a `forced-colors` mapping to system colours.
@@ -735,6 +735,11 @@ Every theme must define: `bg.canvas`, `bg.surface`, `bg.surface-raised`, `bg.sur
 Optional: `bg.field-autofill`, the fill behind text the browser autofilled; it covers the whole field box, prefix and suffix included. It defaults to `bg.field`; define it when your
 field colour is translucent or the autofilled state needs its own tint.
 
+Recommended: `identity.{1,2,3,4,neutral}.{fg,bg}` (`--lufia-color-identity-*`), the tints of `Avatar` and `Thumbnail`. They
+only tell one record from another, so choose hues that cannot be taken for success, warning, danger or AI, and keep each `fg`
+at 4.5:1 on its own `bg`. Set both halves of a pair: a missing token falls back to the accent and status colours, one token
+at a time. Their number and order are fixed, so a record keeps its slot in every theme.
+
 Optional: `skeleton.bg` and `skeleton.shine` (`--lufia-skeleton-bg`, `--lufia-skeleton-shine`), the fill of a loading
 placeholder and the band that sweeps across it. Without them a skeleton uses `border.subtle` and a 60% mix of
 `bg.surface-solid`. Keep the shine lighter than the fill in both modes. Skeletons are decorative, so no contrast minimum
@@ -786,6 +791,7 @@ PageHeader tokens:
 | `--lufia-page-header-eyebrow-transform` | `uppercase` | Eyebrow text-transform, such as `none` or `capitalize` |
 | `--lufia-page-header-eyebrow-size` | `--lufia-font-size-xs` | Eyebrow font size |
 | `--lufia-page-header-title-size` | `2xl`, `3xl` from 48rem | Title font size at every width |
+| `--lufia-page-header-compact-title-size` | `xl`, `2xl` from 48rem, and at most 90% of the title size | Title font size with `density="compact"`, at every width |
 | `--lufia-page-header-title-tracking` | `normal` | Title letter-spacing |
 
 ### StatTile
@@ -1985,7 +1991,7 @@ A face for a person or an organisation: an image that falls back to initials on 
 | `src` | `string` | no |  | Image URL. While it loads, and if it fails, the initials show instead. |
 | `size` | `"sm" \| "md" \| "lg" \| "xs" \| "xl"` | no |  | `xs` 24px, `sm` 32px, `md` 40px (default), `lg` 48px, `xl` 64px. Inside an `AvatarGroup` the default is the group's `size`. |
 | `shape` | `"circle" \| "square"` | no | `"circle"` | `circle` (default) suits a person; `square` (rounded corners) suits an organisation. |
-| `tint` | `"neutral" \| "success" \| "warning" \| "accent" \| "ai"` | no |  | Which of the five quiet tints the initials sit on. By default it is chosen from `tintKey` (or `name`), so one record always has the same colour. Set it only to force one. |
+| `tint` | `"neutral" \| "1" \| "2" \| "3" \| "4"` | no |  | Which of the five quiet tints the initials sit on. By default it is chosen from `tintKey` (or `name`), so one record always has the same colour. Set it only to force one: `"1"` to `"4"` are the four hues of the theme's `--lufia-color-identity-*` tokens and `neutral` is the plain one. |
 | `tintKey` | `string` | no |  | What the tint is chosen from. Pass a stable id so a renamed record keeps its colour. Defaults to `name`. |
 | `decorative` | `boolean` | no | `true` | Default `true`: the avatar is hidden from assistive technology, for when the name is printed beside it. Set `false` when the avatar stands alone: it then becomes an image named `name`. |
 | `badge` | `ReactNode` | no |  | A small mark on the bottom end corner, such as a `StatusIcon`. It is not hidden from assistive technology, so give it its own text: a state must never rest on colour alone. |
@@ -2011,7 +2017,7 @@ Other native element attributes pass through to the root element.
 - `AvatarGroupProps`: `Omit<HTMLAttributes<HTMLDivElement>, "children"> & { label: string; children: ReactNode; size?: FaceSize | undefined; max?: number | undefined; overflowLabel?: ((hidden: number) => string) | undefined; }`
 - `AvatarShape`: `"circle" | "square"`
 - `AvatarSize`: `"sm" | "md" | "lg" | "xs" | "xl"`
-- `AvatarTint`: `"neutral" | "success" | "warning" | "accent" | "ai"`
+- `AvatarTint`: `"neutral" | "1" | "2" | "3" | "4"`
 
 ### Example
 
@@ -2049,7 +2055,7 @@ Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion com
 
 ### Tokens
 
-Reads these semantic tokens: `--lufia-avatar-radius`, `--lufia-avatar-ring-color`, `--lufia-avatar-ring-width`, `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-status-ai-bg`, `--lufia-color-status-ai-fg`, `--lufia-color-status-neutral-bg`, `--lufia-color-status-neutral-fg`, `--lufia-color-status-success-bg`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-fg`, `--lufia-color-text-accent`, `--lufia-font-family-body`, `--lufia-font-numeric-tabular`, `--lufia-font-weight-semibold`, `--lufia-radius-full`, `--lufia-radius-md`.
+Reads these semantic tokens: `--lufia-avatar-radius`, `--lufia-avatar-ring-color`, `--lufia-avatar-ring-width`, `--lufia-border-width-thick`, `--lufia-border-width-thin`, `--lufia-color-accent-subtle`, `--lufia-color-bg-canvas`, `--lufia-color-bg-surface`, `--lufia-color-identity-`, `--lufia-color-identity-1-bg`, `--lufia-color-identity-1-fg`, `--lufia-color-identity-2-bg`, `--lufia-color-identity-2-fg`, `--lufia-color-identity-3-bg`, `--lufia-color-identity-3-fg`, `--lufia-color-identity-4-bg`, `--lufia-color-identity-4-fg`, `--lufia-color-identity-neutral-bg`, `--lufia-color-identity-neutral-fg`, `--lufia-color-status-ai-bg`, `--lufia-color-status-ai-fg`, `--lufia-color-status-neutral-bg`, `--lufia-color-status-neutral-fg`, `--lufia-color-status-success-bg`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-fg`, `--lufia-color-text-accent`, `--lufia-font-family-body`, `--lufia-font-numeric-tabular`, `--lufia-font-weight-semibold`, `--lufia-radius-full`, `--lufia-radius-md`.
 
 ### Content guidelines
 
@@ -3863,7 +3869,7 @@ Other native element attributes pass through to the root element.
 
 ### Types
 
-- `ComboboxOption`: `{ value: string; label: string; description?: string | undefined; disabled?: boolean | undefined; }`
+- `ComboboxOption`: `{ value: string; label: string; description?: string | undefined; leading?: ReactNode; disabled?: boolean | undefined; }`
 
 ### Example
 
@@ -3904,6 +3910,7 @@ Keyboard:
 - Option ids come from their `value` and do not change between renders, so assistive technology keeps its place when the list updates.
 - A visually hidden status region announces the empty and loading texts, and the result count when you pass `resultsLabel`.
 - A list that is empty or loading is not "expanded": there is nothing to point `aria-controls` at, so the message lives in the status region only.
+- The `leading` face of an option is `aria-hidden`: the option's name is its label and description, as without one.
 - The highlighted option is shown with a fill and a bar on its start edge, and in forced-colors with the system highlight.
 - A `required` combobox is invalid until an option is chosen, whatever text is typed: the browser refuses to submit, focuses the box and shows its own message (or `requiredMessage`). It also carries `aria-required`.
 - A form `reset` returns it to `defaultValue`.
@@ -3950,6 +3957,9 @@ unique to tell options apart.
 - `components-forms-combobox--wrapped-value-phone-320`
 - `components-forms-combobox--phone-320`
 - `components-forms-combobox--right-to-left`
+- `components-forms-combobox--with-leading`
+- `components-forms-combobox--with-leading-closed`
+- `components-forms-combobox--with-leading-phone-320`
 - `components-forms-combobox--all-themes`
 
 ## CommandPalette
@@ -7269,6 +7279,7 @@ The top of a page: an optional eyebrow, the title as a heading, a description, a
 | --- | --- | --- | --- | --- |
 | `eyebrow` | `ReactNode` | no |  | Small line above the title: the section or the parent record. |
 | `title` | `ReactNode` | yes |  | The page heading, rendered at `headingLevel`. |
+| `leading` | `ReactNode` | no |  | Decorative slot beside the title: an `Avatar`, a `Thumbnail` or an icon for the record the page is about. Hidden from assistive technology and outside the heading, so the `title` must name the record. It sits level with the top of the text, or centred on it when the text is shorter. Under 40rem the description moves below it and takes the full width. `lg` (48px) suits `density="compact"`, `xl` (64px) the default. |
 | `headingLevel` | `5 \| 2 \| 3 \| 4 \| 6 \| 1` | no | `1` | Heading level of `title`. Defaults to 1: a page has one. |
 | `description` | `ReactNode` | no |  | A sentence under the title that says what the page is for. |
 | `actions` | `ReactNode` | no |  | Page-level actions, usually a `PageActions`. They wrap under the text on narrow screens. |
@@ -7281,7 +7292,6 @@ Other native element attributes pass through to the root element.
 
 - `PageHeaderDensity`: `"comfortable" | "compact"`
 - `PageHeaderNarrowDescription`: `"show" | "clamp" | "hide"`
-- `PageHeaderProps`: `Omit<HTMLAttributes<HTMLElement>, "title"> & { eyebrow?: ReactNode; title: ReactNode; headingLevel?: 5 | 2 | 3 | 4 | 6 | 1 | undefined; description?: ReactNode; actions?: ReactNode; density?: PageHeaderDensity | undefined; narrowDescription?: PageHeaderNarrowDescription | undefined; }`
 
 ### Example
 
@@ -7304,6 +7314,7 @@ No keyboard interaction of its own.
 The header is not interactive. Its actions follow the keyboard behaviour of the controls you pass.
 
 - The title is a real heading. A page should have one level 1; use `headingLevel` for secondary headers so the outline stays in order.
+- The `leading` slot is decorative: it is hidden from assistive technology and sits outside the heading, so it never changes the heading's name. The title must name the record.
 - The eyebrow is a paragraph above the heading, not part of its name.
 - Text contrast is checked in every theme. At 320px the title wraps instead of overflowing.
 
@@ -7313,7 +7324,7 @@ Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion com
 
 ### Tokens
 
-Reads these semantic tokens: `--lufia-border-width-thin`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-subtle`, `--lufia-font-family-display`, `--lufia-font-family-mono`, `--lufia-font-line-height-normal`, `--lufia-font-line-height-tight`, `--lufia-font-size-2xl`, `--lufia-font-size-3xl`, `--lufia-font-size-sm`, `--lufia-font-size-xl`, `--lufia-font-size-xs`, `--lufia-font-weight-bold`, `--lufia-font-weight-semibold`, `--lufia-letter-spacing-wide`, `--lufia-page-header-eyebrow-color`, `--lufia-page-header-eyebrow-dash-gap`, `--lufia-page-header-eyebrow-dash-size`, `--lufia-page-header-eyebrow-dash-thickness`, `--lufia-page-header-eyebrow-font-family`, `--lufia-page-header-eyebrow-size`, `--lufia-page-header-eyebrow-tracking`, `--lufia-page-header-eyebrow-transform`, `--lufia-page-header-eyebrow-weight`, `--lufia-page-header-title-size`, `--lufia-page-header-title-tracking`, `--lufia-space-2`, `--lufia-space-4`.
+Reads these semantic tokens: `--lufia-border-width-thin`, `--lufia-color-text-default`, `--lufia-color-text-muted`, `--lufia-color-text-subtle`, `--lufia-font-family-display`, `--lufia-font-family-mono`, `--lufia-font-line-height-normal`, `--lufia-font-line-height-tight`, `--lufia-font-size-2xl`, `--lufia-font-size-3xl`, `--lufia-font-size-sm`, `--lufia-font-size-xl`, `--lufia-font-size-xs`, `--lufia-font-weight-bold`, `--lufia-font-weight-semibold`, `--lufia-letter-spacing-wide`, `--lufia-page-header-compact-title-size`, `--lufia-page-header-eyebrow-color`, `--lufia-page-header-eyebrow-dash-gap`, `--lufia-page-header-eyebrow-dash-size`, `--lufia-page-header-eyebrow-dash-thickness`, `--lufia-page-header-eyebrow-font-family`, `--lufia-page-header-eyebrow-size`, `--lufia-page-header-eyebrow-tracking`, `--lufia-page-header-eyebrow-transform`, `--lufia-page-header-eyebrow-weight`, `--lufia-page-header-title-size`, `--lufia-page-header-title-tracking`, `--lufia-space-2`, `--lufia-space-3`, `--lufia-space-4`.
 
 ### Content guidelines
 
@@ -7340,6 +7351,14 @@ primary action in `actions`.
 - `components-navigation-pageheader--compact-hidden-description`
 - `components-navigation-pageheader--compact-right-to-left`
 - `components-navigation-pageheader--compact-all-themes`
+- `components-navigation-pageheader--compact-themed-by-tokens`
+- `components-navigation-pageheader--with-leading`
+- `components-navigation-pageheader--with-leading-title-only`
+- `components-navigation-pageheader--with-leading-compact`
+- `components-navigation-pageheader--with-leading-phone-320`
+- `components-navigation-pageheader--with-leading-compact-phone-390`
+- `components-navigation-pageheader--with-leading-long-text`
+- `components-navigation-pageheader--with-leading-right-to-left`
 
 ## Pagination
 
@@ -11148,6 +11167,7 @@ Other native element attributes pass through to the root element.
 | `activateDescribedBy` | `string` | no |  | `aria-describedby` of the generated link or button: ids of elements that describe the row control. |
 | `activateDisabled` | `boolean` | no |  | Turns the row control off while keeping it in the page: for a row that cannot be opened right now. The button stays focusable (`aria-disabled="true"`, like `Button` and `Pagination`, so focus is not lost and a reader can still find it) and activation is ignored; the link is rendered without `href`, so it cannot be followed. The cell reads muted. Needs `href` or `onActivate`. |
 | `description` | `ReactNode` | no |  | A muted, regular-weight line under the cell's content: a description or an identifier under a `primary` name. In a cell with `href` or `onActivate` it is inside the control, so the whole block stays clickable and, without `activateLabel`, is part of the control's name. In card mode it stays under the value. |
+| `leading` | `ReactNode` | no |  | Decorative slot before the cell's text: an `Avatar`, a `Thumbnail` or an icon, centred on the first line. Hidden from assistive technology, so the text must name the record; with `href` or `onActivate` it is inside the control. In table layout the text (and the `description`) then stays on one line and is cut with an ellipsis when the column is short of room, down to 6rem, and the face keeps its size; string children carry the whole text as a `title`. In card mode the text wraps as in any other cell. Use `xs` (24px) or `sm` (32px). Not for an `actions` or `numeric` cell. |
 | `after` | `ReactNode` | no |  | Content rendered in the same cell but outside the generated control, lifted above the row's stretched click area: a second link or a mailto next to the name. Interactive content here is valid HTML (never nested in the row's link or button), reachable in DOM order after the control and clickable. It sits on its own line under the content. |
 
 Other native element attributes pass through to the root element.
@@ -11338,6 +11358,9 @@ buttons that wrap well.
 - `components-data-display-table--dimmer-cells-on-phone`
 - `components-data-display-table--flush-translucent-idle`
 - `components-data-display-table--card-cell-content-and-actions`
+- `components-data-display-table--leading-faces`
+- `components-data-display-table--leading-faces-phone-320`
+- `components-data-display-table--leading-faces-right-to-left`
 
 ## TableToolbar
 
@@ -11814,7 +11837,7 @@ ground when there is no photo or it fails. It ships no icons of its own.
 | `icon` | `ReactNode` | no |  | The icon drawn on the tinted ground when there is no photo, while it loads or when it fails. Pass an icon from your own icon set or from `@lufia/design-system/components/Icon`; it takes the tint's colour. Decorative: it is hidden from assistive technology. |
 | `size` | `"sm" \| "md" \| "lg" \| "xs" \| "xl"` | no | `"md"` | `xs` 24px, `sm` 32px, `md` 40px (default), `lg` 48px, `xl` 64px: the same steps as `Avatar`. |
 | `fit` | `"cover" \| "contain"` | no | `"cover"` | `cover` (default) fills the square and crops; `contain` shows the whole picture with room around it. |
-| `tint` | `"neutral" \| "success" \| "warning" \| "accent" \| "ai"` | no |  | Which of the five quiet tints the ground takes. Default `neutral`. With `tintKey` the tint is chosen from the key instead; an explicit `tint` wins over both. |
+| `tint` | `"neutral" \| "1" \| "2" \| "3" \| "4"` | no |  | Which of the five quiet tints the ground takes. Default `neutral`. With `tintKey` the tint is chosen from the key instead; an explicit `tint` wins over both. `"1"` to `"4"` are the four hues of the theme's `--lufia-color-identity-*` tokens. |
 | `tintKey` | `string` | no |  | Chooses the tint from a stable id, so each thing keeps its colour. Ignored when `tint` is set. |
 | `badge` | `ReactNode` | no |  | A small mark on the bottom end corner, such as a count or a `StatusIcon`. It is not hidden from assistive technology, so give it its own text: a state must never rest on colour alone. |
 | `loading` | `"lazy" \| "eager"` | no | `"lazy"` | `lazy` (default) defers an off-screen photo; use `eager` for one above the fold. |
@@ -11826,7 +11849,7 @@ Other native element attributes pass through to the root element.
 
 - `ThumbnailFit`: `"cover" | "contain"`
 - `ThumbnailSize`: `"sm" | "md" | "lg" | "xs" | "xl"`
-- `ThumbnailTint`: `"neutral" | "success" | "warning" | "accent" | "ai"`
+- `ThumbnailTint`: `"neutral" | "1" | "2" | "3" | "4"`
 
 ### Example
 
@@ -11858,7 +11881,7 @@ Its stylesheet has no `prefers-reduced-motion` branch of its own; any motion com
 
 ### Tokens
 
-Reads these semantic tokens: `--lufia-border-width-thin`, `--lufia-color-accent-subtle`, `--lufia-color-bg-surface`, `--lufia-color-status-ai-bg`, `--lufia-color-status-ai-fg`, `--lufia-color-status-neutral-bg`, `--lufia-color-status-neutral-fg`, `--lufia-color-status-success-bg`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-fg`, `--lufia-color-text-accent`, `--lufia-radius-md`, `--lufia-thumbnail-radius`.
+Reads these semantic tokens: `--lufia-border-width-thin`, `--lufia-color-accent-subtle`, `--lufia-color-bg-canvas`, `--lufia-color-bg-surface`, `--lufia-color-identity-`, `--lufia-color-identity-1-bg`, `--lufia-color-identity-1-fg`, `--lufia-color-identity-2-bg`, `--lufia-color-identity-2-fg`, `--lufia-color-identity-3-bg`, `--lufia-color-identity-3-fg`, `--lufia-color-identity-4-bg`, `--lufia-color-identity-4-fg`, `--lufia-color-identity-neutral-bg`, `--lufia-color-identity-neutral-fg`, `--lufia-color-status-ai-bg`, `--lufia-color-status-ai-fg`, `--lufia-color-status-neutral-bg`, `--lufia-color-status-neutral-fg`, `--lufia-color-status-success-bg`, `--lufia-color-status-success-fg`, `--lufia-color-status-warning-bg`, `--lufia-color-status-warning-fg`, `--lufia-color-text-accent`, `--lufia-radius-md`, `--lufia-thumbnail-radius`.
 
 ### Stories
 

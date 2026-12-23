@@ -13,8 +13,8 @@ import { ColorExplorer } from "../blocks/ColorExplorer";
 Colours are defined in three layers (see ADR 0001):
 
 1. **Primitive** (`core.color.*`): the raw palette. Components never read these.
-2. **Semantic** (`color.bg.*`, `color.text.*`, `color.border.*`, `color.accent.*`, `color.status.*`, `color.focus.*`):
-   what components read, as `--lufia-color-*` custom properties.
+2. **Semantic** (`color.bg.*`, `color.text.*`, `color.border.*`, `color.accent.*`, `color.status.*`, `color.identity.*`,
+   `color.focus.*`): what components read, as `--lufia-color-*` custom properties.
 3. **Component**: only where a component needs its own override.
 
 Each theme ships a light and a dark set, plus a `forced-colors` mapping to system colours.

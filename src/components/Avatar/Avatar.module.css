@@ -1,10 +1,11 @@
 /* Theming hooks, all optional: --lufia-avatar-radius (square shape), --lufia-avatar-ring-width and
-   --lufia-avatar-ring-color (the gap an AvatarGroup cuts between faces). The five tints are the semantic status and accent
-   pairs, so each one already passes contrast in every theme and mode. */
+   --lufia-avatar-ring-color (the gap an AvatarGroup cuts between faces). The five tints are the
+   --lufia-color-identity-* pairs, checked for contrast in every theme and mode. A theme from before those tokens falls back
+   to its accent and status pairs, one pair at a time, so define `bg` and `fg` together. */
 .root {
   --avatar-size: 2.5rem;
-  --avatar-bg: var(--lufia-color-status-neutral-bg);
-  --avatar-fg: var(--lufia-color-status-neutral-fg);
+  --avatar-bg: var(--lufia-color-identity-neutral-bg, var(--lufia-color-status-neutral-bg));
+  --avatar-fg: var(--lufia-color-identity-neutral-fg, var(--lufia-color-status-neutral-fg));
 
   position: relative;
   display: inline-flex;
@@ -31,27 +32,29 @@
   --avatar-size: 4rem;
 }
 
-.root[data-tint="accent"] {
-  --avatar-bg: var(--lufia-color-accent-subtle);
-  --avatar-fg: var(--lufia-color-text-accent);
+.root[data-tint="1"] {
+  --avatar-bg: var(--lufia-color-identity-1-bg, var(--lufia-color-accent-subtle));
+  --avatar-fg: var(--lufia-color-identity-1-fg, var(--lufia-color-text-accent));
 }
 
-.root[data-tint="success"] {
-  --avatar-bg: var(--lufia-color-status-success-bg);
-  --avatar-fg: var(--lufia-color-status-success-fg);
+.root[data-tint="2"] {
+  --avatar-bg: var(--lufia-color-identity-2-bg, var(--lufia-color-status-success-bg));
+  --avatar-fg: var(--lufia-color-identity-2-fg, var(--lufia-color-status-success-fg));
 }
 
-.root[data-tint="warning"] {
-  --avatar-bg: var(--lufia-color-status-warning-bg);
-  --avatar-fg: var(--lufia-color-status-warning-fg);
+.root[data-tint="3"] {
+  --avatar-bg: var(--lufia-color-identity-3-bg, var(--lufia-color-status-warning-bg));
+  --avatar-fg: var(--lufia-color-identity-3-fg, var(--lufia-color-status-warning-fg));
 }
 
-.root[data-tint="ai"] {
-  --avatar-bg: var(--lufia-color-status-ai-bg);
-  --avatar-fg: var(--lufia-color-status-ai-fg);
+.root[data-tint="4"] {
+  --avatar-bg: var(--lufia-color-identity-4-bg, var(--lufia-color-status-ai-bg));
+  --avatar-fg: var(--lufia-color-identity-4-fg, var(--lufia-color-status-ai-fg));
 }
 
-/* The tint is translucent in some themes: it is painted over the surface so overlapping faces never show through. */
+/* The tint and, in dark modes, the surface colour are translucent, so both are painted over the canvas colour, which is
+   opaque: nothing under a face (another face of a group, a highlighted row) shows through it. The ring is backed the same
+   way. */
 .face {
   position: relative;
   display: flex;
@@ -61,10 +64,13 @@
   inline-size: 100%;
   block-size: 100%;
   border-radius: var(--lufia-radius-full);
-  background-color: var(--lufia-color-bg-surface);
-  background-image: linear-gradient(var(--avatar-bg), var(--avatar-bg));
-  box-shadow: 0 0 0 var(--lufia-avatar-ring-width, 0)
-    var(--lufia-avatar-ring-color, var(--lufia-color-bg-surface));
+  background-color: var(--lufia-color-bg-canvas);
+  background-image:
+    linear-gradient(var(--avatar-bg), var(--avatar-bg)),
+    linear-gradient(var(--lufia-color-bg-surface), var(--lufia-color-bg-surface));
+  box-shadow:
+    0 0 0 var(--lufia-avatar-ring-width, 0) var(--lufia-avatar-ring-color, var(--lufia-color-bg-surface)),
+    0 0 0 var(--lufia-avatar-ring-width, 0) var(--lufia-color-bg-canvas);
   color: var(--avatar-fg);
   user-select: none;
 }
@@ -141,6 +147,8 @@
 }
 
 .more {
+  --avatar-bg: var(--lufia-color-identity-neutral-bg, var(--lufia-color-status-neutral-bg));
+
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -149,14 +157,14 @@
   block-size: var(--avatar-size);
   box-sizing: border-box;
   border-radius: var(--lufia-radius-full);
-  background-color: var(--lufia-color-bg-surface);
-  background-image: linear-gradient(
-    var(--lufia-color-status-neutral-bg),
-    var(--lufia-color-status-neutral-bg)
-  );
-  box-shadow: 0 0 0 var(--lufia-avatar-ring-width, 0)
-    var(--lufia-avatar-ring-color, var(--lufia-color-bg-surface));
-  color: var(--lufia-color-status-neutral-fg);
+  background-color: var(--lufia-color-bg-canvas);
+  background-image:
+    linear-gradient(var(--avatar-bg), var(--avatar-bg)),
+    linear-gradient(var(--lufia-color-bg-surface), var(--lufia-color-bg-surface));
+  box-shadow:
+    0 0 0 var(--lufia-avatar-ring-width, 0) var(--lufia-avatar-ring-color, var(--lufia-color-bg-surface)),
+    0 0 0 var(--lufia-avatar-ring-width, 0) var(--lufia-color-bg-canvas);
+  color: var(--lufia-color-identity-neutral-fg, var(--lufia-color-status-neutral-fg));
   font-size: max(0.625rem, calc(var(--avatar-size) * 0.36));
   font-variant-numeric: var(--lufia-font-numeric-tabular);
   font-weight: var(--lufia-font-weight-semibold);

@@ -47,10 +47,12 @@ digit (an emoji, a symbol) is ignored. A name with nothing usable, or an empty o
 
 ### Tint
 
-A tint is one of five pairs of text and background colour taken from the accent and status tokens, so each one already passes
-contrast in every theme and mode. It is chosen from `tintKey` (or `name`) with a stable hash, so the same record has the same
-colour on the server and the client, on every page. Pass the record's id as `tintKey` so a renamed record keeps its colour,
-or `tint` to force one. A tint never carries meaning: it only tells faces apart.
+A tint is one of five pairs of text and background colour, `--lufia-color-identity-{1,2,3,4,neutral}-{fg,bg}`. They are kept
+apart from the status and AI colours, so a face never reads as a state, and each pair is checked for contrast in every theme
+and mode. The tint is chosen from `tintKey` (or `name`) with a stable hash, so the same record has the same colour on the
+server and the client, on every page. Pass the record's id as `tintKey` so a renamed record keeps its colour, or `tint`
+(`"1"` to `"4"`, or `neutral`) to force one. A tint never carries meaning: it only tells faces apart. A theme sets its own
+hues: see [Creating a theme](?path=/docs/foundations-creating-a-theme--docs).
 
 <Canvas of={Stories.Tints} />
 
@@ -91,6 +93,7 @@ a state must never rest on colour alone.
 
 ### Theming hooks
 
+`--lufia-color-identity-*` (the tints, shared with `Thumbnail`),
 `--lufia-avatar-radius` (the corner of the `square` shape), `--lufia-avatar-ring-width` and `--lufia-avatar-ring-color` (the
 gap an `AvatarGroup` cuts between faces; it takes the surface colour, so set it where the group sits on another colour).
 
@@ -141,9 +144,9 @@ An avatar and a group are not interactive and take no focus. To make one a targe
 
 ### Placing it in a list
 
-`OptionRow`, `AttentionList`, `ActivityList` and `Card` have a `leading` slot for it; `DetailSectionCard` takes it as `icon`; in a
-`Table`, put it in the cell next to the name. Use `size="sm"` (32px) in dense rows, `md` (40px) in comfortable ones and
-`xl` (64px) at the head of a record.
+`OptionRow`, `AttentionList`, `ActivityList`, `Card`, `PageHeader`, a `Combobox` option and a `Table` cell (`Td`) have a
+`leading` slot for it; `DetailSectionCard` takes it as `icon`. Use `size="xs"` (24px) in a table or a list of options, `sm`
+(32px) in dense rows, `md` (40px) in comfortable ones and `xl` (64px) at the head of a record.
 
 ### Content guidelines
 

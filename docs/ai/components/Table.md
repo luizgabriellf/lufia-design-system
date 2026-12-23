@@ -144,6 +144,7 @@ Other native element attributes pass through to the root element.
 | `activateDescribedBy` | `string` | no |  | `aria-describedby` of the generated link or button: ids of elements that describe the row control. |
 | `activateDisabled` | `boolean` | no |  | Turns the row control off while keeping it in the page: for a row that cannot be opened right now. The button stays focusable (`aria-disabled="true"`, like `Button` and `Pagination`, so focus is not lost and a reader can still find it) and activation is ignored; the link is rendered without `href`, so it cannot be followed. The cell reads muted. Needs `href` or `onActivate`. |
 | `description` | `ReactNode` | no |  | A muted, regular-weight line under the cell's content: a description or an identifier under a `primary` name. In a cell with `href` or `onActivate` it is inside the control, so the whole block stays clickable and, without `activateLabel`, is part of the control's name. In card mode it stays under the value. |
+| `leading` | `ReactNode` | no |  | Decorative slot before the cell's text: an `Avatar`, a `Thumbnail` or an icon, centred on the first line. Hidden from assistive technology, so the text must name the record; with `href` or `onActivate` it is inside the control. In table layout the text (and the `description`) then stays on one line and is cut with an ellipsis when the column is short of room, down to 6rem, and the face keeps its size; string children carry the whole text as a `title`. In card mode the text wraps as in any other cell. Use `xs` (24px) or `sm` (32px). Not for an `actions` or `numeric` cell. |
 | `after` | `ReactNode` | no |  | Content rendered in the same cell but outside the generated control, lifted above the row's stretched click area: a second link or a mailto next to the name. Interactive content here is valid HTML (never nested in the row's link or button), reachable in DOM order after the control and clickable. It sits on its own line under the content. |
 
 Other native element attributes pass through to the root element.
@@ -334,3 +335,6 @@ buttons that wrap well.
 - `components-data-display-table--dimmer-cells-on-phone`
 - `components-data-display-table--flush-translucent-idle`
 - `components-data-display-table--card-cell-content-and-actions`
+- `components-data-display-table--leading-faces`
+- `components-data-display-table--leading-faces-phone-320`
+- `components-data-display-table--leading-faces-right-to-left`
