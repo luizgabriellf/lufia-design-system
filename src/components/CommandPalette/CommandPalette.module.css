@@ -4,6 +4,11 @@
   inset: 0;
 }
 
+/* Taps reach the page. */
+.root[data-state="closed"] {
+  pointer-events: none;
+}
+
 /* Dim only: a full-viewport backdrop blur would repaint on every frame of the fade. */
 .backdrop {
   position: absolute;
@@ -14,7 +19,6 @@
 
 .root[data-state="closed"] .backdrop {
   animation: backdrop-out var(--lufia-motion-duration-exit) var(--lufia-motion-easing-in) both;
-  pointer-events: none;
 }
 
 .panel {
@@ -46,7 +50,6 @@
 
 .root[data-state="closed"] .panel {
   animation: panel-out var(--lufia-motion-duration-exit) var(--lufia-motion-easing-in) both;
-  pointer-events: none;
 }
 
 .header {

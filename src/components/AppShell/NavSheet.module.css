@@ -4,6 +4,11 @@
   inset: 0;
 }
 
+/* Taps reach the page during the exit. */
+.root[data-state="closed"] {
+  pointer-events: none;
+}
+
 /* Dim only: a full-viewport backdrop blur would repaint on every frame of the fade. */
 .backdrop {
   position: absolute;
