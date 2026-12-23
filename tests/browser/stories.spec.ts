@@ -2241,6 +2241,35 @@ test.describe("shell follow-ups", () => {
     await expect(page.getByRole("dialog", { name: "Search or run a command" })).toBeVisible();
   });
 
+  // A closing layer stays on screen until its exit ends. The exit is stretched here so the page can be asked while it runs.
+  test("a closing palette and a closing navigation sheet let the first tap through to the page", async ({
+    page,
+  }) => {
+    const tapReaches = async (layer: string) => {
+      await expect(page.locator(`${layer}[data-state="closed"]`)).toHaveCount(1);
+      return page.evaluate((selector) => {
+        const hit = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+        return hit?.closest(selector) ? "the closing layer" : "the page";
+      }, layer);
+    };
+    const slowExit = () =>
+      page.addStyleTag({ content: ":root, [data-state] { --lufia-motion-duration-exit: 4s !important; }" });
+
+    await openStory(page, "components-overlays-commandpalette--open-on-load");
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await slowExit();
+    await page.keyboard.press("Escape");
+    expect(await tapReaches('[data-lufia-part="command-palette-layer"]')).toBe("the page");
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openStory(page, "components-navigation-appshell--distinct-menu-names");
+    await slowExit();
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(page.locator('[data-lufia-part="nav-sheet-layer"][data-state="open"]')).toBeVisible();
+    await page.keyboard.press("Escape");
+    expect(await tapReaches('[data-lufia-part="nav-sheet-layer"]')).toBe("the page");
+  });
+
   test("the palette carries className and data-* on its portalled layer", async ({ page }) => {
     await openStory(page, "components-overlays-commandpalette--scoped-layer");
     const layer = page.locator('[data-lufia-part="command-palette-layer"]');
